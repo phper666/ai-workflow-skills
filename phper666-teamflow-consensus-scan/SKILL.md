@@ -44,7 +44,8 @@ description: 团队 AI 研发工作流中的扫描与待确认闭环：对共识
 
 - 按编号去重（不同载体中的同一问题不重复计数）
 - 绑定：共识版本 + 章节 + 规则编号
-- 分级：业务优先级 P0（阻断）/ P1 / P2（未标按 P0 处理，直到补齐优先级）
+- 分级：业务优先级 P0（阻断）/ P1 / P2（未标按 P0 保守处理，直到补齐优先级；人工分诊可降级并记录理由）
+- **证据要求**：每个发现须附证据锚点（规则编号 / 文档路径 / 接口字段 / 复现场景或冲突点）；无证据不得标 `BLOCKER`。落 Q-item 时写入问题描述「证据」段（不新增字段、不改模板 schema）
 
 ## Phase 3：merge 收口（分角色跑后）
 
@@ -68,7 +69,7 @@ description: 团队 AI 研发工作流中的扫描与待确认闭环：对共识
 
 平台相关字段（按平台承载方式核对）：
 4. **优先级/回写位置/规则编号**：平台有原生自定义字段（飞书/Jira/TAPD/Linear）→ 回读自定义字段核对；GitHub → label（优先级）+ Projects v2 字段（回写位置/规则编号）；OpenProject → description 结构化解析
-5. **问题描述**：核对 description 非空（含触发场景），空 → 补填。**落点：主任务 description**（飞书任务：description 字段；Jira/TAPD/Linear：description/描述；GitHub：Issue body；OpenProject：description 结构化字段）——不是独立 custom_fields，是主描述
+5. **问题描述**：核对 description 非空（含触发场景与证据锚点），空 → 补填。**落点：主任务 description**（飞书任务：description 字段；Jira/TAPD/Linear：description/描述；GitHub：Issue body；OpenProject：description 结构化字段）——不是独立 custom_fields，是主描述
 
 兜底：任何必填字段缺失 → 补填（更新载体）；平台不支持某字段独立承载（如 OpenProject 字段在 description）→ 核对对应位置，缺失 → 补进 description。
 
