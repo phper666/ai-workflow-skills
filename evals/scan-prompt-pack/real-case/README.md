@@ -32,17 +32,18 @@ git -C /Users/liyuzhao/AI/dsh-hull-desktop show \
 
 ## 输出与校验
 
-- 原始报告：`$TMPDIR/scan-real/{be,fe,qa,old}-report.md`、`merge-report.md`、`adjudicate-report.md`
+- 原始报告：`reports/`（V1 首轮，2026-12-15）；`reports-opt/runs/run-{1,2,3}/`（上下文优化后 3 轮复测，2026-12-16）
 - 校验：
 
 ```bash
 python3 scripts/validate-scan-prompt-pack.py \
-  --report "$TMPDIR/scan-real/be-report.md" \
-  --merge-report "$TMPDIR/scan-real/merge-report.md" \
-  --adjudicate-report "$TMPDIR/scan-real/adjudicate-report.md"
+  --report evals/scan-prompt-pack/real-case/reports/be-report.md \
+  --merge-report evals/scan-prompt-pack/real-case/reports/merge-report.md \
+  --adjudicate-report evals/scan-prompt-pack/real-case/reports/adjudicate-report.md
+# 或对复测轮次：把 reports/ 换成 reports-opt/runs/run-1/
 ```
 
-- 数据报告：`evals/scan-prompt-pack/real-case/REPORT.md`（已填写）；原始输出在 `reports/`
+- 数据报告：`evals/scan-prompt-pack/real-case/REPORT.md`（§3 首轮、§6 上下文优化与 3 轮复测）；汇总在 `reports/summary.md`、`reports-opt/runs/aggregate.json`
 
 ## 注意
 

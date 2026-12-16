@@ -50,7 +50,7 @@
 
 ## 专项评测
 
-- `consensus-scan` prompt pack：见 `evals/scan-prompt-pack/README.md`（种子缺陷 fixture + 静态校验 `scripts/validate-scan-prompt-pack.py` + 真实模型 smoke 流程）
+- `consensus-scan` prompt pack：见 `evals/scan-prompt-pack/README.md`（合成 fixture 6 个种子缺陷 + 真实案例 `dsh-hull-desktop` 备份共识回归与 3 轮复测报告 + `scripts/validate-scan-prompt-pack.py` / `scripts/summarize-scan-reports.py`）
 
 ## 新增用例
 
@@ -64,4 +64,4 @@
 
 ## 记录结果
 
-建议在 `evals/RESULTS.md` 记录每次跑的结果（日期 + 通过率 + 失败项），便于回归对比。
+建议在对应评测目录记录每次跑的结果（日期 + 通过率 + 失败项），便于回归对比：如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`、`evals/qitem-accuracy/results/summary.json`。
