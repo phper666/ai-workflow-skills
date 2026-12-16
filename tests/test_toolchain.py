@@ -129,14 +129,20 @@ class ToolchainTestCase(unittest.TestCase):
         detect_exit: int = 0,
     ) -> Path:
         path = self.bin / name
-        script = f"""#!/usr/bin/env python3
-import sys
-if "--version" in sys.argv:
-    sys.stdout.write({(version + chr(10))!r})
-    sys.exit({detect_exit})
-sys.stdout.write({stdout!r})
-sys.stderr.write({stderr!r})
-sys.exit({run_exit})
+        script = f"""#!/bin/sh
+for a in "$@"; do
+  if [ "$a" = "--version" ]; then
+    printf '%s\\n' {json.dumps(version)}
+    exit {detect_exit}
+  fi
+done
+cat <<'__STDOUT__'
+{stdout}
+__STDOUT__
+cat <<'__STDERR__' >&2
+{stderr}
+__STDERR__
+exit {run_exit}
 """
         path.write_text(script, encoding="utf-8")
         path.chmod(0o755)
