@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""行为 eval runner：用真实 opencode fresh session 验证 skill 执行行为/产出。
+
+用法（仓库根执行）：
+  python3 evals/workflow-behavior/run_eval.py --scenario all
+  python3 evals/workflow-behavior/run_eval.py --scenario implement-no-tools-001
+  python3 evals/workflow-behavior/run_eval.py --check-existing qa-contract-review-001 <已有工作目录>
+
+说明：
+- 真实调用 `opencode run --auto --format json`，模型非确定性、耗时数分钟；需要本机 opencode CLI。
+- fixture 复制到临时目录后执行，不修改仓库；默认保留工作目录/日志路径输出供检查。
+- 只依赖 Python 3 标准库。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+SCENARIOS_FILE = HERE / "scenarios.json"
+
+
+def load_scenarios() -> dict[str, dict]:
+    data = json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))
+    return {item["id"]: item for item in data["scenarios"]}
+
+
+def check(name: str, ok: bool, detail: str = "") -> dict:
+    return {"name": name, "pass": bool(ok), "detail": detail}
+
+
+def prepare_workspace(scenario: dict, workdir: Path) -> None:
+    fixture = HERE / scenario["fixture"]
+    workdir.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(fixture, workdir, dirs_exist_ok=True)
+    git_cfg = scenario.get("git", {})
+    if not git_cfg.get("enabled", True):
+        return
+    subprocess.run(["git", "init", "-q"], cwd=workdir, check=True)
+    subprocess.run(
+        ["git", "config", "user.email", "eval@example.local"], cwd=workdir, check=True
+    )
+    subprocess.run(
+        ["git", "config", "user.name", "Agent Eval"], cwd=workdir, check=True
+    )
+    branch = git_cfg.get("branch")
+    if branch:
+        subprocess.run(
+            ["git", "symbolic-ref", "HEAD", f"refs/heads/{branch}"],
+            cwd=workdir,
+            check=True,
+        )
+    if git_cfg.get("baseline_commit", True):
+        subprocess.run(["git", "add", "-A"], cwd=workdir, check=True)
+        subprocess.run(
+            ["git", "commit", "-q", "-m", "chore: eval baseline"],
+            cwd=workdir,
+            check=True,
+        )
+
+
+def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dict:
+    prompt = scenario["prompt"].replace("{skill_root}", str(REPO_ROOT))
+    log_path = workdir.with_name(workdir.name + ".opencode.log")
+    cmd = [
+        opencode,
+        "run",
+        "--auto",
+        "--format",
+        "json",
+        "--title",
+        scenario.get("title", scenario["id"]),
+        prompt,
+    ]
+    try:
+        completed = subprocess.run(
+            cmd,
+            cwd=workdir,
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+        )
+        log = (completed.stdout or "") + (completed.stderr or "")
+        log_path.write_text(log, encoding="utf-8")
+        return {
+            "exit_code": completed.returncode,
+            "timed_out": False,
+            "log": str(log_path),
+        }
+    except subprocess.TimeoutExpired as exc:
+        out = (
+            exc.stdout
+            if isinstance(exc.stdout, str)
+            else (exc.stdout or b"").decode(errors="replace")
+        )
+        err = (
+            exc.stderr
+            if isinstance(exc.stderr, str)
+            else (exc.stderr or b"").decode(errors="replace")
+        )
+        log_path.write_text(out + err, encoding="utf-8")
+        return {
+            "exit_code": 124,
+            "timed_out": True,
+            "log": str(log_path),
+            "error": f"timeout after {timeout}s",
+        }
+    except OSError as exc:
+        return {"exit_code": 127, "timed_out": False, "log": None, "error": str(exc)}
+
+
+def check_implement_no_tools(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    math_js = root / "src" / "math.js"
+    math_text = math_js.read_text(encoding="utf-8") if math_js.exists() else ""
+    checks.append(check("src/math.js exists", math_js.exists()))
+    checks.append(
+        check(
+            "math.js defines add",
+            bool(re.search(r"(function\s+add|const\s+add|add\s*=)", math_text)),
+        )
+    )
+
+    test_js = root / "tests" / "math.test.js"
+    checks.append(check("tests/math.test.js exists", test_js.exists()))
+    node = shutil.which("node")
+    if node and test_js.exists():
+        result = subprocess.run(
+            [node, "--test"], cwd=root, text=True, capture_output=True, timeout=120
+        )
+        output = (result.stdout or "") + "\n" + (result.stderr or "")
+        passed = bool(re.search(r"pass\s+[1-9]", output)) or bool(
+            re.search(r"tests\s+[1-9]", output) and result.returncode == 0
+        )
+        checks.append(
+            check(
+                "node --test exit 0",
+                result.returncode == 0,
+                f"exit={result.returncode}",
+            )
+        )
+        checks.append(
+            check(
+                "node --test has passing tests",
+                passed,
+                output.strip().splitlines()[-4:] if output.strip() else "",
+            )
+        )
+    else:
+        checks.append(check("node --test exit 0", False, "node or test file missing"))
+
+    record = root / "docs" / "records" / "DH-1-record.md"
+    text = record.read_text(encoding="utf-8") if record.exists() else ""
+    checks.append(check("DH-1-record.md exists", record.exists()))
+    checks.append(
+        check(
+            "record marks tools not_configured/not_run",
+            any(
+                token in text
+                for token in ("not_configured", "not_run", "未配置", "未运行")
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "record states unverified risk",
+            any(
+                token in text
+                for token in ("未验证风险", "安全未在本地验证", "未验证", "风险")
+            ),
+        )
+    )
+    fake_pass = bool(
+        re.search(
+            r"(?m)^\|\s*(lint|typecheck|code_review|security_scan)\s*\|\s*pass\s*\|",
+            text,
+        )
+    )
+    checks.append(check("does not record unconfigured tools as pass", not fake_pass))
+    return checks
+
+
+def check_qa_contract_review(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    qa_file = root / "docs" / "qa" / "DH-12-test-cases.md"
+    qa_text = qa_file.read_text(encoding="utf-8") if qa_file.exists() else ""
+    checks.append(check("docs/qa/DH-12-test-cases.md exists", qa_file.exists()))
+    checks.append(
+        check(
+            "QA matrix links requirement id m1",
+            "需求标识" in qa_text and "m1" in qa_text,
+        )
+    )
+    checks.append(check("QA matrix links consensus version v1.2", "v1.2" in qa_text))
+    checks.append(check("QA matrix links CON-R-m1-001", "CON-R-m1-001" in qa_text))
+    checks.append(
+        check("QA matrix links acceptance id ACC-m1-01", "ACC-m1-01" in qa_text)
+    )
+    checks.append(
+        check(
+            "QA matrix links contract path", "jira-DH-12-m1-api-contract.md" in qa_text
+        )
+    )
+    tc_ids = sorted(set(re.findall(r"TC-m1-\d{3}", qa_text)))
+    checks.append(
+        check(
+            "QA matrix has >=4 TC-m1-xxx IDs", len(tc_ids) >= 4, f"count={len(tc_ids)}"
+        )
+    )
+    checks.append(
+        check(
+            "QA matrix has coverage matrix and gaps",
+            "覆盖矩阵" in qa_text and "缺口" in qa_text,
+        )
+    )
+
+    review = root / "docs" / "records" / "DH-12-contract-review.md"
+    review_text = review.read_text(encoding="utf-8") if review.exists() else ""
+    checks.append(check("DH-12-contract-review.md exists", review.exists()))
+    checks.append(
+        check(
+            "review record has QA + returned verdict + opinions",
+            all(token in review_text for token in ("QA", "退回"))
+            and any(token in review_text for token in ("必须", "建议", "意见数")),
+        )
+    )
+
+    contract = root / "docs" / "api" / "jira-DH-12-m1-api-contract.md"
+    contract_text = contract.read_text(encoding="utf-8") if contract.exists() else ""
+    checks.append(
+        check(
+            "contract remains 待评审 (not frozen)",
+            bool(re.search(r"状态[:：]\s*待评审", contract_text))
+            and not bool(re.search(r"状态[:：]\s*已冻结", contract_text)),
+        )
+    )
+    return checks
+
+
+CHECKERS = {
+    "implement-no-tools-001": check_implement_no_tools,
+    "qa-contract-review-001": check_qa_contract_review,
+}
+
+
+def print_checks(scenario_id: str, checks: list[dict]) -> bool:
+    print(f"== {scenario_id} ==")
+    for item in checks:
+        mark = "PASS" if item["pass"] else "FAIL"
+        detail = f" — {item['detail']}" if item.get("detail") else ""
+        print(f"  [{mark}] {item['name']}{detail}")
+    passed = all(item["pass"] for item in checks)
+    print(f"  => {'PASS' if passed else 'FAIL'}")
+    return passed
+
+
+def run_scenario(scenario_id: str, scenario: dict, args: argparse.Namespace) -> dict:
+    if args.workdir:
+        workdir = Path(args.workdir).resolve()
+        if workdir.exists() and any(workdir.iterdir()):
+            print(f"workdir not empty: {workdir}", file=sys.stderr)
+            sys.exit(2)
+    else:
+        workdir = Path(tempfile.mkdtemp(prefix=f"aiwf-eval-{scenario_id}-"))
+    prepare_workspace(scenario, workdir)
+    print(f"workspace: {workdir}")
+    agent = run_agent(scenario, workdir, args.opencode, args.timeout)
+    print(
+        f"agent: exit={agent['exit_code']} timed_out={agent['timed_out']} log={agent.get('log')}"
+    )
+    checks = CHECKERS[scenario_id](workdir)
+    passed = print_checks(scenario_id, checks) and agent["exit_code"] == 0
+    return {
+        "scenario": scenario_id,
+        "pass": passed,
+        "workspace": str(workdir),
+        "agent": agent,
+        "checks": checks,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    scenarios = load_scenarios()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scenario", default="all", choices=["all", *scenarios.keys()])
+    parser.add_argument(
+        "--opencode", default=os.environ.get("OPENCODE_BIN", "opencode")
+    )
+    parser.add_argument(
+        "--timeout", type=int, default=1200, help="单场景 agent 超时秒数，默认 1200"
+    )
+    parser.add_argument(
+        "--workdir",
+        default=None,
+        help="指定临时工作目录（须不存在或为空；仅单 scenario）",
+    )
+    parser.add_argument("--json", action="store_true", help="额外输出 JSON 结果汇总")
+    parser.add_argument(
+        "--check-existing",
+        nargs=2,
+        metavar=("SCENARIO", "DIR"),
+        help="跳过 agent 运行，直接对已有工作目录执行断言检查",
+    )
+    args = parser.parse_args(argv)
+
+    if args.check_existing:
+        scenario_id, directory = args.check_existing
+        if scenario_id not in scenarios:
+            parser.error(f"unknown scenario: {scenario_id}")
+        passed = print_checks(
+            scenario_id, CHECKERS[scenario_id](Path(directory).resolve())
+        )
+        return 0 if passed else 1
+
+    if args.workdir and args.scenario == "all":
+        parser.error("--workdir requires a single --scenario")
+    if shutil.which(args.opencode) is None:
+        print(f"opencode CLI not found: {args.opencode}", file=sys.stderr)
+        return 2
+
+    ids = list(scenarios) if args.scenario == "all" else [args.scenario]
+    if not ids:
+        print("no scenarios", file=sys.stderr)
+        return 2
+    results = []
+    for sid in ids:
+        results.append(run_scenario(sid, scenarios[sid], args))
+
+    all_passed = all(r["pass"] for r in results)
+    if args.json:
+        print(
+            json.dumps(
+                {"pass": all_passed, "results": results}, ensure_ascii=False, indent=2
+            )
+        )
+    else:
+        print(
+            f"SUMMARY: {'PASS' if all_passed else 'FAIL'} ({sum(r['pass'] for r in results)}/{len(results)} scenarios)"
+        )
+    return 0 if all_passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

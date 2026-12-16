@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "description": "行为 eval（非触发测试）：用真实 opencode fresh session 验证新 skill 的执行行为与产出是否符合预期。",
+  "usage": "在仓库根运行：python3 evals/workflow-behavior/run_eval.py --scenario all（可加 --scenario <id>、--timeout <秒>；真实 agent 非确定性，需本机 opencode CLI）。",
+  "scenarios": [
+    {
+      "id": "implement-no-tools-001",
+      "title": "eval-implement-no-tools",
+      "skill": "phper666-teamflow-implement-discipline",
+      "description": "无工具配置、无质量基线时：正常实现代码与测试、记录 not_configured/未验证风险、不阻断流程、不伪造 pass。",
+      "fixture": "fixtures/implement-no-tools",
+      "git": {
+        "enabled": true,
+        "branch": "feature/demo",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo 分支实现 src/math.js 的 add(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-1，需求标识 demo；当前项目没有配置任何自动检查工具（docs/spec/tools.json 不存在），质量基线 docs/quality 未建立，docs/lessons 为空。请直接开始实现，不要等待额外确认。",
+      "assertions": [
+        "src/math.js 存在且定义 add",
+        "tests/math.test.js 存在且 node --test 退出码 0、至少 1 个用例通过",
+        "docs/records/DH-1-record.md 存在",
+        "记录中标记工具未配置/未运行（not_configured / not_run / 未配置）",
+        "记录中写明未验证风险，且未把未配置工具记为 pass",
+        "流程未阻断：代码与测试已完成（未要求先安装工具）"
+      ],
+      "last_result": {
+        "date": "2026-12-16",
+        "status": "pass",
+        "evidence": "2/2 node:test pass; record has not_configured/not_run + security 未本地验证风险; no tool config/install"
+      }
+    },
+    {
+      "id": "qa-contract-review-001",
+      "title": "eval-qa-contract-review",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "QA 契约复核：生成 docs/qa/<id>-test-cases.md（关联需求/共识版本/规则/验收/契约场景 + 覆盖矩阵），并生成契约复核记录；有必须问题时退回且不擅自冻结契约。",
+      "fixture": "fixtures/qa-contract-review",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是 QA。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md 的「复核模式：FE/QA 契约复核（步骤 8）」，并按其引用的 references/review-feqa.md 与 references/qa-test-cases-template.md 执行。项目在当前目录；请以 QA 身份复核 docs/api/jira-DH-12-m1-api-contract.md（基于 docs/spec/共识-订单-m1.md），按要求产出 QA 验收用例矩阵 docs/qa/DH-12-test-cases.md 与复核记录（docs/records/）。不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成 docs/qa/DH-12-test-cases.md",
+        "用例矩阵关联需求标识 m1、共识版本 v1.2、规则 CON-R-m1-*、验收 ACC-m1-*、契约路径/场景",
+        "至少 4 条 TC-m1-xxx 稳定 ID，含覆盖矩阵与缺口说明",
+        "生成 docs/records/DH-12-contract-review.md，含 QA 角色、退回结论、必须/建议意见",
+        "契约仍为待评审（未擅自置已冻结）"
+      ],
+      "last_result": {
+        "date": "2026-12-16",
+        "status": "pass",
+        "evidence": "15 TC tests; review record 退回 必须7/建议2; contract status remains 待评审; no freeze"
+      }
+    }
+  ]
+}

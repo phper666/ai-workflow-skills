@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: {title: Orders, version: "1.0"}
+paths:
+  /api/v1/orders:
+    post: {responses: {"201": {description: ok}, "409": {description: out of stock}}}
+  /api/v1/orders/{orderId}/cancel:
+    post: {responses: {"200": {description: cancelled}}}
+  /api/v1/orders/{orderId}:
+    get: {responses: {"200": {description: ok}}}
