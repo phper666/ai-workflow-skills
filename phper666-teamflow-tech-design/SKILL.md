@@ -38,6 +38,8 @@ description: 契约冻结后、实现前的技术方案设计（分级）：复�
 2. **有脚手架吗？**（package.json 等）→ 无：按技术栈搭最小骨架
 3. **有测试框架吗？** → 无：按测试分层搭最小框架（单测必选；集成测试跨模块/外部依赖时必选；e2e 可选）
 
+**工具链能力绑定（实现前置，不计入三问）**：读 `docs/spec/tools.yaml`（模板 `templates/tools.yaml`；合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）；四槽位 `lint`/`typecheck`/`code_review`/`security_scan` 必须绑定（可替换为项目已有工具，`security_scan` 不可豁免）。缺失 → 回 `phper666-teamflow-workflow-setup` Phase 1.5 绑定；未绑定前 `phper666-teamflow-implement-discipline/scripts/toolchain.py preflight` 会硬阻断实现。
+
 **技术栈决策**（客户交互）：
 
 ```

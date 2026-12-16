@@ -114,9 +114,11 @@ agent 按 `phper666-teamflow-tech-design` 判级（复杂 / 常规 / 安全敏�
 > "按实现纪律开发 DH-12"
 
 agent 按 `phper666-teamflow-implement-discipline` 分级执行，顺序不可跳：
-- **复杂** → TDD 写核心路径 → lint + type-check → Code Review → Semgrep
+- **实现前 preflight**：读 `docs/spec/tools.yaml` 跑 `scripts/toolchain.py preflight --level <级别>`；exit 2（缺 required 能力）不得写第一行业务代码
+- **复杂** → TDD 写核心路径 → lint → typecheck → code_review → security_scan（按 required_for）
 - **常规** → lint 单次 + 工程基线三问复核
-- **安全敏感** → 强制安全扫描，工具缺失**不得降级**；其余工具缺失可降级并在记录中说明
+- **安全敏感** → 强制 security_scan（永不豁免）；provider 可换等价工具；缺工具阻断，不允许靠“记风险项”跳过 required 能力
+- 能力证据表（provider/version/command/exit/status/counts/raw_log）写入 record；原始输出落 `.workflow/evidence/raw/`，不贴上下文
 
 结果留痕 `docs/records/dh-12-record.md`（实现记录 + 核验记录两节）。
 

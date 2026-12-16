@@ -1,0 +1,72 @@
+# docs/spec/tools.yaml — 项目工具链能力绑定（模板）
+# 来源：ai-workflow-skills/templates/tools.yaml；由 phper666-teamflow-workflow-setup Phase 1.5 写入项目。
+# 强制的是四个能力槽位（lint / typecheck / code_review / security_scan），不是工具品牌：
+#   - 默认处方 = eslint / tsc / ocr / semgrep；任意 provider 可替换为项目已有工具（见 references/tool-providers.md）
+#   - security_scan 不可 waived / 不可 waiver；缺少 provider 时实现前 preflight 直接阻断
+#   - 命令按项目实际调整（局部 CLI 可用 npx --no-install eslint / pnpm exec eslint 等）；密钥放环境变量，禁止写入本文件
+version: 1
+
+providers:
+  eslint:
+    capability: lint
+    detect: "eslint --version"
+    run: "eslint . --format json"
+    timeout: 300
+    output: eslint-json
+    version_regex: '(\d+\.\d+\.\d+)'
+    severity_map:
+      error: BLOCKER
+      warning: MAJOR
+
+  tsc:
+    capability: typecheck
+    detect: "tsc --version"
+    run: "tsc --noEmit"
+    timeout: 300
+    output: tsc-text
+    version_regex: '(\d+\.\d+\.\d+)'
+
+  ocr:
+    capability: code_review
+    detect: "ocr --version"
+    run: "ocr review --audience agent"
+    timeout: 1800
+    output: exit-code
+    version_regex: 'v?(\d+\.\d+\.\d+)'
+
+  semgrep:
+    capability: security_scan
+    detect: "semgrep --version"
+    run: "semgrep --config=auto --json ."
+    timeout: 600
+    output: semgrep-json
+    version_regex: '(\d+\.\d+\.\d+)'
+    severity_map:
+      ERROR: BLOCKER
+      WARNING: MAJOR
+      INFO: MINOR
+
+capabilities:
+  lint:
+    required_for: [regular, complex, security_sensitive]
+    provider: eslint
+    fallback: []
+    waiver: allowed
+
+  typecheck:
+    required_for: [complex, security_sensitive]
+    provider: tsc
+    fallback: []
+    waiver: allowed
+
+  code_review:
+    required_for: [complex, security_sensitive]
+    provider: ocr
+    fallback: []
+    waiver: allowed
+
+  security_scan:
+    required_for: [security_sensitive]
+    provider: semgrep
+    fallback: []
+    waiver: forbidden

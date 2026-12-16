@@ -60,6 +60,24 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - `idType` 表示「载体标识的类型」（平台不同：飞书是 `tasklist_guid`、Jira 是 `projectKey`、GitHub 是 `repo` 等）。
 - 存量团队配置.md（旧格式：直接写「平台 + 清单 guid」）无需强制迁移，新 skill 读旧格式也能工作（platform 已有）；但新接入的项目按新格式写。
 
+### Phase 1.5：工具链能力绑定（必须选择）
+
+按能力槽位绑定 `docs/spec/tools.yaml`（模板 `templates/tools.yaml`；合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 示例见 `references/tool-providers.md`）：
+
+1. **检测默认处方**：`lint=eslint`、`typecheck=tsc`、`code_review=ocr`、`security_scan=semgrep`（按项目实际 PATH/技术栈检测）。
+2. **必须让用户对四个槽位做选择**（不能静默默认/跳过）：
+   - A 使用默认处方（缺失给出安装命令/提示）；
+   - B 绑定项目已有工具（填/替换 provider）；
+   - C 自定义命令（`detect`/`run`/`output`；参考 `references/tool-providers.md`）。
+   - 四个槽位都必须绑定；非安全能力确实不适用时，显式 `waived: true` + `waiver_reason`（必须用户确认）。
+   - **`security_scan` 永不豁免**：`waiver: forbidden`，缺 semgrep 必须安装或绑定等价工具（gitleaks/trivy/依赖扫描/CodeQL wrapper）。
+3. **写入 `docs/spec/tools.yaml`**（幂等：已有配置先读，只更新变化项，保留用户自定义 provider/命令；密钥/Token 走环境变量，禁止写入本文件）。
+4. **校验 + 冒烟**（工具脚本 `phper666-teamflow-implement-discipline/scripts/toolchain.py`）：
+   - `python3 <skill>/scripts/toolchain.py validate --config docs/spec/tools.yaml` → exit 0；
+   - `python3 <skill>/scripts/toolchain.py preflight --config docs/spec/tools.yaml --level security_sensitive` → exit 0（最严级别检查全部 required 槽位；fallback 也会被尝试；非安全 waiver 会列入 waived）；
+   - 失败 → 按输出 `blocked[].hint` 安装/绑定后重试；**校验不通过 = 接入未完成**。
+5. 产出：`docs/spec/tools.yaml`、validate/preflight 结果摘要（不贴原始输出）。
+
 ### Phase 2：目录与模板来源
 
 **不复制模板到项目**（模板单一源 = skill 仓库，与 phper666-teamflow-story-to-contract 一致）。只需建目录，生成实际文档时从对应 skill 的 references 读取模板：
@@ -251,8 +269,8 @@ AI 开分支前查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto*
 ## AI 研发工作流（已接入）
 
 - 流程定义见全局 AGENTS.md `team-workflow` 段（ai-workflow-skills 模板）；未加载全局模板 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
-- 文档地图：docs/spec/（共识、规则索引、团队配置、变更摘要）、docs/api/（契约）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/lessons/（经验）
-- 载体：Q-items 见 docs/spec/团队配置.md
+- 文档地图：docs/spec/（共识、规则索引、团队配置、工具链 tools.yaml、变更摘要）、docs/api/（契约）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/lessons/（经验）
+- 载体：Q-items 见 docs/spec/团队配置.md；工具链能力绑定见 docs/spec/tools.yaml
 - 项目专属：<红线/约定，按项目补充>
 <!-- team-workflow:end -->
 ```
@@ -277,6 +295,7 @@ AI 开分支前查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto*
 - 文档目录（docs/spec/、docs/api/ 已建；模板不复制进项目，生成时从 skill references 读取）
 - 规则索引起始编号
 - Q-items 载体（平台 + 地址）
+- **工具链能力绑定：`docs/spec/tools.yaml`（四槽位 provider/fallback/waiver）+ validate/preflight 结果（未通过不得报接入完成）**
 - 角色映射（哪些人已登记，缺账号的标注）
 - AGENTS.md 导航位置
 - 下一步建议（通常：从第一个共识文档开始）
@@ -287,6 +306,7 @@ AI 开分支前查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto*
 
 ## 纪律
 
-- **幂等**：重跑只更新配置，不重建模板、不覆盖已有文档、不产生 -v2 副本；AGENTS.md 段靠 `team-workflow` 标记去重（有标记替换、无标记追加），重复跑不产生重复段
-- 接入动作只写以上 5 类文件，**不碰**项目业务代码和已有业务文档
+- **幂等**：重跑只更新配置，不重建模板、不覆盖已有文档、不产生 -v2 副本；AGENTS.md 段靠 `team-workflow` 标记去重（有标记替换、无标记追加），重复跑不产生重复段；`docs/spec/tools.yaml` 重跑保留用户自定义 provider/命令，只补变化项
+- 接入动作只写以上接入配置文件（含 `docs/spec/tools.yaml`），**不碰**项目业务代码和已有业务文档
+- 工具链未通过 validate/preflight（尤其 security_scan 缺失）→ 接入不完整，禁止用“先跳过、以后再配”收尾
 - 载体选择一旦定下尽量不变；确需更换时只迁移 Q-items 数据（共识/契约文档在 git/wiki 中不受影响），流程逻辑不变
