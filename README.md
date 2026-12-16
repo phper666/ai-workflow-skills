@@ -18,7 +18,7 @@
 |:------|:-----|:-------|:---------|
 | `phper666-teamflow-workflow-setup` | 初始化者 | 接入胶水：模板落地、规则索引、Q-items 载体配置、角色账号登记、AGENTS.md 导航 | "给这个项目接入研发工作流" |
 | `phper666-teamflow-consensus-doc` | PM | 共识生命周期：建文档 → 发布基线 → 评审检查（Gate A）→ 拆解子需求 | "建立订单模块的共识文档" |
-| `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 三角色扫描（默认自动切换视角）+ 待确认项创建/闭环 + 复盘升级扫描规则 | "扫描共识文档" / "处理待确认项" |
+| `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 三角色扫描（Prompt Pack v1：覆盖清单/证据/merge/adjudicate）+ 待确认项创建/闭环 + 复盘升级扫描规则 | "扫描共识文档" / "处理待确认项" |
 | `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付核验（设计/契约/PRD 三层核验） | "为 DH-12 生成契约" |
 | `phper666-teamflow-change-propagation` | AI+责任人 | 变更传播：变更摘要 → 影响定位 → 分级处理 → 影响清单 → 待复核闭环 | "R012 改了，传播一下" |
 | `phper666-teamflow-tech-design` | 实现角色 | 技术方案分级：复杂/高风险需求产出 docs/design/<id>-<module>-design.md 供评审与回验对照；常规/简单跳过；复杂任务前置需求探索（PRD+原型必产）；工程基线三问 | "出个技术方案" |
@@ -42,7 +42,7 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/main/install.sh)
 ```
 
-自动完成：克隆到 `~/ai-workflow-skills` → 链接 12 个 skill → 幂等追加 AGENTS.md 导航段 → 冲突检测。重跑即更新（git pull）。
+自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill → 幂等追加 AGENTS.md 导航段 → 冲突检测。重跑即更新（git pull）。
 
 ### GitHub Pages（渲染流程可视化 html）
 
@@ -136,7 +136,7 @@ ln -sfn ~/ai-workflow-skills/<skill-name> ~/.config/opencode/skills/<skill-name>
 
 ## 维护约定
 
-- **单一源**：本仓库是 12 个 skill 的唯一源码位置，平台侧只放符号链接或副本
+- **单一源**：本仓库是 13 个 skill 的唯一源码位置，平台侧只放符号链接或副本
 - **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
 - **适配器**：`phper666-teamflow-story-to-contract/adapters/` 按平台 MCP 工具名映射（Jira/TAPD/飞书），换平台只改映射，不动 skill 主体
 - **载体模板**（Q-item/Ticket/评论）：见 `templates/q-item.md`、`templates/ticket.md`、`templates/comment.md`——统一跨载体信息结构（Summary 正则 + 字段 + 评论信封【】协议），AI 可统一解析
@@ -144,10 +144,11 @@ ln -sfn ~/ai-workflow-skills/<skill-name> ~/.config/opencode/skills/<skill-name>
 - **质量知识库 / QA 模板**：`templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`、`phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）
 - **上游跟踪**：方法论吸收点见「与 Matt Pocock 流水线的关系」映射表；上游 release 时人工评估同步，无自动更新链路
 - **配套文档**（`docs/`）：
-  - `docs/ai-team-workflow.html` — 12 步流程可视化（浏览器打开）
+  - `docs/ai-team-workflow.html` — 流程可视化（浏览器打开）
   - `docs/团队AI研发工作流-落地启动文档.md` — 落地手册（基础设施/rollout/沟通）
   - `docs/团队AI研发工作流-Skill规格文档.md` — skill 规格与设计决策
   - `docs/团队AI研发工作流-角色使用手册.md` — 各角色使用指南
+  - `evals/scan-prompt-pack/` — consensus-scan Prompt Pack v1 评测（真实案例回归 + 复测报告 + 校验脚本）
 
 ## 与 Matt Pocock 流水线的关系
 
