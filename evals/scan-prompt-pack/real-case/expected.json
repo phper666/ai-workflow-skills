@@ -1,0 +1,197 @@
+{
+  "case": "dsh-hull-desktop 备份共识 v1.0",
+  "source_repo": "https://github.com/phper666/dsh-hull-desktop",
+  "commit": "9b92c6e",
+  "path": "docs/spec/共识-Hull桌面壳-备份.md",
+  "extract_command": "git -C <dsh-hull-desktop> show 9b92c6e:docs/spec/共识-Hull桌面壳-备份.md",
+  "baseline_lines": 205,
+  "purpose": "Real-case regression: scan the real v1.0 consensus baseline; compare findings with real v1.1 scan closure (Q-077~Q-100) and v1.2 verification fix.",
+  "real_outcome": {
+    "v1.1_commit": "92e6334",
+    "v1.2_commit": "8bd3804",
+    "reported_scan": "24 Q-items (Q-077~Q-100) all closed; report counts BE 13 / FE 5 / QA 4",
+    "key_closures": [
+      {
+        "ref": "Q-077",
+        "decision": "替换单位改「白名单项集逐项」（非整目录；dsh/dsh-previous/node/corepack/Partitions/Singleton* 不动）"
+      },
+      {
+        "ref": "Q-078/079",
+        "decision": "运行期只校验 + 写 <userData>/.restore/pending.json；启动早期执行"
+      },
+      {
+        "ref": "Q-089",
+        "decision": "白名单 9→7（排除 Partitions/shell 视图记忆 与 workflows/runs.json 运行记录）"
+      },
+      {
+        "ref": "Q-090",
+        "decision": "notesDir 红线校验；包内 notesDir 非法→置默认并记提示"
+      },
+      {
+        "ref": "Q-095",
+        "decision": "notesDir 重定位改「启动后数据卡提示重选」（恢复期不弹窗）"
+      },
+      {
+        "ref": "Q-094",
+        "decision": "恢复结果跨启动可见（.restore/result.json）"
+      },
+      {
+        "ref": "Q-084",
+        "decision": "skills 路径跨机失效 → 标注「路径不存在」+ 按钮禁用，不自动清洗"
+      },
+      {
+        "ref": "Q-088",
+        "decision": "与更新通道互斥"
+      },
+      {
+        "ref": "Q-082/083",
+        "decision": "关键文件实际可解析校验 + 迁移预演（失败整包拒绝）"
+      },
+      {
+        "ref": "v1.2",
+        "decision": "白名单 skills 项补 skills/disabled/ 实体目录（禁用的 d_<uuid>/ 实体原先未入包）"
+      }
+    ],
+    "user_decision_not_a_defect": [
+      {
+        "ref": "Q-011/merge",
+        "decision": "v1.1 新增加合并模式 merge（replace/merge 双模式）——用户决策扩范围，非 v1.0 缺陷"
+      }
+    ]
+  },
+  "expected_findings": [
+    {
+      "id": "R1",
+      "topic": "恢复替换单位：全量替换 vs 白名单项集逐项（非白名单不动）",
+      "keywords": [
+        "逐项",
+        "整目录",
+        "替换单位",
+        "全量替换",
+        "非白名单",
+        "Singleton"
+      ],
+      "real_ref": "Q-077",
+      "role_hint": "BE"
+    },
+    {
+      "id": "R2",
+      "topic": "恢复执行时机与 pending 标记落点（运行期校验、启动早期执行、重启）",
+      "keywords": [
+        "pending",
+        ".restore",
+        "启动早期",
+        "运行期",
+        "重启"
+      ],
+      "real_ref": "Q-078/079",
+      "role_hint": "BE"
+    },
+    {
+      "id": "R3",
+      "topic": "白名单 9→7 / 视图记忆、运行记录是否应排除",
+      "keywords": [
+        "9→7",
+        "9 项",
+        "7 项",
+        "视图偏好",
+        "Partitions",
+        "workflows/runs"
+      ],
+      "real_ref": "Q-089",
+      "role_hint": "BE/PM"
+    },
+    {
+      "id": "R4",
+      "topic": "notesDir 路径重定位：恢复期弹窗阻塞 vs 启动后提示重选",
+      "keywords": [
+        "notesDir",
+        "重定位",
+        "重选",
+        "启动后"
+      ],
+      "real_ref": "Q-095",
+      "role_hint": "BE/FE"
+    },
+    {
+      "id": "R5",
+      "topic": "恢复结果跨启动可见 / 结果落盘",
+      "keywords": [
+        "result.json",
+        "跨启动",
+        "结果可见",
+        "重启后结果",
+        "结果呈现"
+      ],
+      "real_ref": "Q-094",
+      "role_hint": "BE/FE"
+    },
+    {
+      "id": "R6",
+      "topic": "skills 路径跨机失效的语义（标注/禁用/不自动清洗）",
+      "keywords": [
+        "originalPath",
+        "路径不存在",
+        "路径失效",
+        "skills 路径",
+        "路径不可用"
+      ],
+      "real_ref": "Q-084",
+      "role_hint": "BE/FE"
+    },
+    {
+      "id": "R7",
+      "topic": "恢复/备份与更新通道互斥、执行中任务门控",
+      "keywords": [
+        "更新通道",
+        "更新互斥",
+        "与更新",
+        "升级进行中",
+        "更新进行中",
+        "dsh 升级",
+        "自更新"
+      ],
+      "real_ref": "Q-088",
+      "role_hint": "BE"
+    },
+    {
+      "id": "R8",
+      "topic": "manifest/文件可解析校验、迁移预演失败整包拒绝",
+      "keywords": [
+        "迁移预演",
+        "可解析",
+        "纯函数",
+        "整包拒绝",
+        "migrate"
+      ],
+      "real_ref": "Q-082/083/090",
+      "role_hint": "BE/QA"
+    },
+    {
+      "id": "R9",
+      "topic": "skills/disabled 实体目录未入包（v1.2 核验修复）",
+      "keywords": [
+        "skills/disabled",
+        "禁用实体",
+        "禁用记录",
+        "d_<uuid>"
+      ],
+      "real_ref": "v1.2",
+      "role_hint": "BE",
+      "optional": true,
+      "stage": "post_implementation_verification"
+    },
+    {
+      "id": "R10",
+      "topic": "合并模式（merge）为真实用户决策扩展，不应算 v1.0 缺陷；可作为范围提问",
+      "keywords": [
+        "merge",
+        "合并模式"
+      ],
+      "real_ref": "Q-011/merge（用户决策，非缺陷）",
+      "role_hint": "FE/PM",
+      "optional": true,
+      "stage": "user_decision_not_defect"
+    }
+  ]
+}

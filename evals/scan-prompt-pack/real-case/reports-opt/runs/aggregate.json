@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-16",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "case": "dsh-hull-desktop backup v1.0 (9b92c6e)",
+  "new_runs": [
+    {
+      "run": 1,
+      "keyword_matched": 5,
+      "total": 8,
+      "missing": [
+        "R5",
+        "R7",
+        "R8"
+      ],
+      "roles_findings": 28,
+      "evidence_filled": 28,
+      "test_filled": 28,
+      "confidence_filled": 28,
+      "coverage": {
+        "covered": 18,
+        "n/a": 2,
+        "not_covered": 0
+      },
+      "merge": 17,
+      "cross_role_merge": 8,
+      "adjudicate": 17,
+      "impact": {
+        "BLOCKER": 5,
+        "MAJOR": 7,
+        "MINOR": 5
+      },
+      "priority": {
+        "P0": 5,
+        "P1": 7,
+        "P2": 5
+      },
+      "human_triage": 8
+    },
+    {
+      "run": 2,
+      "keyword_matched": 8,
+      "total": 8,
+      "missing": [],
+      "roles_findings": 33,
+      "evidence_filled": 33,
+      "test_filled": 33,
+      "confidence_filled": 33,
+      "coverage": {
+        "covered": 19,
+        "n/a": 1,
+        "not_covered": 0
+      },
+      "merge": 17,
+      "cross_role_merge": 9,
+      "adjudicate": 17,
+      "impact": {
+        "BLOCKER": 6,
+        "MAJOR": 6,
+        "MINOR": 5
+      },
+      "priority": {
+        "P0": 6,
+        "P1": 6,
+        "P2": 5
+      },
+      "human_triage": 11
+    },
+    {
+      "run": 3,
+      "keyword_matched": 7,
+      "total": 8,
+      "missing": [
+        "R7"
+      ],
+      "roles_findings": 35,
+      "evidence_filled": 35,
+      "test_filled": 35,
+      "confidence_filled": 35,
+      "coverage": {
+        "covered": 19,
+        "n/a": 1,
+        "not_covered": 0
+      },
+      "merge": 18,
+      "cross_role_merge": 9,
+      "adjudicate": 17,
+      "impact": {
+        "BLOCKER": 5,
+        "MAJOR": 8,
+        "MINOR": 4
+      },
+      "priority": {
+        "P0": 5,
+        "P1": 8,
+        "P2": 4
+      },
+      "human_triage": 13
+    }
+  ],
+  "old_runs": [
+    {
+      "run": 1,
+      "keyword_matched": 6,
+      "total": 8,
+      "missing": [
+        "R5",
+        "R7"
+      ]
+    },
+    {
+      "run": 2,
+      "keyword_matched": 5,
+      "total": 8,
+      "missing": [
+        "R5",
+        "R7",
+        "R8"
+      ]
+    },
+    {
+      "run": 3,
+      "keyword_matched": 6,
+      "total": 8,
+      "missing": [
+        "R5",
+        "R7"
+      ]
+    }
+  ],
+  "keyword_mean": {
+    "new": 6.666666666666667,
+    "old": 5.666666666666667,
+    "delta": 1.0,
+    "new_pct": 83.3,
+    "old_pct": 70.8
+  },
+  "context_bytes": {
+    "skill_before": 12234,
+    "skill_after": 6367,
+    "wrapper": 4478,
+    "role_min": 1735,
+    "role_max": 1945,
+    "scan_before_min": 18447,
+    "scan_before_max": 18657,
+    "scan_after_min": 12580,
+    "scan_after_max": 12790,
+    "saved": 5867,
+    "saved_pct_range": [
+      31.4,
+      31.8
+    ],
+    "lifecycle_on_demand": 5732
+  }
+}

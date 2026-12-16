@@ -1,0 +1,73 @@
+{
+  "run": 2,
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseline_commit": "9b92c6e",
+  "baseline_bytes": 15609,
+  "rules_bytes": 1663,
+  "wrapper_bytes": 4478,
+  "role_bytes": {
+    "be": 1945,
+    "fe": 1744,
+    "qa": 1735
+  },
+  "old_skill_bytes": 9733,
+  "roles_parallel": true,
+  "call_duration_sum_s": 1618.8,
+  "note": "phase-1 durations recorded from runner stdout; run-2/3 wall not recorded due runner collection bug; run-3 BE reran after truncated first output",
+  "calls": [
+    {
+      "label": "old",
+      "duration_s": 356.1,
+      "input_bytes": 27115,
+      "output_bytes": 10397,
+      "status": "ok",
+      "attempt": 1,
+      "input_sha256": "fa41bffd097d54dc0caed9b8a14d94d51e01859b7f95d0858e2a1cde6be159d4"
+    },
+    {
+      "label": "be",
+      "duration_s": 111.3,
+      "input_bytes": 23758,
+      "output_bytes": 12388,
+      "status": "ok",
+      "attempt": 1,
+      "input_sha256": "a093114d96b3ed656d159ba912a0fdec125ec8a8d6427122e1e5ad2a166b3e1c"
+    },
+    {
+      "label": "fe",
+      "duration_s": 349.8,
+      "input_bytes": 23557,
+      "output_bytes": 12488,
+      "status": "ok",
+      "attempt": 1,
+      "input_sha256": "25cf949dd0bc1f765a45978911e153415e250774d10a14598ab01e573b9bbe2a"
+    },
+    {
+      "label": "qa",
+      "duration_s": 212.4,
+      "input_bytes": 23548,
+      "output_bytes": 11025,
+      "status": "ok",
+      "attempt": 1,
+      "input_sha256": "e0c565f9c2fbc8e48804c1f3ce3d2faade9dd8369396919ed3d1af4146d57e4d"
+    },
+    {
+      "label": "merge",
+      "duration_s": 323.5,
+      "input_bytes": 37672,
+      "output_bytes": 17755,
+      "status": "ok",
+      "attempt": 1,
+      "input_sha256": "9420927bba4606278cadd5bd84ba02691711ba228788a7b3747f6e297c2b59cc"
+    },
+    {
+      "label": "adjudicate",
+      "duration_s": 265.7,
+      "input_bytes": 37174,
+      "output_bytes": 18262,
+      "status": "ok",
+      "attempt": 1,
+      "input_sha256": "ff50e08cdf069ecad81246db1059dec2694cfd6dc608ae2254ea3be972b96d75"
+    }
+  ]
+}

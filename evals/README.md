@@ -48,6 +48,10 @@
 | phper666-git-pr | should_trigger ×2 + should_not_trigger | 读合并模式走流程 + 检测合并（semi/manual 场景） |
 | consensus-doc 需求标识 | 有 PRD + 无 PRD 两例 | 产出 共识-{模块}-{需求标识}.md + CON-R-{需求标识} |
 
+## 专项评测
+
+- `consensus-scan` prompt pack：见 `evals/scan-prompt-pack/README.md`（种子缺陷 fixture + 静态校验 `scripts/validate-scan-prompt-pack.py` + 真实模型 smoke 流程）
+
 ## 新增用例
 
 按上面结构往 `evals.json` 加即可。重点加：
