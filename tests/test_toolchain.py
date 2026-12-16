@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -253,7 +254,9 @@ class ValidateTests(ToolchainTestCase):
         self.assertEqual(proc.returncode, 2, proc.stdout)
         data = self.assert_json(proc)
         self.assertFalse(data["ok"])
-        self.assertTrue(any("security_scan" in e and "provider" in e for e in data["errors"]))
+        self.assertTrue(
+            any("security_scan" in e and "provider" in e for e in data["errors"])
+        )
 
     def test_provider_capability_mismatch_rejected(self) -> None:
         cfg = base_config()
@@ -569,6 +572,115 @@ class RunProviderTests(ToolchainTestCase):
             (self.root / data["evidence_file"]).read_text(encoding="utf-8")
         )
         self.assertEqual(evidence["status"], "error")
+
+    def test_cli_argument_parity_rejects_unknown_and_missing_values(self) -> None:
+        self.write_config()
+        cases = [
+            ("validate", "--config", str(self.cfg_path), "--evidenceDir", "x"),
+            ("validate", "--config", "--root", str(self.root)),
+            (
+                "run",
+                "--config",
+                str(self.cfg_path),
+                "--level",
+                "regular",
+                "--capability",
+                "lint",
+                "--evidenceDir",
+                "x",
+            ),
+            ("validate", "--config", str(self.cfg_path), "--bogus", "x"),
+        ]
+        for args in cases:
+            proc = self.run_cli(*args)
+            self.assertEqual(proc.returncode, 2, f"{args}: {proc.stdout} {proc.stderr}")
+        ok = self.run_cli(
+            "validate", "--config", str(self.cfg_path), "--root", str(self.root)
+        )
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        self.assertTrue(self.assert_json(ok)["ok"])
+
+    def test_provider_timeout_kills_process_group(self) -> None:
+        config = base_config()
+        config["providers"]["slow-tool"] = {
+            "capability": "lint",
+            "detect": "slow-tool --version",
+            "run": "slow-tool run",
+            "version_regex": r"(\d+\.\d+\.\d+)",
+            "timeout": 1,
+            "output": "exit-code",
+        }
+        config["capabilities"]["lint"]["provider"] = "slow-tool"
+        self.write_config(config)
+        tool = self.bin / "slow-tool"
+        tool.write_text(
+            """#!/bin/sh
+for a in "$@"; do
+  if [ "$a" = "--version" ]; then
+    printf '%s\\n' "slow 1.0.0"
+    exit 0
+  fi
+done
+sleep 15 &
+wait
+""",
+            encoding="utf-8",
+        )
+        tool.chmod(0o755)
+        started = time.monotonic()
+        proc = self.run_cli(
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "regular",
+            "--capability",
+            "lint",
+            "--evidence-dir",
+            ".workflow/evidence",
+        )
+        elapsed = time.monotonic() - started
+        self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+        data = self.assert_json(proc)
+        self.assertEqual(data["exit_code"], 124)
+        self.assertEqual(data["status"], "error")
+        self.assertIn("超时", data["parse_error"])
+        self.assertLess(elapsed, 8, f"timeout left descendants running: {elapsed:.1f}s")
+
+    def test_detect_timeout_kills_process_group(self) -> None:
+        config = base_config()
+        config["providers"]["slow-detect"] = {
+            "capability": "lint",
+            "detect": "slow-detect --version",
+            "run": "slow-detect run",
+            "timeout": 1,
+            "output": "exit-code",
+        }
+        config["capabilities"]["lint"]["provider"] = "slow-detect"
+        self.write_config(config)
+        tool = self.bin / "slow-detect"
+        tool.write_text(
+            """#!/bin/sh
+if [ "$1" = "--version" ]; then
+  sleep 15 &
+  wait
+fi
+exit 0
+""",
+            encoding="utf-8",
+        )
+        tool.chmod(0o755)
+        started = time.monotonic()
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "regular"
+        )
+        elapsed = time.monotonic() - started
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        data = self.assert_json(proc)
+        self.assertEqual(data["blocked"][0]["tried"][0]["exit_code"], 124)
+        self.assertLess(
+            elapsed, 8, f"detect timeout left descendants running: {elapsed:.1f}s"
+        )
 
     def test_end_to_end_all_four_capabilities(self) -> None:
         self.write_config()

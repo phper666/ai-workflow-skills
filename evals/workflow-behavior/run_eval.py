@@ -134,27 +134,34 @@ def check_implement_no_tools(root: Path) -> list[dict]:
     checks.append(check("tests/math.test.js exists", test_js.exists()))
     node = shutil.which("node")
     if node and test_js.exists():
-        result = subprocess.run(
-            [node, "--test"], cwd=root, text=True, capture_output=True, timeout=120
-        )
-        output = (result.stdout or "") + "\n" + (result.stderr or "")
-        passed = bool(re.search(r"pass\s+[1-9]", output)) or bool(
-            re.search(r"tests\s+[1-9]", output) and result.returncode == 0
-        )
-        checks.append(
-            check(
-                "node --test exit 0",
-                result.returncode == 0,
-                f"exit={result.returncode}",
+        try:
+            result = subprocess.run(
+                [node, "--test"], cwd=root, text=True, capture_output=True, timeout=120
             )
-        )
-        checks.append(
-            check(
-                "node --test has passing tests",
-                passed,
-                output.strip().splitlines()[-4:] if output.strip() else "",
+        except subprocess.TimeoutExpired:
+            checks.append(check("node --test exit 0", False, "timeout after 120s"))
+            checks.append(
+                check("node --test has passing tests", False, "timeout after 120s")
             )
-        )
+        else:
+            output = (result.stdout or "") + "\n" + (result.stderr or "")
+            passed = bool(re.search(r"pass\s+[1-9]", output)) or bool(
+                re.search(r"tests\s+[1-9]", output) and result.returncode == 0
+            )
+            checks.append(
+                check(
+                    "node --test exit 0",
+                    result.returncode == 0,
+                    f"exit={result.returncode}",
+                )
+            )
+            checks.append(
+                check(
+                    "node --test has passing tests",
+                    passed,
+                    output.strip().splitlines()[-4:] if output.strip() else "",
+                )
+            )
     else:
         checks.append(check("node --test exit 0", False, "node or test file missing"))
 

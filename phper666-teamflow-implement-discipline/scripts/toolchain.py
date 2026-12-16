@@ -19,6 +19,7 @@ import json
 import os
 import platform
 import re
+import signal
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -185,7 +186,9 @@ def validate_config(config: Any) -> list[str]:
             errors.append(f"{prefix}.required_for 必须包含 security_sensitive")
 
         if not isinstance(provider_id, str) or not provider_id:
-            errors.append(f"{prefix}.provider 必填（不配置该能力时直接省略 capability）")
+            errors.append(
+                f"{prefix}.provider 必填（不配置该能力时直接省略 capability）"
+            )
         elif provider_id not in providers:
             errors.append(f"{prefix}.provider 引用了不存在的 provider: {provider_id}")
         elif (
@@ -370,40 +373,89 @@ def parse_provider_output(
         return error(f"provider 输出解析失败: {exc}")
 
 
-def run_detect(provider: dict[str, Any], root: Path) -> dict[str, Any]:
-    timeout = min(int(provider.get("timeout", 300)), 30)
+def run_shell_command(command: str, root: Path, timeout: int) -> dict[str, Any]:
+    """在独立进程组中执行 shell 命令，超时杀整个进程组（避免孙进程持有管道阻塞）。"""
+    popen_kwargs: dict[str, Any] = {}
+    if os.name == "posix":
+        popen_kwargs["start_new_session"] = True
     try:
-        completed = subprocess.run(
-            provider["detect"],
+        proc = subprocess.Popen(
+            command,
             shell=True,
             cwd=root,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=timeout,
+            **popen_kwargs,
         )
+    except OSError as exc:
+        return {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 127,
+            "timed_out": False,
+            "spawn_error": str(exc),
+        }
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        return {
+            "stdout": stdout or "",
+            "stderr": stderr or "",
+            "exit_code": proc.returncode if proc.returncode is not None else 127,
+            "timed_out": False,
+            "spawn_error": None,
+        }
     except subprocess.TimeoutExpired:
+        if os.name == "posix":
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                try:
+                    proc.kill()
+                except ProcessLookupError:
+                    pass
+        else:
+            proc.kill()
+        stdout, stderr = proc.communicate()
+        return {
+            "stdout": stdout or "",
+            "stderr": stderr or "",
+            "exit_code": 124,
+            "timed_out": True,
+            "spawn_error": None,
+        }
+
+
+def run_detect(provider: dict[str, Any], root: Path) -> dict[str, Any]:
+    timeout = min(int(provider.get("timeout", 300)), 30)
+    result = run_shell_command(provider["detect"], root, timeout)
+    if result["timed_out"]:
         return {
             "ok": False,
             "version": None,
             "exit_code": 124,
             "reason": "detect timeout",
         }
-    except OSError as exc:
-        return {"ok": False, "version": None, "exit_code": 127, "reason": str(exc)}
-    combined = f"{completed.stdout or ''}\n{completed.stderr or ''}"
+    if result["spawn_error"]:
+        return {
+            "ok": False,
+            "version": None,
+            "exit_code": 127,
+            "reason": result["spawn_error"],
+        }
+    combined = f"{result['stdout']}\n{result['stderr']}"
     version = None
     version_regex = provider.get("version_regex")
     if version_regex:
         match = re.search(version_regex, combined)
         if match:
             version = match.group(1) if match.groups() else match.group(0)
+    exit_code = result["exit_code"]
     return {
-        "ok": completed.returncode == 0,
+        "ok": exit_code == 0,
         "version": version,
-        "exit_code": completed.returncode,
-        "reason": None
-        if completed.returncode == 0
-        else f"detect exit {completed.returncode}",
+        "exit_code": exit_code,
+        "reason": None if exit_code == 0 else f"detect exit {exit_code}",
     }
 
 
@@ -597,38 +649,14 @@ def cmd_run(args: argparse.Namespace, root: Path) -> int:
     counts: dict[str, int] = {}
     severity_counts: dict[str, int] = {}
     status = "error"
-    tool_exit = 127
-    stdout = ""
-    stderr = ""
-
-    try:
-        completed = subprocess.run(
-            provider["run"],
-            shell=True,
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-        stdout = completed.stdout or ""
-        stderr = completed.stderr or ""
-        tool_exit = completed.returncode
-    except subprocess.TimeoutExpired as exc:
-        out = (
-            exc.stdout
-            if isinstance(exc.stdout, str)
-            else (exc.stdout or b"").decode(errors="replace")
-        )
-        err = (
-            exc.stderr
-            if isinstance(exc.stderr, str)
-            else (exc.stderr or b"").decode(errors="replace")
-        )
-        stdout, stderr = out or "", err or ""
-        tool_exit = 124
+    result = run_shell_command(provider["run"], root, timeout)
+    stdout = result["stdout"]
+    stderr = result["stderr"]
+    tool_exit = result["exit_code"]
+    if result["timed_out"]:
         parse_error = f"provider 执行超时（{timeout}s）"
-    except OSError as exc:
-        parse_error = f"provider 执行失败: {exc}"
+    elif result["spawn_error"]:
+        parse_error = f"provider 执行失败: {result['spawn_error']}"
 
     raw_stdout.write_text(stdout, encoding="utf-8")
     raw_stderr.write_text(stderr, encoding="utf-8")
@@ -695,14 +723,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="toolchain.py",
         description="工具链能力槽位校验、preflight 与 provider 执行器（配置：docs/spec/tools.json）",
+        allow_abbrev=False,
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    runtime_cmd = subparsers.add_parser("runtime", help="输出当前运行器与版本（JSON）")
+    runtime_cmd = subparsers.add_parser(
+        "runtime", help="输出当前运行器与版本（JSON）", allow_abbrev=False
+    )
     runtime_cmd.add_argument("--root", default=None)
 
     validate = subparsers.add_parser(
-        "validate", help="校验 tools.json schema / 安全规则"
+        "validate", help="校验 tools.json schema / 安全规则", allow_abbrev=False
     )
     validate.add_argument(
         "--config", required=True, help="配置路径，如 docs/spec/tools.json"
@@ -710,7 +741,9 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--root", default=None, help="项目根目录（默认 cwd）")
 
     preflight = subparsers.add_parser(
-        "preflight", help="按判级检查 required_for 能力是否已绑定可用"
+        "preflight",
+        help="按判级检查 required_for 能力是否已绑定可用",
+        allow_abbrev=False,
     )
     preflight.add_argument("--config", required=True)
     preflight.add_argument("--root", default=None)
@@ -722,7 +755,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     run = subparsers.add_parser(
-        "run", help="解析并运行一个能力 provider，写原始日志与证据，stdout 只回摘要"
+        "run",
+        help="解析并运行一个能力 provider，写原始日志与证据，stdout 只回摘要",
+        allow_abbrev=False,
     )
     run.add_argument("--config", required=True)
     run.add_argument("--root", default=None)

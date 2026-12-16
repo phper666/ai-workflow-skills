@@ -26,6 +26,7 @@
 - 合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`；provider/安装提示见 `references/tool-providers.md`；
 - 能力槽位（四个都可选）：`lint`（规范/语法/风格/低级错误）、`typecheck`（类型/字段/空值）、`code_review`（质量/可维护性/明显逻辑缺陷）、`security_scan`（密钥/漏洞/危险依赖）；默认 provider：eslint / tsc / ocr / semgrep；任意 provider 可替换为项目已有工具（`capability`/`detect`/`run`/`output`/`parse`；SaaS 用 wrapper + 环境变量 token）；
 - `fallback` 同 capability；已配置能力 detect 失败/退出码等由 helper 报 `blocked`，**流程只记录不阻断**；未配置能力输出 `not_configured`；
+- `tools.json` 视为受信项目配置：`detect`/`run` 经系统 shell 在项目根执行（等价 `package.json` scripts），须像代码一样评审后再合入；同一 evidence 目录按单写者使用（固定 `<capability>` 文件名，并发跑用不同 `--evidence-dir`）；
 - 若 `security_scan` 被写入配置：发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记录“安全未本地验证风险”，不阻断流程；
 - 不需要/不适用某项能力时直接从 `capabilities` 中省略（未配置=未验证风险）；
 - 校验/执行（best-effort；无 runtime 记录“未运行”继续）：

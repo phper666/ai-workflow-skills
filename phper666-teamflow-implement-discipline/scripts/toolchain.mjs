@@ -12,7 +12,7 @@
 // - 退出码：0 pass；1 fail；2 配置/缺能力阻断；3 provider 执行/解析错误
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 const LEVELS = ["regular", "complex", "security_sensitive"];
 const CAPABILITIES = ["lint", "typecheck", "code_review", "security_scan"];
@@ -381,23 +381,98 @@ function parseProviderOutput(provider, stdout, exitCode) {
   }
 }
 
-function runDetect(provider, root) {
-  const timeout = Math.min(Number(provider.timeout === undefined ? 300 : provider.timeout), 30);
-  const res = spawnSync(provider.detect, {
-    shell: true,
-    cwd: root,
-    encoding: "utf8",
-    timeout: timeout * 1000,
-    maxBuffer: 16 * 1024 * 1024,
+function runShellCommand(command, root, timeoutSec) {
+  return new Promise((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    let settled = false;
+    let timer = null;
+    const finish = (payload) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve({ stdout, stderr, ...payload });
+    };
+    let child;
+    try {
+      child = spawn(command, {
+        shell: true,
+        cwd: root,
+        detached: process.platform !== "win32",
+        stdio: ["ignore", "pipe", "pipe"],
+        env: process.env,
+      });
+    } catch (error) {
+      resolve({
+        stdout: "",
+        stderr: "",
+        exit_code: 127,
+        timed_out: false,
+        spawn_error: error && error.message ? error.message : String(error),
+      });
+      return;
+    }
+    timer = setTimeout(() => {
+      timedOut = true;
+      if (process.platform !== "win32" && child.pid) {
+        try {
+          process.kill(-child.pid, "SIGKILL");
+        } catch {
+          try {
+            child.kill("SIGKILL");
+          } catch {}
+        }
+      } else {
+        try {
+          child.kill("SIGKILL");
+        } catch {}
+      }
+    }, timeoutSec * 1000);
+    if (child.stdout) {
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk) => {
+        stdout += chunk;
+      });
+    }
+    if (child.stderr) {
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk) => {
+        stderr += chunk;
+      });
+    }
+    child.on("error", (error) => {
+      finish({
+        exit_code: 127,
+        timed_out: false,
+        spawn_error: error && error.message ? error.message : String(error),
+      });
+    });
+    child.on("close", (code) => {
+      if (timedOut) {
+        finish({ exit_code: 124, timed_out: true, spawn_error: null });
+      } else {
+        finish({
+          exit_code: code === null ? 127 : code,
+          timed_out: false,
+          spawn_error: null,
+        });
+      }
+    });
   });
-  if (res.error && res.error.code === "ETIMEDOUT") {
+}
+
+async function runDetect(provider, root) {
+  const timeout = Math.min(Number(provider.timeout === undefined ? 300 : provider.timeout), 30);
+  const result = await runShellCommand(provider.detect, root, timeout);
+  if (result.timed_out) {
     return { ok: false, version: null, exit_code: 124, reason: "detect timeout" };
   }
-  if (res.error) {
-    return { ok: false, version: null, exit_code: 127, reason: res.error.message };
+  if (result.spawn_error) {
+    return { ok: false, version: null, exit_code: 127, reason: result.spawn_error };
   }
-  const code = res.status === null ? 1 : res.status;
-  const combined = `${res.stdout || ""}\n${res.stderr || ""}`;
+  const code = result.exit_code;
+  const combined = `${result.stdout || ""}\n${result.stderr || ""}`;
   let version = null;
   if (provider.version_regex) {
     try {
@@ -417,14 +492,14 @@ function runDetect(provider, root) {
   };
 }
 
-function resolveCapability(capability, config, root) {
+async function resolveCapability(capability, config, root) {
   const capCfg = config.capabilities[capability];
   const providerIds = [capCfg.provider, ...(capCfg.fallback || [])];
   const tried = [];
   for (let index = 0; index < providerIds.length; index += 1) {
     const providerId = providerIds[index];
     const provider = config.providers[providerId];
-    const detection = runDetect(provider, root);
+    const detection = await runDetect(provider, root);
     tried.push({
       provider: providerId,
       detect_command: provider.detect,
@@ -484,7 +559,7 @@ function cmdValidate(args, root) {
   return errors.length === 0 ? EXIT_PASS : EXIT_BLOCKED;
 }
 
-function cmdPreflight(args, root) {
+async function cmdPreflight(args, root) {
   const configPath = resolveConfigPath(args.config, root);
   const { config, errors: loadErrors } = loadConfig(configPath);
   let errors = loadErrors;
@@ -515,7 +590,7 @@ function cmdPreflight(args, root) {
       summary.not_required.push({ capability });
       continue;
     }
-    const result = resolveCapability(capability, config, root);
+    const result = await resolveCapability(capability, config, root);
     if (result.status === "resolved") {
       summary.resolved.push({
         capability,
@@ -536,7 +611,7 @@ function cmdPreflight(args, root) {
   return summary.ok ? EXIT_PASS : EXIT_BLOCKED;
 }
 
-function cmdRun(args, root) {
+async function cmdRun(args, root) {
   const configPath = resolveConfigPath(args.config, root);
   const { config, errors: loadErrors } = loadConfig(configPath);
   let errors = loadErrors;
@@ -558,7 +633,7 @@ function cmdRun(args, root) {
     });
     return EXIT_BLOCKED;
   }
-  const resolution = resolveCapability(capability, config, root);
+  const resolution = await resolveCapability(capability, config, root);
   if (resolution.status !== "resolved") {
     emit({ ok: false, capability, status: "blocked", resolution });
     return EXIT_BLOCKED;
@@ -580,30 +655,14 @@ function cmdRun(args, root) {
   let counts = {};
   let severityCounts = {};
   let parseError = null;
-  let toolExit = 127;
-  let stdout = "";
-  let stderr = "";
-
-  const res = spawnSync(provider.run, {
-    shell: true,
-    cwd: root,
-    encoding: "utf8",
-    timeout: timeout * 1000,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (res.error && res.error.code === "ETIMEDOUT") {
-    stdout = res.stdout || "";
-    stderr = res.stderr || "";
-    toolExit = 124;
+  const result = await runShellCommand(provider.run, root, timeout);
+  const stdout = result.stdout;
+  const stderr = result.stderr;
+  const toolExit = result.exit_code;
+  if (result.timed_out) {
     parseError = `provider 执行超时（${timeout}s）`;
-  } else if (res.error) {
-    stdout = res.stdout || "";
-    stderr = res.stderr || "";
-    parseError = `provider 执行失败: ${res.error.message}`;
-  } else {
-    stdout = res.stdout || "";
-    stderr = res.stderr || "";
-    toolExit = res.status === null ? 127 : res.status;
+  } else if (result.spawn_error) {
+    parseError = `provider 执行失败: ${result.spawn_error}`;
   }
 
   fs.writeFileSync(rawStdout, stdout, "utf8");
@@ -682,7 +741,7 @@ function parseArgs(argv) {
       args[key.slice(0, idx)] = key.slice(idx + 1);
     } else {
       const value = argv[i + 1];
-      if (value === undefined || value.startsWith("--")) {
+      if (value === undefined || value.startsWith("-")) {
         throw new Error(`选项 ${arg} 缺少值`);
       }
       args[key] = value;
@@ -700,7 +759,25 @@ function usage() {
   toolchain run --config <docs/spec/tools.json> --level <...> --capability <lint|typecheck|code_review|security_scan> [--evidence-dir .workflow/evidence] [--root <dir>]`;
 }
 
-function main(argv) {
+const COMMAND_ARGS = {
+  runtime: ["root"],
+  validate: ["config", "root"],
+  preflight: ["config", "root", "level"],
+  run: ["config", "root", "level", "capability", "evidence-dir"],
+};
+
+function assertAllowedArgs(args, allowed) {
+  if (args._.length > 1) {
+    throw new Error(`多余参数: ${args._.slice(1).join(" ")}`);
+  }
+  const allowedSet = new Set(allowed);
+  for (const key of Object.keys(args)) {
+    if (key === "_" || key === "help") continue;
+    if (!allowedSet.has(key)) throw new Error(`未知选项: --${key}`);
+  }
+}
+
+async function main(argv) {
   let args;
   try {
     args = parseArgs(argv);
@@ -712,6 +789,15 @@ function main(argv) {
   if (args.help || !command) {
     process.stdout.write(`${usage()}\n`);
     return args.help ? EXIT_PASS : EXIT_BLOCKED;
+  }
+  const allowedArgs = COMMAND_ARGS[command];
+  if (allowedArgs) {
+    try {
+      assertAllowedArgs(args, allowedArgs);
+    } catch (error) {
+      process.stderr.write(`${error.message}\n${usage()}\n`);
+      return EXIT_BLOCKED;
+    }
   }
   const root = args.root ? path.resolve(args.root) : process.cwd();
 
@@ -749,7 +835,8 @@ function main(argv) {
       process.stderr.write(`--capability 必须是 ${CAPABILITIES.join(" / ")}\n`);
       return EXIT_BLOCKED;
     }
-    args.evidenceDir = args.evidenceDir || args["evidence-dir"] || ".workflow/evidence";
+    args.evidenceDir =
+      args["evidence-dir"] === undefined ? ".workflow/evidence" : args["evidence-dir"];
     return cmdRun(args, root);
   }
   process.stderr.write(`未知命令: ${command}\n${usage()}\n`);
@@ -757,7 +844,7 @@ function main(argv) {
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
   process.stderr.write(`内部错误: ${error && error.stack ? error.stack : error}\n`);
   process.exitCode = EXIT_TOOL_ERROR;

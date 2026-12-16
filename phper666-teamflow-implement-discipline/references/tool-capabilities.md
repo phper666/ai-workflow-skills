@@ -22,7 +22,7 @@
 
 - 模板：`templates/tools.json`（默认处方 eslint/tsc/ocr/semgrep；按项目栈替换 provider）。
 - 写入时机：`workflow-setup` Phase 1.5 可选配置（可跳过；可后续补装/补配置，幂等保留自定义）。
-- 配置文件被视为仓库受信配置；密钥/Token 走环境变量，禁止写入 JSON/证据日志。
+- 配置文件被视为仓库受信配置；密钥/Token 走环境变量，禁止写入 JSON/证据日志。`detect`/`run` 在项目根通过系统 shell 执行（等价于 `package.json` scripts），务必像代码一样评审后再合入；不要把不可信外部输入拼进命令。
 
 ### 最小结构
 
@@ -90,6 +90,7 @@ sh <skill>/scripts/toolchain run --config docs/spec/tools.json --level <级别> 
 - 原始日志 `.workflow/evidence/raw/<capability>.stdout.log` / `.stderr.log`（**只落文件，不贴进对话**）；
 - 证据 JSON `.workflow/evidence/<capability>.json`；
 - stdout 摘要 JSON（**只带摘要/计数/路径进上下文**）。
+- 同一 evidence 目录按**单写者**使用：证据/原始日志按 `<capability>` 固定文件名落盘，并发 `run` 会互相覆盖（摘要路径可能指向另一次运行）；需要并发时各自指定不同 `--evidence-dir`。
 
 证据字段：`capability`, `level`, `provider`, `version_number`, `detect_command`, `command`, `fallback_used`, `exit_code`, `status`（`pass|fail|error`）, `counts`, `severity_counts`, `raw_log`, `raw_stderr`, `checked_at`, `runtime`, `runtime_version`, `helper_version`。
 
