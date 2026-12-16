@@ -1,8 +1,8 @@
 # 团队 AI 研发工作流 — Skill 规格文档
 
-> 配套：`ai-team-workflow.html`（12 步流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）
-> 定位：把 12 步流程沉淀为 8 个 teamflow skill（1 接入 + 7 运行时）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）+ UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
-> 设计原则：每角色最多碰 2 个 teamflow skill，git 四件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 12 步。
+> 配套：`ai-team-workflow.html`（流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）
+> 定位：把 15 环节流程沉淀为 9 个 teamflow skill（1 接入 + 7 运行时 + 1 项目概览）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）+ UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
+> 设计原则：每角色最多碰 2 个 teamflow skill，git 四件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 15 环节。
 
 ---
 
@@ -88,19 +88,25 @@
 
 **定位**：步骤 3-4 的执行器：三角色扫描 → 去重聚类 → 待确认项创建 → 闭环回写校验；兼步骤 12 的"重复问题升级为扫描规则"。
 
-**触发短语**：`扫描共识文档`（默认单人三角色） / `扫描共识文档 --role=BE|FE|QA` / `合并扫描报告` / `闭环待确认项` / `复盘扫描规则`
+**触发短语**：`扫描共识文档`（默认 fast 单人三角色） / `扫描共识文档 --role=BE|FE|QA` / `合并扫描报告` / `闭环待确认项` / `复盘扫描规则`
+
+**Prompt Pack v1**（`references/prompts/`）：
+- `wrapper.md`：公共硬规则 / 证据 / 严重度 / 输出格式；`role-be/fe/qa.md`：三视角必查维度与非目标
+- `merge.md`：语义去重、交叉引用、保留分歧、不新增发现；`adjudicate.md`：独立证据复核 / 重定级 / 需人工分诊清单
+- 扫描前加载规则：项目 `docs/spec/扫描规则.md`（如存在）+ 共享 `references/扫描规则库.md`，报告输出 `RULES-xxx` 命中
+- Phase 4–6 的 Q-item 操作步骤见 `references/qitem-lifecycle.md`，只在进入创建/更新/闭环/复盘时按需加载（扫描阶段不读）
 
 **Phases**：
-1. **扫描（模式双支持，结果一致）**：
-   - 默认：单人跑三角色（agent 依次切换 BE/FE/QA 视角扫同一文档）
-   - `--role=X`：单角色跑（各自会话异步执行）
-   - 扫描维度复用 phper666-teamflow-story-to-contract Phase 4（范围/状态/字段/接口/数据/外部系统/验收）
-   - 问题格式统一：`[BLOCKER][Q-012][后端/产品] <问题>`
-2. **去重聚类**：按待确认项编号去重；已被共识/决策/代码回答的自动关闭；区分 P0/P1/P2 + Blocker/Major/Minor；问题绑定共识版本+章节+规则编号
-3. **merge 收口**（分角色跑后）：合并三角色报告，交叉引用，出合并问题集
-4. **待确认项创建/更新**：写入 Q-items 载体（适配器层，见 §6）；不重复创建同一问题
-5. **闭环校验**：PM 回答后——验证三连（已回答/已回写共识文档/发起人复核）；回写位置为强制字段
-6. **复盘升级**：步骤 12 侧——重复出现的问题升级为扫描规则（写入 skill 的 rules 引用或团队规范）
+1. **扫描（模式双支持）**：
+   - 默认（fast）：单人跑三角色（agent 依次切换 BE/FE/QA，每视角加载 wrapper + 对应 role prompt）
+   - `--role=X`：单角色跑；deep（复杂/安全敏感/跨模块）：BE/FE/QA 独立 session（可不同模型）+ 独立 adjudicator
+   - 必查维度以当前角色 `role-{be,fe,qa}.md` 为准（问题分类语义沿用 story-to-contract Phase 4）；问题格式 `[BLOCKER][Q-012][Hull][m1][后端/产品] <问题>`
+   - 强制输出覆盖清单（covered / N/A / not_covered + 原因）+ 发现表（证据 / 受影响规则字段 / 影响 / 待确认角色 / 建议动作 / 建议测试场景 / 置信度）；无证据不得标 BLOCKER
+2. **去重聚类**：按 `merge.md` 语义合并（保留来源 id / 交叉引用 / 分歧，不擅自改定级、不新增发现）；按编号去重；已由共识/决策/代码回答的自动关闭；绑定共识版本 + 章节 + 规则编号；未标优先级按 P0 保守处理，人工分诊可降级并记录理由
+3. **merge 收口 / adjudicate**：合并各视角报告并输出视角覆盖确认；独立裁决（复杂/安全敏感/跨模块必跑；fast 至少对 BLOCKER/P0 候选跑）：复核证据、独立重定级、输出需人工分诊清单（P0 候选/安全敏感/资金权限数据/跨模块争议/视角分歧）、保留异议；不新增发现
+4. **待确认项创建/更新**：写入 Q-items 载体（适配器层见 §6；Phase 4 按需加载 `qitem-lifecycle.md`）；不重复创建同一编号问题
+5. **闭环校验**：PM 回答后三连（已回答 / 已回写共识文档 / 发起人复核）；回写位置为强制字段
+6. **复盘升级**：步骤 12 侧——重复出现的问题升级为扫描规则
 
 **规则两级结构**：扫描规则库分"项目规则 + 共享规则"两级——
 - 项目规则：本项目反复出现的问题升级而来，存项目内
@@ -108,7 +114,9 @@
 - 经验漏斗：`docs/lessons/` 随手记（被动）→ 第二次出现验证可复用 → 升级共享扫描规则（主动检查，所有项目生效）
 - 载体边界：团队经验库 = 团队 git 仓库 `lessons/` 或团队 wiki（全员可达）；agentmemory 仅作个人本地记忆（跨项目回忆个人经历），不作为团队载体
 
-**产物**：扫描报告 + 合并问题集 + Q-items 记录（状态可追踪）。
+**产物**：扫描报告（覆盖清单 / 发现表 / 待确认问题 / 规则命中）+ 合并问题集 + adjudicate 最终集 / 人工分诊清单 + Q-items 记录（状态可追踪）。
+
+**评测**：`evals/scan-prompt-pack/`（6 个种子缺陷 fixture + 真实案例 `dsh-hull-desktop` 备份共识 v1.0 回归与 3 轮复测报告）；校验 `scripts/validate-scan-prompt-pack.py`、汇总 `scripts/summarize-scan-reports.py`。
 
 ---
 
@@ -116,7 +124,7 @@
 
 **定位**：已实现的契约生命周期执行器，本方案**保留 + 微调**。核心能力（生成/复核/澄清/幂等更新/子任务创建）不动。
 
-**微调清单**（当前缺失，对照 12 步）：
+**微调清单**（当前缺失，对照现行流程）：
 | 补什么 | 对应步骤 | 做法 |
 |:-------|:---------|:-----|
 | FE/QA 复核 checklist | 8 | references 增加 `review-feqa.md`：FE 联调可用性视角（字段覆盖/错误处理/示例自洽）+ QA 测试矩阵视角（边界/异常/权限/兼容）；补"复核通过才冻结"状态 |
@@ -170,7 +178,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 ## 7. 接入路径
 
-**新项目**：`phper666-teamflow-workflow-setup` 一步完成 → 从第一个共识文档开始走 12 步。
+**新项目**：`phper666-teamflow-workflow-setup` 一步完成 → 从第一个共识文档开始走 15 环节。
 **已有项目**：`phper666-teamflow-workflow-setup --existing` → 存量不重写、标注未纳入 → 新需求开始走 → 规则编号逐步登记。
 
 ---
@@ -333,12 +341,13 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **什么时候跑（低频）**：大改动/发布 → 全量跑；高价值 skill 改动 → 跑对应 skill 用例；日常小改（文案/格式）→ 静态检查即可。
 
-**怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录结果（`evals/RESULTS.md`）。
+**怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：git 四件套（commit/worktree/rollback/pr 的 should_trigger + should_not_trigger）+ consensus-doc 需求标识（有 PRD + 无 PRD 两例，产出 `共识-{模块}-{需求标识}.md` + `CON-R-{需求标识}`）。
+**当前覆盖**：git 四件套触发用例 + consensus-doc 需求标识 + `workflow-behavior/` 真实 agent 行为 eval + `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 
-*规格版本：v1.5 · 日期：2026-08-22 · 新增 git PR 合并模式（phper666-git-pr：full/semi/manual 三模式 + 检测合并 + 合并 gate + 团队配置合并模式两级表）· git 三件套 → 四件套*
+*规格版本：v1.6 · 日期：2026-12-17 · 同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*
+*历史：v1.5（2026-08-22）：新增 git PR 合并模式（phper666-git-pr：full/semi/manual 三模式 + 检测合并 + 合并 gate + 团队配置合并模式两级表）· git 三件套 → 四件套*
 *历史：v1.4（2026-08-22）：新增 git 工具三件套（phper666-git-commit/worktree/rollback）、UI 规范（docs/ui/UI规范.md）、验证基线（evals/）章节 · 需求标识机制同步最新（共识-{模块}-{需求标识}.md + CON-R-{需求标识} 编号域）*
 *历史：v1.3（2026-08-16）：决策记录：4+1 边界确认 · 步骤 10 归入契约核验 · Q-items 多平台适配 · 扫描双模式（结果一致）· 新增 phper666-teamflow-tech-design/phper666-teamflow-lesson-deposit/phper666-teamflow-implement-discipline 环节 · 交付核验三层（设计/契约/PRD）· 变更摘要升级（版本分组+取代链）· 15 环节流程（需求探索前置 + 实现纪律）· 判级矩阵（复杂/常规/安全敏感）· 工程基线三问 · 术语表章节 · 多 agent 共识评审（吸收 2.5 项）· 实现前置 Gate（判级+方案冻结+工程基线三问+核验回查，缺一不进实现）· 方案状态机（draft→frozen+评审留痕，重大偏离回 draft）· 契约防漂移（单一事实源/三态锁定/CONS-02/同生同步）· docs/records/ 实现留痕*

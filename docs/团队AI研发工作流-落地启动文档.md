@@ -89,7 +89,7 @@ docs/
 | security_scan（默认 Semgrep，可换 gitleaks/trivy/依赖扫描/CodeQL） | 12 | 可选；配置则发现问题不得静默忽略；未配置记录“安全未本地验证风险”；整体不阻断流程 |
 | QA 验收用例矩阵（`docs/qa/<id>-test-cases.md`，模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
 | 质量知识库（`docs/quality` CQ-S/CR；`docs/lessons` 升级去向 promoted_to） | 12/沉淀 | 实现前按需读取；重复经验升级为 CQ/CR/工具规则/测试 |
-| 扫描 prompt（三角色） | 3 | 需自建（可复用 skill Phase 4 维度） |
+| 扫描 Prompt Pack（三角色） | 3 | 已提供：`phper666-teamflow-consensus-scan/references/prompts/`（wrapper + role-be/fe/qa + merge + adjudicate；扫描前加载规则库，强制覆盖清单/证据字段） |
 | 共识文档模板 | 1 | 需自建 |
 | 变更传播流程 | 14 | 需定义（当前靠重跑 skill 收敛） |
 
@@ -144,6 +144,8 @@ docs/
 
 ---
 
+> 更新说明（2026-12-17）：附录 A 是 2026-08-22 对 `story-to-contract` 单 skill 的合规评估历史快照；其中 G2/G3 的三角色扫描 prompt 缺口已由 `phper666-teamflow-consensus-scan` 的 Prompt Pack v1（`references/prompts/` + `references/qitem-lifecycle.md`）落地，真实案例评测见 `evals/scan-prompt-pack/`。
+
 ## 附录 A：phper666-teamflow-story-to-contract skill 合规评估
 
 ### A.1 结论
@@ -190,4 +192,5 @@ docs/
 
 ---
 
-*文档版本：v2.1 · 日期：2026-08-22 · 工具链补 git 三件套 + UI 规范 · 配套：ai-team-workflow.html + phper666-teamflow-story-to-contract skill*
+*文档版本：v2.2 · 日期：2026-12-17 · 同步 consensus-scan Prompt Pack v1（扫描 prompt 已提供）+ 13 skill 计数 · 配套：ai-team-workflow.html + phper666-teamflow-story-to-contract skill*
+*历史：v2.1（2026-08-22）：工具链补 git 三件套 + UI 规范*
