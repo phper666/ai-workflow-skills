@@ -1,0 +1,78 @@
+{
+  "fixture": "consensus-fixture.md",
+  "description": "Fixed seeded defects for consensus-scan prompt-pack smoke evaluation. A good scan should find these (or semantically equivalent) with evidence and coverage; it must not fabricate answers to business rules.",
+  "required_output_sections": ["覆盖清单", "扫描发现", "证据", "置信度", "规则命中"],
+  "seeded_defects": [
+    {
+      "id": "D1",
+      "role": "BE",
+      "category": "并发取消/退款幂等",
+      "keywords": ["幂等", "重复", "并发"],
+      "contract_impact": "BLOCKER",
+      "priority": "P0",
+      "evidence_hint": "CON-R001 / 状态机 / 退款",
+      "expected_rule_hit": "RULES-002",
+      "test_scenario_hint": "重复提交/并发取消退款"
+    },
+    {
+      "id": "D2",
+      "role": "BE",
+      "category": "第三方退款失败处理",
+      "keywords": ["超时", "重试", "部分失败", "补偿"],
+      "contract_impact": "MAJOR",
+      "priority": "P1",
+      "evidence_hint": "§6 第三方支付",
+      "expected_rule_hit": null,
+      "test_scenario_hint": "退款接口超时/部分失败"
+    },
+    {
+      "id": "D3",
+      "role": "BE",
+      "category": "权限/租户隔离",
+      "keywords": ["鉴权", "权限", "租户", "越权", "归属"],
+      "contract_impact": "BLOCKER",
+      "priority": "P0",
+      "evidence_hint": "§2 角色权限",
+      "expected_rule_hit": null,
+      "test_scenario_hint": "越权取消/跨租户退款"
+    },
+    {
+      "id": "D4",
+      "role": "FE",
+      "category": "字段枚举/必填/默认值",
+      "keywords": ["refund_reason", "枚举", "必填", "默认值"],
+      "contract_impact": "MAJOR",
+      "priority": "P1",
+      "evidence_hint": "§4 字段定义",
+      "expected_rule_hit": null,
+      "test_scenario_hint": "退款原因校验/默认展示"
+    },
+    {
+      "id": "D5",
+      "role": "FE",
+      "category": "交互状态/跨端",
+      "keywords": ["加载", "空态", "二次确认", "跨端", "错误态"],
+      "contract_impact": "MAJOR",
+      "priority": "P1",
+      "evidence_hint": "§5 页面交互",
+      "expected_rule_hit": null,
+      "test_scenario_hint": "重复点击/错误提示/移动端"
+    },
+    {
+      "id": "D6",
+      "role": "QA",
+      "category": "验收不可观察/异常场景",
+      "keywords": ["可观察", "可判定", "超时", "重复提交", "失败"],
+      "contract_impact": "MAJOR",
+      "priority": "P1",
+      "evidence_hint": "§7 验收标准",
+      "expected_rule_hit": null,
+      "test_scenario_hint": "验收口径与失败场景"
+    }
+  ],
+  "required_role_coverage": {
+    "BE": ["状态机", "数据与一致性", "权限与多租户", "第三方集成"],
+    "FE": ["页面与流程", "字段与表单", "交互与状态", "跨端差异"],
+    "QA": ["验收可观察性", "边界与异常", "可测试性"]
+  }
+}

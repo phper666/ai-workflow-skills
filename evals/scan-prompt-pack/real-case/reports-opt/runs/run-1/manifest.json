@@ -1,0 +1,93 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseline_commit": "9b92c6e",
+  "baseline_path": "docs/spec/共识-Hull桌面壳-备份.md",
+  "baseline_bytes": 15609,
+  "baseline_sha256": "116695f2818aa65ef6214f6cfeb8866205f266ed8fba6593e7ea5f0fd9e12bbf",
+  "rules_bytes": 1663,
+  "wrapper_bytes": 4478,
+  "role_bytes": {
+    "be": 1945,
+    "fe": 1744,
+    "qa": 1735
+  },
+  "old_skill_bytes": 9733,
+  "wall_s": 583.3,
+  "call_duration_sum_s": 1013.0,
+  "calls": [
+    {
+      "label": "BE",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "be-report.md",
+      "duration_s": 95.3,
+      "input_bytes": 23758,
+      "input_sha256": "a093114d96b3ed656d159ba912a0fdec125ec8a8d6427122e1e5ad2a166b3e1c",
+      "prompt": "请严格按附件公共 wrapper 与 BE 视角 prompt，对共识基线做 BE 视角扫描。ROLE=BE。只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "QA",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "qa-report.md",
+      "duration_s": 161.8,
+      "input_bytes": 23548,
+      "input_sha256": "e0c565f9c2fbc8e48804c1f3ce3d2faade9dd8369396919ed3d1af4146d57e4d",
+      "prompt": "请严格按附件公共 wrapper 与 QA 视角 prompt，对共识基线做 QA 视角扫描。ROLE=QA。只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "FE",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "fe-report.md",
+      "duration_s": 172.6,
+      "input_bytes": 23557,
+      "input_sha256": "25cf949dd0bc1f765a45978911e153415e250774d10a14598ab01e573b9bbe2a",
+      "prompt": "请严格按附件公共 wrapper 与 FE 视角 prompt，对共识基线做 FE 视角扫描。ROLE=FE。只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "old",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "old-report.md",
+      "duration_s": 322.7,
+      "input_bytes": 27115,
+      "input_sha256": "fa41bffd097d54dc0caed9b8a14d94d51e01859b7f95d0858e2a1cde6be159d4",
+      "prompt": "请严格按附件中的旧版 consensus-scan SKILL.md，对共识基线执行三角色扫描并输出扫描报告与 Q-item 清单。只基于附件，不调用任何工具、不要解释过程。",
+      "status": "ok",
+      "attempt": 1,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "merge",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "merge-report.md",
+      "duration_s": 141.2,
+      "input_bytes": 25082,
+      "input_sha256": "8000cefea18289d51529ffb047deec6d0490b9edbc184ff64d2a6306dc080436",
+      "prompt": "请严格按附件 merge prompt 合并报告，只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "adjudicate",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "adjudicate-report.md",
+      "duration_s": 119.4,
+      "input_bytes": 33343,
+      "input_sha256": "70d271e4199d0fb3bcadee7c6539327cdb7f1061450ecb7eab1d5a29acc0475d",
+      "prompt": "请严格按附件 adjudicate prompt 对 merge 报告做独立裁决，只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    }
+  ],
+  "roles_parallel": true,
+  "adjudicate_input_includes_role_reports": false
+}
