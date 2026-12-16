@@ -22,7 +22,7 @@
 | `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付核验（设计/契约/PRD 三层核验） | "为 DH-12 生成契约" |
 | `phper666-teamflow-change-propagation` | AI+责任人 | 变更传播：变更摘要 → 影响定位 → 分级处理 → 影响清单 → 待复核闭环 | "R012 改了，传播一下" |
 | `phper666-teamflow-tech-design` | 实现角色 | 技术方案分级：复杂/高风险需求产出 docs/design/<id>-<module>-design.md 供评审与回验对照；常规/简单跳过；复杂任务前置需求探索（PRD+原型必产）；工程基线三问 | "出个技术方案" |
-| `phper666-teamflow-implement-discipline` | 实现角色 | 实现纪律（分级）：复杂完整流水线（TDD/lint/Review/Semgrep），常规轻量检查；工具可降级；安全敏感强制扫描 | "开始实现" |
+| `phper666-teamflow-implement-discipline` | 实现角色 | 实现纪律（分级）：TDD/测试；按需读 `docs/quality` 质量基线；可选工具检查（`docs/spec/tools.json` 可只配部分/不配，未配置/缺工具记录风险、**不阻断流程**）；可选单轴代码质量审查（引用 CQ/CR/L） | "开始实现" |
 | `phper666-teamflow-lesson-deposit` | 实现角色 | 经验沉淀：三硬标准过滤 + 引用计数自证（90 天无引用 archived），docs/lessons/ | "这个坑记一下" |
 | `phper666-git-commit` | 全体 | git commit 提交规范：Conventional Commits + 拆分建议（一个 diff 多逻辑必须提示拆分）+ lint/test 前置 | "commit" / "提交" / "写 commit message" |
 | `phper666-git-worktree` | 全体 | 多需求并行开发：一个需求一个 worktree（绑定 feature/<需求标识>），多需求并行不切分支 | "worktree" / "多需求并行" / "切换需求" |
@@ -117,12 +117,14 @@ ln -sfn ~/ai-workflow-skills/<skill-name> ~/.config/opencode/skills/<skill-name>
 
 | 目录 | 装什么 | 文件命名 | 产出 skill / 时机 |
 |:-----|:-------|:---------|:------------------|
-| `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（CON-R001 起登记表）、团队配置（载体+角色映射+status_map）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
-| `docs/api/` | 契约双文件：叙事契约（追踪/规则/状态转换/测试场景）+ OpenAPI（字段结构唯一事实源）；状态三态：草案/待评审/已冻结 | `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml` | story-to-contract，每工作项一份 |
+| `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（CON-R001 起登记表）、团队配置（载体+角色映射+status_map）、可选工具检查配置 `tools.json`（可只配部分能力或不存在；模板 `templates/tools.json`）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`tools.json`（可选）、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置/可选工具配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
+| `docs/api/` | 契约双文件：叙事契约（追踪/规则/状态转换/测试场景）+ OpenAPI（字段结构唯一事实源）；状态三态：草案/待评审/已冻结；复核通过后才冻结 | `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml` | story-to-contract，每工作项一份 |
+| `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-test-cases.md`（模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
+| `docs/quality/` | 项目代码质量标准（`CQ-Sxxx`）+ 代码审查清单（`CR-xxx`）；团队经验/规范沉淀，实现前按需读取、质量审查引用依据 | `代码质量标准.md`、`代码审查清单.md`（模板 `templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`） | implement-discipline / lesson-deposit |
 | `docs/design/` | 技术方案（架构决策/模块划分/关键机制/工程基线），状态 draft→frozen | `<id>-<模块>-{prd_slug}-design.md`（id 优先用 BE 子任务 key） | tech-design，仅复杂/高风险；未 frozen 不得进实现 |
 | `docs/prd/` | 需求文档（需求可回溯的权威文档） | `<date>-<slug>-prd.md` | 复杂需求前置（consensus-doc Phase 0） |
 | `docs/prototype/` | 交互原型 | `<date>-<slug>-prototype`（与 PRD 同 slug） | 复杂 UI 类需求 |
-| `docs/records/` | 实现记录（判级结论+测试/lint/review/扫描结果）+ 核验记录（核对结论+风险项）两节 | `<id>-{prd_slug}-record.md`（与 design 同 id + 同 prd_slug） | implement-discipline，交付核验时核对 |
+| `docs/records/` | 实现记录（判级结论 + 测试 + 工具检查状态/证据（未配置/未运行风险也记录）+ 可选质量审查处置）+ 核验记录（设计/契约/PRD/UI + QA 执行摘要/结论+风险项）两节；`<id>-contract-review.md` 可存契约复核记录 | `<id>-{prd_slug}-record.md`（与 design 同 id + 同 prd_slug） | implement-discipline / story-to-contract，交付核验时核对 |
 | `docs/lessons/` | 经验沉淀（三硬标准过滤，90 天无引用 archived） | `<date>-<slug>-{prd_slug}-lesson.md`（出生标记，跨期复用不受影响） | lesson-deposit |
 
 ### 子需求编号约定（跨期）
@@ -138,6 +140,8 @@ ln -sfn ~/ai-workflow-skills/<skill-name> ~/.config/opencode/skills/<skill-name>
 - **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
 - **适配器**：`phper666-teamflow-story-to-contract/adapters/` 按平台 MCP 工具名映射（Jira/TAPD/飞书），换平台只改映射，不动 skill 主体
 - **载体模板**（Q-item/Ticket/评论）：见 `templates/q-item.md`、`templates/ticket.md`、`templates/comment.md`——统一跨载体信息结构（Summary 正则 + 字段 + 评论信封【】协议），AI 可统一解析
+- **可选工具检查扩展**：配置模板 `templates/tools.json`（可只配部分/不配）、能力合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`、默认/自定义 provider + 安装提示 `references/tool-providers.md`、校验/执行器 `phper666-teamflow-implement-discipline/scripts/toolchain`（分发器：node → bun → python3 任一即可；`toolchain.mjs` / `toolchain.py` 零第三方依赖）；**未配置/未安装/无 runtime 不阻断流程，只在记录里写未验证风险；客户 CI/hook 可自行使用退出码做硬门禁**；真实集成测试：`sh tests/run-tests.sh`
+- **质量知识库 / QA 模板**：`templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`、`phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）
 - **上游跟踪**：方法论吸收点见「与 Matt Pocock 流水线的关系」映射表；上游 release 时人工评估同步，无自动更新链路
 - **配套文档**（`docs/`）：
   - `docs/ai-team-workflow.html` — 12 步流程可视化（浏览器打开）
@@ -209,6 +213,6 @@ ln -sfn ~/ai-workflow-skills/<skill-name> ~/.config/opencode/skills/<skill-name>
 
 - 前置 0（复杂需求）：需求探索——PRD + 交互原型（UI 类）必产，回溯链起点
 - 契约复核（步骤 8）后：phper666-teamflow-tech-design 判级（复杂/常规/安全敏感）+ 工程基线三问（git/脚手架/测试框架）+ 技术栈决策（选择题+填空，评审兜底）
-- 实现（●）：phper666-teamflow-implement-discipline 分级执行——复杂：TDD 核心路径 → lint → Review → Semgrep；常规：lint 单次；安全敏感：强制安全扫描；工具可降级（安全敏感例外）
-- 交付核验（步骤 10）：三层——①设计核验（对照技术方案，无方案跳过）②契约核验（对照契约）③PRD/业务核验（PRD+原型落实 + 实现纪律执行核对）
-- 沉淀（步骤 12）：phper666-teamflow-lesson-deposit 三硬标准入库，引用计数自证，90 天无引用 archived；phper666-teamflow-consensus-scan 复盘顺带审质量
+- 实现（●）：phper666-teamflow-implement-discipline 分级执行——按需读 `docs/quality` 代码质量标准/审查清单 + 相关 `docs/lessons`；TDD 核心路径 + 测试；**可选**工具检查（`docs/spec/tools.json` 可只配部分/不配；有 runtime+已配置则运行并记证据；未配置/缺工具/无 runtime/异常如实记“未验证风险”**不阻断流程**；客户 CI/hook 可自行硬卡；配置了 security_scan 时不静默忽略 findings）；复杂/安全需求可选单轴代码质量审查（引用 CQ/CR/L/工具规则，最多 2 轮，不做 Spec 审查）
+- 交付核验（步骤 10）：①设计核验（对照技术方案，无方案跳过）②契约核验（对照契约）③PRD/业务核验（PRD+原型落实 + 实现纪律/工具/质量状态核对，未配置风险可记录）④UI 核验（如有）⑤QA 用例执行（`docs/qa/<id>-test-cases.md`：TC PASS/FAIL + 证据 + 缺陷闭环 + 覆盖缺口 → QA 准出）
+- 沉淀（步骤 12）：phper666-teamflow-lesson-deposit 三硬标准入库，引用计数自证，90 天无引用 archived；重复/高风险经验升级为 `docs/quality` 的 CQ/CR、工具规则或测试；phper666-teamflow-consensus-scan 复盘顺带审质量

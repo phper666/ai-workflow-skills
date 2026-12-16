@@ -23,8 +23,8 @@
 | 9 | BE 待确认项分级闭环（技术自决/产品升级/协调事项） | BE | Gate C：阻断项清零 |
 | 10 | 判级（tech-design：复杂/常规/安全敏感，结论+理由写入实现记录） | BE·技术负责人 | 契约冻结后 |
 | 11 | **实现前置 Gate**：复杂/高风险必产 `docs/design/<id>-<module>-design.md` 且评审通过（方案冻结 draft→frozen）+ 工程基线三问（git/脚手架/测试框架） | BE·技术负责人 | 未冻结不得进实现 |
-| 12 | 按实现纪律开发（分级：复杂 TDD→lint→Review→Semgrep；常规 lint+基线三问；安全敏感强制扫描），留痕 `docs/records/` | BE·FE·QA | 交付质量门禁 |
-| 13 | 交付核验（对照验收标准：设计/契约/PRD 三层 + 判级匹配回查），留痕 `docs/records/<id>-record.md` | 全员 | 交付核验 |
+| 12 | 按实现纪律开发（分级：TDD/测试；按需读 `docs/quality` 与相关 lessons；**可选**工具检查 `tools.json` 可只配部分/不配，未配置/缺工具/无 runtime 记录风险不阻断；可选单轴质量审查），状态/证据留痕 `docs/records/` | BE·FE·QA | 质量记录（非工具阻断） |
+| 13 | 交付核验（设计/契约/PRD/UI + `docs/qa/<id>-test-cases.md` QA 执行与准出 + 工具/质量状态核对），留痕 `docs/records/<id>-record.md` | 全员 | 交付核验 |
 | 14 | 上游变化自动标记下游失效（变更摘要→影响清单→待复核） | AI·各责任人 | 持续有效性门禁 |
 | 15 | 完成记录与决策经验回流（证据+决策沉淀+规则升级） | 全员 | 闭环完成 |
 
@@ -83,9 +83,12 @@ docs/
 | `phper666-teamflow-tech-design` skill（判级/技术方案） | 10/11 | 已定义，随第一批复杂需求落地时启用 |
 | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` skill（git 三件套） | 提交 / 多需求并行 / 回滚 | 已定义，全员按需触发 |
 | UI 规范（`docs/ui/UI规范.md`，模板 `templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已定义，随第一批 UI 类需求落地时启用 |
-| TDD 测试框架 + lint/type-check（项目既有栈） | 12 | 工程基线三问核验 |
-| `ocr`（open-code-review）代码审查 | 12 | 需配置 |
-| Semgrep 安全扫描 | 12 | 有则跑，无则核验记录记风险项 |
+| 可选工具检查配置（`docs/spec/tools.json`，模板 `templates/tools.json`；合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；缺失/未装/无 runtime 记录未验证风险后继续；不自动安装（安装需用户确认）；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
+| TDD 测试框架 + lint/typecheck（项目既有栈；默认 eslint/tsc，可换等价 provider） | 12 | 工程基线三问核验；已配置则运行并记证据 |
+| code_review（默认 ocr，可换 SonarQube/团队 review wrapper） | 12 | 可选；配置则运行并记录 findings 处置 |
+| security_scan（默认 Semgrep，可换 gitleaks/trivy/依赖扫描/CodeQL） | 12 | 可选；配置则发现问题不得静默忽略；未配置记录“安全未本地验证风险”；整体不阻断流程 |
+| QA 验收用例矩阵（`docs/qa/<id>-test-cases.md`，模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
+| 质量知识库（`docs/quality` CQ-S/CR；`docs/lessons` 升级去向 promoted_to） | 12/沉淀 | 实现前按需读取；重复经验升级为 CQ/CR/工具规则/测试 |
 | 扫描 prompt（三角色） | 3 | 需自建（可复用 skill Phase 4 维度） |
 | 共识文档模板 | 1 | 需自建 |
 | 变更传播流程 | 14 | 需定义（当前靠重跑 skill 收敛） |

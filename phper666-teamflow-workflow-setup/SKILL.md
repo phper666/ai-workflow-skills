@@ -60,6 +60,40 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - `idType` 表示「载体标识的类型」（平台不同：飞书是 `tasklist_guid`、Jira 是 `projectKey`、GitHub 是 `repo` 等）。
 - 存量团队配置.md（旧格式：直接写「平台 + 清单 guid」）无需强制迁移，新 skill 读旧格式也能工作（platform 已有）；但新接入的项目按新格式写。
 
+### Phase 1.5：可选自动检查配置（可跳过，不影响接入/流程）
+
+> **工具检查是可选质量检查，不是流程门禁。** 四个能力都可跳过；不配置、不安装、无 runtime 也**不影响接入完成**，只记录“未配置/未验证风险”。客户要硬门禁可在自己的 CI/提交后钩子调用 `scripts/toolchain` 退出码；本流程不接入、不修改客户 CI。
+
+配置合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider/安装建议见 `references/tool-providers.md`。
+
+1. **问用户怎么选**（人话 + 例子；不要出现 strict/advisory/manual 等内部模式词）：
+   - `[1] 使用推荐默认配置`：`lint=eslint`（防语法/风格/低级错误）、`typecheck=tsc`（防类型/字段/空值风险）、`code_review=ocr`（找可维护性/明显逻辑问题）、`security_scan=semgrep`（防密钥/漏洞/危险依赖）；非 JS/TS 按项目栈替换等价默认。
+     - 先检测项目已有工具/依赖/脚本（如 `eslint`/`tsc` devDeps、`npm run lint`）→ **已有就复用**；
+     - 写默认配置到 `docs/spec/tools.json`（**不自动安装**）；缺失工具再单独询问 `[安装缺失工具] / [先跳过缺失项]`；可只装部分/跳过全部。
+   - `[2] 自定义`：逐项选择 `[用默认] / [填项目已有命令] / [暂不配置]`；**可只配 1~2 项**，不要求四个都配置；自定义只问“跑什么命令 + 结果默认看退出码（0 通过/非 0 有问题）”，JSON 解析放高级选项。
+   - `[3] 先不配置，继续流程`（默认）：不写/不改 `tools.json`；记录“工具检查未配置（未验证风险）”；后续可随时补配。
+   - 每项都展示一句“它防什么”（人话）和常见例子，避免用户不明白为何装。
+2. **仅当用户选择安装缺失工具时**：
+   - 逐项展示命令、安装位置（项目本地优先，其次用户级/全局）、是否需要网络/权限/登录（如 ocr 需 auth）；用户确认后才执行（AI 可代跑或用户自行）；
+   - **不自动安装、不自动 sudo、不循环重试**；失败给出错误 + 手动安装命令/替代工具；
+   - 安装后重新 `detect` 并记录实际 provider/version；**装过 ≠ 可用**，以 detect 为准。
+3. **写入 `docs/spec/tools.json`（可选子集、幂等）**：
+   - 模板 `templates/tools.json`；已有配置先读，只更新变化项，**保留用户自定义 provider/命令**；
+   - 只写已配置的能力（未配置就缺省，不强制四项齐全）；`security_scan` 若写入配置则必须绑定可用 provider/等价工具（发现问题不得静默忽略；整个能力没配置只是未验证风险）；
+   - 密钥/Token 走环境变量，禁止写入本文件；
+   - 客户已有 CI/提交后校验：只在 `docs/spec/团队配置.md` 或记录里备注“外部校验：<CI/钩子名称>（可选）”；**不接 CI API、不改 CI**。
+4. **校验/冒烟（仅当有配置时，best-effort）**：
+   - `sh <skill>/scripts/toolchain runtime` → 无 node/bun/python3 时记录“未运行（无 runtime）”，流程继续；要自动检查则安装任一运行时；
+   - `sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`（只校验已配置项）；
+   - `sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / not_required / not_configured`）；
+   - exit 2/3、缺工具、缺 runtime、能力未配置 → **如实记录原因/未验证风险，不阻断接入，不要求清零**；不可伪造 pass；配置了 `security_scan` 且运行发现问题不得静默忽略（记录处置或风险责任人）。
+5. **后续补装 / 补配置（重跑本 Phase 即可，不重走其他阶段）**：
+   - 读已有 `tools.json`（不存在视为空）→ 检测已有工具/脚本与已配置 provider 状态：`可用（复用）/ 已配置未安装 / 未配置`；
+   - 展示状态，让用户选要补的能力（可只补 1 个）或补配命令；安装仍需确认；
+   - 安装后重新 detect → 更新对应 provider/版本/状态；**不覆盖已有自定义**；记录追加新状态，不改旧记录；
+   - 用户手动装了工具：detect 自动识别可用；若未配置可提示“检测到已安装 X，是否绑定为 <能力>？”（用户确认后才写）；下次实现自动生效。
+6. **产出**：`docs/spec/tools.json`（若配置）+ 工具状态摘要（已配置/未安装/未配置/外部 CI 备注）；**即使什么都没配也可完成接入**；收尾提示仍正常给出。
+
 ### Phase 2：目录与模板来源
 
 **不复制模板到项目**（模板单一源 = skill 仓库，与 phper666-teamflow-story-to-contract 一致）。只需建目录，生成实际文档时从对应 skill 的 references 读取模板：
@@ -69,9 +103,11 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 | 共识文档（phper666-teamflow-consensus-doc 生成） | `phper666-teamflow-consensus-doc/references/模板-共识文档.md` |
 | 变更摘要（phper666-teamflow-change-propagation 生成） | `phper666-teamflow-change-propagation/references/模板-变更摘要.md` |
 | 契约文档（phper666-teamflow-story-to-contract 生成） | `phper666-teamflow-story-to-contract/references/api-contract-template.md` |
+| QA 验收用例矩阵（QA 复核/契约冻结后定稿） | `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md` |
+| 代码质量标准 / 审查清单（项目按需初始化） | `templates/代码质量标准模板.md`、`templates/代码审查清单模板.md` |
 
 ```
-mkdir -p docs/spec docs/api
+mkdir -p docs/spec docs/api docs/qa docs/quality
 ```
 
 团队要自定义模板 → 改对应 skill 的 references（git 推送即团队同步），项目内不维护模板副本。存量项目已有复制模板（旧版接入）→ 可删除，不影响已有文档。若项目已有自己的文档约定（已有 `docs/` 或 wiki），遵循已有约定，只补缺失文件，不重构已有结构。
@@ -251,8 +287,8 @@ AI 开分支前查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto*
 ## AI 研发工作流（已接入）
 
 - 流程定义见全局 AGENTS.md `team-workflow` 段（ai-workflow-skills 模板）；未加载全局模板 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
-- 文档地图：docs/spec/（共识、规则索引、团队配置、变更摘要）、docs/api/（契约）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/lessons/（经验）
-- 载体：Q-items 见 docs/spec/团队配置.md
+- 文档地图：docs/spec/（共识、规则索引、团队配置、可选工具链 tools.json、变更摘要）、docs/api/（契约）、docs/qa/（QA 测试用例/验收矩阵）、docs/quality/（代码质量标准/审查清单）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/lessons/（经验）
+- 载体：Q-items 见 docs/spec/团队配置.md；可选工具检查配置见 docs/spec/tools.json（未配置/未验证风险会记录）
 - 项目专属：<红线/约定，按项目补充>
 <!-- team-workflow:end -->
 ```
@@ -277,6 +313,7 @@ AI 开分支前查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto*
 - 文档目录（docs/spec/、docs/api/ 已建；模板不复制进项目，生成时从 skill references 读取）
 - 规则索引起始编号
 - Q-items 载体（平台 + 地址）
+- **可选自动检查状态**：`docs/spec/tools.json`（若配置了部分/全部 provider；写入的 runtime/validate/preflight 状态摘要）或“未配置（未验证风险，可后续补配）”；外部 CI 校验仅备注；**未配置不影响接入完成**
 - 角色映射（哪些人已登记，缺账号的标注）
 - AGENTS.md 导航位置
 - 下一步建议（通常：从第一个共识文档开始）
@@ -287,6 +324,7 @@ AI 开分支前查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto*
 
 ## 纪律
 
-- **幂等**：重跑只更新配置，不重建模板、不覆盖已有文档、不产生 -v2 副本；AGENTS.md 段靠 `team-workflow` 标记去重（有标记替换、无标记追加），重复跑不产生重复段
-- 接入动作只写以上 5 类文件，**不碰**项目业务代码和已有业务文档
+- **幂等**：重跑只更新配置，不重建模板、不覆盖已有文档、不产生 -v2 副本；AGENTS.md 段靠 `team-workflow` 标记去重（有标记替换、无标记追加），重复跑不产生重复段；`docs/spec/tools.json` 重跑保留用户自定义 provider/命令，只补变化项
+- 接入动作只写以上接入配置文件（含 `docs/spec/tools.json`，若用户选择配置），**不碰**项目业务代码和已有业务文档
+- 自动检查/工具缺失、缺 runtime、未配置、preflight exit 2/3、外部 CI 未确认 → **如实记录未验证风险后继续接入**，不得阻断接入，也不得伪造 pass；不得自动安装工具（安装必须用户确认）
 - 载体选择一旦定下尽量不变；确需更换时只迁移 Q-items 数据（共识/契约文档在 git/wiki 中不受影响），流程逻辑不变
