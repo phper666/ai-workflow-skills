@@ -45,28 +45,36 @@
   },
   "capabilities": {
     "lint": {
-      "required_for": ["regular", "complex", "security_sensitive"],
+      "required_for": [
+        "regular",
+        "complex",
+        "security_sensitive"
+      ],
       "provider": "eslint",
-      "fallback": [],
-      "waiver": "allowed"
+      "fallback": []
     },
     "typecheck": {
-      "required_for": ["complex", "security_sensitive"],
+      "required_for": [
+        "complex",
+        "security_sensitive"
+      ],
       "provider": "tsc",
-      "fallback": [],
-      "waiver": "allowed"
+      "fallback": []
     },
     "code_review": {
-      "required_for": ["complex", "security_sensitive"],
+      "required_for": [
+        "complex",
+        "security_sensitive"
+      ],
       "provider": "ocr",
-      "fallback": [],
-      "waiver": "allowed"
+      "fallback": []
     },
     "security_scan": {
-      "required_for": ["security_sensitive"],
+      "required_for": [
+        "security_sensitive"
+      ],
       "provider": "semgrep",
-      "fallback": [],
-      "waiver": "forbidden"
+      "fallback": []
     }
   }
 }

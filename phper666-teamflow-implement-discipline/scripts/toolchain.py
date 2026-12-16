@@ -171,13 +171,6 @@ def validate_config(config: Any) -> list[str]:
         ):
             errors.append(f"{prefix}.required_for 必须是 {LEVELS} 的非空无重复子集")
             required_for = []
-        waiver = cap_cfg.get("waiver", "forbidden")
-        if waiver not in ("allowed", "forbidden"):
-            errors.append(f"{prefix}.waiver 只能是 allowed / forbidden")
-        waived = cap_cfg.get("waived", False)
-        if not isinstance(waived, bool):
-            errors.append(f"{prefix}.waived 必须是布尔值")
-            waived = False
         provider_id = cap_cfg.get("provider")
         fallback = cap_cfg.get("fallback", [])
         if (
@@ -188,58 +181,34 @@ def validate_config(config: Any) -> list[str]:
             errors.append(f"{prefix}.fallback 必须是字符串列表且无重复")
             fallback = []
 
-        if cap == "security_scan":
-            if "security_sensitive" not in required_for:
-                errors.append(f"{prefix}.required_for 必须包含 security_sensitive")
-            if waiver != "forbidden":
-                errors.append(f"{prefix}.waiver 必须为 forbidden（安全扫描不可豁免）")
-            if waived:
-                errors.append(
-                    f"{prefix}: security_scan 不可 waived（安全扫描不可豁免）"
-                )
+        if cap == "security_scan" and "security_sensitive" not in required_for:
+            errors.append(f"{prefix}.required_for 必须包含 security_sensitive")
 
-        if waived:
-            if waiver != "allowed":
-                errors.append(f"{prefix}: waiver=forbidden 时不可 waived")
-            if (
-                not isinstance(cap_cfg.get("waiver_reason"), str)
-                or not cap_cfg.get("waiver_reason", "").strip()
-            ):
-                errors.append(f"{prefix}.waiver_reason: waived=true 时必须写明理由")
-            if provider_id:
-                errors.append(f"{prefix}: waived=true 时不要同时声明 provider")
-            if fallback:
-                errors.append(f"{prefix}: waived=true 时不要同时声明 fallback")
-        else:
-            if not isinstance(provider_id, str) or not provider_id:
-                errors.append(
-                    f"{prefix}.provider 必填（或非安全能力显式 waived=true + waiver_reason）"
-                )
-            elif provider_id not in providers:
-                errors.append(
-                    f"{prefix}.provider 引用了不存在的 provider: {provider_id}"
-                )
+        if not isinstance(provider_id, str) or not provider_id:
+            errors.append(f"{prefix}.provider 必填（不配置该能力时直接省略 capability）")
+        elif provider_id not in providers:
+            errors.append(f"{prefix}.provider 引用了不存在的 provider: {provider_id}")
+        elif (
+            isinstance(providers.get(provider_id), dict)
+            and providers[provider_id].get("capability") != cap
+        ):
+            errors.append(
+                f"{prefix}.provider={provider_id} 的 capability 是 "
+                f"{providers[provider_id].get('capability')}，与 {cap} 不匹配"
+            )
+        for fb in fallback:
+            if fb not in providers:
+                errors.append(f"{prefix}.fallback 引用了不存在的 provider: {fb}")
             elif (
-                isinstance(providers.get(provider_id), dict)
-                and providers[provider_id].get("capability") != cap
+                isinstance(providers.get(fb), dict)
+                and providers[fb].get("capability") != cap
             ):
                 errors.append(
-                    f"{prefix}.provider={provider_id} 的 capability 是 "
-                    f"{providers[provider_id].get('capability')}，与 {cap} 不匹配"
+                    f"{prefix}.fallback={fb} 的 capability 是 "
+                    f"{providers[fb].get('capability')}，与 {cap} 不匹配"
                 )
-            for fb in fallback:
-                if fb not in providers:
-                    errors.append(f"{prefix}.fallback 引用了不存在的 provider: {fb}")
-                elif (
-                    isinstance(providers.get(fb), dict)
-                    and providers[fb].get("capability") != cap
-                ):
-                    errors.append(
-                        f"{prefix}.fallback={fb} 的 capability 是 "
-                        f"{providers[fb].get('capability')}，与 {cap} 不匹配"
-                    )
-                elif fb == provider_id:
-                    errors.append(f"{prefix}.fallback 不能与 provider 相同: {fb}")
+            elif fb == provider_id:
+                errors.append(f"{prefix}.fallback 不能与 provider 相同: {fb}")
 
     return errors
 
@@ -442,13 +411,6 @@ def resolve_capability(
     capability: str, config: dict[str, Any], root: Path
 ) -> dict[str, Any]:
     cap_cfg = config["capabilities"][capability]
-    if cap_cfg.get("waived"):
-        return {
-            "status": "waived",
-            "capability": capability,
-            "waiver_reason": cap_cfg.get("waiver_reason", ""),
-        }
-
     provider_ids = [cap_cfg["provider"], *cap_cfg.get("fallback", [])]
     tried = []
     for index, provider_id in enumerate(provider_ids):
@@ -544,7 +506,6 @@ def cmd_preflight(args: argparse.Namespace, root: Path) -> int:
         "config": str(config_path),
         "resolved": [],
         "blocked": [],
-        "waived": [],
         "not_required": [],
         "not_configured": [],
         **runtime_info(),
@@ -565,13 +526,6 @@ def cmd_preflight(args: argparse.Namespace, root: Path) -> int:
                     "provider": result["provider"],
                     "version": result["version"],
                     "fallback_used": result["fallback_used"],
-                }
-            )
-        elif result["status"] == "waived":
-            summary["waived"].append(
-                {
-                    "capability": capability,
-                    "waiver_reason": result["waiver_reason"],
                 }
             )
         else:
@@ -615,22 +569,6 @@ def cmd_run(args: argparse.Namespace, root: Path) -> int:
             }
         )
         return EXIT_BLOCKED
-    cap_cfg = config["capabilities"][capability]
-    if cap_cfg.get("waived"):
-        emit(
-            {
-                "ok": False,
-                "capability": capability,
-                "status": "blocked",
-                "errors": [
-                    f"{capability} 已 waived，无法运行（安全扫描不可豁免）"
-                    if capability == "security_scan"
-                    else f"{capability} 已 waived，无法运行"
-                ],
-            }
-        )
-        return EXIT_BLOCKED
-
     resolution = resolve_capability(capability, config, root)
     if resolution["status"] != "resolved":
         emit(

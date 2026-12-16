@@ -66,7 +66,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 配置合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider/安装建议见 `references/tool-providers.md`。
 
-1. **问用户怎么选**（人话 + 例子；不要出现 strict/advisory/manual/waiver 等内部词）：
+1. **问用户怎么选**（人话 + 例子；不要出现 strict/advisory/manual 等内部模式词）：
    - `[1] 使用推荐默认配置`：`lint=eslint`（防语法/风格/低级错误）、`typecheck=tsc`（防类型/字段/空值风险）、`code_review=ocr`（找可维护性/明显逻辑问题）、`security_scan=semgrep`（防密钥/漏洞/危险依赖）；非 JS/TS 按项目栈替换等价默认。
      - 先检测项目已有工具/依赖/脚本（如 `eslint`/`tsc` devDeps、`npm run lint`）→ **已有就复用**；
      - 写默认配置到 `docs/spec/tools.json`（**不自动安装**）；缺失工具再单独询问 `[安装缺失工具] / [先跳过缺失项]`；可只装部分/跳过全部。
@@ -78,14 +78,14 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
    - **不自动安装、不自动 sudo、不循环重试**；失败给出错误 + 手动安装命令/替代工具；
    - 安装后重新 `detect` 并记录实际 provider/version；**装过 ≠ 可用**，以 detect 为准。
 3. **写入 `docs/spec/tools.json`（可选子集、幂等）**：
-   - 模板 `templates/tools.json`；已有配置先读，只更新变化项，**保留用户自定义 provider/命令/豁免**；
-   - 只写已配置的能力（未配置就缺省，不强制四项齐全）；`security_scan` 若写入配置则 `waiver: forbidden`（配置内规则；整个能力没配置只是未验证风险）；
+   - 模板 `templates/tools.json`；已有配置先读，只更新变化项，**保留用户自定义 provider/命令**；
+   - 只写已配置的能力（未配置就缺省，不强制四项齐全）；`security_scan` 若写入配置则必须绑定可用 provider/等价工具（发现问题不得静默忽略；整个能力没配置只是未验证风险）；
    - 密钥/Token 走环境变量，禁止写入本文件；
    - 客户已有 CI/提交后校验：只在 `docs/spec/团队配置.md` 或记录里备注“外部校验：<CI/钩子名称>（可选）”；**不接 CI API、不改 CI**。
 4. **校验/冒烟（仅当有配置时，best-effort）**：
    - `sh <skill>/scripts/toolchain runtime` → 无 node/bun/python3 时记录“未运行（无 runtime）”，流程继续；要自动检查则安装任一运行时；
    - `sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`（只校验已配置项）；
-   - `sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / waived / not_required / not_configured`）；
+   - `sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / not_required / not_configured`）；
    - exit 2/3、缺工具、缺 runtime、能力未配置 → **如实记录原因/未验证风险，不阻断接入，不要求清零**；不可伪造 pass；配置了 `security_scan` 且运行发现问题不得静默忽略（记录处置或风险责任人）。
 5. **后续补装 / 补配置（重跑本 Phase 即可，不重走其他阶段）**：
    - 读已有 `tools.json`（不存在视为空）→ 检测已有工具/脚本与已配置 provider 状态：`可用（复用）/ 已配置未安装 / 未配置`；

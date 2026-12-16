@@ -186,15 +186,6 @@ function validateConfig(config) {
       errors.push(`${prefix}.required_for 必须是 ${JSON.stringify(LEVELS)} 的非空无重复子集`);
       requiredFor = [];
     }
-    const waiver = capCfg.waiver === undefined ? "forbidden" : capCfg.waiver;
-    if (!["allowed", "forbidden"].includes(waiver)) {
-      errors.push(`${prefix}.waiver 只能是 allowed / forbidden`);
-    }
-    let waived = capCfg.waived === undefined ? false : capCfg.waived;
-    if (typeof waived !== "boolean") {
-      errors.push(`${prefix}.waived 必须是布尔值`);
-      waived = false;
-    }
     const providerId = capCfg.provider;
     let fallback = capCfg.fallback === undefined ? [] : capCfg.fallback;
     if (
@@ -206,52 +197,28 @@ function validateConfig(config) {
       fallback = [];
     }
 
-    if (cap === "security_scan") {
-      if (!requiredFor.includes("security_sensitive")) {
-        errors.push(`${prefix}.required_for 必须包含 security_sensitive`);
-      }
-      if (waiver !== "forbidden") {
-        errors.push(`${prefix}.waiver 必须为 forbidden（安全扫描不可豁免）`);
-      }
-      if (waived) {
-        errors.push(`${prefix}: security_scan 不可 waived（安全扫描不可豁免）`);
-      }
+    if (cap === "security_scan" && !requiredFor.includes("security_sensitive")) {
+      errors.push(`${prefix}.required_for 必须包含 security_sensitive`);
     }
 
-    if (waived) {
-      if (waiver !== "allowed") {
-        errors.push(`${prefix}: waiver=forbidden 时不可 waived`);
-      }
-      const reason = capCfg.waiver_reason;
-      if (typeof reason !== "string" || !reason.trim()) {
-        errors.push(`${prefix}.waiver_reason: waived=true 时必须写明理由`);
-      }
-      if (providerId) {
-        errors.push(`${prefix}: waived=true 时不要同时声明 provider`);
-      }
-      if (fallback.length) {
-        errors.push(`${prefix}: waived=true 时不要同时声明 fallback`);
-      }
-    } else {
-      if (typeof providerId !== "string" || !providerId) {
-        errors.push(`${prefix}.provider 必填（或非安全能力显式 waived=true + waiver_reason）`);
-      } else if (!(providerId in providers)) {
-        errors.push(`${prefix}.provider 引用了不存在的 provider: ${providerId}`);
-      } else if (isPlainObject(providers[providerId]) && providers[providerId].capability !== cap) {
+    if (typeof providerId !== "string" || !providerId) {
+      errors.push(`${prefix}.provider 必填（不配置该能力时直接省略 capability）`);
+    } else if (!(providerId in providers)) {
+      errors.push(`${prefix}.provider 引用了不存在的 provider: ${providerId}`);
+    } else if (isPlainObject(providers[providerId]) && providers[providerId].capability !== cap) {
+      errors.push(
+        `${prefix}.provider=${providerId} 的 capability 是 ${providers[providerId].capability}，与 ${cap} 不匹配`,
+      );
+    }
+    for (const fb of fallback) {
+      if (!(fb in providers)) {
+        errors.push(`${prefix}.fallback 引用了不存在的 provider: ${fb}`);
+      } else if (isPlainObject(providers[fb]) && providers[fb].capability !== cap) {
         errors.push(
-          `${prefix}.provider=${providerId} 的 capability 是 ${providers[providerId].capability}，与 ${cap} 不匹配`,
+          `${prefix}.fallback=${fb} 的 capability 是 ${providers[fb].capability}，与 ${cap} 不匹配`,
         );
-      }
-      for (const fb of fallback) {
-        if (!(fb in providers)) {
-          errors.push(`${prefix}.fallback 引用了不存在的 provider: ${fb}`);
-        } else if (isPlainObject(providers[fb]) && providers[fb].capability !== cap) {
-          errors.push(
-            `${prefix}.fallback=${fb} 的 capability 是 ${providers[fb].capability}，与 ${cap} 不匹配`,
-          );
-        } else if (fb === providerId) {
-          errors.push(`${prefix}.fallback 不能与 provider 相同: ${fb}`);
-        }
+      } else if (fb === providerId) {
+        errors.push(`${prefix}.fallback 不能与 provider 相同: ${fb}`);
       }
     }
   }
@@ -452,13 +419,6 @@ function runDetect(provider, root) {
 
 function resolveCapability(capability, config, root) {
   const capCfg = config.capabilities[capability];
-  if (capCfg.waived) {
-    return {
-      status: "waived",
-      capability,
-      waiver_reason: capCfg.waiver_reason || "",
-    };
-  }
   const providerIds = [capCfg.provider, ...(capCfg.fallback || [])];
   const tried = [];
   for (let index = 0; index < providerIds.length; index += 1) {
@@ -541,7 +501,6 @@ function cmdPreflight(args, root) {
     config: configPath,
     resolved: [],
     blocked: [],
-    waived: [],
     not_required: [],
     not_configured: [],
     ...runtimeInfo(),
@@ -564,8 +523,6 @@ function cmdPreflight(args, root) {
         version: result.version,
         fallback_used: result.fallback_used,
       });
-    } else if (result.status === "waived") {
-      summary.waived.push({ capability, waiver_reason: result.waiver_reason });
     } else {
       summary.blocked.push({
         capability,
@@ -598,19 +555,6 @@ function cmdRun(args, root) {
       capability,
       status: "blocked",
       errors: [`${capability} 未配置（docs/spec/tools.json 未绑定该能力）`],
-    });
-    return EXIT_BLOCKED;
-  }
-  if (capCfg.waived) {
-    emit({
-      ok: false,
-      capability,
-      status: "blocked",
-      errors: [
-        capability === "security_scan"
-          ? `${capability} 已 waived，无法运行（安全扫描不可豁免）`
-          : `${capability} 已 waived，无法运行`,
-      ],
     });
     return EXIT_BLOCKED;
   }

@@ -71,25 +71,21 @@ def base_config() -> dict:
                 "required_for": ["regular", "complex", "security_sensitive"],
                 "provider": "fake-eslint",
                 "fallback": [],
-                "waiver": "allowed",
             },
             "typecheck": {
                 "required_for": ["complex", "security_sensitive"],
                 "provider": "fake-tsc",
                 "fallback": [],
-                "waiver": "allowed",
             },
             "code_review": {
                 "required_for": ["complex", "security_sensitive"],
                 "provider": "fake-ocr",
                 "fallback": [],
-                "waiver": "allowed",
             },
             "security_scan": {
                 "required_for": ["security_sensitive"],
                 "provider": "fake-semgrep",
                 "fallback": [],
-                "waiver": "forbidden",
             },
         },
     }
@@ -249,18 +245,15 @@ class ValidateTests(ToolchainTestCase):
         self.assertTrue(data["runtime_version"])
         self.assertEqual(data["helper_version"], "1")
 
-    def test_security_scan_cannot_be_waived(self) -> None:
+    def test_configured_capability_requires_provider(self) -> None:
         cfg = base_config()
-        cfg["capabilities"]["security_scan"]["waived"] = True
-        cfg["capabilities"]["security_scan"]["waiver"] = "allowed"
-        cfg["capabilities"]["security_scan"]["waiver_reason"] = "just skip"
         cfg["capabilities"]["security_scan"].pop("provider", None)
         self.write_config(cfg)
         proc = self.run_cli("validate", "--config", str(self.cfg_path))
         self.assertEqual(proc.returncode, 2, proc.stdout)
         data = self.assert_json(proc)
         self.assertFalse(data["ok"])
-        self.assertTrue(any("security_scan" in e for e in data["errors"]))
+        self.assertTrue(any("security_scan" in e and "provider" in e for e in data["errors"]))
 
     def test_provider_capability_mismatch_rejected(self) -> None:
         cfg = base_config()
@@ -355,9 +348,6 @@ class PreflightTests(ToolchainTestCase):
         data = self.assert_json(proc)
         blocked = {item["capability"] for item in data["blocked"]}
         self.assertIn("security_scan", blocked)
-        self.assertNotIn(
-            "security_scan", {item["capability"] for item in data.get("waived", [])}
-        )
 
     def test_security_sensitive_passes_with_fallback_security_provider(self) -> None:
         cfg = base_config()
@@ -699,7 +689,6 @@ class DocContractTests(unittest.TestCase):
             set(data["capabilities"]),
             {"lint", "typecheck", "code_review", "security_scan"},
         )
-        self.assertEqual(data["capabilities"]["security_scan"]["waiver"], "forbidden")
 
 
 if __name__ == "__main__":

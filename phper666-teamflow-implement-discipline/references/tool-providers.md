@@ -109,7 +109,7 @@
     }
   },
   "capabilities": {
-    "lint": {"required_for": ["regular", "complex", "security_sensitive"], "provider": "ruff", "fallback": [], "waiver": "allowed"}
+    "lint": {"required_for": ["regular", "complex", "security_sensitive"], "provider": "ruff", "fallback": []}
   }
 }
 ```
@@ -131,7 +131,7 @@
     }
   },
   "capabilities": {
-    "security_scan": {"required_for": ["security_sensitive"], "provider": "acme-sec", "fallback": [], "waiver": "forbidden"}
+    "security_scan": {"required_for": ["security_sensitive"], "provider": "acme-sec", "fallback": []}
   }
 }
 ```

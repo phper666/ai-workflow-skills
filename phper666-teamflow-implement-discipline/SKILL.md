@@ -117,7 +117,7 @@ sh <skill>/scripts/toolchain run --config docs/spec/tools.json \
 
 - 已配置 `security_scan` → 必须运行并记录证据；findings/errors 修复或明确记录处置，**不得静默忽略**；
 - 未配置 → 记录“安全未在本地验证（风险）”，不阻断流程；客户可在 CI/提交后钩子执行硬门禁；
-- 安全敏感需求建议配置；`waiver` 配置规则见 `references/tool-capabilities.md`。
+- 安全敏感需求建议配置；未配置只记录“安全未本地验证”风险，配置后 findings 不得静默忽略（见 `references/tool-capabilities.md`）。
 
 ## 质量/工具状态处理原则
 
@@ -125,7 +125,7 @@ sh <skill>/scripts/toolchain run --config docs/spec/tools.json \
 - 工具**已配置但 findings/error** → 记录发现与处置（修复/接受风险），修复后只重跑受影响能力；不自动阻断流程；
 - **不自动安装工具**；安装/补装在 `workflow-setup` Phase 1.5 或用户明确要求时进行（用户确认后执行）；
 - 外部 CI / 提交后钩子已有校验 → 在记录里备注（如“外部校验：CI / 客户钩子”）；不接入、不修改客户 CI；
-- `security_scan` 若配置则不可 waive/豁免；完全未配置只是“未验证风险”，不阻断流程；
+- `security_scan` 若配置则 findings 不得静默忽略（修复或记录处置/责任人）；完全未配置只是“未验证风险”，不阻断流程；
 - 交付核验不因本地工具未配置而拒绝 Done；但必须记录未验证项/残余风险。
 
 ## 完成标准
