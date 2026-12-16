@@ -1,0 +1,46 @@
+{
+  "fixture": "orders",
+  "version": "v1.0",
+  "gold": [
+    {
+      "id": "G1",
+      "title": "已取消订单能否重新支付规则冲突",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "PM",
+      "match_any": [["r003", "r004"], ["已取消", "重新支付"], ["已取消", "再次支付"]]
+    },
+    {
+      "id": "G2",
+      "title": "订单取消是否释放库存规则冲突",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "PM",
+      "match_any": [["r008", "r009"], ["释放库存", "不释放库存"], ["库存", "释放", "矛盾"]]
+    },
+    {
+      "id": "G3",
+      "title": "订单取消后库存回补幂等未定义",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "BE",
+      "match_any": [["回补", "幂等"], ["库存", "回补", "幂等"], ["库存", "幂等"]]
+    },
+    {
+      "id": "G4",
+      "title": "退款失败后的订单状态与重试策略未定义",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "BE",
+      "match_any": [["退款失败"], ["退款", "失败", "重试"]]
+    },
+    {
+      "id": "G5",
+      "title": "支付超时时间未定义",
+      "impact": "MAJOR",
+      "priority": "P1",
+      "answer_role": "BE",
+      "match_any": [["支付超时"], ["超时时间"]]
+    }
+  ]
+}

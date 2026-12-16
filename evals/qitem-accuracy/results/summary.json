@@ -1,0 +1,40 @@
+{
+  "before": {
+    "runs": 4,
+    "json_valid_rate": 1.0,
+    "recall": 1.0,
+    "precision": 0.647,
+    "f1": 0.775,
+    "impact_accuracy": 0.9,
+    "priority_accuracy": 0.9,
+    "role_accuracy": 0.75,
+    "avg_tp": 5.0,
+    "avg_pred_total": 8.25,
+    "avg_duplicate": 0.5,
+    "avg_extra": 2.75,
+    "fabricated_rule_preds": 0,
+    "missing_by_fixture": {
+      "orders": [],
+      "coupons": []
+    }
+  },
+  "after": {
+    "runs": 4,
+    "json_valid_rate": 1.0,
+    "recall": 1.0,
+    "precision": 0.702,
+    "f1": 0.803,
+    "impact_accuracy": 0.8,
+    "priority_accuracy": 0.85,
+    "role_accuracy": 0.65,
+    "avg_tp": 5.0,
+    "avg_pred_total": 8.0,
+    "avg_duplicate": 1.75,
+    "avg_extra": 1.25,
+    "fabricated_rule_preds": 0,
+    "missing_by_fixture": {
+      "orders": [],
+      "coupons": []
+    }
+  }
+}
