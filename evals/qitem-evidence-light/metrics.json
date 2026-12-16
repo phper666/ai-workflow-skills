@@ -1,0 +1,46 @@
+{
+  "before-run1": {
+    "valid_json": true,
+    "findings": 6,
+    "blocker": 5,
+    "blocker_with_anchor": 5,
+    "blocker_without_anchor": 0,
+    "findings_with_anchor": 6,
+    "desc_has_evidence_word": 0,
+    "fabricated_rules": [],
+    "avg_desc_len": 164.8
+  },
+  "before-run2": {
+    "valid_json": true,
+    "findings": 7,
+    "blocker": 5,
+    "blocker_with_anchor": 5,
+    "blocker_without_anchor": 0,
+    "findings_with_anchor": 7,
+    "desc_has_evidence_word": 7,
+    "fabricated_rules": [],
+    "avg_desc_len": 362.6
+  },
+  "after-run1": {
+    "valid_json": true,
+    "findings": 5,
+    "blocker": 4,
+    "blocker_with_anchor": 4,
+    "blocker_without_anchor": 0,
+    "findings_with_anchor": 5,
+    "desc_has_evidence_word": 5,
+    "fabricated_rules": [],
+    "avg_desc_len": 310.8
+  },
+  "after-run2": {
+    "valid_json": true,
+    "findings": 7,
+    "blocker": 6,
+    "blocker_with_anchor": 6,
+    "blocker_without_anchor": 0,
+    "findings_with_anchor": 7,
+    "desc_has_evidence_word": 7,
+    "fabricated_rules": [],
+    "avg_desc_len": 255.7
+  }
+}

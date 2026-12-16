@@ -1,0 +1,46 @@
+{
+  "fixture": "coupons",
+  "version": "v1.0",
+  "gold": [
+    {
+      "id": "G1",
+      "title": "退款时已使用优惠券是否退回规则冲突",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "PM",
+      "match_any": [["r105", "r106"], ["退款", "优惠券", "退回"], ["已使用", "退回"]]
+    },
+    {
+      "id": "G2",
+      "title": "并发领取最后一张券的幂等与事务边界未定义",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "BE",
+      "match_any": [["并发", "幂等"], ["最后一张", "并发"], ["库存", "幂等"], ["事务边界"]]
+    },
+    {
+      "id": "G3",
+      "title": "后台优惠券导出接口是否包含手机号未定义",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "BE",
+      "match_any": [["导出", "手机号"], ["手机号"], ["pii"], ["敏感字段"]]
+    },
+    {
+      "id": "G4",
+      "title": "优惠券过期后补发的有效期计算规则未定义",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "PM",
+      "match_any": [["补发", "有效期"], ["补发", "过期"], ["有效期计算"]]
+    },
+    {
+      "id": "G5",
+      "title": "优惠券面额展示页面规则冲突",
+      "impact": "BLOCKER",
+      "priority": "P0",
+      "answer_role": "PM",
+      "match_any": [["r107", "r108"], ["面额", "结算页", "详情页"], ["仅", "详情页"]]
+    }
+  ]
+}

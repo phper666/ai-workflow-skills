@@ -1,0 +1,108 @@
+{
+  "before": {
+    "json_valid_runs": 2,
+    "findings": 8,
+    "candidates": {
+      "A": 2,
+      "B": 2,
+      "D": 2,
+      "F": 2
+    },
+    "impacts": {
+      "A": [
+        [
+          "BLOCKER",
+          "P0"
+        ],
+        [
+          "BLOCKER",
+          "P0"
+        ]
+      ],
+      "B": [
+        [
+          "MAJOR",
+          "P0"
+        ],
+        [
+          "MAJOR",
+          "P1"
+        ]
+      ],
+      "D": [
+        [
+          "BLOCKER",
+          "P0"
+        ],
+        [
+          "BLOCKER",
+          "P0"
+        ]
+      ],
+      "F": [
+        [
+          "BLOCKER",
+          "P0"
+        ],
+        [
+          "BLOCKER",
+          "P0"
+        ]
+      ]
+    },
+    "fabricated": []
+  },
+  "after": {
+    "json_valid_runs": 2,
+    "findings": 8,
+    "candidates": {
+      "A": 2,
+      "B": 2,
+      "D": 2,
+      "F": 2
+    },
+    "impacts": {
+      "A": [
+        [
+          "BLOCKER",
+          "P0"
+        ],
+        [
+          "BLOCKER",
+          "P0"
+        ]
+      ],
+      "B": [
+        [
+          "BLOCKER",
+          "P0"
+        ],
+        [
+          "MAJOR",
+          "P1"
+        ]
+      ],
+      "D": [
+        [
+          "MAJOR",
+          "P0"
+        ],
+        [
+          "MAJOR",
+          "P1"
+        ]
+      ],
+      "F": [
+        [
+          "BLOCKER",
+          "P0"
+        ],
+        [
+          "BLOCKER",
+          "P0"
+        ]
+      ]
+    },
+    "fabricated": []
+  }
+}
