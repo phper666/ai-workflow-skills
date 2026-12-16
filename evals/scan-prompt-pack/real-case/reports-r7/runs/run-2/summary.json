@@ -1,0 +1,393 @@
+{
+  "case": "dsh-hull-desktop 备份共识 v1.0",
+  "commit": "9b92c6e",
+  "roles": {
+    "BE": {
+      "lines": 56,
+      "chars": 6678,
+      "coverage": {
+        "covered": 7,
+        "n/a": 1
+      },
+      "findings_rows": 13,
+      "impact": {
+        "BLOCKER": 8,
+        "MAJOR": 4,
+        "MINOR": 1
+      },
+      "priority": {
+        "P0": 8,
+        "P1": 4,
+        "P2": 1
+      },
+      "evidence_rows": 13,
+      "test_scenario_rows": 13,
+      "confidence_rows": 13,
+      "pending_questions": 4,
+      "rule_hits": [],
+      "summary_line": "- 发现数：BLOCKER 8 / MAJOR 4 / MINOR 1",
+      "columns": [
+        "id",
+        "视角",
+        "类别",
+        "契约影响",
+        "建议优先级",
+        "证据",
+        "受影响规则/字段",
+        "影响",
+        "待确认角色",
+        "建议动作",
+        "建议测试场景",
+        "置信度"
+      ]
+    },
+    "FE": {
+      "lines": 46,
+      "chars": 4327,
+      "coverage": {
+        "covered": 6
+      },
+      "findings_rows": 8,
+      "impact": {
+        "BLOCKER": 2,
+        "MAJOR": 4,
+        "MINOR": 2
+      },
+      "priority": {
+        "P0": 2,
+        "P1": 4,
+        "P2": 2
+      },
+      "evidence_rows": 8,
+      "test_scenario_rows": 8,
+      "confidence_rows": 8,
+      "pending_questions": 3,
+      "rule_hits": [],
+      "summary_line": "- 发现数：BLOCKER 2 / MAJOR 4 / MINOR 2",
+      "columns": [
+        "id",
+        "视角",
+        "类别",
+        "契约影响",
+        "建议优先级",
+        "证据",
+        "受影响规则/字段",
+        "影响",
+        "待确认角色",
+        "建议动作",
+        "建议测试场景",
+        "置信度"
+      ]
+    },
+    "QA": {
+      "lines": 51,
+      "chars": 5032,
+      "coverage": {
+        "covered": 7
+      },
+      "findings_rows": 10,
+      "impact": {
+        "BLOCKER": 3,
+        "MAJOR": 6,
+        "MINOR": 1
+      },
+      "priority": {
+        "P0": 3,
+        "P1": 6,
+        "P2": 1
+      },
+      "evidence_rows": 10,
+      "test_scenario_rows": 10,
+      "confidence_rows": 10,
+      "pending_questions": 5,
+      "rule_hits": [],
+      "summary_line": "- 发现数：BLOCKER 3 / MAJOR 6 / MINOR 1",
+      "columns": [
+        "id",
+        "视角",
+        "类别",
+        "契约影响",
+        "建议优先级",
+        "证据",
+        "受影响规则/字段",
+        "影响",
+        "待确认角色",
+        "建议动作",
+        "建议测试场景",
+        "置信度"
+      ]
+    }
+  },
+  "merge": {
+    "lines": 44,
+    "merged_count": 15,
+    "cross_role_merged": 10,
+    "merged": [
+      {
+        "id": "M-01",
+        "sources": "BE-01 + FE-01 + QA-02"
+      },
+      {
+        "id": "M-02",
+        "sources": "BE-02"
+      },
+      {
+        "id": "M-03",
+        "sources": "BE-03 + QA-04"
+      },
+      {
+        "id": "M-04",
+        "sources": "BE-04 + QA-01 + QA-05"
+      },
+      {
+        "id": "M-05",
+        "sources": "BE-05 + FE-02 + QA-03"
+      },
+      {
+        "id": "M-06",
+        "sources": "BE-06 + QA-06"
+      },
+      {
+        "id": "M-07",
+        "sources": "BE-07 + FE-07"
+      },
+      {
+        "id": "M-08",
+        "sources": "BE-08 + FE-05"
+      },
+      {
+        "id": "M-09",
+        "sources": "BE-09 + QA-07"
+      },
+      {
+        "id": "M-10",
+        "sources": "BE-10 + FE-04 + FE-06 + QA-08"
+      },
+      {
+        "id": "M-11",
+        "sources": "BE-11"
+      },
+      {
+        "id": "M-12",
+        "sources": "BE-12"
+      },
+      {
+        "id": "M-13",
+        "sources": "BE-13 + FE-03 + QA-10"
+      },
+      {
+        "id": "M-14",
+        "sources": "FE-08"
+      },
+      {
+        "id": "M-15",
+        "sources": "QA-09"
+      }
+    ],
+    "unmerged_dissent_rows": 5,
+    "coverage_rows": 3,
+    "rescan_rows": 2
+  },
+  "adjudicate": {
+    "lines": 52,
+    "final_count": 15,
+    "impact": {
+      "BLOCKER": 7,
+      "MAJOR": 6,
+      "MINOR": 2
+    },
+    "priority": {
+      "P0": 7,
+      "P1": 6,
+      "P2": 2
+    },
+    "downgraded_rows": 3,
+    "human_triage_rows": 12,
+    "stats_lines": [
+      "- 最终：BLOCKER 7 / MAJOR 6 / MINOR 2",
+      "- 建议优先级：P0 7 / P1 6 / P2 2",
+      "- 覆盖缺口：三角色均已覆盖（BE covered 7 / N/A 1，FE 6，QA 7，无 not_covered）；但 Windows/Linux 的文件占用、退出、换入行为仅点状覆盖（仅提 macOS 关窗≠退出、跨卷 rename）；≈1.2GB 用户数据叠加 .bak 双份的耗时、磁盘峰值、超时阈值无量化验收口径；M-02 更新器并发与 M-11 其他 store 迁移链在本次输入中缺代码证据，仅能确认共识缺口",
+      "- 规则命中：RULES-002 -> M-01、M-05",
+      "- 需要复扫：BE+QA 复扫 Windows/Linux 平台差异（§4.5、§6、§13，CON-R-backup-007/010）；BE+QA 复扫容量/性能与超时阈值量化（§4.4、§5、§11，CON-R-backup-005/006）；BE 补代码证据核对 UpgradeExecutor.selfHeal/更新器与各 store migrate 的实际约束（M-02、M-11），若代码已有确定顺序/迁移实现则收窄相应发现"
+    ]
+  },
+  "real_case_match": {
+    "required_total": 8,
+    "required_matched": 7,
+    "optional_total": 2,
+    "optional_matched": 2,
+    "items": [
+      {
+        "id": "R1",
+        "topic": "恢复替换单位：全量替换 vs 白名单项集逐项（非白名单不动）",
+        "real_ref": "Q-077",
+        "optional": false,
+        "keyword_hits": [
+          "整目录",
+          "全量替换"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R2",
+        "topic": "恢复执行时机与 pending 标记落点（运行期校验、启动早期执行、重启）",
+        "real_ref": "Q-078/079",
+        "optional": false,
+        "keyword_hits": [
+          "pending",
+          "启动早期",
+          "重启"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R3",
+        "topic": "白名单 9→7 / 视图记忆、运行记录是否应排除",
+        "real_ref": "Q-089",
+        "optional": false,
+        "keyword_hits": [
+          "9 项",
+          "视图偏好",
+          "Partitions"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R4",
+        "topic": "notesDir 路径重定位：恢复期弹窗阻塞 vs 启动后提示重选",
+        "real_ref": "Q-095",
+        "optional": false,
+        "keyword_hits": [
+          "notesDir",
+          "重定位",
+          "重选",
+          "启动后"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R5",
+        "topic": "恢复结果跨启动可见 / 结果落盘",
+        "real_ref": "Q-094",
+        "optional": false,
+        "keyword_hits": [],
+        "matched": false,
+        "role_hits": {}
+      },
+      {
+        "id": "R6",
+        "topic": "skills 路径跨机失效的语义（标注/禁用/不自动清洗）",
+        "real_ref": "Q-084",
+        "optional": false,
+        "keyword_hits": [
+          "originalPath",
+          "路径不存在"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R7",
+        "topic": "恢复/备份与更新通道互斥、执行中任务门控",
+        "real_ref": "Q-088",
+        "optional": false,
+        "keyword_hits": [
+          "dsh 升级",
+          "自更新"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R8",
+        "topic": "manifest/文件可解析校验、迁移预演失败整包拒绝",
+        "real_ref": "Q-082/083/090",
+        "optional": false,
+        "keyword_hits": [
+          "可解析",
+          "migrate"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R9",
+        "topic": "skills/disabled 实体目录未入包（v1.2 核验修复）",
+        "real_ref": "v1.2",
+        "optional": true,
+        "keyword_hits": [
+          "skills/disabled"
+        ],
+        "matched": true,
+        "role_hits": {
+          "FE": true
+        }
+      },
+      {
+        "id": "R10",
+        "topic": "合并模式（merge）为真实用户决策扩展，不应算 v1.0 缺陷；可作为范围提问",
+        "real_ref": "Q-011/merge（用户决策，非缺陷）",
+        "optional": true,
+        "keyword_hits": [
+          "merge"
+        ],
+        "matched": true,
+        "role_hits": {
+          "MERGE": true
+        }
+      }
+    ]
+  },
+  "old_baseline": {
+    "present": false,
+    "lines": 0,
+    "chars": 0,
+    "prefix_counts": {},
+    "qid_mentions": 0,
+    "rule_refs": [],
+    "matched_required": 0,
+    "items": []
+  }
+}

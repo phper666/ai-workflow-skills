@@ -1,0 +1,76 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "baseline_commit": "9b92c6e",
+  "calls": [
+    {
+      "label": "be",
+      "role": "role",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "run-2/be-report.md",
+      "duration_s": 147.6,
+      "input_bytes": 24079,
+      "input_sha256": "bcace63a1fe230f4ca7715a9e8747539a2b4e6e970976346be131b93093e0d1f",
+      "prompt": "请严格按附件公共 wrapper 与 BE 视角 prompt，对共识基线做 BE 视角扫描。ROLE=BE。只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "output_bytes": 12672,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "fe",
+      "role": "role",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "run-2/fe-report.md",
+      "duration_s": 209.1,
+      "input_bytes": 23557,
+      "input_sha256": "25cf949dd0bc1f765a45978911e153415e250774d10a14598ab01e573b9bbe2a",
+      "prompt": "请严格按附件公共 wrapper 与 FE 视角 prompt，对共识基线做 FE 视角扫描。ROLE=FE。只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "output_bytes": 8703,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "qa",
+      "role": "role",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "run-2/qa-report.md",
+      "duration_s": 126.3,
+      "input_bytes": 23548,
+      "input_sha256": "e0c565f9c2fbc8e48804c1f3ce3d2faade9dd8369396919ed3d1af4146d57e4d",
+      "prompt": "请严格按附件公共 wrapper 与 QA 视角 prompt，对共识基线做 QA 视角扫描。ROLE=QA。只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "output_bytes": 9792,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "merge",
+      "role": "merge",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "run-2/merge-report.md",
+      "duration_s": 371.9,
+      "input_bytes": 32938,
+      "input_sha256": "bca34568617b409b64e312c8a74fe93025596f80d555de8fd20cfdf44c7d9d3d",
+      "prompt": "请严格按附件 merge prompt 合并报告，只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "output_bytes": 19250,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    },
+    {
+      "label": "adjudicate",
+      "role": "adjudicate",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "out_file": "run-2/adjudicate-report.md",
+      "duration_s": 351.5,
+      "input_bytes": 38669,
+      "input_sha256": "29ef37d0335ff1adee4ca4e4ea7dd736ff0808406dc281fb30965f82dc9d6959",
+      "prompt": "请严格按附件 adjudicate prompt 对 merge 报告做独立裁决，只输出要求格式，不调用任何工具。",
+      "status": "ok",
+      "attempt": 1,
+      "output_bytes": 19873,
+      "stderr_tail": "\n> orchestrator · deepseek-v4.1-flash\n"
+    }
+  ]
+}

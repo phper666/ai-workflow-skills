@@ -32,7 +32,7 @@ git -C /Users/liyuzhao/AI/dsh-hull-desktop show \
 
 ## 输出与校验
 
-- 原始报告：`reports/`（V1 首轮，2026-12-15）；`reports-opt/runs/run-{1,2,3}/`（上下文优化后 3 轮复测，2026-12-16）
+- 原始报告：`reports/`（V1 首轮，2026-12-15）；`reports-opt/runs/run-{1,2,3}/`（上下文优化后 3 轮复测，2026-12-16）；`reports-r7/runs/run-{1,2,3}/`（R7 互斥检查点 3 轮复测，2026-12-17）
 - 校验：
 
 ```bash
@@ -43,7 +43,7 @@ python3 scripts/validate-scan-prompt-pack.py \
 # 或对复测轮次：把 reports/ 换成 reports-opt/runs/run-1/
 ```
 
-- 数据报告：`evals/scan-prompt-pack/real-case/REPORT.md`（§3 首轮、§6 上下文优化与 3 轮复测）；汇总在 `reports/summary.md`、`reports-opt/runs/aggregate.json`
+- 数据报告：`evals/scan-prompt-pack/real-case/REPORT.md`（§3 首轮、§6 上下文优化、§7 R7 复测）；汇总在 `reports/summary.md`、`reports-opt/runs/aggregate.json`、`reports-r7/runs/aggregate.json`
 
 ## 注意
 
