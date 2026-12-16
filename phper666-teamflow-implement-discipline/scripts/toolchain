@@ -1,0 +1,50 @@
+#!/bin/sh
+# 工具链执行器分发器：按 node → bun → python3 选择可用运行时。
+# 可用 TOOLCHAIN_RUNTIME=node|bun|python3 强制指定（可在 CI/排障时验证双实现一致性）。
+# 三者都没有时指令失败（exit 2），不会静默跳过门禁。
+set -u
+
+case "$0" in
+  */*) SELF_DIR=${0%/*} ;;
+  *) SELF_DIR=. ;;
+esac
+DIR=$(CDPATH= cd -- "$SELF_DIR" && pwd)
+
+if [ -n "${TOOLCHAIN_RUNTIME:-}" ]; then
+  RT="${TOOLCHAIN_RUNTIME}"
+  case "$RT" in
+    node|bun|python3|python) ;;
+    *)
+      echo "TOOLCHAIN_RUNTIME 只支持 node|bun|python3（当前: $RT）" >&2
+      exit 2
+      ;;
+  esac
+  if ! command -v "$RT" >/dev/null 2>&1; then
+    echo "TOOLCHAIN_RUNTIME=$RT 不可用：未找到命令 $RT" >&2
+    exit 2
+  fi
+else
+  RT=""
+  for candidate in node bun python3; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      RT="$candidate"
+      break
+    fi
+  done
+  if [ -z "$RT" ] && command -v python >/dev/null 2>&1; then
+    if python -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then
+      RT="python"
+    fi
+  fi
+  if [ -z "$RT" ]; then
+    echo "未找到可用运行时（需要 node、bun 或 python3 之一）。请安装任一后重试；也可设置 TOOLCHAIN_RUNTIME=node|bun|python3 指定。" >&2
+    exit 2
+  fi
+fi
+
+case "$RT" in
+  node) exec node "$DIR/toolchain.mjs" "$@" ;;
+  bun) exec bun "$DIR/toolchain.mjs" "$@" ;;
+  python3) exec python3 "$DIR/toolchain.py" "$@" ;;
+  python) exec python "$DIR/toolchain.py" "$@" ;;
+esac

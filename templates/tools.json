@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "providers": {
+    "eslint": {
+      "capability": "lint",
+      "detect": "eslint --version",
+      "run": "eslint . --format json",
+      "timeout": 300,
+      "output": "eslint-json",
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)",
+      "severity_map": {
+        "error": "BLOCKER",
+        "warning": "MAJOR"
+      }
+    },
+    "tsc": {
+      "capability": "typecheck",
+      "detect": "tsc --version",
+      "run": "tsc --noEmit",
+      "timeout": 300,
+      "output": "tsc-text",
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)"
+    },
+    "ocr": {
+      "capability": "code_review",
+      "detect": "ocr --version",
+      "run": "ocr review --audience agent",
+      "timeout": 1800,
+      "output": "exit-code",
+      "version_regex": "v?(\\d+\\.\\d+\\.\\d+)"
+    },
+    "semgrep": {
+      "capability": "security_scan",
+      "detect": "semgrep --version",
+      "run": "semgrep --config=auto --json .",
+      "timeout": 600,
+      "output": "semgrep-json",
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)",
+      "severity_map": {
+        "ERROR": "BLOCKER",
+        "WARNING": "MAJOR",
+        "INFO": "MINOR"
+      }
+    }
+  },
+  "capabilities": {
+    "lint": {
+      "required_for": [
+        "regular",
+        "complex",
+        "security_sensitive"
+      ],
+      "provider": "eslint",
+      "fallback": []
+    },
+    "typecheck": {
+      "required_for": [
+        "complex",
+        "security_sensitive"
+      ],
+      "provider": "tsc",
+      "fallback": []
+    },
+    "code_review": {
+      "required_for": [
+        "complex",
+        "security_sensitive"
+      ],
+      "provider": "ocr",
+      "fallback": []
+    },
+    "security_scan": {
+      "required_for": [
+        "security_sensitive"
+      ],
+      "provider": "semgrep",
+      "fallback": []
+    }
+  }
+}

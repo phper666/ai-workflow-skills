@@ -54,6 +54,10 @@
 - 高价值 skill 的触发边界（should_trigger / should_not_trigger）
 - 产出断言（格式/命名/绑定关系）
 
+## 行为 eval（真实 agent 执行）
+
+上述 `evals.json` 验证触发；`workflow-behavior/` 用真实 `opencode run` fresh session 验证 skill 执行行为与产出（如无工具不阻断并记录未验证风险、QA 契约复核退回不冻结契约）。详见 `workflow-behavior/README.md`。
+
 ## 记录结果
 
 建议在 `evals/RESULTS.md` 记录每次跑的结果（日期 + 通过率 + 失败项），便于回归对比。

@@ -666,12 +666,12 @@
         <tr>
           <td><b>常规</b></td>
           <td>单模块、CRUD、纯 UI、已有模式简单延伸</td>
-          <td>跳过方案；轻量实现纪律（lint 单次 + 工程基线三问复核）</td>
+          <td>跳过方案；轻量实现纪律（必要测试 + 已配置工具记录/未配置风险 + 工程基线三问复核）</td>
         </tr>
         <tr>
           <td><b>安全敏感</b></td>
           <td>密钥/权限/支付/资金/数据（叠加在任一级之上）</td>
-          <td>强制安全扫描（Semgrep 或等价工具），不得降级</td>
+          <td>若配置 security_scan 则运行并记录/处置；未配置记录未验证风险，不阻断流程</td>
         </tr>
       </tbody>
     </table>
@@ -680,11 +680,11 @@
   <h2>实现纪律（implement-discipline，分级）</h2>
   <div class="panel">
     <ul class="tier-list">
-      <li><span class="tier complex">复杂</span><div>TDD 核心路径（非平凡逻辑 red→green→refactor）→ lint+type-check → Code Review（ocr 或团队机制）→ Semgrep（有则跑）。</div></li>
-      <li><span class="tier normal">常规</span><div>lint 单次 + 工程基线三问复核。</div></li>
-      <li><span class="tier secure">安全敏感</span><div>强制安全扫描，工具缺失必须换等价工具或安装。</div></li>
+      <li><span class="tier complex">复杂</span><div>TDD 核心路径/测试；读 docs/quality 基线；已配置则运行工具检查（lint/typecheck/code_review/security_scan）；可选单轴质量审查（引用 CQ/CR/L，最多 2 轮）→ 交付核验。</div></li>
+      <li><span class="tier normal">常规</span><div>必要测试 +（若已配置）工具检查记录 + 工程基线三问复核。</div></li>
+      <li><span class="tier secure">安全敏感</span><div>若配置 security_scan 必须运行并记录/处置 findings；未配置记录安全未本地验证风险（不阻断；客户 CI 可强制）。</div></li>
     </ul>
-    <p style="margin-top:12px;font-size:13px;color:var(--muted);">工具降级记录在案，交付核验可见；留痕 <code>docs/records/&lt;id&gt;-record.md</code>（实现记录 + 核验记录两节）。</p>
+    <p style="margin-top:12px;font-size:13px;color:var(--muted);">工具检查可选、流程不因工具缺失中止：未配置/未安装/无 runtime 记录未验证风险后继续；helper 自身的退出码（未配置/已配置缺 provider 的 blocked 等，见 tool-capabilities 退出码表）仅供客户 CI/调用方按需选择是否硬拦截。工具状态/质量处置/测试留痕 <code>docs/records/&lt;id&gt;-record.md</code>；QA 用例矩阵 <code>docs/qa/&lt;id&gt;-test-cases.md</code>（复核生成/冻结定稿/交付核验执行）。</p>
   </div>
 
   <h2>契约防漂移（story-to-contract）</h2>

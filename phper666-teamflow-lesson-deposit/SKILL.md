@@ -23,6 +23,16 @@ description: 经验沉淀（lessons）：只沉淀有用的——可复用设计
 - **90 天无新引用** → 标 `archived`（降级不删，从索引隐藏）
 - 价值由"是否被再次使用"证明，不由审批证明；团队有 review 流程可顺带过滤（可选），没有则靠复用数据自愈
 
+## 读取与升级（避免只写不读）
+
+- **读取**：`phper666-teamflow-implement-discipline` 实现前按「模块 + 需求标识」grep 相关 `docs/lessons/`（不全量加载），命中项在实现记录/质量审查中引用（文件名/主题）；引用 +1。
+- **升级去向**（重复问题 ≥2 次或高风险/高代价 → 不应只留在 lessons）：
+  - 可自动化 → 工具规则/provider（`docs/spec/tools.json`）+ 测试用例；
+  - 可判断 → `docs/quality/代码审查清单.md`（`CR-xxx`）或 `docs/quality/代码质量标准.md`（`CQ-Sxxx`）；
+  - 纯背景经验 → 留在 `docs/lessons/`。
+- 升级后在文档 `promoted_to` 字段写明 `CR-xxx` / `CQ-Sxxx` / 工具规则ID / 测试ID；lesson 仍保留来源链，可被后续引用或 90 天后归档。
+- 无引用的经验不生效：90 天无新引用标 `archived`（降级不删，从索引隐藏）；过时/被替换的规则归档，不用于指导新代码。
+
 ## 产出
 
 `docs/lessons/<date>-<slug>-{prd_slug}-lesson.md`（slug 用主题词，如 `2026-08-15-overlay-atomic-swap-m1-lesson.md`；`{prd_slug}` = 需求标识（复杂需求 = PRD 文件名中的 slug，如 `2026-08-14-m1-prd.md` → `m1`；常规需求 = 需求 slug，手给短标识如 `login`），标识该经验由哪个需求阶段讨论出来——出生标记，不影响跨期复用，适用范围由文档内「适用范围」字段管；**需求标识必填，不留空占位**，如 `2026-08-15-overlay-atomic-swap-login-lesson.md`）
@@ -33,11 +43,13 @@ description: 经验沉淀（lessons）：只沉淀有用的——可复用设计
 | 项 | 内容 |
 |:---|:-----|
 | 背景 | 什么场景下遇到 |
+| 模块 / 标签 | 便于按模块 + 需求标识检索（如 `订单 / 并发 / 事务`） |
 | 决策或坑 | 结论是什么 / 坑是什么 |
 | 影响 | 不这样做会怎样 |
 | 适用范围 | 哪些模块/场景适用，哪些不适用 |
 | 来源 | 出生：来源子需求 `<id>` + 来源 PRD（`<date>-<slug>-prd.md`）；引用：共识/契约版本 + 规则号 + 代码/提交引用 |
 | 引用 | 首次引用位置；后续复用 +1 |
+| 升级去向 (promoted_to) | 可空；重复出现/高风险时升级为 `CQ-Sxxx` / `CR-xxx` / 工具规则 / 测试用例 |
 ```
 
 ## 触发时机
@@ -52,3 +64,4 @@ description: 经验沉淀（lessons）：只沉淀有用的——可复用设计
 - 不写流水账；单篇聚焦一个可复用点
 - lessons 是索引不是日志——过程叙述留在 git history
 - 旧的 >90 天无引用条目 → archived 标注，不删除
+- 重复/高风险经验 → 按「读取与升级」升级到 `docs/quality/`（CQ/CR）或工具规则/测试，并回填 `promoted_to`；不能只堆经验不改规则
