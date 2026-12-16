@@ -70,7 +70,8 @@ def validate_config(config: Any) -> list[str]:
     if not isinstance(config, dict):
         return ["配置根必须是 mapping"]
 
-    if config.get("version") != 1:
+    version = config.get("version")
+    if not _is_int(version) or version != 1:
         errors.append("version 必须为 1")
 
     providers = config.get("providers", {})
@@ -227,9 +228,6 @@ def resolve_config_path(raw: str, root: Path) -> Path:
     path = Path(raw)
     if path.is_absolute():
         return path
-    cwd_candidate = Path.cwd() / path
-    if cwd_candidate.exists():
-        return cwd_candidate
     return root / path
 
 
@@ -416,7 +414,35 @@ def run_shell_command(command: str, root: Path, timeout: int) -> dict[str, Any]:
                     pass
         else:
             proc.kill()
-        stdout, stderr = proc.communicate()
+        stdout = ""
+        stderr = ""
+        try:
+            stdout, stderr = proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired as exc:
+            stdout = (
+                exc.stdout
+                if isinstance(exc.stdout, str)
+                else (exc.stdout or b"").decode(errors="replace")
+            )
+            stderr = (
+                exc.stderr
+                if isinstance(exc.stderr, str)
+                else (exc.stderr or b"").decode(errors="replace")
+            )
+            for stream in (proc.stdout, proc.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
+            try:
+                proc.kill()
+            except (ProcessLookupError, PermissionError):
+                pass
+            try:
+                proc.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
         return {
             "stdout": stdout or "",
             "stderr": stderr or "",

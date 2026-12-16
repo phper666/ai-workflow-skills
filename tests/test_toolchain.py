@@ -286,6 +286,36 @@ class ValidateTests(ToolchainTestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertTrue(self.assert_json(proc)["ok"])
 
+    def test_version_boolean_rejected(self) -> None:
+        cfg = base_config()
+        cfg["version"] = True
+        self.write_config(cfg)
+        proc = self.run_cli("validate", "--config", str(self.cfg_path))
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        data = self.assert_json(proc)
+        self.assertFalse(data["ok"])
+        self.assertIn("version 必须为 1", data["errors"])
+
+    def test_relative_config_resolves_against_root_not_cwd(self) -> None:
+        self.write_config()
+        cwd = Path(tempfile.mkdtemp(prefix="toolchain-cwd-"))
+        self.addCleanup(shutil.rmtree, cwd, True)
+        stray = cwd / "docs" / "spec" / "tools.json"
+        stray.parent.mkdir(parents=True)
+        stray.write_text('{"version": 99}', encoding="utf-8")
+        proc = self.run_cli(
+            "validate",
+            "--config",
+            "docs/spec/tools.json",
+            "--root",
+            str(self.root),
+            cwd=cwd,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        data = self.assert_json(proc)
+        self.assertTrue(data["ok"])
+        self.assertEqual(Path(data["config"]).resolve(), self.cfg_path.resolve())
+
 
 class PreflightTests(ToolchainTestCase):
     def test_regular_only_requires_lint(self) -> None:
@@ -599,6 +629,10 @@ class RunProviderTests(ToolchainTestCase):
         )
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         self.assertTrue(self.assert_json(ok)["ok"])
+        negative = self.run_cli(
+            "validate", "--config", str(self.cfg_path), "--root", "-1"
+        )
+        self.assertEqual(negative.returncode, 0, negative.stdout + negative.stderr)
 
     def test_provider_timeout_kills_process_group(self) -> None:
         config = base_config()

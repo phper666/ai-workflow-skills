@@ -234,8 +234,6 @@ function displayPath(target, root) {
 
 function resolveConfigPath(raw, root) {
   if (path.isAbsolute(raw)) return raw;
-  const cwdCandidate = path.resolve(process.cwd(), raw);
-  if (fs.existsSync(cwdCandidate)) return cwdCandidate;
   return path.resolve(root, raw);
 }
 
@@ -381,18 +379,47 @@ function parseProviderOutput(provider, stdout, exitCode) {
   }
 }
 
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 function runShellCommand(command, root, timeoutSec) {
   return new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
+    const stdoutChunks = [];
+    const stderrChunks = [];
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
     let timedOut = false;
     let settled = false;
     let timer = null;
+    let hardStop = null;
     const finish = (payload) => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
-      resolve({ stdout, stderr, ...payload });
+      if (hardStop) clearTimeout(hardStop);
+      resolve({
+        stdout: Buffer.concat(stdoutChunks).toString("utf8"),
+        stderr: Buffer.concat(stderrChunks).toString("utf8"),
+        ...payload,
+      });
+    };
+    const collect = (chunks, currentBytes, chunk) => {
+      if (currentBytes >= MAX_OUTPUT_BYTES) return currentBytes;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      const remaining = MAX_OUTPUT_BYTES - currentBytes;
+      const part = buf.length > remaining ? buf.subarray(0, remaining) : buf;
+      chunks.push(part);
+      return currentBytes + part.length;
+    };
+    const killTree = (child) => {
+      if (process.platform !== "win32" && child.pid) {
+        try {
+          process.kill(-child.pid, "SIGKILL");
+          return;
+        } catch {}
+      }
+      try {
+        child.kill("SIGKILL");
+      } catch {}
     };
     let child;
     try {
@@ -415,30 +442,21 @@ function runShellCommand(command, root, timeoutSec) {
     }
     timer = setTimeout(() => {
       timedOut = true;
-      if (process.platform !== "win32" && child.pid) {
-        try {
-          process.kill(-child.pid, "SIGKILL");
-        } catch {
-          try {
-            child.kill("SIGKILL");
-          } catch {}
-        }
-      } else {
-        try {
-          child.kill("SIGKILL");
-        } catch {}
-      }
+      killTree(child);
+      hardStop = setTimeout(() => {
+        if (child.stdout) child.stdout.destroy();
+        if (child.stderr) child.stderr.destroy();
+        finish({ exit_code: 124, timed_out: true, spawn_error: null });
+      }, 5000);
     }, timeoutSec * 1000);
     if (child.stdout) {
-      child.stdout.setEncoding("utf8");
       child.stdout.on("data", (chunk) => {
-        stdout += chunk;
+        stdoutBytes = collect(stdoutChunks, stdoutBytes, chunk);
       });
     }
     if (child.stderr) {
-      child.stderr.setEncoding("utf8");
       child.stderr.on("data", (chunk) => {
-        stderr += chunk;
+        stderrBytes = collect(stderrChunks, stderrBytes, chunk);
       });
     }
     child.on("error", (error) => {
@@ -741,7 +759,11 @@ function parseArgs(argv) {
       args[key.slice(0, idx)] = key.slice(idx + 1);
     } else {
       const value = argv[i + 1];
-      if (value === undefined || value.startsWith("-")) {
+      const optionLike =
+        value !== undefined &&
+        (value.startsWith("--") ||
+          (value.startsWith("-") && value !== "-" && !/^-\d*\.?\d+$/.test(value)));
+      if (optionLike || value === undefined) {
         throw new Error(`选项 ${arg} 缺少值`);
       }
       args[key] = value;

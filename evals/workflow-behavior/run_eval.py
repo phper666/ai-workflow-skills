@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -81,41 +82,76 @@ def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dic
         scenario.get("title", scenario["id"]),
         prompt,
     ]
+    popen_kwargs: dict = {}
+    if os.name == "posix":
+        popen_kwargs["start_new_session"] = True
     try:
-        completed = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
             cwd=workdir,
             text=True,
-            capture_output=True,
-            timeout=timeout,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            **popen_kwargs,
         )
-        log = (completed.stdout or "") + (completed.stderr or "")
+    except OSError as exc:
+        return {"exit_code": 127, "timed_out": False, "log": None, "error": str(exc)}
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        log = (stdout or "") + (stderr or "")
         log_path.write_text(log, encoding="utf-8")
         return {
-            "exit_code": completed.returncode,
+            "exit_code": proc.returncode if proc.returncode is not None else 127,
             "timed_out": False,
             "log": str(log_path),
         }
-    except subprocess.TimeoutExpired as exc:
-        out = (
-            exc.stdout
-            if isinstance(exc.stdout, str)
-            else (exc.stdout or b"").decode(errors="replace")
-        )
-        err = (
-            exc.stderr
-            if isinstance(exc.stderr, str)
-            else (exc.stderr or b"").decode(errors="replace")
-        )
-        log_path.write_text(out + err, encoding="utf-8")
+    except subprocess.TimeoutExpired:
+        if os.name == "posix":
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                try:
+                    proc.kill()
+                except ProcessLookupError:
+                    pass
+        else:
+            proc.kill()
+        stdout = ""
+        stderr = ""
+        try:
+            stdout, stderr = proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired as exc:
+            stdout = (
+                exc.stdout
+                if isinstance(exc.stdout, str)
+                else (exc.stdout or b"").decode(errors="replace")
+            )
+            stderr = (
+                exc.stderr
+                if isinstance(exc.stderr, str)
+                else (exc.stderr or b"").decode(errors="replace")
+            )
+            for stream in (proc.stdout, proc.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
+            try:
+                proc.kill()
+            except (ProcessLookupError, PermissionError):
+                pass
+            try:
+                proc.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+        log_path.write_text((stdout or "") + (stderr or ""), encoding="utf-8")
         return {
             "exit_code": 124,
             "timed_out": True,
             "log": str(log_path),
             "error": f"timeout after {timeout}s",
         }
-    except OSError as exc:
-        return {"exit_code": 127, "timed_out": False, "log": None, "error": str(exc)}
 
 
 def check_implement_no_tools(root: Path) -> list[dict]:
