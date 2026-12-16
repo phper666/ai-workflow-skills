@@ -351,7 +351,7 @@ docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md
 
 1. **产物存在性**：PRD 存在？原型存在（UI 类）？
 2. **判级匹配**：实际实现复杂度 vs phper666-teamflow-tech-design 判级声明——防“该走复杂的走了常规”（实现是否跳过了本应执行的实现纪律）
-3. **实现纪律执行核对（执行钩子）**：phper666-teamflow-implement-discipline 能力证据表（`docs/spec/tools.yaml` 四槽位）——`provider`/`version`/`command`/`exit_code`/`status`/`counts`/`severity_counts`/`raw_log` 已写入 record？测试覆盖核心路径（单测 + 该有的集成测试）？`lint`/`typecheck`/`code_review`/`security_scan` 按 `required_for` 均 pass，或非安全豁免有用户确认理由？**`security_scan` 永不豁免**（不应出现豁免记录）？（此核对归实现纪律一处管，不重复建 TDD 合规体系）
+3. **实现纪律执行核对（执行钩子）**：phper666-teamflow-implement-discipline 能力证据表（`docs/spec/tools.json` 四槽位）——`provider`/`version`/`command`/`exit_code`/`status`/`counts`/`severity_counts`/`raw_log` 已写入 record？测试覆盖核心路径（单测 + 该有的集成测试）？`lint`/`typecheck`/`code_review`/`security_scan` 按 `required_for` 均 pass，或非安全豁免有用户确认理由？**`security_scan` 永不豁免**（不应出现豁免记录）？（此核对归实现纪律一处管，不重复建 TDD 合规体系）
 4. **需求落实核对**：PRD 需求逐项落实 + 原型交互/流程落实（有 PRD/原型时）
 
 输出：核对清单结果 + 缺口 → 补做或记录偏差。

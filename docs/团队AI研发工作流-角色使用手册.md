@@ -114,7 +114,7 @@ agent 按 `phper666-teamflow-tech-design` 判级（复杂 / 常规 / 安全敏�
 > "按实现纪律开发 DH-12"
 
 agent 按 `phper666-teamflow-implement-discipline` 分级执行，顺序不可跳：
-- **实现前 preflight**：读 `docs/spec/tools.yaml` 跑 `scripts/toolchain.py preflight --level <级别>`；exit 2（缺 required 能力）不得写第一行业务代码
+- **实现前 preflight**：读 `docs/spec/tools.json` 跑 `scripts/toolchain preflight --level <级别>`；exit 2（缺 required 能力）不得写第一行业务代码
 - **复杂** → TDD 写核心路径 → lint → typecheck → code_review → security_scan（按 required_for）
 - **常规** → lint 单次 + 工程基线三问复核
 - **安全敏感** → 强制 security_scan（永不豁免）；provider 可换等价工具；缺工具阻断，不允许靠“记风险项”跳过 required 能力

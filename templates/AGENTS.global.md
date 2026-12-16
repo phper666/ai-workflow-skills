@@ -59,7 +59,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 子需求实现必须按序执行，缺一不可：
 
 1. **实现** → phper666-teamflow-implement-discipline（复杂需求 TDD 核心路径；非平凡逻辑不得跳过）
-2. **工具链 preflight** → 读 `docs/spec/tools.yaml`（能力槽位 lint/typecheck/code_review/security_scan）；`phper666-teamflow-implement-discipline/scripts/toolchain.py preflight --config docs/spec/tools.yaml --level <级别>` 必须 exit 0；缺 required 能力阻断（security_scan 不可豁免）
+2. **工具链 preflight** → 读 `docs/spec/tools.json`（能力槽位 lint/typecheck/code_review/security_scan）；`phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level <级别>` 必须 exit 0；缺 required 能力阻断（security_scan 不可豁免）
 3. **lint + typecheck + code_review** → 按配置 provider 运行（默认 eslint/tsc/ocr，可替换为客户已有工具）；findings 修复到 pass；原始日志落 `.workflow/evidence/raw/`，stdout 只回摘要
 4. **security_scan** → 按 `required_for`（安全敏感强制、不可豁免）；缺工具安装或绑定等价 provider；证据写入记录
 5. **留痕** → 产出「实现记录/核验记录」文件（判级 + 能力证据表 + 测试）
@@ -77,7 +77,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 ### 文档地图
 
-docs/spec/（共识、规则索引、团队配置、工具链 tools.yaml、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验）
+docs/spec/（共识、规则索引、团队配置、工具链 tools.json、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验）
 
 ### 需求上下文清单（按需加载，防上下文爆炸）
 

@@ -1,6 +1,6 @@
 # 工具链 Provider 参考（默认处方 + 自定义适配）
 
-> 配置落点：`docs/spec/tools.yaml`（模板 `templates/tools.yaml`）；能力合约见 `tool-capabilities.md`。
+> 配置落点：`docs/spec/tools.json`（模板 `templates/tools.json`）；能力合约见 `tool-capabilities.md`。
 > 默认处方不是强制品牌：**优先用项目已有工具替换**；没有对应能力工具时，setup 必须让用户安装/绑定或对非安全能力显式 waiver。
 
 ## 1. 默认处方（四个能力槽位）
@@ -25,9 +25,9 @@
 | `security_scan` | semgrep / CodeQL / Snyk | semgrep / bandit / trivy | semgrep / gosec / trivy | semgrep / cargo audit | gitleaks / trivy / 依赖扫描 |
 
 替换步骤：
-1. 在 `templates/tools.yaml` 基础上，在 `docs/spec/tools.yaml` 增加 provider（或改现有 provider 的 `command`/`output`）；
+1. 在 `templates/tools.json` 基础上，在 `docs/spec/tools.json` 增加 provider（或改现有 provider 的 `command`/`output`）；
 2. 把 `capabilities.<capability>.provider` 指向新 provider id（可留旧 provider 进 `fallback`）；
-3. 执行 `python3 <skill>/scripts/toolchain.py validate --config docs/spec/tools.yaml`；
+3. 执行 `sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`；
 4. 执行 `preflight` 冒烟；失败按提示修命令/安装。
 
 ## 3. 自定义 Provider 模板
@@ -73,13 +73,13 @@ providers:
 
 例如 SonarQube / Snyk / 私有扫描平台：
 - 在项目 `scripts/toolchain/<provider>.sh` 写 wrapper：从环境变量读 token（如 `SONAR_TOKEN`），调用 API/CLI，输出 JSON 或 0/1 退出码；
-- `tools.yaml` 只写 `detect: "bash scripts/toolchain/sonar.sh --version"` / `run: "bash scripts/toolchain/sonar.sh"`，**不要写 token**；
-- 证据日志由 toolchain.py 落盘：注意不要把 token 打出来；wrapper 输出前做脱敏；
+- `tools.json` 只写 `detect: "bash scripts/toolchain/sonar.sh --version"` / `run: "bash scripts/toolchain/sonar.sh"`，**不要写 token**；
+- 证据日志由 `scripts/toolchain` 执行器落盘：注意不要把 token 打出来；wrapper 输出前做脱敏；
 - 若输出为 JSON，优先用 `output: json` + `parse`，比 exit-code 更可核验。
 
 ## 4. 绑定/排障检查清单
 
-- [ ] `docs/spec/tools.yaml` 四个能力槽位都存在，未绑定非安全能力已写明 `waived: true` + `waiver_reason`
+- [ ] `docs/spec/tools.json` 四个能力槽位都存在，未绑定非安全能力已写明 `waived: true` + `waiver_reason`
 - [ ] `security_scan.waiver: forbidden` 且实际绑定 provider（semgrep 或等价工具）
 - [ ] `validate` exit 0
 - [ ] `preflight --level <当前级别>` exit 0（fallback 可用时显示 `fallback_used: true`）

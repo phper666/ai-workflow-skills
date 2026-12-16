@@ -2,7 +2,8 @@
 """工具链能力扩展的真实集成测试。
 
 运行：python3 -m unittest discover -s tests -v
-依赖：Python 3 + PyYAML（仓库校验脚本同样使用）。
+依赖：Python 3 标准库 unittest（无需 PyYAML）；被测执行器由 `TOOLCHAIN_RUNTIME`
+选择 node / bun / python3。可用 `sh tests/run-tests.sh` 对可用运行时跑同一套用例。
 测试会用临时 fixture 可执行文件真实启动子进程，验证：
 - 配置校验 / 安全不可豁免
 - preflight 判级矩阵 / fallback / 缺失阻断
@@ -10,6 +11,7 @@
 - 自定义 JSON provider 扩展
 - skill 文档契约（文件存在且接线正确）
 """
+
 from __future__ import annotations
 
 import copy
@@ -17,15 +19,14 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-import yaml
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
-TOOLCHAIN = REPO_ROOT / "phper666-teamflow-implement-discipline" / "scripts" / "toolchain.py"
+TOOLCHAIN = (
+    REPO_ROOT / "phper666-teamflow-implement-discipline" / "scripts" / "toolchain"
+)
 
 
 def base_config() -> dict:
@@ -100,9 +101,10 @@ class ToolchainTestCase(unittest.TestCase):
         self.addCleanup(self._cleanup)
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        self.cfg_path = self.root / "docs" / "spec" / "tools.yaml"
+        self.cfg_path = self.root / "docs" / "spec" / "tools.json"
         self.env = os.environ.copy()
         self.env["PATH"] = f"{self.bin}:{self.env.get('PATH', '')}"
+        # 外部可用 TOOLCHAIN_RUNTIME=node|bun|python3 跑同一套用例（双实现一致性矩阵）。
 
     def _cleanup(self) -> None:
         shutil.rmtree(self.root, ignore_errors=True)
@@ -110,7 +112,10 @@ class ToolchainTestCase(unittest.TestCase):
     def write_config(self, config: dict | None = None) -> Path:
         config = config or base_config()
         self.cfg_path.parent.mkdir(parents=True, exist_ok=True)
-        self.cfg_path.write_text(yaml.safe_dump(config, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        self.cfg_path.write_text(
+            json.dumps(config, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
         return self.cfg_path
 
     def install_fake_tool(
@@ -137,9 +142,11 @@ sys.exit({run_exit})
         path.chmod(0o755)
         return path
 
-    def run_cli(self, *args: str, cwd: Path | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
+    def run_cli(
+        self, *args: str, cwd: Path | None = None, env: dict | None = None
+    ) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, str(TOOLCHAIN), *args],
+            ["sh", str(TOOLCHAIN), *args],
             cwd=str(cwd or self.root),
             env=env or self.env,
             capture_output=True,
@@ -156,13 +163,49 @@ class ValidateTests(ToolchainTestCase):
         proc = self.run_cli(
             "validate",
             "--config",
-            str(REPO_ROOT / "templates" / "tools.yaml"),
+            str(REPO_ROOT / "templates" / "tools.json"),
             cwd=REPO_ROOT,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         data = self.assert_json(proc)
         self.assertTrue(data["ok"])
-        self.assertEqual(set(data["capabilities"]), {"lint", "typecheck", "code_review", "security_scan"})
+        self.assertEqual(
+            set(data["capabilities"]),
+            {"lint", "typecheck", "code_review", "security_scan"},
+        )
+        self.assertIn(data["runtime"], {"node", "bun", "python3"})
+        self.assertTrue(data["runtime_version"])
+        self.assertEqual(data["helper_version"], "1")
+
+    def test_dispatcher_without_runtime_fails_actionably(self) -> None:
+        empty_bin = self.root / "empty-bin"
+        empty_bin.mkdir()
+        env = os.environ.copy()
+        env["PATH"] = str(empty_bin)
+        env.pop("TOOLCHAIN_RUNTIME", None)
+        sh = "/bin/sh" if Path("/bin/sh").exists() else "sh"
+        proc = subprocess.run(
+            [sh, str(TOOLCHAIN), "runtime"],
+            cwd=str(self.root),
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("未找到可用运行时", proc.stderr)
+
+    def test_runtime_command_reports_runtime(self) -> None:
+        proc = self.run_cli("runtime")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        data = self.assert_json(proc)
+        expected = os.environ.get("TOOLCHAIN_RUNTIME")
+        if expected:
+            expected_norm = "python3" if expected == "python" else expected
+            self.assertEqual(data["runtime"], expected_norm)
+        else:
+            self.assertIn(data["runtime"], {"node", "bun", "python3"})
+        self.assertTrue(data["runtime_version"])
+        self.assertEqual(data["helper_version"], "1")
 
     def test_security_scan_cannot_be_waived(self) -> None:
         cfg = base_config()
@@ -201,7 +244,9 @@ class PreflightTests(ToolchainTestCase):
         cfg = base_config()
         self.write_config(cfg)
         self.install_fake_tool("fake-eslint", version="9.0.1")
-        proc = self.run_cli("preflight", "--config", str(self.cfg_path), "--level", "regular")
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "regular"
+        )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
         self.assertTrue(data["ok"])
@@ -213,7 +258,9 @@ class PreflightTests(ToolchainTestCase):
     def test_complex_blocks_when_typecheck_and_review_missing(self) -> None:
         self.write_config()
         self.install_fake_tool("fake-eslint")
-        proc = self.run_cli("preflight", "--config", str(self.cfg_path), "--level", "complex")
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "complex"
+        )
         self.assertEqual(proc.returncode, 2, proc.stdout)
         data = self.assert_json(proc)
         self.assertFalse(data["ok"])
@@ -235,7 +282,9 @@ class PreflightTests(ToolchainTestCase):
         self.write_config(cfg)
         self.install_fake_tool("fake-eslint", detect_exit=1)
         self.install_fake_tool("fake-biome", version="2.3.4")
-        proc = self.run_cli("preflight", "--config", str(self.cfg_path), "--level", "regular")
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "regular"
+        )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
         lint = next(item for item in data["resolved"] if item["capability"] == "lint")
@@ -247,12 +296,16 @@ class PreflightTests(ToolchainTestCase):
         self.write_config()
         for name in ("fake-eslint", "fake-tsc", "fake-ocr"):
             self.install_fake_tool(name)
-        proc = self.run_cli("preflight", "--config", str(self.cfg_path), "--level", "security_sensitive")
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "security_sensitive"
+        )
         self.assertEqual(proc.returncode, 2)
         data = self.assert_json(proc)
         blocked = {item["capability"] for item in data["blocked"]}
         self.assertIn("security_scan", blocked)
-        self.assertNotIn("security_scan", {item["capability"] for item in data.get("waived", [])})
+        self.assertNotIn(
+            "security_scan", {item["capability"] for item in data.get("waived", [])}
+        )
 
     def test_security_sensitive_passes_with_fallback_security_provider(self) -> None:
         cfg = base_config()
@@ -269,10 +322,14 @@ class PreflightTests(ToolchainTestCase):
             self.install_fake_tool(name)
         self.install_fake_tool("fake-semgrep", detect_exit=1)
         self.install_fake_tool("fake-gitleaks", version="8.20.0")
-        proc = self.run_cli("preflight", "--config", str(self.cfg_path), "--level", "security_sensitive")
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "security_sensitive"
+        )
         self.assertEqual(proc.returncode, 0, proc.stdout)
         data = self.assert_json(proc)
-        sec = next(item for item in data["resolved"] if item["capability"] == "security_scan")
+        sec = next(
+            item for item in data["resolved"] if item["capability"] == "security_scan"
+        )
         self.assertEqual(sec["provider"], "fake-gitleaks")
         self.assertTrue(sec["fallback_used"])
 
@@ -280,13 +337,33 @@ class PreflightTests(ToolchainTestCase):
 class RunProviderTests(ToolchainTestCase):
     def test_eslint_json_parse_and_evidence_summary_only(self) -> None:
         self.write_config()
-        payload = json.dumps([
-            {"filePath": "a.js", "errorCount": 1, "warningCount": 2, "fatalErrorCount": 0}
-        ])
-        self.install_fake_tool("fake-eslint", version="9.0.1", stdout=payload, stderr="stderr-note", run_exit=1)
+        payload = json.dumps(
+            [
+                {
+                    "filePath": "a.js",
+                    "errorCount": 1,
+                    "warningCount": 2,
+                    "fatalErrorCount": 0,
+                }
+            ]
+        )
+        self.install_fake_tool(
+            "fake-eslint",
+            version="9.0.1",
+            stdout=payload,
+            stderr="stderr-note",
+            run_exit=1,
+        )
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "complex",
-            "--capability", "lint", "--evidence-dir", ".workflow/evidence",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "complex",
+            "--capability",
+            "lint",
+            "--evidence-dir",
+            ".workflow/evidence",
         )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
@@ -299,7 +376,9 @@ class RunProviderTests(ToolchainTestCase):
         raw_log = self.root / data["raw_log"]
         self.assertTrue(raw_log.is_file())
         self.assertIn("errorCount", raw_log.read_text(encoding="utf-8"))
-        evidence = json.loads((self.root / data["evidence_file"]).read_text(encoding="utf-8"))
+        evidence = json.loads(
+            (self.root / data["evidence_file"]).read_text(encoding="utf-8")
+        )
         self.assertEqual(evidence["provider"], "fake-eslint")
         self.assertEqual(evidence["status"], "fail")
         self.assertNotIn("stderr-note", proc.stdout)
@@ -307,10 +386,19 @@ class RunProviderTests(ToolchainTestCase):
     def test_exit_code_provider_raw_output_stays_in_file(self) -> None:
         self.write_config()
         marker = "RAW_MARKER_REVIEW_OUTPUT_SHOULD_NOT_ENTER_CONTEXT"
-        self.install_fake_tool("fake-ocr", version="1.14.9", stdout=marker + "\n", run_exit=0)
+        self.install_fake_tool(
+            "fake-ocr", version="1.14.9", stdout=marker + "\n", run_exit=0
+        )
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "complex",
-            "--capability", "code_review", "--evidence-dir", ".workflow/evidence",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "complex",
+            "--capability",
+            "code_review",
+            "--evidence-dir",
+            ".workflow/evidence",
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
@@ -323,8 +411,13 @@ class RunProviderTests(ToolchainTestCase):
         self.write_config()
         self.install_fake_tool("fake-ocr", stdout="findings found", run_exit=1)
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "complex",
-            "--capability", "code_review",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "complex",
+            "--capability",
+            "code_review",
         )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
@@ -339,8 +432,13 @@ class RunProviderTests(ToolchainTestCase):
         )
         self.install_fake_tool("fake-tsc", version="5.9.3", stdout=out, run_exit=2)
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "complex",
-            "--capability", "typecheck",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "complex",
+            "--capability",
+            "typecheck",
         )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
@@ -350,17 +448,26 @@ class RunProviderTests(ToolchainTestCase):
 
     def test_semgrep_json_parser_and_severity_mapping(self) -> None:
         self.write_config()
-        payload = json.dumps({
-            "results": [
-                {"extra": {"severity": "ERROR"}},
-                {"extra": {"severity": "WARNING"}},
-            ],
-            "errors": [],
-        })
-        self.install_fake_tool("fake-semgrep", version="1.172.0", stdout=payload, run_exit=1)
+        payload = json.dumps(
+            {
+                "results": [
+                    {"extra": {"severity": "ERROR"}},
+                    {"extra": {"severity": "WARNING"}},
+                ],
+                "errors": [],
+            }
+        )
+        self.install_fake_tool(
+            "fake-semgrep", version="1.172.0", stdout=payload, run_exit=1
+        )
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "security_sensitive",
-            "--capability", "security_scan",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "security_sensitive",
+            "--capability",
+            "security_scan",
         )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
@@ -386,8 +493,13 @@ class RunProviderTests(ToolchainTestCase):
         payload = json.dumps({"summary": {"findings": 2, "errors": 0}})
         self.install_fake_tool("acme-sec", version="4.2.0", stdout=payload, run_exit=0)
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "security_sensitive",
-            "--capability", "security_scan",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "security_sensitive",
+            "--capability",
+            "security_scan",
         )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
@@ -400,67 +512,118 @@ class RunProviderTests(ToolchainTestCase):
         self.write_config()
         self.install_fake_tool("fake-eslint", stdout="not-json-at-all", run_exit=0)
         proc = self.run_cli(
-            "run", "--config", str(self.cfg_path), "--level", "regular",
-            "--capability", "lint",
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "regular",
+            "--capability",
+            "lint",
         )
         self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
         self.assertEqual(data["status"], "error")
-        evidence = json.loads((self.root / data["evidence_file"]).read_text(encoding="utf-8"))
+        evidence = json.loads(
+            (self.root / data["evidence_file"]).read_text(encoding="utf-8")
+        )
         self.assertEqual(evidence["status"], "error")
 
     def test_end_to_end_all_four_capabilities(self) -> None:
         self.write_config()
         self.install_fake_tool("fake-eslint", version="9.0.1", stdout="[]", run_exit=0)
         self.install_fake_tool("fake-tsc", version="5.9.3", stdout="", run_exit=0)
-        self.install_fake_tool("fake-ocr", version="1.14.9", stdout="review ok", run_exit=0)
         self.install_fake_tool(
-            "fake-semgrep", version="1.172.0",
-            stdout=json.dumps({"results": [], "errors": []}), run_exit=0,
+            "fake-ocr", version="1.14.9", stdout="review ok", run_exit=0
         )
-        pre = self.run_cli("preflight", "--config", str(self.cfg_path), "--level", "security_sensitive")
+        self.install_fake_tool(
+            "fake-semgrep",
+            version="1.172.0",
+            stdout=json.dumps({"results": [], "errors": []}),
+            run_exit=0,
+        )
+        pre = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "security_sensitive"
+        )
         self.assertEqual(pre.returncode, 0, pre.stdout + pre.stderr)
         evidence_dir = self.root / ".workflow" / "evidence"
         for cap in ("lint", "typecheck", "code_review", "security_scan"):
             proc = self.run_cli(
-                "run", "--config", str(self.cfg_path), "--level", "security_sensitive",
-                "--capability", cap, "--evidence-dir", ".workflow/evidence",
+                "run",
+                "--config",
+                str(self.cfg_path),
+                "--level",
+                "security_sensitive",
+                "--capability",
+                cap,
+                "--evidence-dir",
+                ".workflow/evidence",
             )
             self.assertEqual(proc.returncode, 0, f"{cap}: {proc.stdout} {proc.stderr}")
             data = self.assert_json(proc)
             self.assertEqual(data["status"], "pass")
             self.assertTrue((self.root / data["raw_log"]).is_file())
         evidence_files = sorted(p.name for p in evidence_dir.glob("*.json"))
-        self.assertEqual(evidence_files, ["code_review.json", "lint.json", "security_scan.json", "typecheck.json"])
+        self.assertEqual(
+            evidence_files,
+            ["code_review.json", "lint.json", "security_scan.json", "typecheck.json"],
+        )
 
 
 class DocContractTests(unittest.TestCase):
     def test_required_assets_exist(self) -> None:
         paths = [
-            "templates/tools.yaml",
+            "templates/tools.json",
             "phper666-teamflow-implement-discipline/references/tool-capabilities.md",
             "phper666-teamflow-implement-discipline/references/tool-providers.md",
+            "phper666-teamflow-implement-discipline/scripts/toolchain",
+            "phper666-teamflow-implement-discipline/scripts/toolchain.mjs",
             "phper666-teamflow-implement-discipline/scripts/toolchain.py",
         ]
         for rel in paths:
             self.assertTrue((REPO_ROOT / rel).is_file(), f"missing {rel}")
 
     def test_skills_are_wired_to_capability_toolchain(self) -> None:
-        impl = (REPO_ROOT / "phper666-teamflow-implement-discipline" / "SKILL.md").read_text(encoding="utf-8")
-        setup = (REPO_ROOT / "phper666-teamflow-workflow-setup" / "SKILL.md").read_text(encoding="utf-8")
-        tech = (REPO_ROOT / "phper666-teamflow-tech-design" / "SKILL.md").read_text(encoding="utf-8")
-        story = (REPO_ROOT / "phper666-teamflow-story-to-contract" / "SKILL.md").read_text(encoding="utf-8")
-        for token in ("docs/spec/tools.yaml", "preflight", "code_review", "security_scan", "tool-capabilities.md", "scripts/toolchain.py"):
+        impl = (
+            REPO_ROOT / "phper666-teamflow-implement-discipline" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        setup = (REPO_ROOT / "phper666-teamflow-workflow-setup" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        tech = (REPO_ROOT / "phper666-teamflow-tech-design" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        story = (
+            REPO_ROOT / "phper666-teamflow-story-to-contract" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        for token in (
+            "docs/spec/tools.json",
+            "preflight",
+            "code_review",
+            "security_scan",
+            "tool-capabilities.md",
+            "scripts/toolchain",
+        ):
             self.assertIn(token, impl, f"implement-discipline missing {token}")
-        for token in ("Phase 1.5", "docs/spec/tools.yaml", "validate", "toolchain.py"):
+        for token in (
+            "Phase 1.5",
+            "docs/spec/tools.json",
+            "validate",
+            "scripts/toolchain",
+            "runtime",
+        ):
             self.assertIn(token, setup, f"workflow-setup missing {token}")
-        self.assertIn("docs/spec/tools.yaml", tech)
+        self.assertIn("docs/spec/tools.json", tech)
         self.assertIn("security_scan", story)
         self.assertIn("能力证据", story)
 
     def test_template_declares_four_capabilities(self) -> None:
-        data = yaml.safe_load((REPO_ROOT / "templates" / "tools.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(set(data["capabilities"]), {"lint", "typecheck", "code_review", "security_scan"})
+        data = json.loads(
+            (REPO_ROOT / "templates" / "tools.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            set(data["capabilities"]),
+            {"lint", "typecheck", "code_review", "security_scan"},
+        )
         self.assertEqual(data["capabilities"]["security_scan"]["waiver"], "forbidden")
 
 

@@ -13,22 +13,23 @@
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
 | worktree 模式 | 分支开发怎么建工作区 | ✅ 3 模式 | git-worktree |
-| 工具链配置 | `docs/spec/tools.yaml`：四能力槽位 provider/fallback/waiver（模板 `templates/tools.yaml`） | 4 能力槽位（provider 可替换） | implement-discipline / workflow-setup |
+| 工具链配置 | `docs/spec/tools.json`：四能力槽位 provider/fallback/waiver（模板 `templates/tools.json`） | 4 能力槽位（provider 可替换） | implement-discipline / workflow-setup |
 
-## 工具链配置（docs/spec/tools.yaml）
+## 工具链配置（docs/spec/tools.json）
 
 实现前置门禁；由 `workflow-setup` Phase 1.5 生成；合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 示例见 `references/tool-providers.md`。
 
 - 四个能力槽位必须声明：`lint` / `typecheck` / `code_review` / `security_scan`；
+- 运行时：`scripts/toolchain` 分发器按 `node → bun → python3` 自动选择（**任一即可，无第三方包依赖**；`TOOLCHAIN_RUNTIME=node|bun|python3` 可强制）；三者都无时 exit 2 并提示安装；
 - 默认处方：eslint / tsc / ocr / semgrep；任意 provider 可替换为项目已有工具（填 `capability`/`detect`/`run`/`output`；JSON 工具加 `parse`；SaaS 用 wrapper 脚本 + 环境变量 token）；
 - `fallback` 只能同 capability，按顺序 detect；使用 fallback 时证据记 `fallback_used: true`；
 - `security_scan`：`required_for` 必须含 `security_sensitive`，`waiver: forbidden`，不可 waived；缺工具必须安装或绑定等价工具；
 - 非安全能力不适用：显式 `waived: true` + `waiver_reason`（setup 必须用户确认）；
 - 校验/冒烟/执行：
   ```bash
-  python3 phper666-teamflow-implement-discipline/scripts/toolchain.py validate --config docs/spec/tools.yaml
-  python3 phper666-teamflow-implement-discipline/scripts/toolchain.py preflight --config docs/spec/tools.yaml --level security_sensitive
-  python3 phper666-teamflow-implement-discipline/scripts/toolchain.py run --config docs/spec/tools.yaml --level complex --capability lint
+  sh phper666-teamflow-implement-discipline/scripts/toolchain validate --config docs/spec/tools.json
+  sh phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive
+  sh phper666-teamflow-implement-discipline/scripts/toolchain run --config docs/spec/tools.json --level complex --capability lint
   ```
 - 改工具/扩展：新增 provider → 改 `capabilities.<槽位>.provider` → `validate` + `preflight`；不改 skill 代码。
 

@@ -5,7 +5,7 @@
 
 ## 1. 四个能力槽位（必须声明/绑定）
 
-`docs/spec/tools.yaml` 必须声明四个能力槽位；每个槽位必须绑定 provider（非安全能力可用 `waived: true` + `waiver_reason` 显式豁免，且 setup 必须向用户确认）。
+`docs/spec/tools.json` 必须声明四个能力槽位；每个槽位必须绑定 provider（非安全能力可用 `waived: true` + `waiver_reason` 显式豁免，且 setup 必须向用户确认）。
 
 | 能力 | 默认 Provider | 执行级别要求（`required_for`） | 说明 |
 |:--|:--|:--|:--|
@@ -18,9 +18,9 @@
 - 安全敏感 = 在任一级之上叠加，`security_scan` 永远必须执行且有证据。
 - `code_review` 复杂需求若绑定人工 review wrapper，也必须有命令/证据输出，不能只写“我看过了”。
 
-## 2. 配置文件：`docs/spec/tools.yaml`
+## 2. 配置文件：`docs/spec/tools.json`
 
-- 项目文件由 `workflow-setup` Phase 1.5 生成；模板 `templates/tools.yaml`；schema 版本 `version: 1`。
+- 项目文件由 `workflow-setup` Phase 1.5 生成；模板 `templates/tools.json`；schema 版本 `version: 1`。
 - 配置文件属于仓库事实源：修改走评审；**密钥/Token 走环境变量，不写入 YAML、不写入证据日志**。
 - 能力槽位必填四键：`lint` / `typecheck` / `code_review` / `security_scan`。
 
@@ -61,19 +61,28 @@ capabilities:
 
 ## 3. 校验 / preflight / 执行命令
 
-工具脚本位于 `phper666-teamflow-implement-discipline/scripts/toolchain.py`（安装后 = `<skills_dir>/phper666-teamflow-implement-discipline/scripts/toolchain.py`）。需要 Python 3 + PyYAML。
+工具脚本（本 skill 目录 `scripts/`）：
+
+- `scripts/toolchain`：POSIX `sh` 分发器，自动按 **node → bun → python3** 顺序选择可用运行时；`TOOLCHAIN_RUNTIME=node|bun|python3` 可强制指定（CI/双实现一致性测试用）
+- `scripts/toolchain.mjs`：Node 18+ / Bun 零依赖 JS 实现（JSON 配置，原生解析）
+- `scripts/toolchain.py`：Python 3 标准库实现（无 PyYAML）
+- 输出/行为/退出码完全一致；证据与摘要带 `runtime` / `runtime_version` / `helper_version` 字段
+- 三者都无 → 分发器 exit 2（明确提示安装任一运行时）；安装 **node、bun、python3 任意一个**即可启用硬门禁；不需要三个都装
 
 在项目根目录执行：
 
 ```bash
+# 0) 查看当前选中的运行时（node / bun / python3 任一）
+sh <skill>/scripts/toolchain runtime
+
 # 1) 校验配置（schema + 能力槽位 + 安全不可豁免 + provider 引用一致）
-python3 <skill>/scripts/toolchain.py validate --config docs/spec/tools.yaml
+sh <skill>/scripts/toolchain validate --config docs/spec/tools.json
 
 # 2) 实现前 preflight（按判级检查 required_for 能力是否可 detect；按 provider → fallback 顺序解析）
-python3 <skill>/scripts/toolchain.py preflight --config docs/spec/tools.yaml --level complex
+sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level complex
 
 # 3) 运行一个能力 provider（写原始日志 + 证据 JSON，stdout 只回摘要）
-python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
+sh <skill>/scripts/toolchain run --config docs/spec/tools.json \
   --level complex --capability lint --evidence-dir .workflow/evidence
 ```
 
@@ -83,7 +92,7 @@ python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
 |:--|:--|:--|
 | `0` | preflight 通过 / provider pass | 继续下一步 |
 | `1` | provider 执行成功但发现 findings / 非零失败 | 修复代码/问题后重跑该能力 |
-| `2` | 配置非法 / preflight 缺 required 能力 / 能力 waived 不可运行 | **停止实现**；安装或绑定 provider（见 `tool-providers.md`），更新 `tools.yaml` |
+| `2` | 配置非法 / preflight 缺 required 能力 / 能力 waived 不可运行 | **停止实现**；安装或绑定 provider（见 `tool-providers.md`），更新 `tools.json` |
 | `3` | provider 执行失败/超时/输出解析失败 | 不得当作通过；修 provider 或输出格式，重跑 |
 
 **preflight 是硬门槛**：`exit 2` 时不得写第一行业务代码；`security_scan` 缺失永远 `exit 2`。
@@ -96,7 +105,7 @@ python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
 - 证据 JSON：`.workflow/evidence/<capability>.json`；
 - stdout 摘要 JSON（**只把摘要/计数/路径带进上下文**）。
 
-证据字段：`capability`, `level`, `provider`, `version_number`, `detect_command`, `command`, `fallback_used`, `exit_code`, `status`（`pass|fail|error`）, `counts`, `severity_counts`, `raw_log`, `raw_stderr`, `checked_at`。
+证据字段：`capability`, `level`, `provider`, `version_number`, `detect_command`, `command`, `fallback_used`, `exit_code`, `status`（`pass|fail|error`）, `counts`, `severity_counts`, `raw_log`, `raw_stderr`, `checked_at`, `runtime`, `runtime_version`, `helper_version`。
 
 实现/核验记录（`docs/records/<id>-record.md`）只记 4–6 行证据表，不复制原始输出：
 
@@ -133,11 +142,11 @@ python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
 见 `references/tool-providers.md`：
 - **配置替换**：新增一个 `providers.<id>`，填 `capability` + `detect` + `run` + `output`；选 `output: exit-code` 适用于任何 CLI；
 - **结构化输出**：工具输出 JSON 时用 `output: json` + `parse` 路径映射（如 `findings: results`）；
-- **SaaS/云工具**：写一个 wrapper 脚本（读环境变量 token，退出码 0/1，或输出 JSON），在 `run`/`detect` 指向该脚本；**不得把 token 写进 tools.yaml**；
+- **SaaS/云工具**：写一个 wrapper 脚本（读环境变量 token，退出码 0/1，或输出 JSON），在 `run`/`detect` 指向该脚本；**不得把 token 写进 tools.json**；
 - 绑定方式：把 `capabilities.<capability>.provider` 改为新 provider id；需要可加 `fallback`（必须同 capability）。
 
 ## 7. 变更与兼容
 
-- 增加能力/provider：改 `tools.yaml`（项目配置）→ 跑 `validate` + `preflight`；不需要改 `SKILL.md`。
-- 新增 `output` 解析类型或改 schema：改 `toolchain.py` + `tests/test_toolchain.py`（真实集成测试），并同步本节。
-- 升级模板：新项目从 `templates/tools.yaml` 生成；已有项目按需合并新字段（幂等，不重建凭证/工具配置）。
+- 增加能力/provider：改 `tools.json`（项目配置）→ 跑 `validate` + `preflight`；不需要改 `SKILL.md`。
+- 新增 `output` 解析类型或改 schema：**同时改 `toolchain.py` 与 `toolchain.mjs`**（保持同一 CLI/退出码/JSON 字段），并在 `tests/test_toolchain.py` 加用例；`tests/run-tests.sh` 会按可用运行时（`TOOLCHAIN_RUNTIME=node|bun|python3`）跑同一套用例防行为漂移。并同步本节。
+- 升级模板：新项目从 `templates/tools.json` 生成；已有项目按需合并新字段（幂等，不重建凭证/工具配置）。

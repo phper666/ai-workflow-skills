@@ -1,7 +1,7 @@
 ---
 name: phper666-teamflow-implement-discipline
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: 实现纪律（分级执行）：按 docs/spec/tools.yaml 的工具链能力槽位（lint/typecheck/code_review/security_scan）执行——复杂需求完整流水线（TDD 核心路径 → lint → typecheck → code_review → security_scan），常规需求轻量检查（lint 单次 + 工程基线三问复核），安全敏感需求强制安全扫描（不可豁免）。实现前必须通过 scripts/toolchain.py preflight；provider 可按配置替换/fallback，缺 required 能力硬阻断；原始日志只落磁盘，stdout 只回摘要。原生实现，不依赖任何外部 skill 编排。当用户说"开始实现"、"写代码"、"实现这个功能"、或技术方案/契约已冻结进入实现阶段时使用。角色中立：不绑定任何具体 agent/平台角色。
+description: 实现纪律（分级执行）：按 docs/spec/tools.json 的工具链能力槽位（lint/typecheck/code_review/security_scan）执行——复杂需求完整流水线（TDD 核心路径 → lint → typecheck → code_review → security_scan），常规需求轻量检查（lint 单次 + 工程基线三问复核），安全敏感需求强制安全扫描（不可豁免）。实现前必须通过 scripts/toolchain preflight；provider 可按配置替换/fallback，缺 required 能力硬阻断；原始日志只落磁盘，stdout 只回摘要。原生实现，不依赖任何外部 skill 编排。当用户说"开始实现"、"写代码"、"实现这个功能"、或技术方案/契约已冻结进入实现阶段时使用。角色中立：不绑定任何具体 agent/平台角色。
 ---
 
 # 实现纪律（分级）
@@ -10,7 +10,7 @@ description: 实现纪律（分级执行）：按 docs/spec/tools.yaml 的工具
 
 - **UI 类需求前端实现前 → 必读 `docs/ui/UI规范.md`**（项目级视觉规范：配色/字体/组件/布局，模板见 `templates/UI规范模板.md`），视觉实现以规范为基准；规范缺失 → 提示先建/更新（走 phper666-teamflow-consensus-doc / phper666-teamflow-tech-design），不静默自造视觉
 - 工具链合约见 `references/tool-capabilities.md`；默认 provider / 自定义适配见 `references/tool-providers.md`
-- 配置单一源：`docs/spec/tools.yaml`（由 phper666-teamflow-workflow-setup Phase 1.5 生成；模板 `templates/tools.yaml`）
+- 配置单一源：`docs/spec/tools.json`（由 phper666-teamflow-workflow-setup Phase 1.5 生成；模板 `templates/tools.json`）
 
 ## 判级分流
 
@@ -24,17 +24,17 @@ description: 实现纪律（分级执行）：按 docs/spec/tools.yaml 的工具
 
 ## 工具链能力 preflight（实现前置，所有判级必过）
 
-写第一行代码前先跑能力 preflight（读取 `docs/spec/tools.yaml`，按级别检查 `required_for`）：
+写第一行代码前先跑能力 preflight（读取 `docs/spec/tools.json`，按级别检查 `required_for`）：
 
 ```bash
-python3 <skill>/scripts/toolchain.py preflight --config docs/spec/tools.yaml --level <regular|complex|security_sensitive>
+sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level <regular|complex|security_sensitive>
 ```
 
-`<skill>` = 本 skill 目录（安装后即 `<skills_dir>/phper666-teamflow-implement-discipline`）；脚本位于 `scripts/toolchain.py`（相对本 skill 目录）。
+`<skill>` = 本 skill 目录（安装后即 `<skills_dir>/phper666-teamflow-implement-discipline`）；`scripts/toolchain` 是分发器，按 node → bun → python3 自动选择（任一即可；无第三方依赖）；证据记录 `runtime`/`runtime_version`。
 
 - **退出码 0** → 进入开工现场检查与实现；
-- **退出码 2** → **不得写第一行业务代码**：按输出 `blocked[].hint` 安装/绑定 provider、更新 `docs/spec/tools.yaml` 后重跑；
-- `docs/spec/tools.yaml` 缺失/未校验 → 停止实现，提示跑 `phper666-teamflow-workflow-setup` Phase 1.5（四个槽位必须选择；security_scan 不可豁免）；
+- **退出码 2** → **不得写第一行业务代码**：按输出 `blocked[].hint` 安装/绑定 provider、更新 `docs/spec/tools.json` 后重跑；若没有任何运行时（node/bun/python3），先安装任一后重跑；
+- `docs/spec/tools.json` 缺失/未校验 → 停止实现，提示跑 `phper666-teamflow-workflow-setup` Phase 1.5（四个槽位必须选择；security_scan 不可豁免）；
 - provider 自动解析顺序：`provider → fallback`（fallback 只能同 capability；被使用则 `fallback_used: true`）；
 - 非安全能力仅允许配置显式 `waived: true` + `waiver_reason`（setup 已向用户确认）；`security_scan` 永不豁免。
 
@@ -60,7 +60,7 @@ git status --short          # 工作区是否干净
 每个能力独立运行（多次 `run` 分别写证据，避免全量重跑）：
 
 ```bash
-python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
+sh <skill>/scripts/toolchain run --config docs/spec/tools.json \
   --level <级别> --capability <lint|typecheck|code_review|security_scan> \
   --evidence-dir .workflow/evidence
 ```
@@ -81,8 +81,8 @@ python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
 
 ### 2. lint + typecheck（单遍）
 
-- 按 `docs/spec/tools.yaml` 的 `lint` / `typecheck` 能力槽位运行 provider（默认处方 eslint / tsc，可替换为客户已有工具）
-- 依次执行 `toolchain.py run --capability lint`、`--capability typecheck`（当前级别 required_for 要求哪个就跑哪个）
+- 按 `docs/spec/tools.json` 的 `lint` / `typecheck` 能力槽位运行 provider（默认处方 eslint / tsc，可替换为客户已有工具）
+- 依次执行 `scripts/toolchain run --capability lint`、`--capability typecheck`（当前级别 required_for 要求哪个就跑哪个）
 - 报错 → 修复 → 重跑干净；编译 error → 退回实现，修复后再继续；`exit 3` 先修 provider/输出格式
 
 ### 3. code_review
@@ -123,4 +123,4 @@ python3 <skill>/scripts/toolchain.py run --config docs/spec/tools.yaml \
 - **散任务类留痕**（无 id/契约，见需求分类路由「散任务类」）：复杂/有价值的散任务（复杂 Bug/重构/优化）→ `docs/records/[模块][类型]-<描述slug>-record.md`（同两节：判级+改动+验证）；调研 → 产出 ADR（docs/spec/decisions/）+ 结论回写共识；常规散任务 → git commit + tracker 状态即可，不强求 record 文档
 - 实现中发现的契约/共识语义问题 → 走对应闭环（契约走 phper666-teamflow-story-to-contract 更新流程，共识走 phper666-teamflow-consensus-scan Q-items），不静默绕过
 - 可复用的实现决策/踩坑 → 候选 lessons（phper666-teamflow-lesson-deposit 三硬标准）
-- 上下文纪律：不内联 provider 目录/原始日志；`docs/spec/tools.yaml` 只读所需槽位摘要；原始输出落 `.workflow/evidence/raw/`
+- 上下文纪律：不内联 provider 目录/原始日志；`docs/spec/tools.json` 只读所需槽位摘要；原始输出落 `.workflow/evidence/raw/`

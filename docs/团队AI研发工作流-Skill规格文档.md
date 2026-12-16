@@ -203,14 +203,14 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 ## 10. `phper666-teamflow-implement-discipline` — 实现纪律（分级）
 
-**定位**：契约/技术方案就绪后的实现环节。**能力可替换，纪律不能跳——实现前读 `docs/spec/tools.yaml` 跑 `scripts/toolchain.py preflight`；required 能力缺失阻断，安全敏感不可豁免。**
+**定位**：契约/技术方案就绪后的实现环节。**能力可替换，纪律不能跳——实现前读 `docs/spec/tools.json` 跑 `scripts/toolchain preflight`；required 能力缺失阻断，安全敏感不可豁免。**
 
 **分级执行**：
 - 复杂：TDD 核心路径（非平凡逻辑强制）→ lint（默认 eslint，可替换）→ typecheck（默认 tsc）→ code_review（默认 ocr，可换 SonarQube/团队 wrapper）→ security_scan（按 required_for；默认 semgrep）
 - 常规：lint 单次 + 工程基线三问复核
 - 安全敏感（密钥/权限/支付/数据）：强制 security_scan（Semgrep 或等价工具，provider 可替换），**不可 waived/waiver**
 
-**能力合约与降级**：四个能力槽位（lint/typecheck/code_review/security_scan）在 `docs/spec/tools.yaml` 绑定（模板 `templates/tools.yaml`；合约 `references/tool-capabilities.md`；provider 参考 `references/tool-providers.md`）。provider 可按配置替换/fallback；当前级别 required 能力缺失 → preflight exit 2 **阻断实现**（不得静默跳过/记风险项蒙混）；非安全能力显式 `waived: true` + `waiver_reason`（setup 用户确认）才可跳过；`security_scan` 永不豁免。执行结果写证据表（provider/version/command/exit/status/counts/raw_log），原始日志落 `.workflow/evidence/raw/`，stdout 只回摘要。
+**能力合约与降级**：四个能力槽位（lint/typecheck/code_review/security_scan）在 `docs/spec/tools.json` 绑定（模板 `templates/tools.json`；合约 `references/tool-capabilities.md`；provider 参考 `references/tool-providers.md`）。provider 可按配置替换/fallback；当前级别 required 能力缺失 → preflight exit 2 **阻断实现**（不得静默跳过/记风险项蒙混）；非安全能力显式 `waived: true` + `waiver_reason`（setup 用户确认）才可跳过；`security_scan` 永不豁免。执行结果写证据表（provider/version/command/exit/status/counts/raw_log），原始日志落 `.workflow/evidence/raw/`，stdout 只回摘要。
 
 **测试分层**：单测必选（核心路径）；集成测试跨模块/外部依赖时必选；e2e 可选。
 
