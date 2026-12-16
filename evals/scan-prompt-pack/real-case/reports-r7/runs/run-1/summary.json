@@ -1,0 +1,421 @@
+{
+  "case": "dsh-hull-desktop 备份共识 v1.0",
+  "commit": "9b92c6e",
+  "roles": {
+    "BE": {
+      "lines": 53,
+      "chars": 5822,
+      "coverage": {
+        "covered": 7,
+        "n/a": 1
+      },
+      "findings_rows": 12,
+      "impact": {
+        "BLOCKER": 5,
+        "MAJOR": 6,
+        "MINOR": 1
+      },
+      "priority": {
+        "P0": 5,
+        "P1": 6,
+        "P2": 1
+      },
+      "evidence_rows": 12,
+      "test_scenario_rows": 12,
+      "confidence_rows": 12,
+      "pending_questions": 4,
+      "rule_hits": [],
+      "summary_line": "- 发现数：BLOCKER 5 / MAJOR 6 / MINOR 1",
+      "columns": [
+        "id",
+        "视角",
+        "类别",
+        "契约影响",
+        "建议优先级",
+        "证据",
+        "受影响规则/字段",
+        "影响",
+        "待确认角色",
+        "建议动作",
+        "建议测试场景",
+        "置信度"
+      ]
+    },
+    "FE": {
+      "lines": 45,
+      "chars": 4364,
+      "coverage": {
+        "covered": 6
+      },
+      "findings_rows": 7,
+      "impact": {
+        "BLOCKER": 3,
+        "MAJOR": 3,
+        "MINOR": 1
+      },
+      "priority": {
+        "P0": 3,
+        "P1": 3,
+        "P2": 1
+      },
+      "evidence_rows": 7,
+      "test_scenario_rows": 7,
+      "confidence_rows": 7,
+      "pending_questions": 3,
+      "rule_hits": [],
+      "summary_line": "- 发现数：BLOCKER 3 / MAJOR 3 / MINOR 1",
+      "columns": [
+        "id",
+        "视角",
+        "类别",
+        "契约影响",
+        "建议优先级",
+        "证据",
+        "受影响规则/字段",
+        "影响",
+        "待确认角色",
+        "建议动作",
+        "建议测试场景",
+        "置信度"
+      ]
+    },
+    "QA": {
+      "lines": 51,
+      "chars": 4557,
+      "coverage": {
+        "covered": 7
+      },
+      "findings_rows": 11,
+      "impact": {
+        "BLOCKER": 2,
+        "MAJOR": 8,
+        "MINOR": 1
+      },
+      "priority": {
+        "P0": 2,
+        "P1": 9
+      },
+      "evidence_rows": 11,
+      "test_scenario_rows": 11,
+      "confidence_rows": 11,
+      "pending_questions": 2,
+      "rule_hits": [
+        "RULES-002（写入接口未定义幂等策略）"
+      ],
+      "summary_line": "- 发现数：BLOCKER 2 / MAJOR 8 / MINOR 1",
+      "columns": [
+        "id",
+        "视角",
+        "类别",
+        "契约影响",
+        "建议优先级",
+        "证据",
+        "受影响规则/字段",
+        "影响",
+        "待确认角色",
+        "建议动作",
+        "建议测试场景",
+        "置信度"
+      ]
+    }
+  },
+  "merge": {
+    "lines": 53,
+    "merged_count": 21,
+    "cross_role_merged": 11,
+    "merged": [
+      {
+        "id": "M-01",
+        "sources": "BE-01 + FE-01 + QA-01 (+Q-BE-02)"
+      },
+      {
+        "id": "M-02",
+        "sources": "BE-02"
+      },
+      {
+        "id": "M-03",
+        "sources": "BE-03 + FE-04 + QA-02 + QA-10"
+      },
+      {
+        "id": "M-04",
+        "sources": "BE-04"
+      },
+      {
+        "id": "M-05",
+        "sources": "BE-05"
+      },
+      {
+        "id": "M-06",
+        "sources": "BE-06 + QA-04 (+Q-BE-04)"
+      },
+      {
+        "id": "M-07",
+        "sources": "BE-07 + FE-03 (+Q-BE-03)"
+      },
+      {
+        "id": "M-08",
+        "sources": "QA-03 (+Q-01)"
+      },
+      {
+        "id": "M-09",
+        "sources": "FE-02"
+      },
+      {
+        "id": "M-10",
+        "sources": "BE-08 + FE-05"
+      },
+      {
+        "id": "M-11",
+        "sources": "FE-06"
+      },
+      {
+        "id": "M-12",
+        "sources": "BE-12 + QA-05"
+      },
+      {
+        "id": "M-13",
+        "sources": "BE-11 + QA-06 (+Q-BE-01)"
+      },
+      {
+        "id": "M-14",
+        "sources": "BE-09 + QA-09"
+      },
+      {
+        "id": "M-15",
+        "sources": "QA-08"
+      },
+      {
+        "id": "M-16",
+        "sources": "QA-11"
+      },
+      {
+        "id": "M-17",
+        "sources": "QA-07"
+      },
+      {
+        "id": "M-18",
+        "sources": "BE-10"
+      },
+      {
+        "id": "M-19",
+        "sources": "FE-07 + QFE-03"
+      },
+      {
+        "id": "M-20",
+        "sources": "QFE-01"
+      },
+      {
+        "id": "M-21",
+        "sources": "QFE-02 + Q-02"
+      }
+    ],
+    "unmerged_dissent_rows": 5,
+    "coverage_rows": 3,
+    "rescan_rows": 5
+  },
+  "adjudicate": {
+    "lines": 58,
+    "final_count": 21,
+    "impact": {
+      "BLOCKER": 6,
+      "MAJOR": 7,
+      "MINOR": 6
+    },
+    "priority": {
+      "P0": 6,
+      "P1": 7,
+      "P2": 8
+    },
+    "downgraded_rows": 5,
+    "human_triage_rows": 10,
+    "stats_lines": [
+      "- 最终：BLOCKER 6 / MAJOR 7 / MINOR 6（另 2 项待确认 Q-item：M-20/M-21，不计严重级）",
+      "- 建议优先级：P0 6 / P1 7 / P2 8",
+      "- 覆盖缺口：项目规则 `docs/spec/扫描规则.md` 未提供（仅共享规则库可用）；PRD 性能段与调研 §四不可见（M-08/M-18 阈值无依据）；§3 术语表缺「数据目录」定义、既有 `hull:openDataDir` 语义未在共识引用；M1 升级/自更新跨模块互斥仅 BE 覆盖，FE/QA 未独立核验",
+      "- 规则命中：RULES-002 -> M-03（RULES-001 无分页接口 N/A；RULES-003 未直接命中，M-21 跨 OS 问题供规则收敛参考）",
+      "- 需要复扫：提供项目规则文件后 QA 复扫规则命中；PRD 性能段/调研 §四可见后 QA 复核 M-08/M-18；FE/QA 独立核验 M1 升级/自更新与备份/恢复互斥（M-04）；补齐既有 IPC 契约后确认 M-10/M-20"
+    ]
+  },
+  "real_case_match": {
+    "required_total": 8,
+    "required_matched": 8,
+    "optional_total": 2,
+    "optional_matched": 1,
+    "items": [
+      {
+        "id": "R1",
+        "topic": "恢复替换单位：全量替换 vs 白名单项集逐项（非白名单不动）",
+        "real_ref": "Q-077",
+        "optional": false,
+        "keyword_hits": [
+          "逐项",
+          "整目录",
+          "全量替换"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R2",
+        "topic": "恢复执行时机与 pending 标记落点（运行期校验、启动早期执行、重启）",
+        "real_ref": "Q-078/079",
+        "optional": false,
+        "keyword_hits": [
+          "pending",
+          "启动早期",
+          "重启"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R3",
+        "topic": "白名单 9→7 / 视图记忆、运行记录是否应排除",
+        "real_ref": "Q-089",
+        "optional": false,
+        "keyword_hits": [
+          "9 项",
+          "视图偏好",
+          "Partitions"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R4",
+        "topic": "notesDir 路径重定位：恢复期弹窗阻塞 vs 启动后提示重选",
+        "real_ref": "Q-095",
+        "optional": false,
+        "keyword_hits": [
+          "notesDir",
+          "重定位"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R5",
+        "topic": "恢复结果跨启动可见 / 结果落盘",
+        "real_ref": "Q-094",
+        "optional": false,
+        "keyword_hits": [
+          "结果呈现"
+        ],
+        "matched": true,
+        "role_hits": {
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R6",
+        "topic": "skills 路径跨机失效的语义（标注/禁用/不自动清洗）",
+        "real_ref": "Q-084",
+        "optional": false,
+        "keyword_hits": [
+          "originalPath",
+          "路径不存在"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "FE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R7",
+        "topic": "恢复/备份与更新通道互斥、执行中任务门控",
+        "real_ref": "Q-088",
+        "optional": false,
+        "keyword_hits": [
+          "更新通道",
+          "更新互斥",
+          "升级进行中",
+          "更新进行中",
+          "dsh 升级",
+          "自更新"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R8",
+        "topic": "manifest/文件可解析校验、迁移预演失败整包拒绝",
+        "real_ref": "Q-082/083/090",
+        "optional": false,
+        "keyword_hits": [
+          "可解析",
+          "migrate"
+        ],
+        "matched": true,
+        "role_hits": {
+          "BE": true,
+          "QA": true,
+          "MERGE": true,
+          "ADJUDICATE": true
+        }
+      },
+      {
+        "id": "R9",
+        "topic": "skills/disabled 实体目录未入包（v1.2 核验修复）",
+        "real_ref": "v1.2",
+        "optional": true,
+        "keyword_hits": [],
+        "matched": false,
+        "role_hits": {}
+      },
+      {
+        "id": "R10",
+        "topic": "合并模式（merge）为真实用户决策扩展，不应算 v1.0 缺陷；可作为范围提问",
+        "real_ref": "Q-011/merge（用户决策，非缺陷）",
+        "optional": true,
+        "keyword_hits": [
+          "merge"
+        ],
+        "matched": true,
+        "role_hits": {
+          "MERGE": true
+        }
+      }
+    ]
+  },
+  "old_baseline": {
+    "present": false,
+    "lines": 0,
+    "chars": 0,
+    "prefix_counts": {},
+    "qid_mentions": 0,
+    "rule_refs": [],
+    "matched_required": 0,
+    "items": []
+  }
+}

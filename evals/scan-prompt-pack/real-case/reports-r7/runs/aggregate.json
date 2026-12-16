@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-17",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "case": "dsh-hull-desktop backup consensus v1.0 (9b92c6e)",
+  "change": "role-be.md +321 bytes (cross-module task mutex check)",
+  "runs": [
+    {
+      "run": 1,
+      "keyword_matched": 8,
+      "keyword_total": 8,
+      "keyword_missing": [],
+      "r7_keyword_matched": true,
+      "role_findings": 30,
+      "evidence_filled": 30,
+      "test_scenario_filled": 30,
+      "confidence_filled": 30,
+      "coverage": {
+        "covered": 20,
+        "n/a": 1,
+        "not_covered": 0
+      },
+      "merge_count": 21,
+      "cross_role_merge": 11,
+      "adjudicate_final": 21,
+      "impact": {
+        "BLOCKER": 6,
+        "MAJOR": 7,
+        "MINOR": 6
+      },
+      "priority": {
+        "P0": 6,
+        "P1": 7,
+        "P2": 8
+      },
+      "human_triage": 10,
+      "calls": 5,
+      "call_statuses": [
+        "ok"
+      ],
+      "call_duration_sum_s": 1052.1
+    },
+    {
+      "run": 2,
+      "keyword_matched": 7,
+      "keyword_total": 8,
+      "keyword_missing": [
+        "R5"
+      ],
+      "r7_keyword_matched": true,
+      "role_findings": 31,
+      "evidence_filled": 31,
+      "test_scenario_filled": 31,
+      "confidence_filled": 31,
+      "coverage": {
+        "covered": 20,
+        "n/a": 1,
+        "not_covered": 0
+      },
+      "merge_count": 15,
+      "cross_role_merge": 10,
+      "adjudicate_final": 15,
+      "impact": {
+        "BLOCKER": 7,
+        "MAJOR": 6,
+        "MINOR": 2
+      },
+      "priority": {
+        "P0": 7,
+        "P1": 6,
+        "P2": 2
+      },
+      "human_triage": 12,
+      "calls": 5,
+      "call_statuses": [
+        "ok"
+      ],
+      "call_duration_sum_s": 1206.4
+    },
+    {
+      "run": 3,
+      "keyword_matched": 7,
+      "keyword_total": 8,
+      "keyword_missing": [
+        "R5"
+      ],
+      "r7_keyword_matched": true,
+      "role_findings": 31,
+      "evidence_filled": 31,
+      "test_scenario_filled": 31,
+      "confidence_filled": 31,
+      "coverage": {
+        "covered": 20,
+        "n/a": 1,
+        "not_covered": 0
+      },
+      "merge_count": 18,
+      "cross_role_merge": 9,
+      "adjudicate_final": 17,
+      "impact": {
+        "BLOCKER": 6,
+        "MAJOR": 7,
+        "MINOR": 4
+      },
+      "priority": {
+        "P0": 6,
+        "P1": 7,
+        "P2": 4
+      },
+      "human_triage": 13,
+      "calls": 5,
+      "call_statuses": [
+        "ok"
+      ],
+      "call_duration_sum_s": 1076.8
+    }
+  ],
+  "summary": {
+    "new_keyword_mean": 7.33,
+    "previous_keyword_mean": 6.67,
+    "delta": 0.67,
+    "r7_semantic_hits": "3/3",
+    "previous_r7_semantic_hits": "0/3",
+    "validation": "49/49 each"
+  }
+}
