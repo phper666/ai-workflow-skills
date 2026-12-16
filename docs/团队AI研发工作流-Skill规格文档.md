@@ -203,22 +203,24 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 ## 10. `phper666-teamflow-implement-discipline` — 实现纪律（分级）
 
-**定位**：契约/技术方案就绪后的实现环节。**能力可替换，纪律不能跳——实现前读 `docs/spec/tools.json` 跑 `scripts/toolchain preflight`；required 能力缺失阻断，安全敏感不可豁免。**
+**定位**：契约/技术方案就绪后的实现环节。**流程不因缺少工具配置而停步；工具在就检查并留证据，不在就如实记录“未检查/风险”后继续。**
 
 **分级执行**：
-- 复杂：TDD 核心路径（非平凡逻辑强制）→ lint（默认 eslint，可替换）→ typecheck（默认 tsc）→ code_review（默认 ocr，可换 SonarQube/团队 wrapper）→ security_scan（按 required_for；默认 semgrep）
-- 常规：lint 单次 + 工程基线三问复核
-- 安全敏感（密钥/权限/支付/数据）：强制 security_scan（Semgrep 或等价工具，provider 可替换），**不可 waived/waiver**
+- 复杂：TDD 核心路径/测试 →（已配置则运行）lint/typecheck/code_review/security_scan →（可选）单轴代码质量审查（引用 CQ/CR/L/工具规则；最多 2 轮；不做 Spec 审查）→ 交付核验
+- 常规：必要测试 +（若已配置）lint 等结果记录 + 工程基线三问复核
+- 安全敏感：若配置 security_scan 必须运行并记录/处置 findings（不得静默忽略）；未配置记录“安全未本地验证风险”，不阻断流程（客户 CI 可强制）
 
-**能力合约与降级**：四个能力槽位（lint/typecheck/code_review/security_scan）在 `docs/spec/tools.json` 绑定（模板 `templates/tools.json`；合约 `references/tool-capabilities.md`；provider 参考 `references/tool-providers.md`）。provider 可按配置替换/fallback；当前级别 required 能力缺失 → preflight exit 2 **阻断实现**（不得静默跳过/记风险项蒙混）；非安全能力显式 `waived: true` + `waiver_reason`（setup 用户确认）才可跳过；`security_scan` 永不豁免。执行结果写证据表（provider/version/command/exit/status/counts/raw_log），原始日志落 `.workflow/evidence/raw/`，stdout 只回摘要。
+**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则配置内 `waiver: forbidden`（不可豁免），完全未配置只记风险。
 
-**测试分层**：单测必选（核心路径）；集成测试跨模块/外部依赖时必选；e2e 可选。
+**质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 按模块 grep `docs/lessons/`；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
+
+**测试分层**：单测必选（核心路径）；集成测试跨模块/外部依赖时必选；e2e 可选。QA 验收用例矩阵 `docs/qa/<id>-test-cases.md` 由 QA 契约复核生成/冻结时定稿，交付核验执行（PASS/FAIL/证据/缺陷回归/覆盖缺口）。
 
 **留痕**：实现记录与核验记录合并写入 `docs/records/<子需求id>-record.md`，两节：
-- **实现记录**：判级结论（复杂/常规/安全敏感 + 一句理由）+ 测试 + 工具链能力证据表（provider/version/command/exit/status/counts/raw_log）
-- **核验记录**：核对结论 + 风险项 + AI review/能力证据摘要
+- **实现记录**：判级结论（复杂/常规/安全敏感 + 一句理由）+ 测试 + 工具检查状态/证据（未配置/错误原因）+ 可选质量审查处置（finding 引用依据）
+- **核验记录**：设计/契约/PRD/UI 结论 + QA 用例执行摘要/QA 准出 + 残余风险（含工具未配置风险）
 
-**纪律**：原生实现（不调外部编排体系）；不设多轮强制循环；检查证据供交付核验 ③ 层核对（执行钩子）。
+**纪律**：原生实现（不调外部编排体系）；不设多轮强制循环（质量审查最多 2 轮；同问题 2 次未决升级人工）；证据供交付核验 ③/⑤ 层核对（执行钩子）。
 
 ---
 
@@ -230,7 +232,9 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **自证机制**（不绑人审）：引用计数（写时登记引用位置，复用 +1）→ 90 天无新引用 → archived（降级不删）。价值由复用证明，不由审批证明。
 
-**产物**：`docs/lessons/<date>-<slug>.md`（背景/决策或坑/影响/适用范围/来源/引用）
+**读取与升级**：`implement-discipline` 实现前按模块 + 需求标识 grep 相关 lessons（不全量）；finding/决策引用 lesson；重复 ≥2 次或高风险/高代价 → 升级为 `docs/quality` 的 `CQ-Sxxx` / `CR-xxx`、工具规则（`tools.json`）或测试，并回填 `promoted_to`；纯背景留在 lessons。
+
+**产物**：`docs/lessons/<date>-<slug>-{prd_slug}-lesson.md`（背景/模块标签/决策或坑/影响/适用范围/来源/引用/promoted_to）
 
 ---
 
@@ -243,7 +247,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 **触发短语**：`git commit` / `提交` / `写 commit message`
 
 **Phases**：
-1. **提交前检查**：`git status` + `git diff` 看清改动；**lint/test 前置**——提示跑项目 lint + 测试，不通过不提交（无 pre-commit hook 时口头提示）
+1. **提交前检查**：`git status` + `git diff` 看清改动；**lint/test 前置**——提示跑项目 lint + 测试，不通过不提交（无 pre-commit hook 时口头提示；工具未配置按项目实际能力提示，不伪造通过）
 2. **拆分建议（核心能力）**：diff 含多个独立逻辑（bug 修复 + 新功能 + 重构混在一个 diff）→ **必须建议拆分**成多个 commit，按逻辑分组（修复/功能/重构/文档各一 commit）、分批 stage（`git add <file>` 或 `git add -p`）、逐个提交——每 commit 一个逻辑，可独立回滚
 3. **commit message 规范**：`<type>(<scope>): <summary>`——type 必选（feat/fix/refactor/perf/docs/test/chore/build/ci/style/revert）；scope 可选（模块/需求标识如 `m1`）；summary 祈使句 ≤50 字符；body 只写非显然的 why；footer 关联 issue/breaking change
 4. **极简风格（可选）**：用户明确要简短时用 `fix: 修登录过期`，仍保持 type 前缀

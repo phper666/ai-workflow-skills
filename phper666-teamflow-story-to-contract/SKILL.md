@@ -250,10 +250,16 @@ docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md
 
 ## 复核模式：FE/QA 契约复核（步骤 8）
 
-用户以 FE 或 QA 视角要求复核契约时（"复核这个契约，我是 FE"），按 `references/review-feqa.md` 执行：
+用户以 FE 或 QA 视角要求复核契约时（"复核这个契约，我是 FE / 我是 QA"），按 `references/review-feqa.md` 执行：
 
 - FE 视角：联调可用性（字段覆盖、错误处理、示例、Mock/OpenAPI 一致、分页/时间语义）
 - QA 视角：可测试性（成功+失败场景、边界值、验收编号绑定、可直接执行）
+- **QA 复核产出 QA 用例矩阵**：`docs/qa/<id>-test-cases.md`（模板 `references/qa-test-cases-template.md`）：
+  - 基于 PRD/原型 + 共识（当前版本）+ 契约（接口清单/状态/错误/联调与测试场景）生成/更新；
+  - 每条用例：`TC-{需求标识}-{序号}`（稳定不复用）、需求标识、ticket/子需求、验收编号、共识文档 + 版本、规则编号 `CON-Rxxx`、契约路径/场景 `TS-xxx`、前置/步骤/预期/类型/执行方式/结果/证据；
+  - 附覆盖矩阵：验收项/关键规则 → TC；缺口显式列出；不把契约接口测试场景替代业务验收用例；
+  - QA 复核时生成草稿；**契约复核通过/冻结时定稿**；退回则随契约更新；复核通过后才进入执行准备（`review-feqa.md` 纪律）。
+- **复核记录落盘**：轮次/角色/结论/意见清单（问题+位置+必须/建议）/关闭情况写入 `docs/records/<id>-contract-review.md`（简单需求可写入 `docs/records/<id>-record.md` 的核验记录节）。
 - 只查实现契约问题，**不重新猜测产品规则**；产品规则疑点转待确认闭环（phper666-teamflow-consensus-scan），不在此解决
 - 输出：通过（契约置已冻结；已冻结 = 接口清单全部行已冻结 + CONS-02 双文件一致）/ 退回（意见清单，BE 修改后重新复核）/ 阻断问题登记开放问题
 - **通过后衔接**：契约冻结完成 → 下一步按 `phper666-teamflow-tech-design` 判级——复杂/高风险需求（状态机、安全/权限/资金/数据、多模块、greenfield、外部系统集成）先产出 `docs/design/<id>-<module>-design.md` 技术方案并经评审，再进入实现；常规/简单需求直接进入实现
@@ -337,7 +343,7 @@ docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md
 
 1. 对照契约逐项核验实现：接口路径/字段/错误码/权限/幂等/状态机——用代码 + migration 两层证据，不凭印象
 2. 输出偏差清单：实现与契约的每处差异 + 处理结论（修实现 / 走变更流程更新契约——**不能口头绕过文档**）
-3. QA 侧：按契约“联调与测试场景”表执行验证，核心路径 + 错误路径 + 兼容，输出 PASS/FAIL + 证据
+3. QA 侧：按 `docs/qa/<id>-test-cases.md` 执行验收用例（接口级场景覆盖契约“联调与测试场景”表），核心路径 + 错误路径 + 兼容，输出 PASS/FAIL + 证据；用例结果与缺陷链接在 QA 报告/核验记录
 4. 核验通过后填写契约“完成记录”章节（交付/验证/构建/发布结果，要有证据）
 
 ### ③ PRD/业务核验（对照 PRD + 原型）
@@ -351,7 +357,7 @@ docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md
 
 1. **产物存在性**：PRD 存在？原型存在（UI 类）？
 2. **判级匹配**：实际实现复杂度 vs phper666-teamflow-tech-design 判级声明——防“该走复杂的走了常规”（实现是否跳过了本应执行的实现纪律）
-3. **实现纪律执行核对（执行钩子）**：phper666-teamflow-implement-discipline 能力证据表（`docs/spec/tools.json` 四槽位）——`provider`/`version`/`command`/`exit_code`/`status`/`counts`/`severity_counts`/`raw_log` 已写入 record？测试覆盖核心路径（单测 + 该有的集成测试）？`lint`/`typecheck`/`code_review`/`security_scan` 按 `required_for` 均 pass，或非安全豁免有用户确认理由？**`security_scan` 永不豁免**（不应出现豁免记录）？（此核对归实现纪律一处管，不重复建 TDD 合规体系）
+3. **实现纪律/质量证据核对（执行钩子）**：检查 `docs/records/<id>-record.md`——测试覆盖核心路径（单测 + 该有的集成测试）；判级匹配；已配置工具（`docs/spec/tools.json`）的结果/证据/问题处置已记录；未配置/未运行/无 runtime 是否如实记录“未验证风险”（**不因未配置工具/缺工具拒绝 Done**）；配置了 `security_scan` 时是否已运行且 findings 不静默忽略（未配置只记风险）；若执行了代码质量审查，findings 是否引用 `CQ-Sxxx/CR-xxx/lesson/工具规则` 且 blocker/major 已处置（fixed 或 accepted with owner/reason）。（此核对归实现纪律一处管，不重复建 TDD 合规体系）
 4. **需求落实核对**：PRD 需求逐项落实 + 原型交互/流程落实（有 PRD/原型时）
 
 输出：核对清单结果 + 缺口 → 补做或记录偏差。
@@ -367,7 +373,17 @@ UI 类需求（有前端实现）增加第 4 层核验：
 2. 偏离 → 记录偏离清单 + 修复（或显式记录理由）
 3. **UI 规范缺失 → 跳过视觉核验 + 记录风险项**（不阻断，留痕给后续建规范）
 
-**核验通过 = 设计核验无偏离（或已显式记录）+ 契约核验零偏差 + ③ 核对清单无阻断项**（复杂任务 PRD/原型已补产、判级匹配、实现纪律证据齐）+ **④ UI 类需求视觉核验无阻断偏离（或已记录）**，之后才可宣称交付完成、进入沉淀。
+### ⑤ QA 验收用例执行核验（对照 `docs/qa/<id>-test-cases.md`）
+
+1. QA 在集成后的构建/环境按 `docs/qa/<id>-test-cases.md` 执行用例，逐条记录 `PASS / FAIL / BLOCKED` + 证据（环境、构建号/commit、日志/截图/命令）；
+2. FAIL → 建 Bug/Q-item（关联 TC + 严重度）→ 修复 → 重跑失败用例 + 相关回归 + 冒烟；同一缺陷修复 2 次仍未过 → 停止并升级人工；
+3. 覆盖矩阵检查：验收项/关键规则 → TC 无未解释缺口；缺口显式列出并由 QA/PM 确认（接受或补测）；
+4. 通过条件：无 open 的 blocker/major 缺陷；blocker 级 TC 全部 PASS（或 blocker/major 经责任人显式接受并记录理由）；覆盖缺口已说明；
+5. 结果写入 QA 报告/记录（可合并进 `docs/records/<id>-record.md` 核验记录节）；未通过 → 留 Verify，不 Done。
+
+**核验通过 = 设计核验无偏离（或已显式记录）+ 契约核验零偏差 + ③ 核对清单无阻断项**（复杂任务 PRD/原型已补产、判级匹配、实现/质量证据记录完整；未配置工具的风险已如实记录，不阻断）+ **④ UI 类需求视觉核验无阻断偏离（或已记录）** + **⑤ QA 用例执行满足通过条件**，之后才可宣称交付完成、进入沉淀。
+
+**说明**：工具检查是可选项——`docs/spec/tools.json` 未配置/工具未安装/无 runtime **不阻断 Done**，只记录未验证风险；若客户在自身 CI/提交后钩子设置了强制门禁，由客户环境决定是否拦截。
 
 **核验通过 → 更新 ticket 状态**：把工作项状态从 Verify 移到 Done（更新载体，如 Jira/TAPD/飞书，按 `references/载体适配.md` 映射）——这是核验的落地动作，不是随便改状态。**核验不通过 → 留在 Verify + 记录缺口**（偏差清单/待修复项），不移 Done。核验通过后 → 提示用户走 phper666-git-pr 提 PR 合并（顺序 A：核验通过才进主分支），合并后按 git-pr 清理分支与 worktree。
 

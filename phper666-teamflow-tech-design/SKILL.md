@@ -12,9 +12,9 @@ description: 契约冻结后、实现前的技术方案设计（分级）：复�
 
 | 级别 | 触发条件 | 要求 |
 |:-----|:---------|:-----|
-| **复杂** | 跨模块协作、新架构/greenfield、契约变更、状态机、外部系统集成、需求探索判定复杂 | 必出技术方案文档 + 评审；需求探索阶段必产 PRD + 原型（UI 类）；实现走完整实现纪律 |
-| **常规** | 单模块改动、CRUD、纯 UI、已有模式的简单延伸、无契约变更 | 跳过方案；轻量实现纪律（lint 单次 + 工程基线三问复核） |
-| **安全敏感** | 密钥/权限/支付/资金/数据（在上述任一级之上叠加） | 强制安全扫描（Semgrep 或等价工具 gitleaks/trivy/依赖扫描）；**缺工具必须换等价工具或安装，不得跳过**（见 phper666-teamflow-implement-discipline 工具降级） |
+| **复杂** | 跨模块协作、新架构/greenfield、契约变更、状态机、外部系统集成、需求探索判定复杂 | 必出技术方案文档 + 评审；需求探索阶段必产 PRD + 原型（UI 类）；实现走完整实现纪律（TDD + 可选工具检查/质量审查 + QA 验收用例） |
+| **常规** | 单模块改动、CRUD、纯 UI、已有模式的简单延伸、无契约变更 | 跳过方案；轻量实现纪律（必要测试 + 已配置工具记录/未配置风险 + 工程基线三问复核） |
+| **安全敏感** | 密钥/权限/支付/资金/数据（在上述任一级之上叠加） | 若配置 `security_scan` 必须运行并记录/处置 findings（不得静默忽略）；未配置记录“安全未本地验证风险”，不阻断流程（客户可在 CI 强制）；见 phper666-teamflow-implement-discipline 工具状态原则 |
 
 无法判断级别 → 按"有没有实现形态的选择"问一句：有就按复杂出方案，没有就跳过。
 
@@ -38,7 +38,7 @@ description: 契约冻结后、实现前的技术方案设计（分级）：复�
 2. **有脚手架吗？**（package.json 等）→ 无：按技术栈搭最小骨架
 3. **有测试框架吗？** → 无：按测试分层搭最小框架（单测必选；集成测试跨模块/外部依赖时必选；e2e 可选）
 
-**工具链能力绑定（实现前置，不计入三问）**：读 `docs/spec/tools.json`（模板 `templates/tools.json`；合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）；四槽位 `lint`/`typecheck`/`code_review`/`security_scan` 必须绑定（可替换为项目已有工具，`security_scan` 不可豁免）。缺失 → 回 `phper666-teamflow-workflow-setup` Phase 1.5 绑定；未绑定前 `phper666-teamflow-implement-discipline/scripts/toolchain preflight` 会硬阻断实现。
+**可选工具检查 / 质量基线（不计入三问，不阻断）**：方案里可写本需求的质量约束/验收关注点；实现阶段会读取 `docs/quality/`（代码质量标准 CQ-Sxxx / 审查清单 CR-xxx，若项目已建）与按模块筛选的 `docs/lessons/`。`docs/spec/tools.json` 是可选检查配置（模板 `templates/tools.json`；合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）：可只配部分能力或完全不配；缺工具/未配置/无 runtime 只记录未验证风险，不阻断判级、方案或实现；缺能力可回 `phper666-teamflow-workflow-setup` Phase 1.5 补配/补装。
 
 **技术栈决策**（客户交互）：
 

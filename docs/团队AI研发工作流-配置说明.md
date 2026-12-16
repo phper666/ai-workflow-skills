@@ -13,25 +13,32 @@
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
 | worktree 模式 | 分支开发怎么建工作区 | ✅ 3 模式 | git-worktree |
-| 工具链配置 | `docs/spec/tools.json`：四能力槽位 provider/fallback/waiver（模板 `templates/tools.json`） | 4 能力槽位（provider 可替换） | implement-discipline / workflow-setup |
+| 工具检查配置（可选） | `docs/spec/tools.json`：可只配部分能力或完全不配；不阻断流程；模板 `templates/tools.json` | — | implement-discipline / workflow-setup |
 
-## 工具链配置（docs/spec/tools.json）
+## 工具检查配置（docs/spec/tools.json，可选、不阻断流程）
 
-实现前置门禁；由 `workflow-setup` Phase 1.5 生成；合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 示例见 `references/tool-providers.md`。
+**定位：可选质量检查，不是流程门禁。** 未配置、没安装工具、没有 node/bun/python3 都不影响接入/实现/交付核验/PR 流程；只在记录里如实写“未配置 / 未运行（未验证风险）”，**不得伪造 pass**。客户若想硬拦截，可以在自己的 CI / 提交后钩子调用 `scripts/toolchain` 的退出码；本流程不接入、不修改客户 CI（外部 CI 只需备注）。
 
-- 四个能力槽位必须声明：`lint` / `typecheck` / `code_review` / `security_scan`；
-- 运行时：`scripts/toolchain` 分发器按 `node → bun → python3` 自动选择（**任一即可，无第三方包依赖**；`TOOLCHAIN_RUNTIME=node|bun|python3` 可强制）；三者都无时 exit 2 并提示安装；
-- 默认处方：eslint / tsc / ocr / semgrep；任意 provider 可替换为项目已有工具（填 `capability`/`detect`/`run`/`output`；JSON 工具加 `parse`；SaaS 用 wrapper 脚本 + 环境变量 token）；
-- `fallback` 只能同 capability，按顺序 detect；使用 fallback 时证据记 `fallback_used: true`；
-- `security_scan`：`required_for` 必须含 `security_sensitive`，`waiver: forbidden`，不可 waived；缺工具必须安装或绑定等价工具；
-- 非安全能力不适用：显式 `waived: true` + `waiver_reason`（setup 必须用户确认）；
-- 校验/冒烟/执行：
+- 配置由 `workflow-setup` Phase 1.5 **可选**生成/更新（补装/补配置重跑本阶段即可）；用户选择：
+  - 使用推荐默认配置（eslint/tsc/ocr/semgrep；先检测项目已有工具/脚本复用；缺失再问是否安装，安装需用户确认；不自动安装）
+  - 自定义（逐项用默认/填项目已有命令/暂不配置；可只配 1–2 项）
+  - 先不配置，继续流程
+- 合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`；provider/安装提示见 `references/tool-providers.md`；
+- 能力槽位（四个都可选）：`lint`（规范/语法/风格/低级错误）、`typecheck`（类型/字段/空值）、`code_review`（质量/可维护性/明显逻辑缺陷）、`security_scan`（密钥/漏洞/危险依赖）；默认 provider：eslint / tsc / ocr / semgrep；任意 provider 可替换为项目已有工具（`capability`/`detect`/`run`/`output`/`parse`；SaaS 用 wrapper + 环境变量 token）；
+- `fallback` 同 capability；已配置能力 detect 失败/退出码等由 helper 报 `blocked`，**流程只记录不阻断**；未配置能力输出 `not_configured`；
+- 若 `security_scan` 被写入配置：`waiver: forbidden`、不可 waived（配置内规则）；发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只是“安全未本地验证风险”，不阻断；
+- 非安全能力不适用时可在配置内显式 `waived: true + waiver_reason`（用户确认）；
+- 校验/执行（best-effort；无 runtime 记录“未运行”继续）：
   ```bash
+  sh phper666-teamflow-implement-discipline/scripts/toolchain runtime
   sh phper666-teamflow-implement-discipline/scripts/toolchain validate --config docs/spec/tools.json
-  sh phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive
-  sh phper666-teamflow-implement-discipline/scripts/toolchain run --config docs/spec/tools.json --level complex --capability lint
+  sh phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level <级别>
+  sh phper666-teamflow-implement-discipline/scripts/toolchain run --config docs/spec/tools.json --level <级别> --capability <能力>
   ```
-- 改工具/扩展：新增 provider → 改 `capabilities.<槽位>.provider` → `validate` + `preflight`；不改 skill 代码。
+- 运行时：分发器按 `node → bun → python3` 任一可用；都没有时记录未运行；具体实现 `toolchain.mjs` / `toolchain.py` 零第三方依赖；测试 `sh tests/run-tests.sh`（测试驱动需 Python 3）。
+- 改工具/扩展：新增/修改 provider → 改 `docs/spec/tools.json` → validate/preflight（仅已配置项）；不改 skill 代码。
+- 质量知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）；经验 `docs/lessons/` 可升级为 CQ/CR/工具规则/测试（`promoted_to`）。
+- QA 验收用例：`docs/qa/<id>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿、交付核验执行。
 
 ## 有模式的配置
 

@@ -74,8 +74,10 @@ function validateConfig(config) {
 
   let providers = config.providers;
   let capabilities = config.capabilities;
-  if (!isPlainObject(providers) || Object.keys(providers).length === 0) {
-    errors.push("providers 必须是非空 mapping");
+  if (providers === undefined) providers = {};
+  if (capabilities === undefined) capabilities = {};
+  if (!isPlainObject(providers)) {
+    errors.push("providers 必须是 mapping");
     providers = {};
   }
   if (!isPlainObject(capabilities)) {
@@ -158,11 +160,6 @@ function validateConfig(config) {
 
   if (!isPlainObject(capabilities)) {
     capabilities = {};
-  }
-  for (const cap of CAPABILITIES) {
-    if (!(cap in capabilities)) {
-      errors.push(`capabilities.${cap}: 四个能力槽位都必须声明（可显式 waiver 非安全能力）`);
-    }
   }
   const extraCaps = Object.keys(capabilities)
     .filter((cap) => !CAPABILITIES.includes(cap))
@@ -546,10 +543,15 @@ function cmdPreflight(args, root) {
     blocked: [],
     waived: [],
     not_required: [],
+    not_configured: [],
     ...runtimeInfo(),
   };
   for (const capability of CAPABILITIES) {
     const capCfg = config.capabilities[capability];
+    if (!capCfg) {
+      summary.not_configured.push({ capability });
+      continue;
+    }
     if (!capCfg.required_for.includes(args.level)) {
       summary.not_required.push({ capability });
       continue;
@@ -590,6 +592,15 @@ function cmdRun(args, root) {
   }
   const capability = args.capability;
   const capCfg = config.capabilities[capability];
+  if (!capCfg) {
+    emit({
+      ok: false,
+      capability,
+      status: "blocked",
+      errors: [`${capability} 未配置（docs/spec/tools.json 未绑定该能力）`],
+    });
+    return EXIT_BLOCKED;
+  }
   if (capCfg.waived) {
     emit({
       ok: false,

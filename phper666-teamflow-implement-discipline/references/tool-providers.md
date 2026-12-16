@@ -1,98 +1,162 @@
-# 工具链 Provider 参考（默认处方 + 自定义适配）
+# 工具检查 Provider 参考（默认推荐 + 自定义 + 安装/补装）
 
 > 配置落点：`docs/spec/tools.json`（模板 `templates/tools.json`）；能力合约见 `tool-capabilities.md`。
-> 默认处方不是强制品牌：**优先用项目已有工具替换**；没有对应能力工具时，setup 必须让用户安装/绑定或对非安全能力显式 waiver。
+> **工具检查是可选质量检查，不是流程门禁。** 只配 1–2 项、甚至不配，都不影响流程；未配置/未安装如实记录“未验证风险”。
 
-## 1. 默认处方（四个能力槽位）
+## 1. 默认推荐处方（四项都可选，可只配一部分）
 
-| 能力 | 默认 provider | detect | run | output | 备注 |
-|:--|:--|:--|:--|:--|:--|
-| lint | eslint | `eslint --version` | `eslint . --format json` | `eslint-json` | 局部安装可用 `npx --no-install eslint` / `pnpm exec eslint` |
-| typecheck | tsc | `tsc --version` | `tsc --noEmit` | `tsc-text` | 项目实际可用 vue-tsc/其他；无类型语言显式 waiver 或等价检查 |
-| code_review | ocr | `ocr --version` | `ocr review --audience agent` | `exit-code` | 需先配置 ocr（auth/provider）；只在 git diff 场景有效 |
-| security_scan | semgrep | `semgrep --version` | `semgrep --config=auto --json .` | `semgrep-json` | **强制能力，不可豁免**；缺 semgrep 时绑定等价 gitleaks/trivy/CodeQL wrapper 或安装 |
+| 能力 | 默认 provider | 用户可理解的作用 | detect / run 示例 | output |
+|:--|:--|:--|:--|:--|
+| `lint` | eslint | 代码规范/语法/风格/低级错误 | `eslint --version` / `eslint . --format json` | `eslint-json` |
+| `typecheck` | tsc | 类型不匹配、字段拼错、空值/undefined 风险 | `tsc --version` / `tsc --noEmit` | `tsc-text` |
+| `code_review` | ocr | 代码质量/可维护性/明显逻辑缺陷审查 | `ocr --version` / `ocr review --audience agent` | `exit-code` |
+| `security_scan` | semgrep | 密钥泄露/漏洞/危险依赖 | `semgrep --version` / `semgrep --config=auto --json .` | `semgrep-json` |
 
-> 检测/运行命令必须是能在项目根目录直接执行的命令行；命令字符串为仓库受信配置（评审后才能改）。
-> 默认 `detect`/`run` 是示例；**以项目实际工具命令为准**。Windows/不同包管理器命令自行调整。
+> 默认处方偏 JS/TS 示例；非 JS/TS 项目按技术栈替换（见下表）。命令是项目根可直接运行的命令；局部安装可用 `npx --no-install eslint` / `pnpm exec eslint` 等。
 
-## 2. 按语言/栈替换（示例）
+## 2. 按技术栈替换（示例）
 
 | 能力 | JS/TS | Python | Go | Rust | 通用 |
 |:--|:--|:--|:--|:--|:--|
-| `lint` | eslint / biome | ruff | golangci-lint | clippy | 任意 lint CLI（`output: exit-code`） |
+| `lint` | eslint / biome | ruff | golangci-lint | cargo clippy | 任意 lint CLI（`output: exit-code`） |
 | `typecheck` | tsc | mypy / pyright | go vet | cargo check | 任意类型检查 CLI |
-| `code_review` | ocr / SonarQube wrapper | ocr / ruff review wrapper | ocr / 静态分析 wrapper | ocr / clippy wrapper | 团队 review 脚本（必须输出退出码/JSON） |
+| `code_review` | ocr / SonarQube wrapper | ruff review / ocr wrapper | ocr / 静态分析 wrapper | ocr / clippy wrapper | 团队 review 脚本（输出退出码/JSON） |
 | `security_scan` | semgrep / CodeQL / Snyk | semgrep / bandit / trivy | semgrep / gosec / trivy | semgrep / cargo audit | gitleaks / trivy / 依赖扫描 |
 
 替换步骤：
-1. 在 `templates/tools.json` 基础上，在 `docs/spec/tools.json` 增加 provider（或改现有 provider 的 `command`/`output`）；
-2. 把 `capabilities.<capability>.provider` 指向新 provider id（可留旧 provider 进 `fallback`）；
-3. 执行 `sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`；
-4. 执行 `preflight` 冒烟；失败按提示修命令/安装。
+1. 在 `docs/spec/tools.json` 新增 provider（或改已有 provider 的 `run`/`output`）；
+2. 把 `capabilities.<能力>.provider` 指向新 provider（可选 `fallback` 同能力）；
+3. `sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`（只对已配置能力校验）；
+4. `preflight` 冒烟；失败按提示修命令/安装；
+5. 未配置的能力保持不写即可（不用强配齐四项）。
 
-## 3. 自定义 Provider 模板
+## 3. 用户怎么选（workflow-setup Phase 1.5 对用户只展示人话）
 
-### 3.1 任何 CLI：`exit-code`（最小可用）
+```
+可选自动检查（可只配其中 1~2 项，也可先不配；不影响流程）：
 
-```yaml
-providers:
-  ruff:
-    capability: lint
-    detect: "ruff --version"
-    run: "ruff check ."
-    timeout: 120
-    output: exit-code
-    version_regex: 'ruff (\d+\.\d+\.\d+)'
+  [1] 使用推荐默认配置（eslint / tsc / ocr / semgrep；先检测项目已有工具，缺的再问是否装）
+  [2] 自定义（逐项：用默认 / 填已有命令 / 暂不配置）
+  [3] 先不配置，继续流程  ← 默认不阻断
+
+每项显示：它能防什么问题 + 常用例子：
+  lint          防语法/风格/低级错误（如 ESLint、Biome、ruff）
+  typecheck     防类型/字段/空值风险（如 tsc、mypy）
+  code_review   找可维护性/明显逻辑问题（如 ocr、SonarQube）
+  security_scan 防密钥/漏洞/危险依赖（如 Semgrep、gitleaks、trivy）
 ```
 
-退出码 0 = pass；非 0 = fail（发现/失败）。注意：`exit-code` 无法区分“发现问题”和“工具崩溃”，需要区分时用 JSON 输出 + `output: json`。
+- 用户说“用默认配置” → 写入默认 provider（不自动安装）；随后检测已有工具，缺失项再单独问 `[安装缺失工具] / [先跳过]`；
+- 用户说“自定义” → 逐项 `[用默认] / [填项目命令] / [暂不配置]`；
+- 只填命令即可：`detect` 可默认用 `run --version` 或类似；`output` 默认 `exit-code`（0 通过/非 0 有问题），JSON 解析放高级选项；
+- 用户跳过 → 不写或只写已选项；**不阻断接入/实现/交付**。
 
-### 3.2 自定义 JSON 输出：`output: json` + `parse`
+## 4. 安装与后续补装（都需用户确认，不自动安装）
 
-```yaml
-providers:
-  acme-sec:
-    capability: security_scan
-    detect: "acme-sec --version"
-    run: "acme-sec scan --json ."
-    timeout: 300
-    output: json
-    version_regex: '(\d+\.\d+\.\d+)'
-    parse:
-      findings: summary.findings   # 数值或数组（数组取长度）
-      errors: summary.errors
+### 默认推荐安装策略（示例，按项目实际栈/系统调整）
+
+| provider | 优先方式 | 备选/说明 |
+|:--|:--|:--|
+| eslint（lint） | 项目本地 devDependency：按 lockfile 选 npm/pnpm/yarn/bun 安装 | 写命令时用 `npx --no-install eslint` / `pnpm exec eslint`；不要求全局 |
+| tsc（typecheck） | 项目本地 `typescript` devDependency | 同上；非 TS 项目跳过/换语言工具 |
+| ocr（code_review） | 按 ocr 官方分发方式安装（用户级/全局）；安装后还需 auth/config | 装完 detect 通过但 auth 未配 → 记录错误/未运行，不伪造 pass |
+| semgrep（security_scan） | 有 brew → brew；有 pipx/uv → 用户级安装；否则展示手动命令 | 未配置 = 未验证风险（不阻断）；配置了必须可运行/可换等价工具 |
+
+原则：
+- **项目本地优先**；用户级/全局安装要展示范围、命令、是否需要权限/密码/登录；
+- 命令展示给用户、确认后才执行（用户手动在终端执行或由 AI 在确认后执行）；
+- 安装失败 → 给出手动命令/替代工具，不自动循环重试；
+- 安装后重新 `detect` + 记录实际 provider/version；**装过 ≠ 可用**，以 detect/run 为准；
+- 不自动安装。
+
+### 后续补装 / 补配置（不重走完整接入）
+
+触发：重跑 `workflow-setup`（“补充配置检查工具/更新工具链”）或用户说明“我装了 semgrep / 帮我配 lint”：
+
+1. 读取现有 `docs/spec/tools.json`（不存在视为空配置）；
+2. detect 所有已配置 provider + 项目已有命令/脚本；
+3. 展示当前状态：`可用（复用）/ 已配置未安装 / 未配置`；
+4. 用户选择要补的能力（可只补一个）；展示命令/位置/权限并确认；
+5. 安装 → detect → 更新对应 `provider`/版本/状态；**不覆盖用户自定义 provider/命令**；
+6. 校验（validate，已配置项） → 记录；仍失败给手动方案；
+7. 下次 `run` 自动生效；之前记录不改写，只追加新状态。
+
+### 用户手动装好了工具
+
+- 若 `tools.json` 已配置该 provider：下次 `detect` 自动通过，直接运行记录；
+- 若没配置：检测到可用工具后可提示“检测到已安装 X，是否绑定为某能力？”，用户确认后写入；不自动乱绑；
+- 不需要重跑完整 workflow-setup 其他阶段。
+
+### 外部 CI / 提交后校验
+
+- 客户 CI/钩子已有校验 → 在记录写备注即可（例如“外部校验：CI job lint/security”）；**不接入 API、不改 CI、不要求 CI 跑我们的脚本**；
+- 客户想硬门禁：可在自己的 CI/hook 里调用 `scripts/toolchain validate/preflight/run` 并使用退出码；这是客户自己的选择。
+
+## 5. 自定义 Provider 模板
+
+### 5.1 任意 CLI：`exit-code`（最小可用）
+
+```json
+{
+  "providers": {
+    "ruff": {
+      "capability": "lint",
+      "detect": "ruff --version",
+      "run": "ruff check .",
+      "timeout": 120,
+      "output": "exit-code",
+      "version_regex": "ruff (\\d+\\.\\d+\\.\\d+)"
+    }
+  },
+  "capabilities": {
+    "lint": {"required_for": ["regular", "complex", "security_sensitive"], "provider": "ruff", "fallback": [], "waiver": "allowed"}
+  }
+}
 ```
 
-约定：
-- 路径支持点号访问对象字段 + 数组下标（`results.0.count`）；
-- `errors`/`findings` 任一 > 0 或退出码非 `success_exit_codes`（默认 `[0]`）→ fail；
-- `warnings` 只记录，不判 fail；
-- 解析失败 → runner 退出码 3（status=error），必须修复 provider 输出，不得视为通过。
+退出码 0 = pass；非 0 = fail（注意：exit-code 不区分 findings 与工具崩溃；需要区分用 JSON 输出）。
 
-### 3.3 SaaS / 需要认证的工具：wrapper 脚本
+### 5.2 自定义 JSON：`output: json` + `parse`
 
-例如 SonarQube / Snyk / 私有扫描平台：
+```json
+{
+  "providers": {
+    "acme-sec": {
+      "capability": "security_scan",
+      "detect": "acme-sec --version",
+      "run": "acme-sec scan --json .",
+      "output": "json",
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)",
+      "parse": {"findings": "summary.findings", "errors": "summary.errors"}
+    }
+  },
+  "capabilities": {
+    "security_scan": {"required_for": ["security_sensitive"], "provider": "acme-sec", "fallback": [], "waiver": "forbidden"}
+  }
+}
+```
+
+- 路径：点号字段；数组取长度；`errors`/`findings` > 0 或退出码不在 `success_exit_codes`（默认 `[0]`）→ fail；
+- 解析失败 → exit 3，记录 error；
+- 自定义 `output` 类型需同时改 `toolchain.py`/`toolchain.mjs` 并加测试。
+
+### 5.3 SaaS / 需要认证的工具：wrapper 脚本
+
 - 在项目 `scripts/toolchain/<provider>.sh` 写 wrapper：从环境变量读 token（如 `SONAR_TOKEN`），调用 API/CLI，输出 JSON 或 0/1 退出码；
-- `tools.json` 只写 `detect: "bash scripts/toolchain/sonar.sh --version"` / `run: "bash scripts/toolchain/sonar.sh"`，**不要写 token**；
-- 证据日志由 `scripts/toolchain` 执行器落盘：注意不要把 token 打出来；wrapper 输出前做脱敏；
-- 若输出为 JSON，优先用 `output: json` + `parse`，比 exit-code 更可核验。
+- `tools.json` 只写 `detect`/`run` 指向 wrapper，**不要写 token**；wrapper 输出前脱敏；
+- 证据日志由 `scripts/toolchain` 落盘，注意不要打印 token；
+- 优先 `output: json` + `parse` 以区分 findings 与工具错误。
 
-## 4. 绑定/排障检查清单
-
-- [ ] `docs/spec/tools.json` 四个能力槽位都存在，未绑定非安全能力已写明 `waived: true` + `waiver_reason`
-- [ ] `security_scan.waiver: forbidden` 且实际绑定 provider（semgrep 或等价工具）
-- [ ] `validate` exit 0
-- [ ] `preflight --level <当前级别>` exit 0（fallback 可用时显示 `fallback_used: true`）
-- [ ] 每个能力 `run` 后：exit 0/1 或 3；`raw_log` 落盘；证据表 4–6 行进 record
-- [ ] 缺能力时先安装/绑定/替换，不靠 AI 口头“已 review”；无法解决则停止实现并报告
-
-## 5. 常见问题
+## 6. 常见问题
 
 **Q：项目已有其他 lint/typecheck/review/security 工具，怎么接？**
-A：在 `providers` 里加 adapter（`capability` 填对应槽位，填 `detect`/`run`/`output`），把 `capabilities.<槽位>.provider` 指过去即可；不改 skill 代码。
+A：在 `providers` 加 adapter，填 `capability`/`detect`/`run`/`output`（JSON 加 `parse`），把 `capabilities.<能力>.provider` 指过去即可；只配这一个也行，其他能力留空/未配置。
 
-**Q：缺工具会打折扣吗？**
-A：会。所以现在 `workflow-setup` 必须绑定；实现前 `preflight` 对 required 能力硬阻断（安全敏感永不可豁免）；普通需求也必须 lint。工具质量/覆盖仍取决于你选的 provider——证据里记录 provider + 版本 + 原始日志，便于审计。
+**Q：缺工具会打折扣吗？会阻断吗？**
+A：缺工具/未配置时没有对应自动证据，记录“未验证风险”，但**不阻断流程**；配置了但执行发现 findings 要记录处置，不能静默忽略；安全类是否强制由客户 CI/流程外的门禁决定。
 
 **Q：会不会把上下文撑爆？**
-A：不会内联 provider 文档/原始输出。配置 ~30–60 行；SKILL 只增 preflight/读取配置的十几行；provider 说明只在 setup/排障时读；`run` stdout 只回摘要，原始输出只落 `.workflow/evidence/raw/`。
+A：不会内联 provider 文档/原始输出；配置是可选小 JSON；provider 说明只在 setup/排障时读；`run` stdout 只回摘要，原始日志落 `.workflow/evidence/raw/`。
+
+**Q：没有 node/bun/python 怎么办？**
+A：helper 跑不了 → 记录“未运行（无 runtime）”，流程继续；要自动检查则安装任一（node/bun/python3）；三个都无也可以手工命令/外部 CI。

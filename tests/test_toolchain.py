@@ -200,6 +200,42 @@ class ValidateTests(ToolchainTestCase):
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn("未找到可用运行时", proc.stderr)
 
+    def test_unconfigured_capabilities_are_reported_not_blocking(self) -> None:
+        cfg = base_config()
+        for cap in ("typecheck", "code_review", "security_scan"):
+            del cfg["capabilities"][cap]
+        self.write_config(cfg)
+        self.install_fake_tool("fake-eslint")
+        proc = self.run_cli(
+            "preflight", "--config", str(self.cfg_path), "--level", "security_sensitive"
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        data = self.assert_json(proc)
+        self.assertTrue(data["ok"])
+        self.assertEqual(
+            {item["capability"] for item in data["not_configured"]},
+            {"typecheck", "code_review", "security_scan"},
+        )
+        self.assertEqual(data["blocked"], [])
+
+    def test_run_unconfigured_capability_is_blocked_with_clear_error(self) -> None:
+        cfg = base_config()
+        del cfg["capabilities"]["security_scan"]
+        self.write_config(cfg)
+        proc = self.run_cli(
+            "run",
+            "--config",
+            str(self.cfg_path),
+            "--level",
+            "security_sensitive",
+            "--capability",
+            "security_scan",
+        )
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        data = self.assert_json(proc)
+        self.assertEqual(data["status"], "blocked")
+        self.assertTrue(any("未配置" in error for error in data["errors"]))
+
     def test_runtime_command_reports_runtime(self) -> None:
         proc = self.run_cli("runtime")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
@@ -235,14 +271,24 @@ class ValidateTests(ToolchainTestCase):
         data = self.assert_json(proc)
         self.assertTrue(any("fake-tsc" in e and "lint" in e for e in data["errors"]))
 
-    def test_missing_required_capability_declaration_rejected(self) -> None:
+    def test_partial_capability_subset_is_allowed(self) -> None:
         cfg = base_config()
         del cfg["capabilities"]["code_review"]
         self.write_config(cfg)
         proc = self.run_cli("validate", "--config", str(self.cfg_path))
-        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         data = self.assert_json(proc)
-        self.assertTrue(any("code_review" in e for e in data["errors"]))
+        self.assertTrue(data["ok"])
+        self.assertEqual(
+            set(data["capabilities"]),
+            {"lint", "typecheck", "security_scan"},
+        )
+
+    def test_empty_tools_config_is_allowed(self) -> None:
+        self.write_config({"version": 1, "providers": {}, "capabilities": {}})
+        proc = self.run_cli("validate", "--config", str(self.cfg_path))
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertTrue(self.assert_json(proc)["ok"])
 
 
 class PreflightTests(ToolchainTestCase):
@@ -579,11 +625,14 @@ class DocContractTests(unittest.TestCase):
     def test_required_assets_exist(self) -> None:
         paths = [
             "templates/tools.json",
+            "templates/代码质量标准模板.md",
+            "templates/代码审查清单模板.md",
             "phper666-teamflow-implement-discipline/references/tool-capabilities.md",
             "phper666-teamflow-implement-discipline/references/tool-providers.md",
             "phper666-teamflow-implement-discipline/scripts/toolchain",
             "phper666-teamflow-implement-discipline/scripts/toolchain.mjs",
             "phper666-teamflow-implement-discipline/scripts/toolchain.py",
+            "phper666-teamflow-story-to-contract/references/qa-test-cases-template.md",
         ]
         for rel in paths:
             self.assertTrue((REPO_ROOT / rel).is_file(), f"missing {rel}")
@@ -601,6 +650,9 @@ class DocContractTests(unittest.TestCase):
         story = (
             REPO_ROOT / "phper666-teamflow-story-to-contract" / "SKILL.md"
         ).read_text(encoding="utf-8")
+        lesson = (
+            REPO_ROOT / "phper666-teamflow-lesson-deposit" / "SKILL.md"
+        ).read_text(encoding="utf-8")
         for token in (
             "docs/spec/tools.json",
             "preflight",
@@ -608,6 +660,10 @@ class DocContractTests(unittest.TestCase):
             "security_scan",
             "tool-capabilities.md",
             "scripts/toolchain",
+            "docs/quality",
+            "docs/lessons",
+            "not_configured",
+            "不阻断",
         ):
             self.assertIn(token, impl, f"implement-discipline missing {token}")
         for token in (
@@ -616,11 +672,24 @@ class DocContractTests(unittest.TestCase):
             "validate",
             "scripts/toolchain",
             "runtime",
+            "可选",
+            "补装",
+            "不阻断",
         ):
             self.assertIn(token, setup, f"workflow-setup missing {token}")
         self.assertIn("docs/spec/tools.json", tech)
-        self.assertIn("security_scan", story)
-        self.assertIn("能力证据", story)
+        self.assertIn("可选", tech)
+        for token in (
+            "docs/qa/<id>-test-cases.md",
+            "TC-",
+            "qa-test-cases-template.md",
+            "QA",
+            "security_scan",
+            "不阻断",
+        ):
+            self.assertIn(token, story, f"story-to-contract missing {token}")
+        for token in ("promoted_to", "docs/quality", "读取与升级"):
+            self.assertIn(token, lesson, f"lesson-deposit missing {token}")
 
     def test_template_declares_four_capabilities(self) -> None:
         data = json.loads(

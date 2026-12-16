@@ -10,7 +10,7 @@
 - 扫描共识 / 处理待确认项 → phper666-teamflow-consensus-scan
 - 生成/更新/复核契约 → phper666-teamflow-story-to-contract
 - 技术方案（判级/工程基线）→ phper666-teamflow-tech-design
-- 实现纪律（TDD/lint/Review/Semgrep）→ phper666-teamflow-implement-discipline
+- 实现纪律（TDD；可选工具检查/质量审查，缺工具不阻断）→ phper666-teamflow-implement-discipline
 - 经验沉淀 → phper666-teamflow-lesson-deposit
 - 共识规则变更传播 → phper666-teamflow-change-propagation
 - 项目接入/更新 → phper666-teamflow-workflow-setup
@@ -54,17 +54,17 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 3. **工程基线三问** → git/脚手架/测试框架逐项核验；缺失先搭（脚手架搭建属判级环节，不算实现步骤）
 4. **核验回查** → 交付核验的「判级匹配」对照实现复杂度，判级缺失或明显错判 → 核验不通过
 
-### 实现阶段管道（强制，三层保险）
+### 实现与质量核验（流程门禁与工具检查分开）
 
-子需求实现必须按序执行，缺一不可：
+子需求实现按序执行（**工具检查是可选项，不是流程开关**：未配置/未安装/无 runtime 如实记录风险后继续；客户可在自己 CI/提交后钩子用 `scripts/toolchain` 退出码硬卡，本流程不接 CI）：
 
-1. **实现** → phper666-teamflow-implement-discipline（复杂需求 TDD 核心路径；非平凡逻辑不得跳过）
-2. **工具链 preflight** → 读 `docs/spec/tools.json`（能力槽位 lint/typecheck/code_review/security_scan）；`phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level <级别>` 必须 exit 0；缺 required 能力阻断（security_scan 不可豁免）
-3. **lint + typecheck + code_review** → 按配置 provider 运行（默认 eslint/tsc/ocr，可替换为客户已有工具）；findings 修复到 pass；原始日志落 `.workflow/evidence/raw/`，stdout 只回摘要
-4. **security_scan** → 按 `required_for`（安全敏感强制、不可豁免）；缺工具安装或绑定等价 provider；证据写入记录
-5. **留痕** → 产出「实现记录/核验记录」文件（判级 + 能力证据表 + 测试）
-6. **交付核验** → phper666-teamflow-story-to-contract 核验模式对照验收标准（设计/契约/PRD 三层）
-7. **沉淀** → phper666-teamflow-lesson-deposit（三硬标准过滤）
+1. **实现** → phper666-teamflow-implement-discipline（复杂需求 TDD 核心路径；非平凡逻辑不得跳过；按需读 `docs/quality/` 标准/清单 + 按模块 grep `docs/lessons/`）
+2. **可选工具检查** → `docs/spec/tools.json`（可不存在、可只配部分能力）：有 runtime + 已配置 provider 时运行 `lint`/`typecheck`/`code_review`/`security_scan` 并记证据；未配置/缺工具/无 runtime/异常 → 记录“未验证风险”后继续，不阻断流程；配置了 `security_scan` 的问题不得静默忽略；外部 CI/提交后校验仅备注
+3. **质量审查（可选，复杂/安全敏感或项目要求）** → 单轴代码质量审查（不做 Spec 审查），输入 diff + `CQ/CR` + 相关 lessons；finding 必须引用 CQ/CR/L/工具规则；最多 2 轮；只处置 blocker/major
+4. **留痕** → 产出 `docs/records/<id>-record.md`（判级结论 + 工具状态/证据 + 质量审查处置 + 测试）
+5. **QA 用例执行** → `docs/qa/<id>-test-cases.md`（QA 契约复核时生成、冻结时定稿）：实现后在集成构建/环境执行，PASS/FAIL/BLOCKED + 证据；失败走 Bug/Q-item→修复→失败用例+回归；QA 准出
+6. **交付核验** → phper666-teamflow-story-to-contract 核验模式：设计/契约/PRD/UI + QA 执行 + 工具/质量状态（未配置工具的风险已记录，不阻断 Done）
+7. **沉淀** → phper666-teamflow-lesson-deposit（三硬标准过滤；重复/高风险经验升级为 `CQ`/`CR`/工具规则/测试，回填 `promoted_to`）
 
 ### 需求分类路由（团队流程入口）
 
@@ -72,12 +72,12 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 - **大需求** → phper666-teamflow-consensus-doc 拆子需求（§14 附录）+ phper666-teamflow-tech-design 模块划分承载依赖；全部子需求核验通过后集成验证
 - **卡片拆解** → 契约已存在：按契约实现 → phper666-teamflow-tech-design 判级（复杂/高风险先出技术方案再实现；常规直接实现）→ 实现管道 → 交付核验
 - **契约/规则变更** → phper666-teamflow-change-propagation 检测 + 契约更新 → 判级（变更传播后重新判级）→ 实现管道
-- **散任务类**（Bug/优化/调研/测试/文档/重构，无共识无契约）→ 判级 → 轻量实现管道（常规直接实现；复杂先技术方案；安全敏感强制扫描）→ **触发条件**：规则歧义 → 升级 Q-item 进共识；触 API → 变更传播更新契约
+- **散任务类**（Bug/优化/调研/测试/文档/重构，无共识无契约）→ 判级 → 轻量实现管道（常规直接实现；复杂先技术方案；安全敏感若有配置 security_scan 则运行并记录，未配置记录未验证风险）→ **触发条件**：规则歧义 → 升级 Q-item 进共识；触 API → 变更传播更新契约
 - **术语打磨/方案审查** → 共识术语表 + 对照规则编号逐项拷问（domain-modeling / grill-with-docs 兜底）
 
 ### 文档地图
 
-docs/spec/（共识、规则索引、团队配置、工具链 tools.json、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验）
+docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/qa/（QA 验收用例矩阵 TC-xxx）、docs/quality/（代码质量标准 CQ-Sxxx / 审查清单 CR-xxx）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验）
 
 ### 需求上下文清单（按需加载，防上下文爆炸）
 

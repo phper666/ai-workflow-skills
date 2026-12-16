@@ -113,12 +113,13 @@ agent 按 `phper666-teamflow-tech-design` 判级（复杂 / 常规 / 安全敏�
 ### 3.5 实现纪律（分级执行）
 > "按实现纪律开发 DH-12"
 
-agent 按 `phper666-teamflow-implement-discipline` 分级执行，顺序不可跳：
-- **实现前 preflight**：读 `docs/spec/tools.json` 跑 `scripts/toolchain preflight --level <级别>`；exit 2（缺 required 能力）不得写第一行业务代码
-- **复杂** → TDD 写核心路径 → lint → typecheck → code_review → security_scan（按 required_for）
-- **常规** → lint 单次 + 工程基线三问复核
-- **安全敏感** → 强制 security_scan（永不豁免）；provider 可换等价工具；缺工具阻断，不允许靠“记风险项”跳过 required 能力
-- 能力证据表（provider/version/command/exit/status/counts/raw_log）写入 record；原始输出落 `.workflow/evidence/raw/`，不贴上下文
+agent 按 `phper666-teamflow-implement-discipline` 分级执行（**工具检查可选、不阻断流程**）：
+- **质量基线**：按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `代码审查清单.md`（CR-xxx）+ 按模块 grep 相关 `docs/lessons/`
+- **可选工具检查**：读 `docs/spec/tools.json`（可不存在/只配部分）；有 runtime + 已配置 provider 时运行并记证据；未配置/缺工具/无 runtime/exit 2/3 如实记录“未验证风险”后继续，不当阻断；不自动安装；外部 CI 仅备注
+- **复杂** → TDD 写核心路径/测试 →（已配置则运行 lint/typecheck/code_review/security_scan 并记结果）；可选单轴代码质量审查（不做 Spec 审查；finding 引用 CQ/CR/L/工具规则；最多 2 轮；仅 blocker/major 处置）
+- **常规** → 必要测试 +（若已配置）lint 等结果记录 + 工程基线三问复核
+- **安全敏感** → 若配置 `security_scan` 必须运行并记录/处置 findings；未配置记录“安全未本地验证风险”（不阻断；客户 CI 可强制）
+- 工具状态/证据表（provider/version/exit/status/counts/raw_log；未配置/错误原因）写入 record；原始输出落 `.workflow/evidence/raw/`，不贴上下文
 
 结果留痕 `docs/records/dh-12-record.md`（实现记录 + 核验记录两节）。
 
@@ -177,15 +178,19 @@ agent：查验收口径可观察？边界/异常路径有定义？可测试性�
 [MAJOR][Q-011][测试] 取消订单的验收标准缺少"退款失败"场景。
 ```
 
-### 5.2 生成测试矩阵
-> "按 DH-12 契约生成接口测试矩阵"
+### 5.2 生成 QA 验收用例矩阵（QA 契约复核时）
+> "复核 DH-12 契约，我是 QA" / "生成 DH-12 QA 用例矩阵"
 
-agent：从契约"联调与测试场景"表展开（成功/参数/权限/冲突/依赖失败 + 边界值）→ 每条用例标验收编号（测漏了有据可查）。**前提：契约已冻结（三态锁定）且通过 CONS-02 双向一致检查，未冻结先打回**。
+agent：按 `phper666-teamflow-story-to-contract` 复核模式，基于 PRD/原型 + 共识（当前版本/验收项/规则编号）+ 契约（接口清单/状态/错误/联调与测试场景）生成/更新 `docs/qa/<id>-test-cases.md`：
+- 每条 `TC-{需求标识}-{序号}`：关联需求标识 / ticket / 验收编号 / 共识版本 / `CON-Rxxx` / 契约场景 `TS-xxx` + 前置/步骤/预期/类型/执行方式/结果/证据；
+- 覆盖矩阵：验收项/关键规则 → TC；缺口显式列出；
+- 契约复核通过（冻结）时**定稿**，才进入执行准备；契约退回则同步更新；产品规则疑点走 Q-items，不在用例里猜。
 
-### 5.3 交付核验
-> "DH-12 提测，按契约核验"
+### 5.3 交付核验（QA 执行）
+> "DH-12 提测，按契约/QA 用例核验"
 
-agent：按契约执行验证（核心路径+错误路径+兼容）→ PASS / 偏差清单。
+agent：在集成后的构建/环境按 `docs/qa/<id>-test-cases.md` 执行 → 每条 PASS/FAIL/BLOCKED + 证据（环境/构建/日志/截图）→ 失败建 Bug/Q-item → 修复后重跑失败用例 + 回归 → 覆盖缺口确认 → QA 准出（无 open blocker/major；blocker TC 全 PASS 或责任人显式接受）→ 结果写入核验记录（`docs/records/<id>-record.md`）/QA 报告。
+- 工具检查未配置/缺工具不阻断核验/Done，只记录未验证风险；已配置 security_scan 的 findings 不静默忽略。
 
 ---
 

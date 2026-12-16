@@ -72,11 +72,11 @@ def validate_config(config: Any) -> list[str]:
     if config.get("version") != 1:
         errors.append("version 必须为 1")
 
-    providers = config.get("providers")
-    capabilities = config.get("capabilities")
+    providers = config.get("providers", {})
+    capabilities = config.get("capabilities", {})
 
-    if not isinstance(providers, dict) or not providers:
-        errors.append("providers 必须是非空 mapping")
+    if not isinstance(providers, dict):
+        errors.append("providers 必须是 mapping")
         providers = {}
     if not isinstance(capabilities, dict):
         errors.append("capabilities 必须是 mapping")
@@ -147,12 +147,6 @@ def validate_config(config: Any) -> list[str]:
 
     if not isinstance(capabilities, dict):
         capabilities = {}
-
-    for cap in CAPABILITIES:
-        if cap not in capabilities:
-            errors.append(
-                f"capabilities.{cap}: 四个能力槽位都必须声明（可显式 waiver 非安全能力）"
-            )
 
     extra_caps = sorted(set(capabilities) - set(CAPABILITIES))
     for cap in extra_caps:
@@ -552,10 +546,14 @@ def cmd_preflight(args: argparse.Namespace, root: Path) -> int:
         "blocked": [],
         "waived": [],
         "not_required": [],
+        "not_configured": [],
         **runtime_info(),
     }
     for capability in CAPABILITIES:
-        cap_cfg = config["capabilities"][capability]
+        cap_cfg = config.get("capabilities", {}).get(capability)
+        if cap_cfg is None:
+            summary["not_configured"].append({"capability": capability})
+            continue
         if args.level not in cap_cfg["required_for"]:
             summary["not_required"].append({"capability": capability})
             continue
@@ -607,6 +605,16 @@ def cmd_run(args: argparse.Namespace, root: Path) -> int:
         return EXIT_BLOCKED
 
     capability = args.capability
+    if capability not in config.get("capabilities", {}):
+        emit(
+            {
+                "ok": False,
+                "capability": capability,
+                "status": "blocked",
+                "errors": [f"{capability} 未配置（docs/spec/tools.json 未绑定该能力）"],
+            }
+        )
+        return EXIT_BLOCKED
     cap_cfg = config["capabilities"][capability]
     if cap_cfg.get("waived"):
         emit(
