@@ -116,7 +116,7 @@ agent 按 `phper666-teamflow-tech-design` 判级（复杂 / 常规 / 安全敏�
 > "按实现纪律开发 DH-12"
 
 agent 按 `phper666-teamflow-implement-discipline` 分级执行（**工具检查可选、不阻断流程**）：
-- **质量基线**：按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `代码审查清单.md`（CR-xxx）+ 按模块 grep 相关 `docs/lessons/`
+- **质量基线**：按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `代码审查清单.md`（CR-xxx）+ 用 `lessons_tool.py find` 按模块+标签/代码锚点读 0–3 条相关 `docs/lessons/`（需求标识只做来源追溯）
 - **可选工具检查**：读 `docs/spec/tools.json`（可不存在/只配部分）；有 runtime + 已配置 provider 时运行并记证据；未配置/缺工具/无 runtime/exit 2/3 如实记录“未验证风险”后继续，不当阻断；不自动安装；外部 CI 仅备注
 - **复杂** → TDD 写核心路径/测试 →（已配置则运行 lint/typecheck/code_review/security_scan 并记结果）；可选单轴代码质量审查（不做 Spec 审查；finding 引用 CQ/CR/L/工具规则；最多 2 轮；仅 blocker/major 处置）
 - **常规** → 必要测试 +（若已配置）lint 等结果记录 + 工程基线三问复核

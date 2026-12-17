@@ -15,8 +15,8 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 ## 质量基线（实现前按需读取）
 
 1. 读 `docs/quality/代码质量标准.md` 与 `docs/quality/代码审查清单.md`（小文件；不存在则记录“质量基线未建”，继续）；
-2. 按**模块 + 需求标识** grep 相关 `docs/lessons/` 与 ADR（不全量加载；只读命中项）；
-3. 记录本次实现引用了哪些 `CQ-Sxxx` / `CR-xxx` / lesson（写入实现记录）。
+2. **查 lessons（P0）**：用 `phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find --repo . --module <模块> --text "<需求/问题摘要>" [--paths <变更文件>] [--deps <依赖>] --limit 10` 检索（检索键=模块+标签/keywords+代码锚点，**需求标识只做来源追溯**；不全量加载）；只读命中 0–3 条 active，检查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标 CR/CQ/工具规则/测试；
+3. 记录本次实现引用了哪些 `CQ-Sxxx` / `CR-xxx` / lesson（写实现记录 `参考 lessons: L-xxxx`）；无命中写 `lessons_checked: 0`，禁止硬凑。
 
 ## 可选工具检查配置（默认不阻断流程）
 
@@ -143,4 +143,4 @@ sh <skill>/scripts/toolchain run --config docs/spec/tools.json \
 - **散任务类留痕**（无 id/契约，见需求分类路由「散任务类」）：复杂/有价值的散任务（复杂 Bug/重构/优化）→ `docs/records/[模块][类型]-<描述slug>-record.md`（同两节：判级+改动+验证）；调研 → 产出 ADR（docs/spec/decisions/）+ 结论回写共识；常规散任务 → git commit + tracker 状态即可，不强求 record 文档
 - 实现中发现的契约/共识语义问题 → 走对应闭环（契约走 phper666-teamflow-story-to-contract 更新流程，共识走 phper666-teamflow-consensus-scan Q-items），不静默绕过
 - 可复用的实现决策/踩坑 → 候选 lessons（phper666-teamflow-lesson-deposit 三硬标准）；重复问题升级到 `docs/quality` 审查清单/标准或工具规则
-- 上下文纪律：不内联 provider 目录/原始日志；不把工具原始输出倒进上下文；质量基线/lessons 按模块+需求标识检索，不全量加载
+- 上下文纪律：不内联 provider 目录/原始日志；不把工具原始输出倒进上下文；质量基线/lessons 用 `lessons_tool.py find` 按模块+标签/keywords+代码锚点检索（需求标识只做来源追溯），最多读 0–3 条命中项，不全量加载

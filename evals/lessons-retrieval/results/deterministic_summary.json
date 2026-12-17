@@ -1,0 +1,59 @@
+{
+  "rounds": {
+    "business-paraphrase": {
+      "queries": 8,
+      "nonempty_queries": 8,
+      "empty_queries": 0,
+      "top1_accuracy": 1.0,
+      "precision_at_3": 0.375,
+      "precision": 0.375,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "no_match_fp_rate": null
+    },
+    "code-symptom": {
+      "queries": 8,
+      "nonempty_queries": 8,
+      "empty_queries": 0,
+      "top1_accuracy": 1.0,
+      "precision_at_3": 0.417,
+      "precision": 0.417,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "no_match_fp_rate": null
+    },
+    "cross-ambiguous-no-match": {
+      "queries": 8,
+      "nonempty_queries": 6,
+      "empty_queries": 2,
+      "top1_accuracy": 1.0,
+      "precision_at_3": 0.361,
+      "precision": 0.361,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "no_match_fp_rate": 0.0
+    },
+    "hard-mixed-english": {
+      "queries": 8,
+      "nonempty_queries": 8,
+      "empty_queries": 0,
+      "top1_accuracy": 1.0,
+      "precision_at_3": 0.437,
+      "precision": 0.437,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "no_match_fp_rate": null
+    }
+  },
+  "overall": {
+    "queries": 32,
+    "nonempty_queries": 30,
+    "empty_queries": 2,
+    "top1_accuracy": 1.0,
+    "precision_at_3": 0.4,
+    "precision": 0.4,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "no_match_fp_rate": 0.0
+  }
+}

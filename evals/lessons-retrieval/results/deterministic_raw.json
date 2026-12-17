@@ -1,0 +1,4218 @@
+[
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b1",
+      "module": "order",
+      "text": "订单并发扣库存怎么防止重复扣减",
+      "expected": [
+        "L-0001"
+      ]
+    },
+    "returned_ids": [
+      "L-0001",
+      "L-0006",
+      "L-0002",
+      "L-0005",
+      "L-0003",
+      "L-0004",
+      "L-0011"
+    ],
+    "returned_top3": [
+      "L-0001",
+      "L-0006",
+      "L-0002"
+    ],
+    "scores": [
+      {
+        "id": "L-0001",
+        "title": "并发扣减库存必须幂等",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "idempotency",
+          "transaction"
+        ],
+        "summary": "多请求并发扣库存缺幂等键会重复扣减;用事务+幂等键/条件更新并写回归测试",
+        "score": 24.0,
+        "promoted_to": [
+          "CR-014",
+          "test:T-023"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=concurrency,idempotency",
+          "keywords=并发扣库存,重复扣减"
+        ],
+        "path": "docs/lessons/2026-11-01-stock-deduct-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0006",
+        "title": "库存回补按流水幂等,禁止直接 +1",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "transaction",
+          "idempotency"
+        ],
+        "summary": "取消/退款回补库存要有库存流水唯一键,重复事件再次回补必须被幂等拦截",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order",
+          "tags=concurrency,idempotency"
+        ],
+        "path": "docs/lessons/2026-11-06-restock-flow-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0002",
+        "title": "取消订单与支付回调竞态:先落状态再发消息",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "error-handling"
+        ],
+        "summary": "取消订单与支付回调并发时用状态机条件更新先落终态,再发领域消息",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order",
+          "tags=concurrency"
+        ],
+        "path": "docs/lessons/2026-11-02-cancel-pay-race-m1-lesson.md"
+      },
+      {
+        "id": "L-0005",
+        "title": "重复提交下单:幂等键 + 唯一约束",
+        "module": "order",
+        "type": "pattern",
+        "tags": [
+          "idempotency",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "客户端生成 Idempotency-Key,服务端唯一约束+同键返回同一结果,UI 禁用按钮不能替代幂等",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-014"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=idempotency"
+        ],
+        "path": "docs/lessons/2026-11-05-duplicate-order-idempotency-key-m1-lesson.md"
+      },
+      {
+        "id": "L-0003",
+        "title": "订单金额计算只用整数分,禁止 float",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "money",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "金额以整数分存储和计算,避免 float 造成精度偏差;展示层再格式化",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S008"
+        ],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-03-amount-integer-cents-m1-lesson.md"
+      },
+      {
+        "id": "L-0004",
+        "title": "订单列表分页必须使用稳定排序(created_at,id)",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "performance"
+        ],
+        "summary": "仅按 created_at 排序翻页会重复数据或漏数据;排序键必须追加唯一 id 形成稳定 keyset/offset",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-04-stable-pagination-sort-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=concurrency",
+          "keywords=并发"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b2",
+      "module": "order",
+      "text": "表单按钮禁用但用户还是重复提交了下单",
+      "expected": [
+        "L-0021",
+        "L-0005"
+      ]
+    },
+    "returned_ids": [
+      "L-0021",
+      "L-0005",
+      "L-0001",
+      "L-0006",
+      "L-0002",
+      "L-0003",
+      "L-0004"
+    ],
+    "returned_top3": [
+      "L-0021",
+      "L-0005",
+      "L-0001"
+    ],
+    "scores": [
+      {
+        "id": "L-0021",
+        "title": "表单重复提交:按钮禁用不等于幂等",
+        "module": "ui",
+        "type": "pitfall",
+        "tags": [
+          "ui",
+          "idempotency",
+          "validation"
+        ],
+        "summary": "前端按钮禁用/防抖只能缓解重复点击,不能替代后端幂等键;弱网重试仍会重复提交",
+        "score": 19.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=idempotency,ui",
+          "keywords=重复提交,按钮禁用,表单"
+        ],
+        "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0005",
+        "title": "重复提交下单:幂等键 + 唯一约束",
+        "module": "order",
+        "type": "pattern",
+        "tags": [
+          "idempotency",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "客户端生成 Idempotency-Key,服务端唯一约束+同键返回同一结果,UI 禁用按钮不能替代幂等",
+        "score": 16.0,
+        "promoted_to": [
+          "CR-014"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=idempotency",
+          "keywords=重复提交"
+        ],
+        "path": "docs/lessons/2026-11-05-duplicate-order-idempotency-key-m1-lesson.md"
+      },
+      {
+        "id": "L-0001",
+        "title": "并发扣减库存必须幂等",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "idempotency",
+          "transaction"
+        ],
+        "summary": "多请求并发扣库存缺幂等键会重复扣减;用事务+幂等键/条件更新并写回归测试",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-014",
+          "test:T-023"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=idempotency"
+        ],
+        "path": "docs/lessons/2026-11-01-stock-deduct-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0006",
+        "title": "库存回补按流水幂等,禁止直接 +1",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "transaction",
+          "idempotency"
+        ],
+        "summary": "取消/退款回补库存要有库存流水唯一键,重复事件再次回补必须被幂等拦截",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order",
+          "tags=idempotency"
+        ],
+        "path": "docs/lessons/2026-11-06-restock-flow-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0002",
+        "title": "取消订单与支付回调竞态:先落状态再发消息",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "error-handling"
+        ],
+        "summary": "取消订单与支付回调并发时用状态机条件更新先落终态,再发领域消息",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-02-cancel-pay-race-m1-lesson.md"
+      },
+      {
+        "id": "L-0003",
+        "title": "订单金额计算只用整数分,禁止 float",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "money",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "金额以整数分存储和计算,避免 float 造成精度偏差;展示层再格式化",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S008"
+        ],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-03-amount-integer-cents-m1-lesson.md"
+      },
+      {
+        "id": "L-0004",
+        "title": "订单列表分页必须使用稳定排序(created_at,id)",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "performance"
+        ],
+        "summary": "仅按 created_at 排序翻页会重复数据或漏数据;排序键必须追加唯一 id 形成稳定 keyset/offset",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-04-stable-pagination-sort-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 2,
+    "expected": 2,
+    "top1_ok": true,
+    "precision": 0.667,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.667,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b3",
+      "module": "order",
+      "text": "订单列表分页翻页出现重复数据和漏数据",
+      "expected": [
+        "L-0004"
+      ]
+    },
+    "returned_ids": [
+      "L-0004",
+      "L-0003",
+      "L-0005",
+      "L-0001",
+      "L-0002",
+      "L-0006"
+    ],
+    "returned_top3": [
+      "L-0004",
+      "L-0003",
+      "L-0005"
+    ],
+    "scores": [
+      {
+        "id": "L-0004",
+        "title": "订单列表分页必须使用稳定排序(created_at,id)",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "performance"
+        ],
+        "summary": "仅按 created_at 排序翻页会重复数据或漏数据;排序键必须追加唯一 id 形成稳定 keyset/offset",
+        "score": 32.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order",
+          "tags=api-contract,performance",
+          "keywords=分页,翻页,重复数据,漏数据"
+        ],
+        "path": "docs/lessons/2026-11-04-stable-pagination-sort-m1-lesson.md"
+      },
+      {
+        "id": "L-0003",
+        "title": "订单金额计算只用整数分,禁止 float",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "money",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "金额以整数分存储和计算,避免 float 造成精度偏差;展示层再格式化",
+        "score": 16.0,
+        "promoted_to": [
+          "CQ-S008"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=api-contract",
+          "keywords=分"
+        ],
+        "path": "docs/lessons/2026-11-03-amount-integer-cents-m1-lesson.md"
+      },
+      {
+        "id": "L-0005",
+        "title": "重复提交下单:幂等键 + 唯一约束",
+        "module": "order",
+        "type": "pattern",
+        "tags": [
+          "idempotency",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "客户端生成 Idempotency-Key,服务端唯一约束+同键返回同一结果,UI 禁用按钮不能替代幂等",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-014"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=api-contract"
+        ],
+        "path": "docs/lessons/2026-11-05-duplicate-order-idempotency-key-m1-lesson.md"
+      },
+      {
+        "id": "L-0001",
+        "title": "并发扣减库存必须幂等",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "idempotency",
+          "transaction"
+        ],
+        "summary": "多请求并发扣库存缺幂等键会重复扣减;用事务+幂等键/条件更新并写回归测试",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-014",
+          "test:T-023"
+        ],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-01-stock-deduct-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0002",
+        "title": "取消订单与支付回调竞态:先落状态再发消息",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "error-handling"
+        ],
+        "summary": "取消订单与支付回调并发时用状态机条件更新先落终态,再发领域消息",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-02-cancel-pay-race-m1-lesson.md"
+      },
+      {
+        "id": "L-0006",
+        "title": "库存回补按流水幂等,禁止直接 +1",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "transaction",
+          "idempotency"
+        ],
+        "summary": "取消/退款回补库存要有库存流水唯一键,重复事件再次回补必须被幂等拦截",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-06-restock-flow-idempotency-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 6,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b4",
+      "module": "payment",
+      "text": "支付回调收到重复通知，验签怎么处理",
+      "expected": [
+        "L-0007"
+      ]
+    },
+    "returned_ids": [
+      "L-0007",
+      "L-0008",
+      "L-0010",
+      "L-0009",
+      "L-0011",
+      "L-0017",
+      "L-0018"
+    ],
+    "returned_top3": [
+      "L-0007",
+      "L-0008",
+      "L-0010"
+    ],
+    "scores": [
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 36.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment",
+          "tags=external-api,idempotency,security",
+          "keywords=支付回调,回调,验签,重复通知"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api,idempotency"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      },
+      {
+        "id": "L-0017",
+        "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
+        "module": "auth",
+        "type": "code-pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "config",
+          "error-handling"
+        ],
+        "summary": "JWT exp/nbf 校验留 60s leeway 并同步 NTP,避免时钟偏移导致偶发 TokenExpiredError",
+        "score": 7.0,
+        "promoted_to": [
+          "CR-031"
+        ],
+        "reasons": [
+          "tags=security",
+          "keywords=验签"
+        ],
+        "path": "docs/lessons/2026-11-17-jwt-clock-skew-leeway-m1-lesson.md"
+      },
+      {
+        "id": "L-0018",
+        "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "state-machine",
+          "idempotency"
+        ],
+        "summary": "refresh token 轮换必须一次性使用并检测重放;旧 token 复用立即失效并告警",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=idempotency,security"
+        ],
+        "path": "docs/lessons/2026-11-18-refresh-token-rotation-replay-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b5",
+      "module": "payment",
+      "text": "支付请求超时了要不要重试扣款",
+      "expected": [
+        "L-0008"
+      ]
+    },
+    "returned_ids": [
+      "L-0008",
+      "L-0007",
+      "L-0010",
+      "L-0009",
+      "L-0011"
+    ],
+    "returned_top3": [
+      "L-0008",
+      "L-0007",
+      "L-0010"
+    ],
+    "scores": [
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 24.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=error-handling,external-api",
+          "keywords=超时,重试"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 16.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment",
+          "tags=error-handling,external-api"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b6",
+      "module": "payment",
+      "text": "同一笔支付并发退款怎么防超退",
+      "expected": [
+        "L-0011"
+      ]
+    },
+    "returned_ids": [
+      "L-0011",
+      "L-0010",
+      "L-0007",
+      "L-0008",
+      "L-0009",
+      "L-0002"
+    ],
+    "returned_top3": [
+      "L-0011",
+      "L-0010",
+      "L-0007"
+    ],
+    "scores": [
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 28.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=concurrency,state-machine",
+          "keywords=退款,并发,超退"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api,state-machine"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=money"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0002",
+        "title": "取消订单与支付回调竞态:先落状态再发消息",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "error-handling"
+        ],
+        "summary": "取消订单与支付回调并发时用状态机条件更新先落终态,再发领域消息",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=concurrency,state-machine"
+        ],
+        "path": "docs/lessons/2026-11-02-cancel-pay-race-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 6,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b7",
+      "module": "auth",
+      "text": "JWT 验签偶发失败 TokenExpiredError",
+      "expected": [
+        "L-0017"
+      ]
+    },
+    "returned_ids": [
+      "L-0017",
+      "L-0018",
+      "L-0019",
+      "L-0007",
+      "L-0024"
+    ],
+    "returned_top3": [
+      "L-0017",
+      "L-0018",
+      "L-0019"
+    ],
+    "scores": [
+      {
+        "id": "L-0017",
+        "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
+        "module": "auth",
+        "type": "code-pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "config",
+          "error-handling"
+        ],
+        "summary": "JWT exp/nbf 校验留 60s leeway 并同步 NTP,避免时钟偏移导致偶发 TokenExpiredError",
+        "score": 45.0,
+        "promoted_to": [
+          "CR-031"
+        ],
+        "reasons": [
+          "module=auth",
+          "tags=auth,error-handling,security",
+          "keywords=jwt,exp,tokenexpirederror,验签",
+          "text=jwt,tokenexpirederror",
+          "anchor.errors=tokenexpirederror"
+        ],
+        "path": "docs/lessons/2026-11-17-jwt-clock-skew-leeway-m1-lesson.md"
+      },
+      {
+        "id": "L-0018",
+        "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "state-machine",
+          "idempotency"
+        ],
+        "summary": "refresh token 轮换必须一次性使用并检测重放;旧 token 复用立即失效并告警",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=auth",
+          "tags=auth,security"
+        ],
+        "path": "docs/lessons/2026-11-18-refresh-token-rotation-replay-m1-lesson.md"
+      },
+      {
+        "id": "L-0019",
+        "title": "权限判断必须用服务端角色,不信前端传参",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "api-contract",
+          "validation"
+        ],
+        "summary": "鉴权只信服务端会话角色与资源归属;前端传来的 role/userId 参数不能作为权限依据",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=auth",
+          "tags=auth,security"
+        ],
+        "path": "docs/lessons/2026-11-19-server-side-role-auth-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 11.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "tags=error-handling,security",
+          "keywords=验签"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 11.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=error-handling,security",
+          "keywords=token"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "business-paraphrase",
+    "query": {
+      "id": "b8",
+      "module": "auth",
+      "text": "刷新 token 轮换后旧 refresh token 还能用",
+      "expected": [
+        "L-0018"
+      ]
+    },
+    "returned_ids": [
+      "L-0018",
+      "L-0017",
+      "L-0019",
+      "L-0024"
+    ],
+    "returned_top3": [
+      "L-0018",
+      "L-0017",
+      "L-0019"
+    ],
+    "scores": [
+      {
+        "id": "L-0018",
+        "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "state-machine",
+          "idempotency"
+        ],
+        "summary": "refresh token 轮换必须一次性使用并检测重放;旧 token 复用立即失效并告警",
+        "score": 32.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=auth",
+          "tags=auth,security",
+          "keywords=refresh token,token 轮换,轮换",
+          "keywords~=旧 token",
+          "text=refresh,token"
+        ],
+        "path": "docs/lessons/2026-11-18-refresh-token-rotation-replay-m1-lesson.md"
+      },
+      {
+        "id": "L-0017",
+        "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
+        "module": "auth",
+        "type": "code-pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "config",
+          "error-handling"
+        ],
+        "summary": "JWT exp/nbf 校验留 60s leeway 并同步 NTP,避免时钟偏移导致偶发 TokenExpiredError",
+        "score": 19.0,
+        "promoted_to": [
+          "CR-031"
+        ],
+        "reasons": [
+          "module=auth",
+          "tags=auth,security",
+          "keywords~=tokenexpirederror",
+          "text=token"
+        ],
+        "path": "docs/lessons/2026-11-17-jwt-clock-skew-leeway-m1-lesson.md"
+      },
+      {
+        "id": "L-0019",
+        "title": "权限判断必须用服务端角色,不信前端传参",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "api-contract",
+          "validation"
+        ],
+        "summary": "鉴权只信服务端会话角色与资源归属;前端传来的 role/userId 参数不能作为权限依据",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=auth",
+          "tags=auth,security"
+        ],
+        "path": "docs/lessons/2026-11-19-server-side-role-auth-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 10.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=security",
+          "keywords=token",
+          "text=token"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 4,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c1",
+      "module": "updater",
+      "text": "Windows 覆盖安装 rename 报 EBUSY 文件占用",
+      "paths": [
+        "src/main/updater.ts"
+      ],
+      "expected": [
+        "L-0012"
+      ]
+    },
+    "returned_ids": [
+      "L-0012",
+      "L-0013",
+      "L-0015",
+      "L-0016",
+      "L-0014"
+    ],
+    "returned_top3": [
+      "L-0012",
+      "L-0013",
+      "L-0015"
+    ],
+    "scores": [
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 47.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io,windows",
+          "keywords=ebusy,rename,覆盖安装,文件占用",
+          "text=ebusy,rename,windows",
+          "anchor.files=src/main/updater.ts",
+          "anchor.errors=ebusy"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 29.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io,windows",
+          "keywords=rename",
+          "text=rename",
+          "anchor.files=src/main/updater.ts"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 14.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "anchor.files=src/main/updater.ts"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c2",
+      "module": "updater",
+      "text": "overlay 原子替换跨盘 EXDEV",
+      "paths": [
+        "src/main/updater.ts"
+      ],
+      "expected": [
+        "L-0013"
+      ]
+    },
+    "returned_ids": [
+      "L-0013",
+      "L-0012",
+      "L-0015",
+      "L-0014",
+      "L-0016"
+    ],
+    "returned_top3": [
+      "L-0013",
+      "L-0012",
+      "L-0015"
+    ],
+    "scores": [
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 39.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "keywords=原子替换,跨盘,exdev,overlay",
+          "text=exdev,overlay",
+          "anchor.files=src/main/updater.ts",
+          "anchor.errors=exdev"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 20.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "keywords=overlay",
+          "text=overlay",
+          "anchor.files=src/main/updater.ts"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 14.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "anchor.files=src/main/updater.ts"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      },
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c3",
+      "module": "updater",
+      "text": "自动更新一直不更新 channel latest.yml 不一致",
+      "expected": [
+        "L-0014"
+      ]
+    },
+    "returned_ids": [
+      "L-0014",
+      "L-0015",
+      "L-0012",
+      "L-0013",
+      "L-0016"
+    ],
+    "returned_top3": [
+      "L-0014",
+      "L-0015",
+      "L-0012"
+    ],
+    "scores": [
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 35.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater",
+          "tags=config,integration",
+          "keywords=自动更新,channel,latest.yml,不更新",
+          "text=channel,latest.yml"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      },
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "keywords=latest"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c4",
+      "module": "updater",
+      "text": "更新失败回滚后 latest 指针没恢复",
+      "expected": [
+        "L-0015"
+      ]
+    },
+    "returned_ids": [
+      "L-0015",
+      "L-0014",
+      "L-0012",
+      "L-0013",
+      "L-0016"
+    ],
+    "returned_top3": [
+      "L-0015",
+      "L-0014",
+      "L-0012"
+    ],
+    "scores": [
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 31.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=rollback",
+          "keywords=回滚,latest,指针,恢复",
+          "text=latest"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 15.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater",
+          "tags=integration",
+          "keywords~=latest.yml",
+          "text=latest"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      },
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c5",
+      "module": "platform",
+      "text": "SQLITE_BUSY database is locked 并发写",
+      "deps": [
+        "better-sqlite3@11"
+      ],
+      "expected": [
+        "L-0022"
+      ]
+    },
+    "returned_ids": [
+      "L-0022",
+      "L-0023",
+      "L-0024",
+      "L-0027",
+      "L-0011"
+    ],
+    "returned_top3": [
+      "L-0022",
+      "L-0023",
+      "L-0024"
+    ],
+    "scores": [
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 42.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=concurrency",
+          "keywords=sqlite_busy,database is locked,并发写,sqlite",
+          "text=database,locked,sqlite_busy",
+          "anchor.errors=sqlite_busy",
+          "anchor.deps=better-sqlite3@11"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=concurrency",
+          "keywords=并发"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c6",
+      "module": "platform",
+      "text": "日志里出现明文 token password 脱敏",
+      "expected": [
+        "L-0024"
+      ]
+    },
+    "returned_ids": [
+      "L-0024",
+      "L-0018",
+      "L-0017",
+      "L-0022",
+      "L-0023",
+      "L-0027",
+      "L-0019"
+    ],
+    "returned_top3": [
+      "L-0024",
+      "L-0018",
+      "L-0017"
+    ],
+    "scores": [
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 31.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=security",
+          "keywords=日志,脱敏,token,password",
+          "text=password,token"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0018",
+        "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "state-machine",
+          "idempotency"
+        ],
+        "summary": "refresh token 轮换必须一次性使用并检测重放;旧 token 复用立即失效并告警",
+        "score": 13.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=auth,security",
+          "keywords~=refresh token,token 轮换,旧 token",
+          "text=token"
+        ],
+        "path": "docs/lessons/2026-11-18-refresh-token-rotation-replay-m1-lesson.md"
+      },
+      {
+        "id": "L-0017",
+        "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
+        "module": "auth",
+        "type": "code-pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "config",
+          "error-handling"
+        ],
+        "summary": "JWT exp/nbf 校验留 60s leeway 并同步 NTP,避免时钟偏移导致偶发 TokenExpiredError",
+        "score": 10.0,
+        "promoted_to": [
+          "CR-031"
+        ],
+        "reasons": [
+          "tags=auth,security",
+          "keywords~=tokenexpirederror",
+          "text=token"
+        ],
+        "path": "docs/lessons/2026-11-17-jwt-clock-skew-leeway-m1-lesson.md"
+      },
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "L-0019",
+        "title": "权限判断必须用服务端角色,不信前端传参",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "api-contract",
+          "validation"
+        ],
+        "summary": "鉴权只信服务端会话角色与资源归属;前端传来的 role/userId 参数不能作为权限依据",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=auth,security"
+        ],
+        "path": "docs/lessons/2026-11-19-server-side-role-auth-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c7",
+      "module": "payment",
+      "text": "支付接口返回金额 float 精度丢失",
+      "expected": [
+        "L-0009",
+        "L-0003"
+      ]
+    },
+    "returned_ids": [
+      "L-0009",
+      "L-0003",
+      "L-0007",
+      "L-0008",
+      "L-0010",
+      "L-0011"
+    ],
+    "returned_top3": [
+      "L-0009",
+      "L-0003",
+      "L-0007"
+    ],
+    "scores": [
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 35.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=api-contract,money",
+          "keywords=金额,精度,float,支付接口",
+          "text=float"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0003",
+        "title": "订单金额计算只用整数分,禁止 float",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "money",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "金额以整数分存储和计算,避免 float 造成精度偏差;展示层再格式化",
+        "score": 22.0,
+        "promoted_to": [
+          "CQ-S008"
+        ],
+        "reasons": [
+          "tags=api-contract,money",
+          "keywords=金额,精度,float",
+          "text=float"
+        ],
+        "path": "docs/lessons/2026-11-03-amount-integer-cents-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 6,
+    "hits": 2,
+    "expected": 2,
+    "top1_ok": true,
+    "precision": 0.667,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.667,
+    "false_positives": 0
+  },
+  {
+    "round": "code-symptom",
+    "query": {
+      "id": "c8",
+      "module": "order",
+      "text": "弱网重试导致表单重复提交订单",
+      "expected": [
+        "L-0021",
+        "L-0005"
+      ]
+    },
+    "returned_ids": [
+      "L-0021",
+      "L-0005",
+      "L-0001",
+      "L-0002",
+      "L-0006",
+      "L-0008",
+      "L-0003",
+      "L-0004",
+      "L-0007"
+    ],
+    "returned_top3": [
+      "L-0021",
+      "L-0005",
+      "L-0001"
+    ],
+    "scores": [
+      {
+        "id": "L-0021",
+        "title": "表单重复提交:按钮禁用不等于幂等",
+        "module": "ui",
+        "type": "pitfall",
+        "tags": [
+          "ui",
+          "idempotency",
+          "validation"
+        ],
+        "summary": "前端按钮禁用/防抖只能缓解重复点击,不能替代后端幂等键;弱网重试仍会重复提交",
+        "score": 19.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=idempotency,ui",
+          "keywords=重复提交,表单,弱网"
+        ],
+        "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0005",
+        "title": "重复提交下单:幂等键 + 唯一约束",
+        "module": "order",
+        "type": "pattern",
+        "tags": [
+          "idempotency",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "客户端生成 Idempotency-Key,服务端唯一约束+同键返回同一结果,UI 禁用按钮不能替代幂等",
+        "score": 16.0,
+        "promoted_to": [
+          "CR-014"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=idempotency",
+          "keywords=重复提交"
+        ],
+        "path": "docs/lessons/2026-11-05-duplicate-order-idempotency-key-m1-lesson.md"
+      },
+      {
+        "id": "L-0001",
+        "title": "并发扣减库存必须幂等",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "idempotency",
+          "transaction"
+        ],
+        "summary": "多请求并发扣库存缺幂等键会重复扣减;用事务+幂等键/条件更新并写回归测试",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-014",
+          "test:T-023"
+        ],
+        "reasons": [
+          "module=order",
+          "tags=idempotency"
+        ],
+        "path": "docs/lessons/2026-11-01-stock-deduct-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0002",
+        "title": "取消订单与支付回调竞态:先落状态再发消息",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "error-handling"
+        ],
+        "summary": "取消订单与支付回调并发时用状态机条件更新先落终态,再发领域消息",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order",
+          "tags=error-handling"
+        ],
+        "path": "docs/lessons/2026-11-02-cancel-pay-race-m1-lesson.md"
+      },
+      {
+        "id": "L-0006",
+        "title": "库存回补按流水幂等,禁止直接 +1",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "transaction",
+          "idempotency"
+        ],
+        "summary": "取消/退款回补库存要有库存流水唯一键,重复事件再次回补必须被幂等拦截",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order",
+          "tags=idempotency"
+        ],
+        "path": "docs/lessons/2026-11-06-restock-flow-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 11.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=error-handling,idempotency",
+          "keywords=重试"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0003",
+        "title": "订单金额计算只用整数分,禁止 float",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "money",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "金额以整数分存储和计算,避免 float 造成精度偏差;展示层再格式化",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S008"
+        ],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-03-amount-integer-cents-m1-lesson.md"
+      },
+      {
+        "id": "L-0004",
+        "title": "订单列表分页必须使用稳定排序(created_at,id)",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "performance"
+        ],
+        "summary": "仅按 created_at 排序翻页会重复数据或漏数据;排序键必须追加唯一 id 形成稳定 keyset/offset",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=order"
+        ],
+        "path": "docs/lessons/2026-11-04-stable-pagination-sort-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 7.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "tags=error-handling,idempotency"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 9,
+    "hits": 2,
+    "expected": 2,
+    "top1_ok": true,
+    "precision": 0.667,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.667,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x1",
+      "module": "payment",
+      "text": "Webhook 乱序旧事件覆盖新状态",
+      "expected": [
+        "L-0010"
+      ]
+    },
+    "returned_ids": [
+      "L-0010",
+      "L-0007",
+      "L-0008",
+      "L-0011",
+      "L-0009",
+      "L-0020"
+    ],
+    "returned_top3": [
+      "L-0010",
+      "L-0007",
+      "L-0008"
+    ],
+    "scores": [
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 31.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api,state-machine",
+          "keywords=webhook,乱序,事件",
+          "text=webhook"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 16.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment",
+          "tags=external-api",
+          "keywords=webhook"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=state-machine"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      },
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0020",
+        "title": "长列表空态与加载态不要混淆",
+        "module": "ui",
+        "type": "pattern",
+        "tags": [
+          "ui",
+          "state-machine"
+        ],
+        "summary": "空数据、加载中、加载失败是三种不同 UI 状态;状态机区分 skeleton/empty/error,避免一直转圈",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=state-machine",
+          "keywords=状态"
+        ],
+        "path": "docs/lessons/2026-11-20-list-empty-loading-state-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 6,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x2",
+      "module": "updater",
+      "text": "macOS zip 解压后二进制没有执行权限",
+      "expected": [
+        "L-0016"
+      ]
+    },
+    "returned_ids": [
+      "L-0016",
+      "L-0012",
+      "L-0013",
+      "L-0014",
+      "L-0015",
+      "L-0019"
+    ],
+    "returned_top3": [
+      "L-0016",
+      "L-0012",
+      "L-0013"
+    ],
+    "scores": [
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 27.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io",
+          "keywords=zip,权限,macos",
+          "text=macos,zip"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      },
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      },
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0019",
+        "title": "权限判断必须用服务端角色,不信前端传参",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "api-contract",
+          "validation"
+        ],
+        "summary": "鉴权只信服务端会话角色与资源归属;前端传来的 role/userId 参数不能作为权限依据",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=auth",
+          "keywords=权限"
+        ],
+        "path": "docs/lessons/2026-11-19-server-side-role-auth-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 6,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x3",
+      "module": "platform",
+      "text": "SQLite 多进程写入 database is locked",
+      "expected": [
+        "L-0022"
+      ]
+    },
+    "returned_ids": [
+      "L-0022",
+      "L-0023",
+      "L-0024",
+      "L-0027"
+    ],
+    "returned_top3": [
+      "L-0022",
+      "L-0023",
+      "L-0024"
+    ],
+    "scores": [
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 24.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=concurrency",
+          "keywords=database is locked,sqlite",
+          "keywords~=sqlite_busy",
+          "text=database,locked,sqlite"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 4,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x4",
+      "module": "ui",
+      "text": "列表一直转圈分不清空数据还是加载中",
+      "expected": [
+        "L-0020"
+      ]
+    },
+    "returned_ids": [
+      "L-0020",
+      "L-0021"
+    ],
+    "returned_top3": [
+      "L-0020",
+      "L-0021"
+    ],
+    "scores": [
+      {
+        "id": "L-0020",
+        "title": "长列表空态与加载态不要混淆",
+        "module": "ui",
+        "type": "pattern",
+        "tags": [
+          "ui",
+          "state-machine"
+        ],
+        "summary": "空数据、加载中、加载失败是三种不同 UI 状态;状态机区分 skeleton/empty/error,避免一直转圈",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui",
+          "keywords=转圈,列表"
+        ],
+        "path": "docs/lessons/2026-11-20-list-empty-loading-state-m1-lesson.md"
+      },
+      {
+        "id": "L-0021",
+        "title": "表单重复提交:按钮禁用不等于幂等",
+        "module": "ui",
+        "type": "pitfall",
+        "tags": [
+          "ui",
+          "idempotency",
+          "validation"
+        ],
+        "summary": "前端按钮禁用/防抖只能缓解重复点击,不能替代后端幂等键;弱网重试仍会重复提交",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui"
+        ],
+        "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 2,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.5,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.5,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x5",
+      "module": "platform",
+      "text": "统一错误码响应格式 envelope",
+      "expected": [
+        "L-0027"
+      ]
+    },
+    "returned_ids": [
+      "L-0027",
+      "L-0022",
+      "L-0023",
+      "L-0024"
+    ],
+    "returned_top3": [
+      "L-0027",
+      "L-0022",
+      "L-0023"
+    ],
+    "scores": [
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 19.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform",
+          "keywords=错误码,envelope",
+          "text=envelope"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 4,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x6",
+      "module": "platform",
+      "text": "时间戳存储时区混乱 本地时间",
+      "expected": [
+        "L-0023"
+      ]
+    },
+    "returned_ids": [
+      "L-0023",
+      "L-0022",
+      "L-0024",
+      "L-0027"
+    ],
+    "returned_top3": [
+      "L-0023",
+      "L-0022",
+      "L-0024"
+    ],
+    "scores": [
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 20.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "keywords=时区,时间戳,本地时间"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 4,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x7",
+      "module": "",
+      "text": "Docker Compose 部署配置怎么写",
+      "expected": []
+    },
+    "returned_ids": [],
+    "returned_top3": [],
+    "scores": [],
+    "expected_empty": true,
+    "returned": 0,
+    "no_match_ok": true,
+    "false_positives": 0,
+    "precision_at_3": 0.0,
+    "top1_ok": false,
+    "precision": 0.0
+  },
+  {
+    "round": "cross-ambiguous-no-match",
+    "query": {
+      "id": "x8",
+      "module": "",
+      "text": "如何做 CI 缓存加速",
+      "expected": []
+    },
+    "returned_ids": [],
+    "returned_top3": [],
+    "scores": [],
+    "expected_empty": true,
+    "returned": 0,
+    "no_match_ok": true,
+    "false_positives": 0,
+    "precision_at_3": 0.0,
+    "top1_ok": false,
+    "precision": 0.0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h1",
+      "module": "updater",
+      "text": "EBUSY win rename",
+      "paths": [
+        "src/main/updater.ts"
+      ],
+      "expected": [
+        "L-0012"
+      ]
+    },
+    "returned_ids": [
+      "L-0012",
+      "L-0013",
+      "L-0015",
+      "L-0016",
+      "L-0014"
+    ],
+    "returned_top3": [
+      "L-0012",
+      "L-0013",
+      "L-0015"
+    ],
+    "scores": [
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 40.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io,windows",
+          "keywords=ebusy,rename",
+          "keywords~=windows",
+          "text=ebusy,rename,win",
+          "anchor.files=src/main/updater.ts",
+          "anchor.errors=ebusy"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 29.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io,windows",
+          "keywords=rename",
+          "text=rename",
+          "anchor.files=src/main/updater.ts"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 14.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "anchor.files=src/main/updater.ts"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=file-io"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h2",
+      "module": "updater",
+      "text": "覆盖安装升级失败后如何回滚恢复",
+      "expected": [
+        "L-0015",
+        "L-0012"
+      ]
+    },
+    "returned_ids": [
+      "L-0015",
+      "L-0012",
+      "L-0014",
+      "L-0013",
+      "L-0016"
+    ],
+    "returned_top3": [
+      "L-0015",
+      "L-0012",
+      "L-0014"
+    ],
+    "scores": [
+      {
+        "id": "L-0015",
+        "title": "更新失败回滚后要恢复 latest 指针",
+        "module": "updater",
+        "type": "pattern",
+        "tags": [
+          "rollback",
+          "state-machine",
+          "electron"
+        ],
+        "summary": "更新失败回滚只恢复文件不够,还要恢复版本指针/状态文件,否则下次仍认为已更新",
+        "score": 20.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "tags=rollback",
+          "keywords=回滚,恢复"
+        ],
+        "path": "docs/lessons/2026-11-15-rollback-restore-latest-pointer-m1-lesson.md"
+      },
+      {
+        "id": "L-0012",
+        "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
+        "module": "updater",
+        "type": "code-pitfall",
+        "tags": [
+          "windows",
+          "file-io",
+          "electron",
+          "error-handling"
+        ],
+        "summary": "Windows 文件被占用时 overlay rename 旧目录抛 EBUSY/EPERM/ENOTEMPTY;需重试/延迟替换/失败回滚",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater",
+          "keywords=覆盖安装"
+        ],
+        "path": "docs/lessons/2026-11-12-windows-rename-ebusy-m1-lesson.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 12.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=updater",
+          "tags=integration"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      },
+      {
+        "id": "L-0013",
+        "title": "overlay 原子替换必须同盘 rename",
+        "module": "updater",
+        "type": "decision",
+        "tags": [
+          "file-io",
+          "electron",
+          "windows"
+        ],
+        "summary": "同盘 rename 才原子;跨盘会 EXDEV 降级为复制+替换,需处理半成品与回滚",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-13-overlay-atomic-same-drive-m1-lesson.md"
+      },
+      {
+        "id": "L-0016",
+        "title": "macOS 签名后 zip 解压丢 exec 权限",
+        "module": "updater",
+        "type": "pitfall",
+        "tags": [
+          "electron",
+          "file-io",
+          "security"
+        ],
+        "summary": "macOS 分发 zip 需保留二进制执行位或签名前处理;解压后无 exec 权限会启动失败",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=updater"
+        ],
+        "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 2,
+    "expected": 2,
+    "top1_ok": true,
+    "precision": 0.667,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.667,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h3",
+      "module": "platform",
+      "text": "sqlite locked 多进程写入",
+      "expected": [
+        "L-0022"
+      ]
+    },
+    "returned_ids": [
+      "L-0022",
+      "L-0023",
+      "L-0024",
+      "L-0027"
+    ],
+    "returned_top3": [
+      "L-0022",
+      "L-0023",
+      "L-0024"
+    ],
+    "scores": [
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 21.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=concurrency",
+          "keywords=sqlite",
+          "keywords~=sqlite_busy,database is locked",
+          "text=locked,sqlite"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 4,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h4",
+      "module": "payment",
+      "text": "payment webhook 重复回调 幂等",
+      "expected": [
+        "L-0007"
+      ]
+    },
+    "returned_ids": [
+      "L-0007",
+      "L-0010",
+      "L-0008",
+      "L-0009",
+      "L-0011",
+      "L-0001",
+      "L-0021"
+    ],
+    "returned_top3": [
+      "L-0007",
+      "L-0010",
+      "L-0008"
+    ],
+    "scores": [
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 28.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment",
+          "tags=external-api,idempotency",
+          "keywords=回调,webhook,幂等"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 19.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api",
+          "keywords=webhook",
+          "text=webhook"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 16.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=external-api,idempotency"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      },
+      {
+        "id": "L-0001",
+        "title": "并发扣减库存必须幂等",
+        "module": "order",
+        "type": "code-pitfall",
+        "tags": [
+          "concurrency",
+          "idempotency",
+          "transaction"
+        ],
+        "summary": "多请求并发扣库存缺幂等键会重复扣减;用事务+幂等键/条件更新并写回归测试",
+        "score": 7.0,
+        "promoted_to": [
+          "CR-014",
+          "test:T-023"
+        ],
+        "reasons": [
+          "tags=idempotency",
+          "keywords=幂等"
+        ],
+        "path": "docs/lessons/2026-11-01-stock-deduct-idempotency-m1-lesson.md"
+      },
+      {
+        "id": "L-0021",
+        "title": "表单重复提交:按钮禁用不等于幂等",
+        "module": "ui",
+        "type": "pitfall",
+        "tags": [
+          "ui",
+          "idempotency",
+          "validation"
+        ],
+        "summary": "前端按钮禁用/防抖只能缓解重复点击,不能替代后端幂等键;弱网重试仍会重复提交",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=idempotency",
+          "keywords=幂等"
+        ],
+        "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h5",
+      "module": "payment",
+      "text": "refund 并发 超退",
+      "expected": [
+        "L-0011"
+      ]
+    },
+    "returned_ids": [
+      "L-0011",
+      "L-0009",
+      "L-0007",
+      "L-0008",
+      "L-0010"
+    ],
+    "returned_top3": [
+      "L-0011",
+      "L-0009",
+      "L-0007"
+    ],
+    "scores": [
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 24.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=concurrency",
+          "keywords=并发,超退,refund"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      },
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=money"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 5,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h6",
+      "module": "auth",
+      "text": "JWT 过期 时钟偏移",
+      "expected": [
+        "L-0017"
+      ]
+    },
+    "returned_ids": [
+      "L-0017",
+      "L-0018",
+      "L-0019"
+    ],
+    "returned_top3": [
+      "L-0017",
+      "L-0018",
+      "L-0019"
+    ],
+    "scores": [
+      {
+        "id": "L-0017",
+        "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
+        "module": "auth",
+        "type": "code-pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "config",
+          "error-handling"
+        ],
+        "summary": "JWT exp/nbf 校验留 60s leeway 并同步 NTP,避免时钟偏移导致偶发 TokenExpiredError",
+        "score": 23.0,
+        "promoted_to": [
+          "CR-031"
+        ],
+        "reasons": [
+          "module=auth",
+          "tags=auth",
+          "keywords=jwt,时钟",
+          "text=jwt"
+        ],
+        "path": "docs/lessons/2026-11-17-jwt-clock-skew-leeway-m1-lesson.md"
+      },
+      {
+        "id": "L-0018",
+        "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "state-machine",
+          "idempotency"
+        ],
+        "summary": "refresh token 轮换必须一次性使用并检测重放;旧 token 复用立即失效并告警",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=auth",
+          "tags=auth"
+        ],
+        "path": "docs/lessons/2026-11-18-refresh-token-rotation-replay-m1-lesson.md"
+      },
+      {
+        "id": "L-0019",
+        "title": "权限判断必须用服务端角色,不信前端传参",
+        "module": "auth",
+        "type": "pitfall",
+        "tags": [
+          "auth",
+          "security",
+          "api-contract",
+          "validation"
+        ],
+        "summary": "鉴权只信服务端会话角色与资源归属;前端传来的 role/userId 参数不能作为权限依据",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=auth",
+          "tags=auth"
+        ],
+        "path": "docs/lessons/2026-11-19-server-side-role-auth-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 3,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h7",
+      "module": "ui",
+      "text": "空列表 一直 loading 转圈",
+      "expected": [
+        "L-0020"
+      ]
+    },
+    "returned_ids": [
+      "L-0020",
+      "L-0021"
+    ],
+    "returned_top3": [
+      "L-0020",
+      "L-0021"
+    ],
+    "scores": [
+      {
+        "id": "L-0020",
+        "title": "长列表空态与加载态不要混淆",
+        "module": "ui",
+        "type": "pattern",
+        "tags": [
+          "ui",
+          "state-machine"
+        ],
+        "summary": "空数据、加载中、加载失败是三种不同 UI 状态;状态机区分 skeleton/empty/error,避免一直转圈",
+        "score": 24.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui",
+          "tags=ui",
+          "keywords=loading,转圈,列表"
+        ],
+        "path": "docs/lessons/2026-11-20-list-empty-loading-state-m1-lesson.md"
+      },
+      {
+        "id": "L-0021",
+        "title": "表单重复提交:按钮禁用不等于幂等",
+        "module": "ui",
+        "type": "pitfall",
+        "tags": [
+          "ui",
+          "idempotency",
+          "validation"
+        ],
+        "summary": "前端按钮禁用/防抖只能缓解重复点击,不能替代后端幂等键;弱网重试仍会重复提交",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui",
+          "tags=ui"
+        ],
+        "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 2,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.5,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.5,
+    "false_positives": 0
+  },
+  {
+    "round": "hard-mixed-english",
+    "query": {
+      "id": "h8",
+      "module": "payment",
+      "text": "money float 精度 金额",
+      "expected": [
+        "L-0009",
+        "L-0003"
+      ]
+    },
+    "returned_ids": [
+      "L-0009",
+      "L-0003",
+      "L-0007",
+      "L-0008",
+      "L-0010",
+      "L-0011"
+    ],
+    "returned_top3": [
+      "L-0009",
+      "L-0003",
+      "L-0007"
+    ],
+    "scores": [
+      {
+        "id": "L-0009",
+        "title": "支付金额 JSON 用字符串/整数分,不用 float",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "api-contract",
+          "money",
+          "validation"
+        ],
+        "summary": "支付接口金额字段用字符串或整数分,避免 JSON number float 精度丢失;前后端统一单位",
+        "score": 27.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment",
+          "tags=money",
+          "keywords=金额,精度,float",
+          "text=float"
+        ],
+        "path": "docs/lessons/2026-11-09-payment-amount-json-string-m1-lesson.md"
+      },
+      {
+        "id": "L-0003",
+        "title": "订单金额计算只用整数分,禁止 float",
+        "module": "order",
+        "type": "pitfall",
+        "tags": [
+          "money",
+          "validation",
+          "api-contract"
+        ],
+        "summary": "金额以整数分存储和计算,避免 float 造成精度偏差;展示层再格式化",
+        "score": 18.0,
+        "promoted_to": [
+          "CQ-S008"
+        ],
+        "reasons": [
+          "tags=money",
+          "keywords=金额,精度,float",
+          "text=float"
+        ],
+        "path": "docs/lessons/2026-11-03-amount-integer-cents-m1-lesson.md"
+      },
+      {
+        "id": "L-0007",
+        "title": "支付回调必须幂等且验签前不落库",
+        "module": "payment",
+        "type": "code-pitfall",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "security",
+          "error-handling"
+        ],
+        "summary": "支付回调先验签再处理,按事件 id 幂等去重;重复通知返回成功但不重复记账",
+        "score": 8.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-07-payment-webhook-verify-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "L-0008",
+        "title": "第三方支付超时:查单,不要盲目重试扣款",
+        "module": "payment",
+        "type": "pattern",
+        "tags": [
+          "external-api",
+          "idempotency",
+          "error-handling"
+        ],
+        "summary": "支付请求超时先按订单号查单确认结果,禁止直接重试发起第二次扣款;重试用同一幂等键",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-08-payment-timeout-query-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0010",
+        "title": "Webhook 乱序:用事件时间/版本号判定新旧",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "external-api",
+          "state-machine",
+          "integration"
+        ],
+        "summary": "Webhook 到达顺序不可信;按事件版本/业务时间比较,旧事件不得覆盖新状态",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-10-webhook-out-of-order-m1-lesson.md"
+      },
+      {
+        "id": "L-0011",
+        "title": "退款并发:同一笔支付只允许一个进行中退款",
+        "module": "payment",
+        "type": "pitfall",
+        "tags": [
+          "concurrency",
+          "state-machine",
+          "transaction"
+        ],
+        "summary": "退款接口用唯一约束/状态机保证同支付只有一笔进行中退款,避免超退与重复退款",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=payment"
+        ],
+        "path": "docs/lessons/2026-11-11-refund-concurrency-unique-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 6,
+    "hits": 2,
+    "expected": 2,
+    "top1_ok": true,
+    "precision": 0.667,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.667,
+    "false_positives": 0
+  }
+]

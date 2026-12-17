@@ -25,6 +25,8 @@ description: 团队 AI 研发工作流中的变更传播：共识文档业务规
 
 ## Phase 2：影响定位
 
+**历史 lessons 参考（P1）**：运行 `lessons_tool.py find --repo . --module <模块> --text "<规则编号 + 变更摘要>" --tags rollback,integration,data-migration,state-machine --limit 5 --json`，读 0–3 条 active 辅助发现隐式耦合（写入影响清单「参考 lessons」）；**不替代规则引用搜索**，无命中写 `lessons_checked: 0`。
+
 沿规则编号找引用（AI 做，人确认）：
 
 - `docs/api/` 契约文档中引用该规则编号的接口/场景

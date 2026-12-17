@@ -1,0 +1,45 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "rounds": {
+    "business-paraphrase": {
+      "runs": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "no_match_accuracy": null,
+      "parse_errors": 0
+    },
+    "code-symptom": {
+      "runs": 3,
+      "precision": 1.0,
+      "recall": 0.938,
+      "f1": 0.958,
+      "no_match_accuracy": null,
+      "parse_errors": 0
+    },
+    "cross-ambiguous-no-match": {
+      "runs": 3,
+      "precision": 0.972,
+      "recall": 1.0,
+      "f1": 0.982,
+      "no_match_accuracy": 1.0,
+      "parse_errors": 0
+    },
+    "hard-mixed-english": {
+      "runs": 3,
+      "precision": 0.937,
+      "recall": 1.0,
+      "f1": 0.961,
+      "no_match_accuracy": null,
+      "parse_errors": 0
+    }
+  },
+  "overall": {
+    "runs": 12,
+    "precision": 0.977,
+    "recall": 0.985,
+    "f1": 0.975,
+    "no_match_accuracy": 1.0,
+    "parse_errors": 0
+  }
+}

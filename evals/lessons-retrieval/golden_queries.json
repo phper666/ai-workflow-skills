@@ -1,0 +1,62 @@
+{
+  "fixture": "fixtures/project",
+  "description": "Lessons retrieval golden set: 3 rounds × 8 queries. expected = all directly relevant active lessons; empty = should return no active lesson.",
+  "rounds": [
+    {
+      "id": "business-paraphrase",
+      "title": "Round 1: 业务口语 query",
+      "queries": [
+        {"id": "b1", "module": "order", "text": "订单并发扣库存怎么防止重复扣减", "expected": ["L-0001"]},
+        {"id": "b2", "module": "order", "text": "表单按钮禁用但用户还是重复提交了下单", "expected": ["L-0021", "L-0005"]},
+        {"id": "b3", "module": "order", "text": "订单列表分页翻页出现重复数据和漏数据", "expected": ["L-0004"]},
+        {"id": "b4", "module": "payment", "text": "支付回调收到重复通知，验签怎么处理", "expected": ["L-0007"]},
+        {"id": "b5", "module": "payment", "text": "支付请求超时了要不要重试扣款", "expected": ["L-0008"]},
+        {"id": "b6", "module": "payment", "text": "同一笔支付并发退款怎么防超退", "expected": ["L-0011"]},
+        {"id": "b7", "module": "auth", "text": "JWT 验签偶发失败 TokenExpiredError", "expected": ["L-0017"]},
+        {"id": "b8", "module": "auth", "text": "刷新 token 轮换后旧 refresh token 还能用", "expected": ["L-0018"]}
+      ]
+    },
+    {
+      "id": "code-symptom",
+      "title": "Round 2: 代码/错误症状 query",
+      "queries": [
+        {"id": "c1", "module": "updater", "text": "Windows 覆盖安装 rename 报 EBUSY 文件占用", "paths": ["src/main/updater.ts"], "expected": ["L-0012"]},
+        {"id": "c2", "module": "updater", "text": "overlay 原子替换跨盘 EXDEV", "paths": ["src/main/updater.ts"], "expected": ["L-0013"]},
+        {"id": "c3", "module": "updater", "text": "自动更新一直不更新 channel latest.yml 不一致", "expected": ["L-0014"]},
+        {"id": "c4", "module": "updater", "text": "更新失败回滚后 latest 指针没恢复", "expected": ["L-0015"]},
+        {"id": "c5", "module": "platform", "text": "SQLITE_BUSY database is locked 并发写", "deps": ["better-sqlite3@11"], "expected": ["L-0022"]},
+        {"id": "c6", "module": "platform", "text": "日志里出现明文 token password 脱敏", "expected": ["L-0024"]},
+        {"id": "c7", "module": "payment", "text": "支付接口返回金额 float 精度丢失", "expected": ["L-0009", "L-0003"]},
+        {"id": "c8", "module": "order", "text": "弱网重试导致表单重复提交订单", "expected": ["L-0021", "L-0005"]}
+      ]
+    },
+    {
+      "id": "cross-ambiguous-no-match",
+      "title": "Round 3: 跨模块/模糊/无命中 query",
+      "queries": [
+        {"id": "x1", "module": "payment", "text": "Webhook 乱序旧事件覆盖新状态", "expected": ["L-0010"]},
+        {"id": "x2", "module": "updater", "text": "macOS zip 解压后二进制没有执行权限", "expected": ["L-0016"]},
+        {"id": "x3", "module": "platform", "text": "SQLite 多进程写入 database is locked", "expected": ["L-0022"]},
+        {"id": "x4", "module": "ui", "text": "列表一直转圈分不清空数据还是加载中", "expected": ["L-0020"]},
+        {"id": "x5", "module": "platform", "text": "统一错误码响应格式 envelope", "expected": ["L-0027"]},
+        {"id": "x6", "module": "platform", "text": "时间戳存储时区混乱 本地时间", "expected": ["L-0023"]},
+        {"id": "x7", "module": "", "text": "Docker Compose 部署配置怎么写", "expected": []},
+        {"id": "x8", "module": "", "text": "如何做 CI 缓存加速", "expected": []}
+      ]
+    },
+    {
+      "id": "hard-mixed-english",
+      "title": "Round 4: 短 query / 中英混排 / 相似干扰",
+      "queries": [
+        {"id": "h1", "module": "updater", "text": "EBUSY win rename", "paths": ["src/main/updater.ts"], "expected": ["L-0012"]},
+        {"id": "h2", "module": "updater", "text": "覆盖安装升级失败后如何回滚恢复", "expected": ["L-0015", "L-0012"]},
+        {"id": "h3", "module": "platform", "text": "sqlite locked 多进程写入", "expected": ["L-0022"]},
+        {"id": "h4", "module": "payment", "text": "payment webhook 重复回调 幂等", "expected": ["L-0007"]},
+        {"id": "h5", "module": "payment", "text": "refund 并发 超退", "expected": ["L-0011"]},
+        {"id": "h6", "module": "auth", "text": "JWT 过期 时钟偏移", "expected": ["L-0017"]},
+        {"id": "h7", "module": "ui", "text": "空列表 一直 loading 转圈", "expected": ["L-0020"]},
+        {"id": "h8", "module": "payment", "text": "money float 精度 金额", "expected": ["L-0009", "L-0003"]}
+      ]
+    }
+  ]
+}

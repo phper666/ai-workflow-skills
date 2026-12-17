@@ -123,6 +123,21 @@ description: 契约冻结后、实现前的技术方案设计（分级）：复�
 - 实现 vs 方案的偏离清单 + 处理结论（有意偏离更新方案+记录理由 / 无意偏离修实现）
 ```
 
+## 方案前 lessons 检索（P0）
+
+判级为复杂/安全敏感、或模块已有 lessons 时，在写方案前执行（常规可跳过）：
+
+```bash
+python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find \
+  --repo . --module <模块> --text "<需求摘要>" \
+  --tags architecture,config,performance,concurrency,data-migration \
+  [--paths <相关代码路径>] [--deps <依赖>] --limit 10 --json
+```
+
+- 只读命中 0–3 条 active；检查 `applies_to` / `not_applicable`；`promoted_to` 非空优先读目标规则/测试；
+- 方案「背景与范围 / 架构决策 / 风险与对策」记录 `参考 lessons: L-xxxx`；无命中写 `lessons_checked: 0`；不全量加载；
+- 线索不够再读 `docs/lessons/INDEX.md` 或说明性 grep，禁止把整库塞进上下文。
+
 ## 流程位置
 
 1. 契约冻结 → 2. 判级 → 3.（复杂）需求探索（PRD+原型必产）→ 4. 工程基线三问 + 技术栈决策 → 5. 产出方案 + 按评审机制把关 → 6. 实现（phper666-teamflow-implement-discipline）→ 7. 交付核验对照本方案（设计核验，见 phper666-teamflow-story-to-contract 交付核验模式 ①）

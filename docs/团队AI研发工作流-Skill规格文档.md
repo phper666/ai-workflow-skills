@@ -220,7 +220,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。
 
-**质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 按模块 grep `docs/lessons/`；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
+**质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点读 0–3 条 `docs/lessons/`（需求标识只做来源追溯）；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 
 **测试分层**：单测必选（核心路径）；集成测试跨模块/外部依赖时必选；e2e 可选。QA 验收用例矩阵 `docs/qa/<id>-test-cases.md` 由 QA 契约复核生成/冻结时定稿，交付核验执行（PASS/FAIL/证据/缺陷回归/覆盖缺口）。
 
@@ -240,9 +240,9 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **自证机制**（不绑人审）：引用计数（写时登记引用位置，复用 +1）→ 90 天无新引用 → archived（降级不删）。价值由复用证明，不由审批证明。
 
-**读取与升级**：`implement-discipline` 实现前按模块 + 需求标识 grep 相关 lessons（不全量）；finding/决策引用 lesson；重复 ≥2 次或高风险/高代价 → 升级为 `docs/quality` 的 `CQ-Sxxx` / `CR-xxx`、工具规则（`tools.json`）或测试，并回填 `promoted_to`；纯背景留在 lessons。
+**读取与升级**：`implement-discipline` / `tech-design` / `story-to-contract` 在实现/方案/契约/QA/核验前用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点检索（需求标识只做来源追溯，不全量）；finding/决策引用 lesson；重复 ≥2 次或高风险/高代价 → 升级为 `docs/quality` 的 `CQ-Sxxx` / `CR-xxx`、工具规则（`tools.json`）或测试，并回填 `promoted_to`；纯背景留在 lessons。
 
-**产物**：`docs/lessons/<date>-<slug>-{prd_slug}-lesson.md`（背景/模块标签/决策或坑/影响/适用范围/来源/引用/promoted_to）
+**产物**：`docs/lessons/<date>-<slug>-{prd_slug}-lesson.md`（YAML frontmatter 为唯一元数据源：稳定 ID/模块/受控 tags/keywords/anchors/applies_to/promoted_to + `docs/lessons/INDEX.md` 索引；`lessons_tool.py index/lint/refs`）
 
 ---
 
