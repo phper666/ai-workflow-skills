@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v21 -->
+<!-- team-workflow:begin v22 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（templates/AGENTS.global.md），单一事实源，勿手动编辑正文。
@@ -88,7 +88,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 ### lessons 检索（P0/P1）
 
 - 统一命令：`python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find --repo . --module <模块> --text "<需求摘要>" [--paths <变更文件>] [--deps <依赖>] --limit 10 --json`
-- 检索键 = 模块 + 标签/keywords + 代码锚点；需求标识只做来源追溯（不做检索主键）；只读命中 0–3 条 active，产物记录 `参考 lessons: L-xxxx` / `lessons_checked: 0`；`promoted_to` 非空优先读目标 CR/CQ/工具规则/测试
+- 检索默认合并项目 `docs/lessons/` + `lesson-deposit/references/shared-lessons/`（共享 `SL-xxxx`，`scope=shared`；`--no-shared` 只查项目）；检索键 = 模块 + 标签/keywords + 代码锚点；需求标识只做来源追溯（不做检索主键）；只读命中 0–3 条 active，产物记录 `参考 lessons: L-xxxx/SL-xxxx` / `lessons_checked: 0`；`promoted_to` 非空优先读目标 CR/CQ/工具规则/测试
 - 消费阶段：P0 = implement-discipline（实现前）/ tech-design（方案前）/ story-to-contract（契约生成、QA 用例、交付核验前）；P1 = consensus-doc Phase 0/1（业务类）、change-propagation、consensus-scan 去重（不要把已解决项再报）；git 操作类不读
 - 增改 lesson 后跑 `lessons_tool.py index --repo .` 与 `lint --repo .`（索引 `docs/lessons/INDEX.md`）；受控 tags/别名在 lesson-deposit `references/lessons-config.json`，项目可加 `docs/lessons/lessons-config.json`
 
@@ -136,4 +136,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
 - **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v21 -->
+<!-- team-workflow:end v22 -->

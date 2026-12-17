@@ -33,6 +33,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 ```
 
 - **检索键 = module + tags/keywords + 代码锚点**；`需求标识` 只做出生来源追溯，不做检索主键。
+- 默认同时检索 **项目 `docs/lessons/` + 团队共享 `references/shared-lessons/`**（结果 `scope: project|shared`；共享 ID 为 `SL-xxxx`；项目条目同分优先；`--no-shared` 只查项目）；共享层只读，不复制进项目。
 - 读命中 **0–3 条 active**（不全量）；候选精排看 `applies_to` / `not_applicable`；不适用直接丢弃。
 - 产物里写 `参考 lessons: L-xxxx, ...`；无命中写 `lessons_checked: 0`（禁止硬凑/编造）。
 - `promoted_to` 非空 = 已升级；**优先读目标 `CR/CQ/工具规则/测试`**，lesson 只做背景解释。
@@ -67,11 +68,11 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ```
 项目 docs/lessons/                         ← 项目特定（带路径/业务名）
-lesson-deposit/references/shared-lessons/  ← 团队共享（去项目化、标适用栈/版本）
+lesson-deposit/references/shared-lessons/  ← 团队共享（去项目化、标适用栈/版本；当前 SL-0001..SL-0004）
 templates → CQ/CR/工具规则/测试模板        ← 强制规则
 ```
 
-进入共享层：至少两个项目/模块真正复用，或明确的通用栈/平台坑；去项目化（去业务名/路径/私有词）；标 `applies_to` / `not_applicable`；保留 `source` 链接；**禁止直接复制项目 lesson 文件到其它项目**。共享条目同样有 ID/INDEX；消费方按 ID 引用，不复制正文。
+进入共享层：至少两个项目/模块真正复用，或明确的通用栈/平台坑；去项目化（去业务名/路径/私有词）；标 `applies_to` / `not_applicable`、`scope: shared`；保留 `source` 链接；**禁止直接复制项目 lesson 文件到其它项目**。共享条目用 `SL-xxxx` 稳定 ID + `INDEX.md`（`lessons_tool.py index --shared` / `lint --shared`）；消费方按 ID 引用，不复制正文。
 
 ## 产出
 

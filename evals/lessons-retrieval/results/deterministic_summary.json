@@ -27,8 +27,8 @@
       "nonempty_queries": 6,
       "empty_queries": 2,
       "top1_accuracy": 1.0,
-      "precision_at_3": 0.361,
-      "precision": 0.361,
+      "precision_at_3": 0.333,
+      "precision": 0.333,
       "recall": 1.0,
       "mrr": 1.0,
       "no_match_fp_rate": 0.0
@@ -38,20 +38,31 @@
       "nonempty_queries": 8,
       "empty_queries": 0,
       "top1_accuracy": 1.0,
-      "precision_at_3": 0.437,
-      "precision": 0.437,
+      "precision_at_3": 0.417,
+      "precision": 0.417,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "no_match_fp_rate": null
+    },
+    "shared-library": {
+      "queries": 4,
+      "nonempty_queries": 4,
+      "empty_queries": 0,
+      "top1_accuracy": 1.0,
+      "precision_at_3": 0.333,
+      "precision": 0.333,
       "recall": 1.0,
       "mrr": 1.0,
       "no_match_fp_rate": null
     }
   },
   "overall": {
-    "queries": 32,
-    "nonempty_queries": 30,
+    "queries": 36,
+    "nonempty_queries": 34,
     "empty_queries": 2,
     "top1_accuracy": 1.0,
-    "precision_at_3": 0.4,
-    "precision": 0.4,
+    "precision_at_3": 0.382,
+    "precision": 0.382,
     "recall": 1.0,
     "mrr": 1.0,
     "no_match_fp_rate": 0.0

@@ -3,14 +3,14 @@
 验证 `phper666-teamflow-lesson-deposit` 的经验检索链路：
 
 1. **确定性召回**：`scripts/lessons_tool.py find`（module + 受控 tags/keywords + 代码锚点，archived 默认排除）
-2. **LLM 精排**：真实 `opencode run --standalone --archived --model ...` 对 top-8 候选做相关性筛选（4 轮 query × 3 次重复 = 12 次真实调用）
+2. **LLM 精排**：真实 `opencode run --standalone --archived --model ...` 对 top-8 候选做相关性筛选（5 轮 query × 3 次重复 = 15 次真实调用；`find` 默认合并项目 `docs/lessons/` + 共享库 `references/shared-lessons/`）
 
 ## 目录
 
 | 路径 | 说明 |
 |:--|:--|
-| `fixtures/project/docs/lessons/` | 27 条 fixture lessons（order/payment/updater/auth/ui/platform；含 code-pitfall、archived、promoted_to、anchors） |
-| `golden_queries.json` | 4 轮 × 8 条 query（业务口语 / 代码症状 / 跨模块与无命中 / 短 query 中英混排）；`expected` 为直接金标、`acceptable` 为可接受邻近日标、空 `expected` 表示应无命中 |
+| `fixtures/project/docs/lessons/` | 27 条项目 fixture lessons（order/payment/updater/auth/ui/platform；含 code-pitfall、archived、promoted_to、anchors）；检索同时挂载共享库 4 条 `SL-0001..SL-0004` |
+| `golden_queries.json` | 4 轮 × 8 + 共享轮 4 = 36 条 query（业务口语 / 代码症状 / 跨模块与无命中 / 短 query 中英混排 / 共享库 `SL-xxxx`）；`expected` 为直接金标、`acceptable` 为可接受邻近日标、空 `expected` 表示应无命中 |
 | `run_eval.py` | 评测 runner（只依赖 Python 3 标准库 + 本机 `opencode` CLI） |
 | `results/` | `deterministic_raw.json` / `deterministic_summary.json` / `llm_raw_runs.json` / `llm_summary.json` |
 | `RESULTS.md` | 本次实测结果、失败样例与局限 |
@@ -23,7 +23,7 @@
 python3 evals/lessons-retrieval/run_eval.py --mode deterministic
 
 # 真实 LLM 精排（4 轮 × 3 次；需 opencode CLI / 模型可用）
-python3 evals/lessons-retrieval/run_eval.py --mode all --runs 3 --jobs 4 --timeout 300
+python3 evals/lessons-retrieval/run_eval.py --mode all --runs 3 --jobs 5 --timeout 300
 ```
 
 可选参数：`--model opencode-go/deepseek-v4.1-flash`、`--candidates 8`、`--out results`。
