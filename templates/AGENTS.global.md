@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v16 -->
+<!-- team-workflow:begin v20 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（templates/AGENTS.global.md），单一事实源，勿手动编辑正文。
@@ -14,7 +14,13 @@
 - 经验沉淀 → phper666-teamflow-lesson-deposit
 - 共识规则变更传播 → phper666-teamflow-change-propagation
 - 项目接入/更新 → phper666-teamflow-workflow-setup
-- **守卫**：当前环境未安装对应 skill → 跳过该步增强（管道顺序不变）；需要时按 ai-workflow-skills README 安装
+### 接入与守卫（通用）
+
+- **团队模式判定**：项目 `AGENTS.md` 含 `team-workflow` 标记（如 `team-workflow:begin`）或存在 `docs/spec/` → 团队流程可用；否则按普通任务处理
+- **守卫**：团队模式已判定但全局 AGENTS.md 无 `team-workflow` 段 → 显式提示"加载 ai-workflow-skills 全局模板或运行 `phper666-teamflow-workflow-setup`"，不静默降级；当前环境未安装对应 skill → 跳过该步增强（管道顺序不变），需要时按 README 安装
+- **未接入**：团队流程需求（模糊新需求 / 卡片拆解 / 契约或规则变更等）且项目未接入 → 先调用 `phper666-teamflow-workflow-setup` 接入，再走团队流程
+- **版本嗅探**：全局 `team-workflow` 段版本 < ai-workflow-skills 模板版本 → 提示替换全局模板段
+- **路由单一源**：按 skill 名路由；流程定义以本段 + 各 skill 为准，其它调度文件不重复定义管道
 
 ### 分支模型（共享文档 vs 需求专属）
 
@@ -72,7 +78,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 - **大需求** → phper666-teamflow-consensus-doc 拆子需求（§14 附录）+ phper666-teamflow-tech-design 模块划分承载依赖；全部子需求核验通过后集成验证
 - **卡片拆解** → 契约已存在：按契约实现 → phper666-teamflow-tech-design 判级（复杂/高风险先出技术方案再实现；常规直接实现）→ 实现管道 → 交付核验
 - **契约/规则变更** → phper666-teamflow-change-propagation 检测 + 契约更新 → 判级（变更传播后重新判级）→ 实现管道
-- **散任务类**（Bug/优化/调研/测试/文档/重构，无共识无契约）→ 判级 → 轻量实现管道（常规直接实现；复杂先技术方案；安全敏感若有配置 security_scan 则运行并记录，未配置记录未验证风险）→ **触发条件**：规则歧义 → 升级 Q-item 进共识；触 API → 变更传播更新契约
+- **明确小任务 / 散任务类**（Bug/优化/调研/测试/文档/重构，无共识无契约）→ **不走全流程**：判级 → 轻量实现管道（常规直接实现；复杂先技术方案；安全敏感若有配置 security_scan 则运行并记录，未配置记录未验证风险）；平台有专用执行 agent 时按平台映射派发 → **触发条件**：规则歧义 → 升级 Q-item 进共识；触 API → 变更传播更新契约
 - **术语打磨/方案审查** → 共识术语表 + 对照规则编号逐项拷问（domain-modeling / grill-with-docs 兜底）
 
 ### 文档地图
@@ -120,5 +126,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 
 - **改代码边界（手术式修改）**：只碰必须碰的，不顺手重构/改格式/改相邻代码；清理**自己改动产生**的孤儿（import/变量/函数），不删既有死代码（除非用户要求）；每行改动可追溯到用户请求
 - **最小改动**：不投机、不加未请求的功能/抽象/配置；标准库优先，一行够不写五十行
+- **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
+- **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v16 -->
+<!-- team-workflow:end v20 -->
