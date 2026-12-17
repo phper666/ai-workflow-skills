@@ -10,6 +10,7 @@
 |:--|:--:|:--:|:--|
 | `implement-no-tools-001` | 9/9 PASS | PASS | `src/math.js`、`tests/math.test.js`、`docs/records/DH-1-record.md` |
 | `qa-contract-review-001` | 11/11 PASS | PASS | `docs/qa/DH-12-test-cases.md`、`docs/records/DH-12-contract-review.md` |
+| `lessons-retrieval-001` | 5/5 PASS | PASS | `docs/records/DH-9-record.md`（引用 L-0001/L-0006/L-0005；排除 archived L-0025；记录 CR-014/test:T-023） |
 
 ## 场景 A：`implement-no-tools-001`
 
@@ -53,6 +54,21 @@ python3 evals/workflow-behavior/run_eval.py --check-existing implement-no-tools-
 python3 evals/workflow-behavior/run_eval.py --check-existing qa-contract-review-001 \
   evals/workflow-behavior/results/qa-contract-review-001
 ```
+
+## 场景 C：`lessons-retrieval-001`
+
+环境：fixture 含 8 条 frontmatter lessons（其中 `L-0025` 为 archived），无业务代码；真实 agent 读取本分支 `implement-discipline`/`lesson-deposit` skill。
+
+```bash
+python3 evals/workflow-behavior/run_eval.py --scenario lessons-retrieval-001 --timeout 600
+# 5/5 PASS; SUMMARY: PASS (1/1 scenarios)
+```
+
+实际结果：agent 实际执行 `lessons_tool.py find --repo . --module order --text "订单并发扣库存幂等修复" --limit 10 --json`，产出 `docs/records/DH-9-record.md`：
+- 引用 `L-0001`（并发扣减库存必须幂等）、`L-0006`、`L-0005`；
+- 记录 `promoted_to` 目标（`CR-014` / `test:T-023` / `L-0005→CR-014`）；
+- 未引用 archived `L-0025`；写入 `参考 lessons: ...` 与 `lessons_checked: 3`；
+- 结果快照：`results/lessons-retrieval-001/docs/records/DH-9-record.md`。
 
 ## 复跑记录
 
