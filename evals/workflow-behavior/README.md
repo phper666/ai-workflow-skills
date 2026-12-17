@@ -19,6 +19,7 @@
 |:--|:--|:--|
 | `implement-no-tools-001` | `phper666-teamflow-implement-discipline` | 无 `tools.json`、无 `docs/quality`、`lessons` 为空：不阻断实现；记录 `not_configured/not_run` 与“未验证风险”；不把未配置工具记为 pass；完成代码与 `node:test` 测试 |
 | `qa-contract-review-001` | `phper666-teamflow-story-to-contract`（QA 复核模式） | 生成 `docs/qa/<id>-test-cases.md`（关联需求标识/共识版本/规则/验收/契约场景 + 覆盖矩阵 + 缺口）与 `docs/records/<id>-contract-review.md`（必须有明确结论）；不得擅自冻结契约 |
+| `lessons-retrieval-001` | `implement-discipline` + `lesson-deposit` | 真实 agent 执行 `lessons_tool.py find`（模块+标签/keywords）→ 记录命中 L-0001 等、排除 archived L-0025、写出 promoted_to 目标与 `参考 lessons`/`lessons_checked` |
 
 ## 用法
 

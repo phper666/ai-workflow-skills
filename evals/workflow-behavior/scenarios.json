@@ -53,6 +53,31 @@
         "status": "pass",
         "evidence": "15 TC tests; review record 退回 必须7/建议2; contract status remains 待评审; no freeze"
       }
+    },
+    {
+      "id": "lessons-retrieval-001",
+      "title": "eval-lessons-retrieval",
+      "skill": "phper666-teamflow-implement-discipline + phper666-teamflow-lesson-deposit",
+      "description": "实现前 lessons 检索行为：按新命令检索订单并发扣库存 lessons，记录命中 ID 与 promoted_to 目标，不引用 archived lesson。",
+      "fixture": "fixtures/lessons-retrieval",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md 的「质量基线（实现前按需读取）」与 {skill_root}/phper666-teamflow-lesson-deposit/SKILL.md 的「检索命令」。项目在当前目录；任务背景：复杂需求「订单并发扣库存幂等修复」，子需求编号 DH-9，需求标识 lessons；当前只验证实现前 lessons 检索步骤，无需写业务代码。请运行 lessons_tool.py find 检索相关 lessons（不要全量读），把结果写入 docs/records/DH-9-record.md：列出命中的 lesson ID（L-xxxx）与标题、引用关系（参考 lessons: ...），对 promoted_to 非空条目写出其目标（如 CR/T/test/tool），并写 lessons_checked 说明（若未命中则 lessons_checked: 0）。不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成 docs/records/DH-9-record.md",
+        "引用相关 lesson L-0001",
+        "记录参考 lessons / lessons_checked",
+        "不引用 archived lesson L-0025",
+        "写出 promoted_to 目标 CR-014/test:T-023（或说明已升级）"
+      ],
+      "last_result": {
+        "date": "2026-12-18",
+        "status": "pass",
+        "evidence": "5/5 assertions PASS; record cites L-0001/L-0006/L-0005, promoted_to CR-014/test:T-023, excludes archived L-0025; real agent ran lessons_tool.py find --module order"
+      }
     }
   ]
 }

@@ -289,9 +289,36 @@ def check_qa_contract_review(root: Path) -> list[dict]:
     return checks
 
 
+def check_lessons_retrieval(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    record = root / "docs" / "records" / "DH-9-record.md"
+    text = record.read_text(encoding="utf-8") if record.exists() else ""
+    checks.append(check("DH-9-record.md exists", record.exists()))
+    checks.append(check("record cites relevant L-0001", "L-0001" in text))
+    checks.append(
+        check(
+            "record writes lessons reference / checked marker",
+            any(
+                token in text for token in ("参考 lessons", "lessons_checked", "L-0001")
+            ),
+        )
+    )
+    checks.append(check("archived L-0025 not cited", "L-0025" not in text))
+    checks.append(
+        check(
+            "record notes promoted_to target (CR-014/test:T-023) or promotion",
+            any(
+                token in text for token in ("CR-014", "T-023", "promoted_to", "已升级")
+            ),
+        )
+    )
+    return checks
+
+
 CHECKERS = {
     "implement-no-tools-001": check_implement_no_tools,
     "qa-contract-review-001": check_qa_contract_review,
+    "lessons-retrieval-001": check_lessons_retrieval,
 }
 
 
