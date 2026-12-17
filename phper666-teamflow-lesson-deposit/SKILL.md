@@ -19,7 +19,7 @@ description: 经验沉淀（lessons）：只沉淀有用的——可复用设计
 ## 写之后：自证机制（不绑人审）
 
 - **引用计数**：`scripts/lessons_tool.py refs --repo .` 扫描产物里的 `L-xxxx` 引用；后续同类工作真用到 → 引用 +1
-- **90 天无新引用** → 标 `status: archived`（降级不删，从索引隐藏）
+- **90 天无新引用** → `scripts/lessons_tool.py refs --repo . --stale-days 90 [--as-of YYYY-MM-DD]` 找候选；确认后加 `--archive` 标 `status: archived`（降级不删，从索引隐藏并更新 INDEX；last reference 按引用文件 mtime/文件名出生日期估算，旧项目可先人工复核）
 - 价值由“是否被再次使用”证明，不由审批证明；团队有 review 流程可顺带过滤（可选），没有则靠复用数据自愈
 
 ## 读取与升级（避免只写不读）

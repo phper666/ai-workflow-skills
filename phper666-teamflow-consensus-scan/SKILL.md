@@ -51,6 +51,7 @@ description: 团队 AI 研发工作流中的扫描与待确认闭环：对共识
 
 ## Phase 2：去重聚类
 
+- **历史 lessons 去重（P1）**：创建/更新 Q-items 前运行 `python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find --repo . --module <模块> --text "<问题摘要>" --tags state-machine,validation,auth,api-contract,error-handling --limit 5 --json`，读 0–3 条 active：历史 lesson 已有明确结论且**当前共识已体现** → 不重复建 Q-item（引用 `L-xxxx` 作为已决策证据）；当前共识未体现/与 lesson 冲突 → 仍建 Q-item，并在描述中标注 `参考 lessons: L-xxxx（差异：...）`；无命中写 `lessons_checked: 0`；**不得仅凭 lesson 覆盖当前共识版本**（共识是业务事实源）。
 - 按 `references/prompts/merge.md` 做语义合并：保留来源 id、交叉引用、分歧；不擅自改定级、不新增发现（细节见 merge.md）
 - 按编号去重（不同载体中的同一问题不重复计数）；绑定：共识版本 + 章节 + 规则编号
 - 分级：业务优先级 P0（阻断）/ P1 / P2（未标按 P0 保守处理，直到补齐优先级；人工分诊可降级并记录理由）

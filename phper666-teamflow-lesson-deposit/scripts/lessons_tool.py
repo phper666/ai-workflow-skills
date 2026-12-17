@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import unicodedata
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -604,33 +605,126 @@ def iter_ref_files(repo: Path):
         yield path, rel_str
 
 
+def lesson_born_date(lesson: dict[str, Any]) -> date | None:
+    match = re.match(r"^(\d{4}-\d{2}-\d{2})-", Path(lesson["path"]).name)
+    if not match:
+        return None
+    try:
+        return date.fromisoformat(match.group(1))
+    except ValueError:
+        return None
+
+
+def set_status_archived(path: Path) -> bool:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        return False
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        return False
+    for i in range(1, end):
+        if re.match(r"^\s*status\s*:\s*active\s*$", lines[i]):
+            prefix = lines[i].split("status", 1)[0]
+            lines[i] = f"{prefix}status: archived"
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            return True
+    return False
+
+
 def cmd_refs(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     lessons, _ = load_lessons(repo)
-    ids = {lesson["id"] for lesson in lessons}
-    counts = {lid: 0 for lid in ids}
-    files_hit: dict[str, set[str]] = {lid: set() for lid in ids}
+    lesson_by_id = {lesson["id"]: lesson for lesson in lessons}
+    counts = {lid: 0 for lid in lesson_by_id}
+    files_hit: dict[str, set[str]] = {lid: set() for lid in lesson_by_id}
+    file_dates: dict[str, set[date]] = {lid: set() for lid in lesson_by_id}
     for path, rel in iter_ref_files(repo):
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
+            mtime = date.fromtimestamp(path.stat().st_mtime)
         except OSError:
             continue
         for ref in REF_RE.findall(text):
             if ref in counts:
                 counts[ref] += 1
                 files_hit[ref].add(rel)
-    report = [
-        {"id": lid, "count": counts[lid], "files": sorted(files_hit[lid])}
-        for lid in sorted(counts)
-    ]
+                file_dates[ref].add(mtime)
+    as_of = date.fromisoformat(args.as_of) if args.as_of else date.today()
+    stale_days = args.stale_days
+    report = []
+    for lid in sorted(lesson_by_id):
+        lesson = lesson_by_id[lid]
+        dates = set(file_dates[lid])
+        born = lesson_born_date(lesson)
+        if born:
+            dates.add(born)
+        last_ref = max(dates) if dates else None
+        days_since = (as_of - last_ref).days if last_ref else None
+        stale = bool(
+            lesson["status"] == "active"
+            and days_since is not None
+            and days_since > stale_days
+        )
+        report.append(
+            {
+                "id": lid,
+                "count": counts[lid],
+                "files": sorted(files_hit[lid]),
+                "status": lesson["status"],
+                "promoted_to": lesson["promoted_to"],
+                "last_referenced": last_ref.isoformat() if last_ref else None,
+                "days_since_reference": days_since,
+                "stale": stale,
+            }
+        )
+    archived: list[str] = []
+    if args.archive:
+        for item in report:
+            if not item["stale"]:
+                continue
+            lesson = lesson_by_id[item["id"]]
+            path = repo / lesson["path"]
+            if set_status_archived(path):
+                archived.append(item["id"])
+                item["status"] = "archived"
+                item["stale"] = False
+        if archived:
+            reloaded, _ = load_lessons(repo)
+            index_path = repo / LESSON_DIR_REL / "INDEX.md"
+            index_path.write_text(render_index(reloaded), encoding="utf-8")
     if args.json:
-        print(json.dumps({"lessons": report}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "as_of": as_of.isoformat(),
+                    "stale_days": stale_days,
+                    "archived": archived,
+                    "lessons": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
     else:
         for item in report:
+            flags = []
+            if item["stale"]:
+                flags.append("STALE")
+            if item["status"] == "archived":
+                flags.append("archived")
+            suffix = f" [{', '.join(flags)}]" if flags else ""
             print(
                 f"{item['id']}: {item['count']} ref(s)"
                 + (f" — {', '.join(item['files'][:3])}" if item["files"] else "")
+                + (
+                    f" last={item['last_referenced']}"
+                    if item["last_referenced"]
+                    else ""
+                )
+                + suffix
             )
+        if archived:
+            print(f"archived: {', '.join(archived)}")
     return 0
 
 
@@ -665,9 +759,18 @@ def main() -> int:
     p_lint.add_argument("--project-config", default="")
     p_lint.set_defaults(func=cmd_lint)
 
-    p_refs = sub.add_parser("refs", help="count L-xxxx references outside docs/lessons")
+    p_refs = sub.add_parser(
+        "refs", help="count L-xxxx references / find stale lessons / archive"
+    )
     p_refs.add_argument("--repo", default=".")
     p_refs.add_argument("--json", action="store_true")
+    p_refs.add_argument("--stale-days", type=int, default=90)
+    p_refs.add_argument(
+        "--as-of", default="", help="YYYY-MM-DD for reproducible stale checks"
+    )
+    p_refs.add_argument(
+        "--archive", action="store_true", help="explicitly archive stale active lessons"
+    )
     p_refs.set_defaults(func=cmd_refs)
 
     args = parser.parse_args()

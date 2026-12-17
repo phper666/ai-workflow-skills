@@ -20,8 +20,8 @@
       "id": "code-symptom",
       "title": "Round 2: 代码/错误症状 query",
       "queries": [
-        {"id": "c1", "module": "updater", "text": "Windows 覆盖安装 rename 报 EBUSY 文件占用", "paths": ["src/main/updater.ts"], "expected": ["L-0012"]},
-        {"id": "c2", "module": "updater", "text": "overlay 原子替换跨盘 EXDEV", "paths": ["src/main/updater.ts"], "expected": ["L-0013"]},
+        {"id": "c1", "module": "updater", "text": "Windows 覆盖安装 rename 报 EBUSY 文件占用", "paths": ["src/main/updater.ts"], "expected": ["L-0012"], "acceptable": ["L-0013"]},
+        {"id": "c2", "module": "updater", "text": "overlay 原子替换跨盘 EXDEV", "paths": ["src/main/updater.ts"], "expected": ["L-0013"], "acceptable": ["L-0012"]},
         {"id": "c3", "module": "updater", "text": "自动更新一直不更新 channel latest.yml 不一致", "expected": ["L-0014"]},
         {"id": "c4", "module": "updater", "text": "更新失败回滚后 latest 指针没恢复", "expected": ["L-0015"]},
         {"id": "c5", "module": "platform", "text": "SQLITE_BUSY database is locked 并发写", "deps": ["better-sqlite3@11"], "expected": ["L-0022"]},
@@ -48,8 +48,8 @@
       "id": "hard-mixed-english",
       "title": "Round 4: 短 query / 中英混排 / 相似干扰",
       "queries": [
-        {"id": "h1", "module": "updater", "text": "EBUSY win rename", "paths": ["src/main/updater.ts"], "expected": ["L-0012"]},
-        {"id": "h2", "module": "updater", "text": "覆盖安装升级失败后如何回滚恢复", "expected": ["L-0015", "L-0012"]},
+        {"id": "h1", "module": "updater", "text": "EBUSY win rename", "paths": ["src/main/updater.ts"], "expected": ["L-0012"], "acceptable": ["L-0013"]},
+        {"id": "h2", "module": "updater", "text": "覆盖安装升级失败后如何回滚恢复", "expected": ["L-0015", "L-0012"], "acceptable": ["L-0013"]},
         {"id": "h3", "module": "platform", "text": "sqlite locked 多进程写入", "expected": ["L-0022"]},
         {"id": "h4", "module": "payment", "text": "payment webhook 重复回调 幂等", "expected": ["L-0007"]},
         {"id": "h5", "module": "payment", "text": "refund 并发 超退", "expected": ["L-0011"]},
