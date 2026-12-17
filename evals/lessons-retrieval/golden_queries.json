@@ -57,6 +57,16 @@
         {"id": "h7", "module": "ui", "text": "空列表 一直 loading 转圈", "expected": ["L-0020"]},
         {"id": "h8", "module": "payment", "text": "money float 精度 金额", "expected": ["L-0009", "L-0003"]}
       ]
+    },
+    {
+      "id": "shared-library",
+      "title": "Round 5: 团队共享库 query（SL-xxxx）",
+      "queries": [
+        {"id": "s1", "module": "platform", "text": "Electron preload 不能通过 loadURL 传入", "expected": ["SL-0001"]},
+        {"id": "s2", "module": "ui", "text": "多模块全局 CSS 类名前缀撞车 样式泄漏", "expected": ["SL-0002"]},
+        {"id": "s3", "module": "platform", "text": "GitHub Actions mutable tag 供应链风险 固定 SHA", "expected": ["SL-0003"]},
+        {"id": "s4", "module": "platform", "text": "spawn node ENOENT PATH 漂移 多通道", "expected": ["SL-0004"]}
+      ]
     }
   ]
 }

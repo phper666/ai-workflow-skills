@@ -1,17 +1,17 @@
-# Lessons Retrieval Eval 结果（2026-12-17，第 2 轮复测）
+# Lessons Retrieval Eval 结果（2026-12-18，共享库 + 第 3 轮复测）
 
 ## 环境
 
-- Fixture：27 条 lessons（6 模块，含 `code-pitfall` / `archived` / `promoted_to` / `anchors`）
-- 查询：4 轮 × 8 = **32 条**（30 条有金标 + 2 条无命中）；新增 `acceptable` 邻近日标（如 updater 同文件相邻经验 `L-0013`）
+- Fixture：项目 27 条 lessons（6 模块，含 `code-pitfall` / `archived` / `promoted_to` / `anchors`）+ 团队共享 4 条（`SL-0001..SL-0004`）
+- 查询：4 轮 × 8 + 共享轮 4 条 = **36 条**（34 条有金标 + 2 条无命中）；`acceptable` 邻近日标；共享轮 `shared-library` 4 条 expected 为 `SL-0001..SL-0004`
 - 模型：`opencode-go/deepseek-v4.1-flash`（真实 `opencode run --standalone --archived --format json`）
-- 运行：4 轮 × 3 次 = **12 次真实调用**；JSON 合法率 **12/12 = 1.000**，parse error = 0
+- 运行：5 轮 × 3 次 = **15 次真实调用**；JSON 合法率 **15/15 = 1.000**，parse error = 0
 - 候选：确定性 `find --limit 10` 的 top-8 交给 LLM 精排
 
 复现命令：
 
 ```bash
-python3 evals/lessons-retrieval/run_eval.py --mode all --runs 3 --jobs 4 --timeout 300
+python3 evals/lessons-retrieval/run_eval.py --mode all --runs 3 --jobs 5 --timeout 300
 ```
 
 ## 1. 确定性召回（lessons_tool.py find）
@@ -20,9 +20,10 @@ python3 evals/lessons-retrieval/run_eval.py --mode all --runs 3 --jobs 4 --timeo
 |:--|--:|--:|--:|--:|--:|--:|
 | business-paraphrase | 8 | 1.000 | 1.000 | 1.000 | 0.375 | — |
 | code-symptom | 8 | 1.000 | 1.000 | 1.000 | 0.417 | — |
-| cross-ambiguous-no-match | 6 + 2 空 | 1.000 | 1.000 | 1.000 | 0.361 | 0.000 |
-| hard-mixed-english | 8 | 1.000 | 1.000 | 1.000 | 0.437 | — |
-| **overall** | **30 + 2 空** | **1.000** | **1.000** | **1.000** | **0.400** | **0.000** |
+| cross-ambiguous-no-match | 6 + 2 空 | 1.000 | 1.000 | 1.000 | 0.333 | 0.000 |
+| hard-mixed-english | 8 | 1.000 | 1.000 | 1.000 | 0.417 | — |
+| shared-library | 4 | 1.000 | 1.000 | 1.000 | 0.333 | — |
+| **overall** | **34 + 2 空** | **1.000** | **1.000** | **1.000** | **0.382** | **0.000** |
 
 \* Precision@3 分母为返回的 top3 条数；大多数 query 只有 1 条直接金标（上限 0.33），所以 P@3 低是金标粒度导致的；Top-1 / Recall@3 更能反映召回阶段。
 
@@ -35,21 +36,21 @@ python3 evals/lessons-retrieval/run_eval.py --mode all --runs 3 --jobs 4 --timeo
 
 | 轮次 | runs | Precision | Strict Precision | Recall | F1 | 空 query 准确率 |
 |:--|--:|--:|--:|--:|--:|--:|
-| business-paraphrase | 3 | 0.979 | 0.979 | 1.000 | 0.986 | — |
-| code-symptom | 3 | 1.000 | 1.000 | 0.979 | 0.986 | — |
+| business-paraphrase | 3 | 1.000 | 1.000 | 1.000 | 1.000 | — |
+| code-symptom | 3 | 0.986 | 0.931 | 1.000 | 0.992 | — |
 | cross-ambiguous-no-match | 3 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
-| hard-mixed-english | 3 | 0.979 | 0.875 | 0.979 | 0.972 | — |
-| **overall** | **12** | **0.990** | **0.964** | **0.990** | **0.986** | **1.000** |
+| hard-mixed-english | 3 | 0.979 | 0.930 | 0.979 | 0.972 | — |
+| shared-library | 3 | 1.000 | 1.000 | 1.000 | 1.000 | — |
+| **overall** | **15** | **0.993** | **0.972** | **0.996** | **0.993** | **1.000** |
 
-### 误差明细（真实出现）
+### 误差明细（真实出现，本轮 15 次调用）
 
-- `business / b1 / run3`：query「订单并发扣库存怎么防止重复扣减」多选 `L-0006`（库存回补幂等）——相关但非直接，precision 0.5。
-- `code / c7 / run1`：query「支付接口返回金额 float 精度丢失」漏了跨模块金标 `L-0003`（订单金额整数分）→ recall 0.5。
-- `hard / h4 / run1`：query「payment webhook 重复回调 幂等」多选 `L-0010`（webhook 乱序）——相关但非直接，precision 0.5。
-- `hard / h8 / run2`：query「money float 精度 金额」漏了跨模块金标 `L-0003` → recall 0.5。
-- 邻近日标（`acceptable`）：`c1/c2/h1/h2` 中模型额外选 `L-0013`/`L-0012`（updater 同文件 rename/原子替换经验）按 lenient precision 计为相关，不再算 FP；strict precision 仍计 FP（所以 hard 轮 strict 0.875）。
+- `code-symptom / c2 / run2`：「overlay 原子替换跨盘 EXDEV」多选 `L-0012`（acceptable 邻近日标）和 `L-0015`（rollback，非直接）→ lenient precision 0.667 / strict 0.333。
+- `hard / h4 / run2`：「payment webhook 重复回调 幂等」多选 `L-0010`（webhook 乱序）→ precision 0.5。
+- `hard / h8 / run3`：「money float 精度 金额」漏跨模块金标 `L-0003` → recall 0.5。
+- 共享轮 `shared-library`：3 次 × 4 条 = 12/12 全中且无多选（`SL-0001..SL-0004` 全对）。
 - 空 query（`x7/x8`）6 次判定全部返回 `[]`，无误报。
-- 结果非确定性：同一轮不同 run 的误差不同（b1/h4 只出现 1/3 次）；没有 12 次完全一致的输出。
+- 结果非确定性存在：同一轮不同 run 的误差不同（c2 only run2、h4 only run2、h8 only run3）。
 
 ## 3. 局限
 

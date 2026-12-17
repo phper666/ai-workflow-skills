@@ -9,6 +9,7 @@ keywords: [并发扣库存, 重复扣减, 超卖, idempotency, stock]  # 查询�
 applies_to: "node>=20, postgres"       # 适用栈/版本；不写则不限
 not_applicable: "单进程内存队列"        # 明确反例，精排时用于排除
 status: active                         # active | archived
+scope: project                         # project | shared（共享层用 shared）
 born_req: m1                           # 出生需求标识（只做来源追溯，不做检索主键）
 born_prd: 2026-08-14-m1-prd.md
 promoted_to: []                        # 升级去向：CR-014 / CQ-S003 / test:T-023 / tool:semgrep-rule

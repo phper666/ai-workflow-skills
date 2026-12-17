@@ -222,8 +222,8 @@
       {
         "query_id": "b2",
         "selected": [
-          "L-0005",
-          "L-0021"
+          "L-0021",
+          "L-0005"
         ],
         "invented": [],
         "expected_empty": false,
@@ -393,8 +393,7 @@
       {
         "query_id": "b1",
         "selected": [
-          "L-0001",
-          "L-0006"
+          "L-0001"
         ],
         "invented": [],
         "expected_empty": false,
@@ -404,12 +403,12 @@
         "acceptable": [],
         "hits": 1,
         "relevant_hits": 1,
-        "precision": 0.5,
-        "strict_precision": 0.5,
+        "precision": 1.0,
+        "strict_precision": 1.0,
         "recall": 1.0,
-        "f1": 0.667,
-        "false_positives": 1,
-        "strict_false_positives": 1,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
         "invented_ids": []
       },
       {
@@ -566,224 +565,227 @@
       "queries": 8,
       "nonempty_queries": 8,
       "empty_queries": 0,
-      "precision": 0.938,
-      "strict_precision": 0.938,
+      "precision": 1.0,
+      "strict_precision": 1.0,
       "recall": 1.0,
-      "f1": 0.958,
+      "f1": 1.0,
       "no_match_accuracy": null,
       "invented_ids": 0,
-      "false_positives": 1,
+      "false_positives": 0,
+      "strict_false_positives": 0
+    }
+  },
+  {
+    "round": "code-symptom",
+    "run": 1,
+    "exit_code": 0,
+    "parse_error": "",
+    "prompt_chars": 10305,
+    "rows": [
+      {
+        "query_id": "c1",
+        "selected": [
+          "L-0012"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0012"
+        ],
+        "acceptable": [
+          "L-0013"
+        ],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c2",
+        "selected": [
+          "L-0013",
+          "L-0012"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0013"
+        ],
+        "acceptable": [
+          "L-0012"
+        ],
+        "hits": 1,
+        "relevant_hits": 2,
+        "precision": 1.0,
+        "strict_precision": 0.5,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 1,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c3",
+        "selected": [
+          "L-0014"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0014"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c4",
+        "selected": [
+          "L-0015"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0015"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c5",
+        "selected": [
+          "L-0022"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0022"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c6",
+        "selected": [
+          "L-0024"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0024"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c7",
+        "selected": [
+          "L-0009",
+          "L-0003"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0009",
+          "L-0003"
+        ],
+        "acceptable": [],
+        "hits": 2,
+        "relevant_hits": 2,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "c8",
+        "selected": [
+          "L-0021",
+          "L-0005"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0021",
+          "L-0005"
+        ],
+        "acceptable": [],
+        "hits": 2,
+        "relevant_hits": 2,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      }
+    ],
+    "summary": {
+      "queries": 8,
+      "nonempty_queries": 8,
+      "empty_queries": 0,
+      "precision": 1.0,
+      "strict_precision": 0.938,
+      "recall": 1.0,
+      "f1": 1.0,
+      "no_match_accuracy": null,
+      "invented_ids": 0,
+      "false_positives": 0,
       "strict_false_positives": 1
     }
   },
   {
     "round": "code-symptom",
-    "run": 1,
-    "exit_code": 0,
-    "parse_error": "",
-    "prompt_chars": 8449,
-    "rows": [
-      {
-        "query_id": "c1",
-        "selected": [
-          "L-0012"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0012"
-        ],
-        "acceptable": [
-          "L-0013"
-        ],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c2",
-        "selected": [
-          "L-0013"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0013"
-        ],
-        "acceptable": [
-          "L-0012"
-        ],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c3",
-        "selected": [
-          "L-0014"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0014"
-        ],
-        "acceptable": [],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c4",
-        "selected": [
-          "L-0015"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0015"
-        ],
-        "acceptable": [],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c5",
-        "selected": [
-          "L-0022"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0022"
-        ],
-        "acceptable": [],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c6",
-        "selected": [
-          "L-0024"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0024"
-        ],
-        "acceptable": [],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c7",
-        "selected": [
-          "L-0009"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0009",
-          "L-0003"
-        ],
-        "acceptable": [],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 0.5,
-        "f1": 0.667,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "c8",
-        "selected": [
-          "L-0005",
-          "L-0021"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0021",
-          "L-0005"
-        ],
-        "acceptable": [],
-        "hits": 2,
-        "relevant_hits": 2,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      }
-    ],
-    "summary": {
-      "queries": 8,
-      "nonempty_queries": 8,
-      "empty_queries": 0,
-      "precision": 1.0,
-      "strict_precision": 1.0,
-      "recall": 0.938,
-      "f1": 0.958,
-      "no_match_accuracy": null,
-      "invented_ids": 0,
-      "false_positives": 0,
-      "strict_false_positives": 0
-    }
-  },
-  {
-    "round": "code-symptom",
     "run": 2,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 8449,
+    "prompt_chars": 10305,
     "rows": [
       {
         "query_id": "c1",
         "selected": [
-          "L-0012"
+          "L-0012",
+          "L-0013"
         ],
         "invented": [],
         "expected_empty": false,
@@ -794,19 +796,21 @@
           "L-0013"
         ],
         "hits": 1,
-        "relevant_hits": 1,
+        "relevant_hits": 2,
         "precision": 1.0,
-        "strict_precision": 1.0,
+        "strict_precision": 0.5,
         "recall": 1.0,
         "f1": 1.0,
         "false_positives": 0,
-        "strict_false_positives": 0,
+        "strict_false_positives": 1,
         "invented_ids": []
       },
       {
         "query_id": "c2",
         "selected": [
-          "L-0013"
+          "L-0013",
+          "L-0012",
+          "L-0015"
         ],
         "invented": [],
         "expected_empty": false,
@@ -817,13 +821,13 @@
           "L-0012"
         ],
         "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
+        "relevant_hits": 2,
+        "precision": 0.667,
+        "strict_precision": 0.333,
         "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
+        "f1": 0.8,
+        "false_positives": 1,
+        "strict_false_positives": 2,
         "invented_ids": []
       },
       {
@@ -961,14 +965,14 @@
       "queries": 8,
       "nonempty_queries": 8,
       "empty_queries": 0,
-      "precision": 1.0,
-      "strict_precision": 1.0,
+      "precision": 0.958,
+      "strict_precision": 0.854,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.975,
       "no_match_accuracy": null,
       "invented_ids": 0,
-      "false_positives": 0,
-      "strict_false_positives": 0
+      "false_positives": 1,
+      "strict_false_positives": 3
     }
   },
   {
@@ -976,7 +980,7 @@
     "run": 3,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 8449,
+    "prompt_chars": 10305,
     "rows": [
       {
         "query_id": "c1",
@@ -1174,7 +1178,7 @@
     "run": 1,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 5081,
+    "prompt_chars": 7493,
     "rows": [
       {
         "query_id": "x1",
@@ -1348,7 +1352,7 @@
     "run": 2,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 5081,
+    "prompt_chars": 7493,
     "rows": [
       {
         "query_id": "x1",
@@ -1522,7 +1526,7 @@
     "run": 3,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 5081,
+    "prompt_chars": 7493,
     "rows": [
       {
         "query_id": "x1",
@@ -1696,7 +1700,206 @@
     "run": 1,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 6778,
+    "prompt_chars": 7688,
+    "rows": [
+      {
+        "query_id": "h1",
+        "selected": [
+          "L-0012"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0012"
+        ],
+        "acceptable": [
+          "L-0013"
+        ],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h2",
+        "selected": [
+          "L-0015",
+          "L-0012",
+          "L-0013"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0015",
+          "L-0012"
+        ],
+        "acceptable": [
+          "L-0013"
+        ],
+        "hits": 2,
+        "relevant_hits": 3,
+        "precision": 1.0,
+        "strict_precision": 0.667,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 1,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h3",
+        "selected": [
+          "L-0022"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0022"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h4",
+        "selected": [
+          "L-0007"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0007"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h5",
+        "selected": [
+          "L-0011"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0011"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h6",
+        "selected": [
+          "L-0017"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0017"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h7",
+        "selected": [
+          "L-0020"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0020"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "h8",
+        "selected": [
+          "L-0009",
+          "L-0003"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "L-0009",
+          "L-0003"
+        ],
+        "acceptable": [],
+        "hits": 2,
+        "relevant_hits": 2,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      }
+    ],
+    "summary": {
+      "queries": 8,
+      "nonempty_queries": 8,
+      "empty_queries": 0,
+      "precision": 1.0,
+      "strict_precision": 0.958,
+      "recall": 1.0,
+      "f1": 1.0,
+      "no_match_accuracy": null,
+      "invented_ids": 0,
+      "false_positives": 0,
+      "strict_false_positives": 1
+    }
+  },
+  {
+    "round": "hard-mixed-english",
+    "run": 2,
+    "exit_code": 0,
+    "parse_error": "",
+    "prompt_chars": 7688,
     "rows": [
       {
         "query_id": "h1",
@@ -1894,16 +2097,15 @@
   },
   {
     "round": "hard-mixed-english",
-    "run": 2,
+    "run": 3,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 6778,
+    "prompt_chars": 7688,
     "rows": [
       {
         "query_id": "h1",
         "selected": [
-          "L-0012",
-          "L-0013"
+          "L-0012"
         ],
         "invented": [],
         "expected_empty": false,
@@ -1914,21 +2116,20 @@
           "L-0013"
         ],
         "hits": 1,
-        "relevant_hits": 2,
+        "relevant_hits": 1,
         "precision": 1.0,
-        "strict_precision": 0.5,
+        "strict_precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
         "false_positives": 0,
-        "strict_false_positives": 1,
+        "strict_false_positives": 0,
         "invented_ids": []
       },
       {
         "query_id": "h2",
         "selected": [
           "L-0015",
-          "L-0012",
-          "L-0013"
+          "L-0012"
         ],
         "invented": [],
         "expected_empty": false,
@@ -1940,13 +2141,13 @@
           "L-0013"
         ],
         "hits": 2,
-        "relevant_hits": 3,
+        "relevant_hits": 2,
         "precision": 1.0,
-        "strict_precision": 0.667,
+        "strict_precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
         "false_positives": 0,
-        "strict_false_positives": 1,
+        "strict_false_positives": 0,
         "invented_ids": []
       },
       {
@@ -2082,81 +2283,31 @@
       "nonempty_queries": 8,
       "empty_queries": 0,
       "precision": 1.0,
-      "strict_precision": 0.896,
+      "strict_precision": 1.0,
       "recall": 0.938,
       "f1": 0.958,
       "no_match_accuracy": null,
       "invented_ids": 0,
       "false_positives": 0,
-      "strict_false_positives": 2
+      "strict_false_positives": 0
     }
   },
   {
-    "round": "hard-mixed-english",
-    "run": 3,
+    "round": "shared-library",
+    "run": 1,
     "exit_code": 0,
     "parse_error": "",
-    "prompt_chars": 6778,
+    "prompt_chars": 5560,
     "rows": [
       {
-        "query_id": "h1",
+        "query_id": "s1",
         "selected": [
-          "L-0012",
-          "L-0013"
+          "SL-0001"
         ],
         "invented": [],
         "expected_empty": false,
         "expected": [
-          "L-0012"
-        ],
-        "acceptable": [
-          "L-0013"
-        ],
-        "hits": 1,
-        "relevant_hits": 2,
-        "precision": 1.0,
-        "strict_precision": 0.5,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 1,
-        "invented_ids": []
-      },
-      {
-        "query_id": "h2",
-        "selected": [
-          "L-0015",
-          "L-0012",
-          "L-0013"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0015",
-          "L-0012"
-        ],
-        "acceptable": [
-          "L-0013"
-        ],
-        "hits": 2,
-        "relevant_hits": 3,
-        "precision": 1.0,
-        "strict_precision": 0.667,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 1,
-        "invented_ids": []
-      },
-      {
-        "query_id": "h3",
-        "selected": [
-          "L-0022"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0022"
+          "SL-0001"
         ],
         "acceptable": [],
         "hits": 1,
@@ -2170,14 +2321,14 @@
         "invented_ids": []
       },
       {
-        "query_id": "h4",
+        "query_id": "s2",
         "selected": [
-          "L-0007"
+          "SL-0002"
         ],
         "invented": [],
         "expected_empty": false,
         "expected": [
-          "L-0007"
+          "SL-0002"
         ],
         "acceptable": [],
         "hits": 1,
@@ -2191,14 +2342,14 @@
         "invented_ids": []
       },
       {
-        "query_id": "h5",
+        "query_id": "s3",
         "selected": [
-          "L-0011"
+          "SL-0003"
         ],
         "invented": [],
         "expected_empty": false,
         "expected": [
-          "L-0011"
+          "SL-0003"
         ],
         "acceptable": [],
         "hits": 1,
@@ -2212,62 +2363,18 @@
         "invented_ids": []
       },
       {
-        "query_id": "h6",
+        "query_id": "s4",
         "selected": [
-          "L-0017"
+          "SL-0004"
         ],
         "invented": [],
         "expected_empty": false,
         "expected": [
-          "L-0017"
+          "SL-0004"
         ],
         "acceptable": [],
         "hits": 1,
         "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "h7",
-        "selected": [
-          "L-0020"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0020"
-        ],
-        "acceptable": [],
-        "hits": 1,
-        "relevant_hits": 1,
-        "precision": 1.0,
-        "strict_precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "false_positives": 0,
-        "strict_false_positives": 0,
-        "invented_ids": []
-      },
-      {
-        "query_id": "h8",
-        "selected": [
-          "L-0009",
-          "L-0003"
-        ],
-        "invented": [],
-        "expected_empty": false,
-        "expected": [
-          "L-0009",
-          "L-0003"
-        ],
-        "acceptable": [],
-        "hits": 2,
-        "relevant_hits": 2,
         "precision": 1.0,
         "strict_precision": 1.0,
         "recall": 1.0,
@@ -2278,17 +2385,229 @@
       }
     ],
     "summary": {
-      "queries": 8,
-      "nonempty_queries": 8,
+      "queries": 4,
+      "nonempty_queries": 4,
       "empty_queries": 0,
       "precision": 1.0,
-      "strict_precision": 0.896,
+      "strict_precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
       "no_match_accuracy": null,
       "invented_ids": 0,
       "false_positives": 0,
-      "strict_false_positives": 2
+      "strict_false_positives": 0
+    }
+  },
+  {
+    "round": "shared-library",
+    "run": 2,
+    "exit_code": 0,
+    "parse_error": "",
+    "prompt_chars": 5560,
+    "rows": [
+      {
+        "query_id": "s1",
+        "selected": [
+          "SL-0001"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0001"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "s2",
+        "selected": [
+          "SL-0002"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0002"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "s3",
+        "selected": [
+          "SL-0003"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0003"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "s4",
+        "selected": [
+          "SL-0004"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0004"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      }
+    ],
+    "summary": {
+      "queries": 4,
+      "nonempty_queries": 4,
+      "empty_queries": 0,
+      "precision": 1.0,
+      "strict_precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "no_match_accuracy": null,
+      "invented_ids": 0,
+      "false_positives": 0,
+      "strict_false_positives": 0
+    }
+  },
+  {
+    "round": "shared-library",
+    "run": 3,
+    "exit_code": 0,
+    "parse_error": "",
+    "prompt_chars": 5560,
+    "rows": [
+      {
+        "query_id": "s1",
+        "selected": [
+          "SL-0001"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0001"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "s2",
+        "selected": [
+          "SL-0002"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0002"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "s3",
+        "selected": [
+          "SL-0003"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0003"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      },
+      {
+        "query_id": "s4",
+        "selected": [
+          "SL-0004"
+        ],
+        "invented": [],
+        "expected_empty": false,
+        "expected": [
+          "SL-0004"
+        ],
+        "acceptable": [],
+        "hits": 1,
+        "relevant_hits": 1,
+        "precision": 1.0,
+        "strict_precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "strict_false_positives": 0,
+        "invented_ids": []
+      }
+    ],
+    "summary": {
+      "queries": 4,
+      "nonempty_queries": 4,
+      "empty_queries": 0,
+      "precision": 1.0,
+      "strict_precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "no_match_accuracy": null,
+      "invented_ids": 0,
+      "false_positives": 0,
+      "strict_false_positives": 0
     }
   }
 ]

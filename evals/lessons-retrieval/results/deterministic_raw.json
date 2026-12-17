@@ -29,6 +29,7 @@
         "title": "并发扣减库存必须幂等",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "idempotency",
@@ -52,6 +53,7 @@
         "title": "库存回补按流水幂等,禁止直接 +1",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "transaction",
@@ -71,6 +73,7 @@
         "title": "取消订单与支付回调竞态:先落状态再发消息",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -90,6 +93,7 @@
         "title": "重复提交下单:幂等键 + 唯一约束",
         "module": "order",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "idempotency",
           "validation",
@@ -111,6 +115,7 @@
         "title": "订单金额计算只用整数分,禁止 float",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "money",
           "validation",
@@ -131,6 +136,7 @@
         "title": "订单列表分页必须使用稳定排序(created_at,id)",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "performance"
@@ -148,6 +154,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -205,6 +212,7 @@
         "title": "表单重复提交:按钮禁用不等于幂等",
         "module": "ui",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "ui",
           "idempotency",
@@ -224,6 +232,7 @@
         "title": "重复提交下单:幂等键 + 唯一约束",
         "module": "order",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "idempotency",
           "validation",
@@ -246,6 +255,7 @@
         "title": "并发扣减库存必须幂等",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "idempotency",
@@ -268,6 +278,7 @@
         "title": "库存回补按流水幂等,禁止直接 +1",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "transaction",
@@ -287,6 +298,7 @@
         "title": "取消订单与支付回调竞态:先落状态再发消息",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -305,6 +317,7 @@
         "title": "订单金额计算只用整数分,禁止 float",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "money",
           "validation",
@@ -325,6 +338,7 @@
         "title": "订单列表分页必须使用稳定排序(created_at,id)",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "performance"
@@ -378,6 +392,7 @@
         "title": "订单列表分页必须使用稳定排序(created_at,id)",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "performance"
@@ -397,6 +412,7 @@
         "title": "订单金额计算只用整数分,禁止 float",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "money",
           "validation",
@@ -419,6 +435,7 @@
         "title": "重复提交下单:幂等键 + 唯一约束",
         "module": "order",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "idempotency",
           "validation",
@@ -440,6 +457,7 @@
         "title": "并发扣减库存必须幂等",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "idempotency",
@@ -461,6 +479,7 @@
         "title": "取消订单与支付回调竞态:先落状态再发消息",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -479,6 +498,7 @@
         "title": "库存回补按流水幂等,禁止直接 +1",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "transaction",
@@ -534,6 +554,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -557,6 +578,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -576,6 +598,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -595,6 +618,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -613,6 +637,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -631,6 +656,7 @@
         "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
         "module": "auth",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -653,6 +679,7 @@
         "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -707,6 +734,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -727,6 +755,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -749,6 +778,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -768,6 +798,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -786,6 +817,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -840,6 +872,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -860,6 +893,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -879,6 +913,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -901,6 +936,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -920,6 +956,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -939,6 +976,7 @@
         "title": "取消订单与支付回调竞态:先落状态再发消息",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -992,6 +1030,7 @@
         "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
         "module": "auth",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1017,6 +1056,7 @@
         "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1037,6 +1077,7 @@
         "title": "权限判断必须用服务端角色,不信前端传参",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1057,6 +1098,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -1079,6 +1121,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -1131,6 +1174,7 @@
         "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1154,6 +1198,7 @@
         "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
         "module": "auth",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1178,6 +1223,7 @@
         "title": "权限判断必须用服务端角色,不信前端传参",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1198,6 +1244,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -1258,6 +1305,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -1282,6 +1330,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -1304,6 +1353,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -1323,6 +1373,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -1342,6 +1393,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -1403,6 +1455,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -1425,6 +1478,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -1447,6 +1501,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -1466,6 +1521,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -1486,6 +1542,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -1526,7 +1583,10 @@
       "L-0015",
       "L-0012",
       "L-0013",
-      "L-0016"
+      "L-0016",
+      "SL-0001",
+      "SL-0003",
+      "SL-0004"
     ],
     "returned_top3": [
       "L-0014",
@@ -1539,6 +1599,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -1562,6 +1623,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -1581,6 +1643,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -1600,6 +1663,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -1618,6 +1682,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -1630,10 +1695,68 @@
           "module=updater"
         ],
         "path": "docs/lessons/2026-11-16-macos-zip-exec-bit-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=config,integration"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=config,integration"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 7.0,
+        "promoted_to": [],
+        "reasons": [
+          "tags=config,integration"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
       }
     ],
     "expected_empty": false,
-    "returned": 5,
+    "returned": 8,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -1671,6 +1794,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -1692,6 +1816,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -1715,6 +1840,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -1734,6 +1860,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -1752,6 +1879,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -1795,6 +1923,9 @@
       "L-0023",
       "L-0024",
       "L-0027",
+      "SL-0001",
+      "SL-0003",
+      "SL-0004",
       "L-0011"
     ],
     "returned_top3": [
@@ -1808,6 +1939,7 @@
         "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
         "module": "platform",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "config",
@@ -1831,6 +1963,7 @@
         "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "config",
@@ -1849,6 +1982,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -1866,6 +2000,7 @@
         "title": "HTTP 错误码统一 envelope",
         "module": "platform",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "api-contract",
           "error-handling"
@@ -1882,10 +2017,69 @@
         "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
       },
       {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
+      },
+      {
         "id": "L-0011",
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -1902,7 +2096,7 @@
       }
     ],
     "expected_empty": false,
-    "returned": 5,
+    "returned": 8,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -1925,16 +2119,19 @@
     "returned_ids": [
       "L-0024",
       "L-0018",
+      "SL-0003",
       "L-0017",
       "L-0022",
       "L-0023",
       "L-0027",
+      "SL-0001",
+      "SL-0004",
       "L-0019"
     ],
     "returned_top3": [
       "L-0024",
       "L-0018",
-      "L-0017"
+      "SL-0003"
     ],
     "scores": [
       {
@@ -1942,6 +2139,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -1962,6 +2160,7 @@
         "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -1979,10 +2178,31 @@
         "path": "docs/lessons/2026-11-18-refresh-token-rotation-replay-m1-lesson.md"
       },
       {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=security"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
         "id": "L-0017",
         "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
         "module": "auth",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -2006,6 +2226,7 @@
         "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
         "module": "platform",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "config",
@@ -2024,6 +2245,7 @@
         "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "config",
@@ -2042,6 +2264,7 @@
         "title": "HTTP 错误码统一 envelope",
         "module": "platform",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "api-contract",
           "error-handling"
@@ -2058,10 +2281,50 @@
         "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
       },
       {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
+      },
+      {
         "id": "L-0019",
         "title": "权限判断必须用服务端角色,不信前端传参",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -2078,7 +2341,7 @@
       }
     ],
     "expected_empty": false,
-    "returned": 7,
+    "returned": 10,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -2118,6 +2381,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -2139,6 +2403,7 @@
         "title": "订单金额计算只用整数分,禁止 float",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "money",
           "validation",
@@ -2161,6 +2426,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -2183,6 +2449,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -2202,6 +2469,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -2221,6 +2489,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -2279,6 +2548,7 @@
         "title": "表单重复提交:按钮禁用不等于幂等",
         "module": "ui",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "ui",
           "idempotency",
@@ -2298,6 +2568,7 @@
         "title": "重复提交下单:幂等键 + 唯一约束",
         "module": "order",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "idempotency",
           "validation",
@@ -2320,6 +2591,7 @@
         "title": "并发扣减库存必须幂等",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "idempotency",
@@ -2342,6 +2614,7 @@
         "title": "取消订单与支付回调竞态:先落状态再发消息",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -2361,6 +2634,7 @@
         "title": "库存回补按流水幂等,禁止直接 +1",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "transaction",
@@ -2380,6 +2654,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -2399,6 +2674,7 @@
         "title": "订单金额计算只用整数分,禁止 float",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "money",
           "validation",
@@ -2419,6 +2695,7 @@
         "title": "订单列表分页必须使用稳定排序(created_at,id)",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "performance"
@@ -2436,6 +2713,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -2493,6 +2771,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -2514,6 +2793,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -2537,6 +2817,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -2556,6 +2837,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -2575,6 +2857,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -2593,6 +2876,7 @@
         "title": "长列表空态与加载态不要混淆",
         "module": "ui",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "ui",
           "state-machine"
@@ -2647,6 +2931,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -2668,6 +2953,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -2688,6 +2974,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -2707,6 +2994,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -2727,6 +3015,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -2745,6 +3034,7 @@
         "title": "权限判断必须用服务端角色,不信前端传参",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -2786,7 +3076,10 @@
       "L-0022",
       "L-0023",
       "L-0024",
-      "L-0027"
+      "L-0027",
+      "SL-0001",
+      "SL-0003",
+      "SL-0004"
     ],
     "returned_top3": [
       "L-0022",
@@ -2799,6 +3092,7 @@
         "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
         "module": "platform",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "config",
@@ -2821,6 +3115,7 @@
         "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "config",
@@ -2839,6 +3134,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -2856,6 +3152,7 @@
         "title": "HTTP 错误码统一 envelope",
         "module": "platform",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "api-contract",
           "error-handling"
@@ -2870,10 +3167,68 @@
           "module=platform"
         ],
         "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
       }
     ],
     "expected_empty": false,
-    "returned": 4,
+    "returned": 7,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -2895,11 +3250,13 @@
     },
     "returned_ids": [
       "L-0020",
-      "L-0021"
+      "L-0021",
+      "SL-0002"
     ],
     "returned_top3": [
       "L-0020",
-      "L-0021"
+      "L-0021",
+      "SL-0002"
     ],
     "scores": [
       {
@@ -2907,6 +3264,7 @@
         "title": "长列表空态与加载态不要混淆",
         "module": "ui",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "ui",
           "state-machine"
@@ -2925,6 +3283,7 @@
         "title": "表单重复提交:按钮禁用不等于幂等",
         "module": "ui",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "ui",
           "idempotency",
@@ -2937,17 +3296,35 @@
           "module=ui"
         ],
         "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "SL-0002",
+        "title": "多模块全局 CSS 类名前缀撞车导致跨模块样式泄漏",
+        "module": "ui",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "ui",
+          "integration"
+        ],
+        "summary": "多个模块 CSS 全局加载时,共享类名前缀会让一个模块的样式泄漏到另一个模块;新模块选前缀前先 grep 已有前缀表,必要时按模块重命名并加域隔离",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui"
+        ],
+        "path": "references/shared-lessons/SL-0002-global-css-class-prefix-collision.md"
       }
     ],
     "expected_empty": false,
-    "returned": 2,
+    "returned": 3,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
-    "precision": 0.5,
+    "precision": 0.333,
     "recall": 1.0,
     "mrr": 1.0,
-    "precision_at_3": 0.5,
+    "precision_at_3": 0.333,
     "false_positives": 0
   },
   {
@@ -2964,7 +3341,10 @@
       "L-0027",
       "L-0022",
       "L-0023",
-      "L-0024"
+      "L-0024",
+      "SL-0001",
+      "SL-0003",
+      "SL-0004"
     ],
     "returned_top3": [
       "L-0027",
@@ -2977,6 +3357,7 @@
         "title": "HTTP 错误码统一 envelope",
         "module": "platform",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "api-contract",
           "error-handling"
@@ -2999,6 +3380,7 @@
         "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
         "module": "platform",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "config",
@@ -3017,6 +3399,7 @@
         "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "config",
@@ -3035,6 +3418,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -3046,10 +3430,68 @@
           "module=platform"
         ],
         "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
       }
     ],
     "expected_empty": false,
-    "returned": 4,
+    "returned": 7,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -3073,7 +3515,10 @@
       "L-0023",
       "L-0022",
       "L-0024",
-      "L-0027"
+      "L-0027",
+      "SL-0001",
+      "SL-0003",
+      "SL-0004"
     ],
     "returned_top3": [
       "L-0023",
@@ -3086,6 +3531,7 @@
         "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "config",
@@ -3105,6 +3551,7 @@
         "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
         "module": "platform",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "config",
@@ -3123,6 +3570,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -3140,6 +3588,7 @@
         "title": "HTTP 错误码统一 envelope",
         "module": "platform",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "api-contract",
           "error-handling"
@@ -3154,10 +3603,68 @@
           "module=platform"
         ],
         "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
       }
     ],
     "expected_empty": false,
-    "returned": 4,
+    "returned": 7,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -3239,6 +3746,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -3264,6 +3772,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -3286,6 +3795,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -3305,6 +3815,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -3324,6 +3835,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -3383,6 +3895,7 @@
         "title": "更新失败回滚后要恢复 latest 指针",
         "module": "updater",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "rollback",
           "state-machine",
@@ -3403,6 +3916,7 @@
         "title": "Windows 覆盖安装 rename 旧目录会 EBUSY",
         "module": "updater",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "windows",
           "file-io",
@@ -3423,6 +3937,7 @@
         "title": "自动更新 channel 不一致导致静默不更新",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "config",
@@ -3444,6 +3959,7 @@
         "title": "overlay 原子替换必须同盘 rename",
         "module": "updater",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "file-io",
           "electron",
@@ -3462,6 +3978,7 @@
         "title": "macOS 签名后 zip 解压丢 exec 权限",
         "module": "updater",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "electron",
           "file-io",
@@ -3501,7 +4018,10 @@
       "L-0022",
       "L-0023",
       "L-0024",
-      "L-0027"
+      "L-0027",
+      "SL-0001",
+      "SL-0003",
+      "SL-0004"
     ],
     "returned_top3": [
       "L-0022",
@@ -3514,6 +4034,7 @@
         "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
         "module": "platform",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "config",
@@ -3536,6 +4057,7 @@
         "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "config",
@@ -3554,6 +4076,7 @@
         "title": "日志里禁止输出 token 与敏感字段",
         "module": "platform",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "security",
           "error-handling"
@@ -3571,6 +4094,7 @@
         "title": "HTTP 错误码统一 envelope",
         "module": "platform",
         "type": "decision",
+        "scope": "project",
         "tags": [
           "api-contract",
           "error-handling"
@@ -3585,10 +4109,68 @@
           "module=platform"
         ],
         "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
       }
     ],
     "expected_empty": false,
-    "returned": 4,
+    "returned": 7,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
@@ -3628,6 +4210,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -3651,6 +4234,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -3672,6 +4256,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -3691,6 +4276,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -3709,6 +4295,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -3727,6 +4314,7 @@
         "title": "并发扣减库存必须幂等",
         "module": "order",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "idempotency",
@@ -3749,6 +4337,7 @@
         "title": "表单重复提交:按钮禁用不等于幂等",
         "module": "ui",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "ui",
           "idempotency",
@@ -3803,6 +4392,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -3823,6 +4413,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -3842,6 +4433,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -3863,6 +4455,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -3881,6 +4474,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -3932,6 +4526,7 @@
         "title": "JWT 验签偶发失败:留 60s 时钟偏移 leeway",
         "module": "auth",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -3956,6 +4551,7 @@
         "title": "刷新 token 旋转要检测重放,旧 refresh token 立即失效",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -3976,6 +4572,7 @@
         "title": "权限判断必须用服务端角色,不信前端传参",
         "module": "auth",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "auth",
           "security",
@@ -4015,11 +4612,13 @@
     },
     "returned_ids": [
       "L-0020",
-      "L-0021"
+      "L-0021",
+      "SL-0002"
     ],
     "returned_top3": [
       "L-0020",
-      "L-0021"
+      "L-0021",
+      "SL-0002"
     ],
     "scores": [
       {
@@ -4027,6 +4626,7 @@
         "title": "长列表空态与加载态不要混淆",
         "module": "ui",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "ui",
           "state-machine"
@@ -4046,6 +4646,7 @@
         "title": "表单重复提交:按钮禁用不等于幂等",
         "module": "ui",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "ui",
           "idempotency",
@@ -4059,17 +4660,36 @@
           "tags=ui"
         ],
         "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      },
+      {
+        "id": "SL-0002",
+        "title": "多模块全局 CSS 类名前缀撞车导致跨模块样式泄漏",
+        "module": "ui",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "ui",
+          "integration"
+        ],
+        "summary": "多个模块 CSS 全局加载时,共享类名前缀会让一个模块的样式泄漏到另一个模块;新模块选前缀前先 grep 已有前缀表,必要时按模块重命名并加域隔离",
+        "score": 12.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui",
+          "tags=ui"
+        ],
+        "path": "references/shared-lessons/SL-0002-global-css-class-prefix-collision.md"
       }
     ],
     "expected_empty": false,
-    "returned": 2,
+    "returned": 3,
     "hits": 1,
     "expected": 1,
     "top1_ok": true,
-    "precision": 0.5,
+    "precision": 0.333,
     "recall": 1.0,
     "mrr": 1.0,
-    "precision_at_3": 0.5,
+    "precision_at_3": 0.333,
     "false_positives": 0
   },
   {
@@ -4102,6 +4722,7 @@
         "title": "支付金额 JSON 用字符串/整数分,不用 float",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "api-contract",
           "money",
@@ -4123,6 +4744,7 @@
         "title": "订单金额计算只用整数分,禁止 float",
         "module": "order",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "money",
           "validation",
@@ -4145,6 +4767,7 @@
         "title": "支付回调必须幂等且验签前不落库",
         "module": "payment",
         "type": "code-pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -4166,6 +4789,7 @@
         "title": "第三方支付超时:查单,不要盲目重试扣款",
         "module": "payment",
         "type": "pattern",
+        "scope": "project",
         "tags": [
           "external-api",
           "idempotency",
@@ -4184,6 +4808,7 @@
         "title": "Webhook 乱序:用事件时间/版本号判定新旧",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "external-api",
           "state-machine",
@@ -4202,6 +4827,7 @@
         "title": "退款并发:同一笔支付只允许一个进行中退款",
         "module": "payment",
         "type": "pitfall",
+        "scope": "project",
         "tags": [
           "concurrency",
           "state-machine",
@@ -4225,6 +4851,650 @@
     "recall": 1.0,
     "mrr": 1.0,
     "precision_at_3": 0.667,
+    "false_positives": 0
+  },
+  {
+    "round": "shared-library",
+    "query": {
+      "id": "s1",
+      "module": "platform",
+      "text": "Electron preload 不能通过 loadURL 传入",
+      "expected": [
+        "SL-0001"
+      ]
+    },
+    "returned_ids": [
+      "SL-0001",
+      "SL-0004",
+      "L-0022",
+      "L-0023",
+      "L-0024",
+      "L-0027",
+      "SL-0003",
+      "L-0014"
+    ],
+    "returned_top3": [
+      "SL-0001",
+      "SL-0004",
+      "L-0022"
+    ],
+    "scores": [
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 29.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=electron",
+          "keywords=electron,preload,loadurl",
+          "keywords~=loadurloptions,session.setpreloads",
+          "text=electron,loadurl,preload"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 18.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "tags=electron",
+          "keywords=electron",
+          "text=electron"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
+      },
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "project",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "scope": "project",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "L-0014",
+        "title": "自动更新 channel 不一致导致静默不更新",
+        "module": "updater",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "electron",
+          "config",
+          "integration"
+        ],
+        "summary": "latest.yml 与 electron-updater channel 不一致会静默失败不更新;发版配置必须一致并加启动检查",
+        "score": 6.0,
+        "promoted_to": [
+          "CR-021"
+        ],
+        "reasons": [
+          "tags=electron",
+          "keywords~=electron-updater",
+          "text=electron"
+        ],
+        "path": "docs/lessons/2026-11-14-auto-update-channel-mismatch-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 8,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "shared-library",
+    "query": {
+      "id": "s2",
+      "module": "ui",
+      "text": "多模块全局 CSS 类名前缀撞车 样式泄漏",
+      "expected": [
+        "SL-0002"
+      ]
+    },
+    "returned_ids": [
+      "SL-0002",
+      "L-0020",
+      "L-0021"
+    ],
+    "returned_top3": [
+      "SL-0002",
+      "L-0020",
+      "L-0021"
+    ],
+    "scores": [
+      {
+        "id": "SL-0002",
+        "title": "多模块全局 CSS 类名前缀撞车导致跨模块样式泄漏",
+        "module": "ui",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "ui",
+          "integration"
+        ],
+        "summary": "多个模块 CSS 全局加载时,共享类名前缀会让一个模块的样式泄漏到另一个模块;新模块选前缀前先 grep 已有前缀表,必要时按模块重命名并加域隔离",
+        "score": 28.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui",
+          "keywords=css,类名前缀,样式泄漏,撞车",
+          "keywords~=scope css",
+          "text=css"
+        ],
+        "path": "references/shared-lessons/SL-0002-global-css-class-prefix-collision.md"
+      },
+      {
+        "id": "L-0020",
+        "title": "长列表空态与加载态不要混淆",
+        "module": "ui",
+        "type": "pattern",
+        "scope": "project",
+        "tags": [
+          "ui",
+          "state-machine"
+        ],
+        "summary": "空数据、加载中、加载失败是三种不同 UI 状态;状态机区分 skeleton/empty/error,避免一直转圈",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui"
+        ],
+        "path": "docs/lessons/2026-11-20-list-empty-loading-state-m1-lesson.md"
+      },
+      {
+        "id": "L-0021",
+        "title": "表单重复提交:按钮禁用不等于幂等",
+        "module": "ui",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "ui",
+          "idempotency",
+          "validation"
+        ],
+        "summary": "前端按钮禁用/防抖只能缓解重复点击,不能替代后端幂等键;弱网重试仍会重复提交",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=ui"
+        ],
+        "path": "docs/lessons/2026-11-21-button-disable-not-idempotent-m1-lesson.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 3,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "shared-library",
+    "query": {
+      "id": "s3",
+      "module": "platform",
+      "text": "GitHub Actions mutable tag 供应链风险 固定 SHA",
+      "expected": [
+        "SL-0003"
+      ]
+    },
+    "returned_ids": [
+      "SL-0003",
+      "L-0022",
+      "L-0023",
+      "L-0024",
+      "L-0027",
+      "SL-0001",
+      "SL-0004"
+    ],
+    "returned_top3": [
+      "SL-0003",
+      "L-0022",
+      "L-0023"
+    ],
+    "scores": [
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 27.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "keywords=github actions,mutable tag,供应链,固定 sha",
+          "text=actions,github,mutable,sha"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      },
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "project",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "scope": "project",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
+    "false_positives": 0
+  },
+  {
+    "round": "shared-library",
+    "query": {
+      "id": "s4",
+      "module": "platform",
+      "text": "spawn node ENOENT PATH 漂移 多通道",
+      "expected": [
+        "SL-0004"
+      ]
+    },
+    "returned_ids": [
+      "SL-0004",
+      "L-0022",
+      "L-0023",
+      "L-0024",
+      "L-0027",
+      "SL-0001",
+      "SL-0003"
+    ],
+    "returned_top3": [
+      "SL-0004",
+      "L-0022",
+      "L-0023"
+    ],
+    "scores": [
+      {
+        "id": "SL-0004",
+        "title": "多 spawn 通道 node 路径解析漂移 + spawn error 未监听导致打包版弹框",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "error-handling",
+          "config",
+          "electron",
+          "integration"
+        ],
+        "summary": "打包版 Electron 中多个 spawn 通道各自解析 node/硬编码 node 会漂移并报 ENOENT;解析收敛到单一函数、禁用裸 node 字面量,并给所有 spawn 挂 error 监听",
+        "score": 35.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform",
+          "keywords=spawn,enoent,path,多通道",
+          "keywords~=node 路径,spawn error",
+          "text=enoent,node,spawn",
+          "anchor.errors=enoent"
+        ],
+        "path": "references/shared-lessons/SL-0004-spawn-node-enoent-path-drift.md"
+      },
+      {
+        "id": "L-0022",
+        "title": "SQLite 并发写报 SQLITE_BUSY:busy_timeout + WAL",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "project",
+        "tags": [
+          "concurrency",
+          "config",
+          "file-io"
+        ],
+        "summary": "SQLite 多进程/连接并发写报 database is locked;设置 busy_timeout、WAL,并缩短事务",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-22-sqlite-busy-timeout-wal-m1-lesson.md"
+      },
+      {
+        "id": "L-0023",
+        "title": "时间戳统一 UTC 存储,展示层按 locale 转换",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "api-contract",
+          "config",
+          "validation"
+        ],
+        "summary": "数据库与接口统一 UTC ISO8601/毫秒时间戳,前端按 locale 展示;禁止存本地时间字符串",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-23-utc-timestamp-storage-m1-lesson.md"
+      },
+      {
+        "id": "L-0024",
+        "title": "日志里禁止输出 token 与敏感字段",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "project",
+        "tags": [
+          "security",
+          "error-handling"
+        ],
+        "summary": "日志/错误上报必须脱敏 token、password、cookie、PII;审计字段只记录哈希或掩码",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-24-logs-mask-sensitive-m1-lesson.md"
+      },
+      {
+        "id": "L-0027",
+        "title": "HTTP 错误码统一 envelope",
+        "module": "platform",
+        "type": "decision",
+        "scope": "project",
+        "tags": [
+          "api-contract",
+          "error-handling"
+        ],
+        "summary": "接口错误响应统一 {code,message,details} envelope,错误码表集中管理,避免各接口自定义结构",
+        "score": 8.0,
+        "promoted_to": [
+          "CQ-S003",
+          "CR-007"
+        ],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "docs/lessons/2026-11-27-unified-error-envelope-m1-lesson.md"
+      },
+      {
+        "id": "SL-0001",
+        "title": "Electron preload 挂载点是 webPreferences.preload/session.setPreloads,不是 loadURL 选项",
+        "module": "platform",
+        "type": "code-pitfall",
+        "scope": "shared",
+        "tags": [
+          "electron",
+          "integration",
+          "config"
+        ],
+        "summary": "Electron loadURL 的 LoadURLOptions 没有 preload 字段;零注入/按目标动态挂载应用 BrowserWindow webPreferences.preload 或 session.setPreloads,并核对 electron 类型定义版本",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0001-electron-preload-mount-point.md"
+      },
+      {
+        "id": "SL-0003",
+        "title": "发布流水线禁止依赖 mutable tag(供应链风险)",
+        "module": "platform",
+        "type": "pitfall",
+        "scope": "shared",
+        "tags": [
+          "security",
+          "integration",
+          "config"
+        ],
+        "summary": "GitHub Actions 等 CI 引用可变 tag 时,tag 被移动会悄悄换掉构建内容;发布/构建应固定 commit SHA 或不可变 release 版本,并记录可追溯证据",
+        "score": 8.0,
+        "promoted_to": [],
+        "reasons": [
+          "module=platform"
+        ],
+        "path": "references/shared-lessons/SL-0003-ci-mutable-tag-supply-chain.md"
+      }
+    ],
+    "expected_empty": false,
+    "returned": 7,
+    "hits": 1,
+    "expected": 1,
+    "top1_ok": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "precision_at_3": 0.333,
     "false_positives": 0
   }
 ]
