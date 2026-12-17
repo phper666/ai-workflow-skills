@@ -28,6 +28,8 @@ description: 团队 AI 研发工作流中 PM 侧的共识文档生命周期管�
 
 **输入**：PRD、原型链接、已有共识（更新场景）、或仅口头业务描述。
 
+**业务类 lessons 参考（P1，模块已有 lessons 时）**：运行 `lessons_tool.py find --repo . --module <模块> --text "<需求/PRD 摘要>" --tags state-machine,validation,auth,api-contract --limit 5 --json`；只采用 `type: domain-rule/decision` 且 `applies_to` 适用、非 `not_applicable` 的条目（工程实现坑不进共识）；记录 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`；不全量加载。
+
 1. **共识文档命名与需求标识**：命名 `共识-{模块}-{需求标识}.md`（如 `共识-桌面壳-m1.md`、`共识-桌面壳-login.md`）。**需求标识** = 复杂需求用 PRD slug（PRD 文件名 slug，如 `2026-08-14-m1-prd.md` → `m1`），常规需求用需求 slug（手给短标识如 `login`）。无 PRD 的常规需求 → 建共识时手给需求 slug，检测 `docs/` 已用 slug 避免重复（有 → 改 `login2`）；有 PRD → 需求标识 = PRD slug（PRD 文件名天然唯一）。同模块不同需求文档名不冲突，各需求独立隔离。
 2. 有 PRD/原型 → 读取并按 15 节骨架**提取整理**，不重写、不翻译成新叙事。PRD 是创作态，共识是事实源。
 3. 纯口头 → 按 15 节逐节采集，每节确认后再进下一节。

@@ -23,7 +23,7 @@
 | `phper666-teamflow-change-propagation` | AI+责任人 | 变更传播：变更摘要 → 影响定位 → 分级处理 → 影响清单 → 待复核闭环 | "R012 改了，传播一下" |
 | `phper666-teamflow-tech-design` | 实现角色 | 技术方案分级：复杂/高风险需求产出 docs/design/<id>-<module>-design.md 供评审与回验对照；常规/简单跳过；复杂任务前置需求探索（PRD+原型必产）；工程基线三问 | "出个技术方案" |
 | `phper666-teamflow-implement-discipline` | 实现角色 | 实现纪律（分级）：TDD/测试；按需读 `docs/quality` 质量基线；可选工具检查（`docs/spec/tools.json` 可只配部分/不配，未配置/缺工具记录风险、**不阻断流程**）；可选单轴代码质量审查（引用 CQ/CR/L） | "开始实现" |
-| `phper666-teamflow-lesson-deposit` | 实现角色 | 经验沉淀：三硬标准过滤 + 引用计数自证（90 天无引用 archived），docs/lessons/ | "这个坑记一下" |
+| `phper666-teamflow-lesson-deposit` | 实现角色 | 经验沉淀：三硬标准过滤 + YAML frontmatter（稳定 ID/模块/受控 tags/keywords/代码锚点/promoted_to）+ 索引/检索脚本（模块+标签召回，需求标识只做追溯）+ 引用计数自证（90 天无引用 archived） | "这个坑记一下" |
 | `phper666-git-commit` | 全体 | git commit 提交规范：Conventional Commits + 拆分建议（一个 diff 多逻辑必须提示拆分）+ lint/test 前置 | "commit" / "提交" / "写 commit message" |
 | `phper666-git-worktree` | 全体 | 多需求并行开发：一个需求一个 worktree（绑定 feature/<需求标识>），多需求并行不切分支 | "worktree" / "多需求并行" / "切换需求" |
 | `phper666-git-rollback` | 全体 | 安全回滚：合并过的主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份 + 双重确认 | "回滚" / "撤掉这个需求" / "误操作" |
@@ -114,7 +114,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 | `docs/prd/` | 需求文档（需求可回溯的权威文档） | `<date>-<slug>-prd.md` | 复杂需求前置（consensus-doc Phase 0） |
 | `docs/prototype/` | 交互原型 | `<date>-<slug>-prototype`（与 PRD 同 slug） | 复杂 UI 类需求 |
 | `docs/records/` | 实现记录（判级结论 + 测试 + 工具检查状态/证据（未配置/未运行风险也记录）+ 可选质量审查处置）+ 核验记录（设计/契约/PRD/UI + QA 执行摘要/结论+风险项）两节；`<id>-contract-review.md` 可存契约复核记录 | `<id>-{prd_slug}-record.md`（与 design 同 id + 同 prd_slug） | implement-discipline / story-to-contract，交付核验时核对 |
-| `docs/lessons/` | 经验沉淀（三硬标准过滤，90 天无引用 archived） | `<date>-<slug>-{prd_slug}-lesson.md`（出生标记，跨期复用不受影响） | lesson-deposit |
+| `docs/lessons/` | 经验沉淀（frontmatter：ID/模块/受控 tags/keywords/anchors/applies_to/promoted_to + 索引 `INDEX.md`；脚本 `lessons_tool.py find/index/lint/refs`；90 天无引用 archived） | `<date>-<slug>-{prd_slug}-lesson.md`（出生标记，跨期复用不受影响；检索按模块+标签，需求标识只做追溯） | lesson-deposit / tech-design / story-to-contract / implement-discipline |
 
 ### 子需求编号约定（跨期）
 
@@ -203,6 +203,6 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 
 - 前置 0（复杂需求）：需求探索——PRD + 交互原型（UI 类）必产，回溯链起点
 - 契约复核（步骤 8）后：phper666-teamflow-tech-design 判级（复杂/常规/安全敏感）+ 工程基线三问（git/脚手架/测试框架）+ 技术栈决策（选择题+填空，评审兜底）
-- 实现（●）：phper666-teamflow-implement-discipline 分级执行——按需读 `docs/quality` 代码质量标准/审查清单 + 相关 `docs/lessons`；TDD 核心路径 + 测试；**可选**工具检查（`docs/spec/tools.json` 可只配部分/不配；有 runtime+已配置则运行并记证据；未配置/缺工具/无 runtime/异常如实记“未验证风险”**不阻断流程**；客户 CI/hook 可自行硬卡；配置了 security_scan 时不静默忽略 findings）；复杂/安全需求可选单轴代码质量审查（引用 CQ/CR/L/工具规则，最多 2 轮，不做 Spec 审查）
+- 实现（●）：phper666-teamflow-implement-discipline 分级执行——按需读 `docs/quality` 代码质量标准/审查清单 + 用 `lessons_tool.py find` 按模块+标签/代码锚点读 0–3 条 `docs/lessons`（需求标识只做追溯）；TDD 核心路径 + 测试；**可选**工具检查（`docs/spec/tools.json` 可只配部分/不配；有 runtime+已配置则运行并记证据；未配置/缺工具/无 runtime/异常如实记“未验证风险”**不阻断流程**；客户 CI/hook 可自行硬卡；配置了 security_scan 时不静默忽略 findings）；复杂/安全需求可选单轴代码质量审查（引用 CQ/CR/L/工具规则，最多 2 轮，不做 Spec 审查）
 - 交付核验（步骤 10）：①设计核验（对照技术方案，无方案跳过）②契约核验（对照契约）③PRD/业务核验（PRD+原型落实 + 实现纪律/工具/质量状态核对，未配置风险可记录）④UI 核验（如有）⑤QA 用例执行（`docs/qa/<id>-test-cases.md`：TC PASS/FAIL + 证据 + 缺陷闭环 + 覆盖缺口 → QA 准出）
-- 沉淀（步骤 12）：phper666-teamflow-lesson-deposit 三硬标准入库，引用计数自证，90 天无引用 archived；重复/高风险经验升级为 `docs/quality` 的 CQ/CR、工具规则或测试；phper666-teamflow-consensus-scan 复盘顺带审质量
+- 沉淀（步骤 12）：phper666-teamflow-lesson-deposit 三硬标准入库 + frontmatter/INDEX（`lessons_tool.py index/lint`），引用计数自证（`refs`），90 天无引用 archived；重复/高风险经验升级为 `docs/quality` 的 CQ/CR、工具规则或测试并回填 `promoted_to`；phper666-teamflow-consensus-scan 复盘顺带审质量

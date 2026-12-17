@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v20 -->
+<!-- team-workflow:begin v21 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（templates/AGENTS.global.md），单一事实源，勿手动编辑正文。
@@ -64,7 +64,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 子需求实现按序执行（**工具检查是可选项，不是流程开关**：未配置/未安装/无 runtime 如实记录风险后继续；客户可在自己 CI/提交后钩子用 `scripts/toolchain` 退出码硬卡，本流程不接 CI）：
 
-1. **实现** → phper666-teamflow-implement-discipline（复杂需求 TDD 核心路径；非平凡逻辑不得跳过；按需读 `docs/quality/` 标准/清单 + 按模块 grep `docs/lessons/`）
+1. **实现** → phper666-teamflow-implement-discipline（复杂需求 TDD 核心路径；非平凡逻辑不得跳过；按需读 `docs/quality/` 标准/清单 + 用 `lessons_tool.py find` 按模块+标签/代码锚点读 0–3 条 lessons（需求标识只做来源追溯））
 2. **可选工具检查** → `docs/spec/tools.json`（可不存在、可只配部分能力）：有 runtime + 已配置 provider 时运行 `lint`/`typecheck`/`code_review`/`security_scan` 并记证据；未配置/缺工具/无 runtime/异常 → 记录“未验证风险”后继续，不阻断流程；配置了 `security_scan` 的问题不得静默忽略；外部 CI/提交后校验仅备注
 3. **质量审查（可选，复杂/安全敏感或项目要求）** → 单轴代码质量审查（不做 Spec 审查），输入 diff + `CQ/CR` + 相关 lessons；finding 必须引用 CQ/CR/L/工具规则；最多 2 轮；只处置 blocker/major
 4. **留痕** → 产出 `docs/records/<id>-record.md`（判级结论 + 工具状态/证据 + 质量审查处置 + 测试）
@@ -83,7 +83,14 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 ### 文档地图
 
-docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/qa/（QA 验收用例矩阵 TC-xxx）、docs/quality/（代码质量标准 CQ-Sxxx / 审查清单 CR-xxx）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验）
+docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/qa/（QA 验收用例矩阵 TC-xxx）、docs/quality/（代码质量标准 CQ-Sxxx / 审查清单 CR-xxx）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验 + INDEX.md：frontmatter 含 ID/模块/受控 tags/keywords/anchors/promoted_to）
+
+### lessons 检索（P0/P1）
+
+- 统一命令：`python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find --repo . --module <模块> --text "<需求摘要>" [--paths <变更文件>] [--deps <依赖>] --limit 10 --json`
+- 检索键 = 模块 + 标签/keywords + 代码锚点；需求标识只做来源追溯（不做检索主键）；只读命中 0–3 条 active，产物记录 `参考 lessons: L-xxxx` / `lessons_checked: 0`；`promoted_to` 非空优先读目标 CR/CQ/工具规则/测试
+- 消费阶段：P0 = implement-discipline（实现前）/ tech-design（方案前）/ story-to-contract（契约生成、QA 用例、交付核验前）；P1 = consensus-doc Phase 0/1（业务类）、change-propagation、consensus-scan 去重（不要把已解决项再报）；git 操作类不读
+- 增改 lesson 后跑 `lessons_tool.py index --repo .` 与 `lint --repo .`（索引 `docs/lessons/INDEX.md`）；受控 tags/别名在 lesson-deposit `references/lessons-config.json`，项目可加 `docs/lessons/lessons-config.json`
 
 ### 需求上下文清单（按需加载，防上下文爆炸）
 
@@ -129,4 +136,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
 - **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v20 -->
+<!-- team-workflow:end v21 -->

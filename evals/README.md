@@ -51,6 +51,7 @@
 ## 专项评测
 
 - `consensus-scan` prompt pack：见 `evals/scan-prompt-pack/README.md`（合成 fixture 6 个种子缺陷 + 真实案例 `dsh-hull-desktop` 备份共识回归与 3 轮复测报告 + `scripts/validate-scan-prompt-pack.py` / `scripts/summarize-scan-reports.py`）
+- `lessons-retrieval`：见 `evals/lessons-retrieval/README.md`（27 条 fixture lessons、32 条 golden queries 分 4 轮；确定性 `lessons_tool.py find` 指标 + 真实 `opencode run` LLM 精排 3 次重复共 12 次真实调用）
 
 ## 新增用例
 

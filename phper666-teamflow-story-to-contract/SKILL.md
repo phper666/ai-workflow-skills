@@ -197,6 +197,17 @@ use_cases:
 
 ## Phase 6：生成契约
 
+**契约前 lessons 检索（P0）**：生成/更新契约前运行
+
+```bash
+python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find \
+  --repo . --module <模块> --text "<工作项 + 需求摘要>" \
+  --tags api-contract,idempotency,error-handling,data-migration,validation \
+  [--paths <相关代码路径>] [--deps <依赖>] --limit 10 --json
+```
+
+只读命中 0–3 条 active（检查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标规则/测试）；把 `参考 lessons: L-xxxx` 写入契约「需求与共识追踪」或对应兼容性/错误语义说明；无命中写 `lessons_checked: 0`；禁止全量加载。
+
 读取以下参考文件：
 
 - [接口契约模板](references/api-contract-template.md)
@@ -254,6 +265,7 @@ docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md
 
 - FE 视角：联调可用性（字段覆盖、错误处理、示例、Mock/OpenAPI 一致、分页/时间语义）
 - QA 视角：可测试性（成功+失败场景、边界值、验收编号绑定、可直接执行）
+- **QA 复核前 lessons 检索（P0）**：生成用例前运行 `lessons_tool.py find --repo . --module <模块> --text "<需求/验收摘要>" --tags testing,api-contract,ui,error-handling --limit 10 --json`，读 0–3 条 active；历史失败模式写入用例/缺口，记录 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`。
 - **QA 复核产出 QA 用例矩阵**：`docs/qa/<id>-test-cases.md`（模板 `references/qa-test-cases-template.md`）：
   - 基于 PRD/原型 + 共识（当前版本）+ 契约（接口清单/状态/错误/联调与测试场景）生成/更新；
   - 每条用例：`TC-{需求标识}-{序号}`（稳定不复用）、需求标识、ticket/子需求、验收编号、共识文档 + 版本、规则编号 `CON-Rxxx`、契约路径/场景 `TS-xxx`、前置/步骤/预期/类型/执行方式/结果/证据；
@@ -324,6 +336,8 @@ docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md
 ## 交付核验模式（步骤 10）
 
 用户报告开发完成要求核验时（“DH-12 开发完了，核验” / “提测，按契约核验”）：
+
+**核验前 lessons 检索（P0）**：运行 `lessons_tool.py find --repo . --module <模块> --text "<需求摘要>" --tags testing,error-handling,security,rollback --limit 10 --json`，读命中 0–3 条 active 作为已知失败模式/回归 checklist；核验记录写 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（不全量加载；`promoted_to` 非空优先读目标规则/测试）。
 
 核验分三层，同一趟跑完，顺序固定：
 
