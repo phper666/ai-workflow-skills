@@ -105,7 +105,13 @@ def parse_scalar(raw: str) -> Any:
         items.append(norm(cur))
         return [x for x in items if x != ""]
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
-        raw = raw[1:-1]
+        if raw[0] == '"':
+            try:
+                return json.loads(raw)
+            except json.JSONDecodeError:
+                raw = raw[1:-1]
+        else:
+            raw = raw[1:-1]
     if raw.lower() in ("null", "~"):
         return ""
     return raw
@@ -728,6 +734,289 @@ def cmd_refs(args: argparse.Namespace) -> int:
     return 0
 
 
+def legacy_table_rows(text: str) -> dict[str, str]:
+    rows: dict[str, str] = {}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|") or stripped.count("|") < 2:
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        key, value = cells[0], " | ".join(cells[1:]).strip()
+        if not key or set(key) <= set("-: "):
+            continue
+        rows.setdefault(key, value)
+    return rows
+
+
+def first_legacy_value(rows: dict[str, str], names: tuple[str, ...]) -> str:
+    for key, value in rows.items():
+        if any(name in key for name in names) and value:
+            return value
+    return ""
+
+
+def collapse_text(value: str, limit: int = 240) -> str:
+    value = norm(re.sub(r"\s+", " ", value.replace("`", "")).strip())
+    return value[:limit].strip()
+
+
+def infer_module(text: str, cfg: dict[str, Any], default: str = "platform") -> str:
+    lower = text.lower()
+    scores: dict[str, int] = {}
+    for module, aliases in cfg["module_aliases"].items():
+        hits = sum(1 for a in aliases if a and a in lower)
+        if hits:
+            scores[module] = hits
+    if not scores:
+        return default
+    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+
+
+def infer_tags(text: str, cfg: dict[str, Any]) -> list[str]:
+    lower = text.lower()
+    scores: dict[str, int] = {}
+    for tag in cfg["tags"]:
+        terms = [tag] + cfg["tag_aliases"].get(tag, [])
+        hits = sum(lower.count(term) for term in terms if term)
+        if hits:
+            scores[tag] = hits
+    if not scores:
+        return (
+            ["error-handling"]
+            if "error-handling" in cfg["tags"]
+            else (cfg["tags"][:1] or ["general"])
+        )
+    ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
+    return [tag for tag, _ in ranked[:4]]
+
+
+def infer_keywords(title: str, path: Path, text: str) -> list[str]:
+    keywords: list[str] = []
+
+    def add(value: str) -> None:
+        v = norm(value).lower()
+        if len(v) >= 2 and v not in keywords:
+            keywords.append(v)
+
+    for chunk in re.split(r"[：:、，,。；;/\s与和\-—()（）]+", title):
+        if 2 <= len(chunk) <= 30:
+            add(chunk)
+    stem = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
+    stem = re.sub(r"-(?:m[0-9a-z]+-)?lesson$", "", stem)
+    for token in re.split(r"[-_]+", stem):
+        if len(token) >= 3 and token.lower() not in {"lesson", "notes"}:
+            add(token)
+    for token in re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", text)[:8]:
+        add(token)
+    if not keywords:
+        add(title[:60] or path.stem)
+    return keywords[:10]
+
+
+def extract_file_anchors(text: str, limit: int = 8) -> list[str]:
+    found = re.findall(
+        r"(?<![\w:/])[\w./-]+\.(?:ts|tsx|js|jsx|css|json|md|yml|yaml|sh|py|java|rs|go|html)",
+        text,
+    )
+    out: list[str] = []
+    for item in found:
+        value = item.lstrip("./").lower()
+        if value in out or value.startswith(("http", "/tmp")):
+            continue
+        out.append(value)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def extract_error_anchors(text: str, limit: int = 6) -> list[str]:
+    candidates = re.findall(
+        r"\b(?:SQLITE_[A-Z_]+|[A-Z]{2,}_[A-Z_]{2,}|E[A-Z]{2,}|ERR_[A-Z_]+)\b", text
+    )
+    out: list[str] = []
+    for item in candidates:
+        low = item.lower()
+        if low in {"http", "https", "json", "readme"}:
+            continue
+        if low not in out:
+            out.append(low)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def legacy_to_frontmatter(
+    path: Path, text: str, lesson_id: str, cfg: dict[str, Any], default_module: str
+) -> dict[str, Any]:
+    rows = legacy_table_rows(text)
+    title_match = re.search(r"^#\s+(.+)$", text, re.M)
+    title = norm(title_match.group(1)).strip("# ") if title_match else path.stem
+    if not title:
+        title = path.stem
+    body_part = first_legacy_value(
+        rows, ("决策或坑", "决策/坑", "坑", "教训", "结论", "对策")
+    )
+    if not body_part:
+        # structured legacy docs (``## Lesson ...`` / paragraphs)
+        paragraphs = [
+            ln.strip()
+            for ln in text.splitlines()
+            if ln.strip() and not ln.lstrip().startswith(("#", ">", "|", "-"))
+        ]
+        body_part = paragraphs[0] if paragraphs else ""
+    summary = collapse_text(body_part or title, 240)
+    scope = first_legacy_value(rows, ("适用范围", "适用"))
+    applies_to = ""
+    not_applicable = ""
+    if scope:
+        if "不适用" in scope:
+            applies_to, not_applicable = scope.split("不适用", 1)
+            applies_to = collapse_text(applies_to.rstrip("；;，, "), 200)
+            not_applicable = collapse_text("不适用" + not_applicable, 200)
+        else:
+            applies_to = collapse_text(scope, 200)
+    prd_match = re.search(r"\d{4}-\d{2}-\d{2}-[a-z0-9_-]+-prd\.md", text, re.I)
+    born_prd = prd_match.group(0) if prd_match else "legacy-prd.md"
+    req_match = re.search(r"来源子需求[：:\s]*([A-Za-z0-9_-]+)", text)
+    if not req_match:
+        req_match = re.search(r"来源-出生[：:]\s*([A-Za-z0-9_-]+)", text)
+    if req_match:
+        born_req = req_match.group(1)
+    else:
+        stem = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
+        born_req = (
+            stem.split("-")[-2]
+            if stem.endswith("-lesson") and len(stem.split("-")) >= 2
+            else "legacy"
+        )
+    promoted_row = first_legacy_value(rows, ("promoted_to", "升级去向", "升级"))
+    promoted: list[str] = []
+    if promoted_row:
+        promoted = re.findall(
+            r"(?:CR-\d+|CQ-S\d+|test:[\w.-]+|tool:[\w.:/-]+)", promoted_row
+        )
+    files = extract_file_anchors(text)
+    errors = extract_error_anchors(text)
+    lesson_type = "code-pitfall" if (files or errors or "```" in text) else "pitfall"
+    return {
+        "id": lesson_id,
+        "title": title,
+        "summary": summary or collapse_text(title, 240),
+        "type": lesson_type,
+        "module": infer_module(title + "\n" + text, cfg, default_module),
+        "tags": infer_tags(title + "\n" + text, cfg),
+        "keywords": infer_keywords(title, path, text),
+        "applies_to": applies_to,
+        "not_applicable": not_applicable,
+        "status": "active",
+        "born_req": born_req or "legacy",
+        "born_prd": born_prd,
+        "promoted_to": promoted,
+        "anchors": {"files": files, "symbols": [], "deps": [], "errors": errors},
+    }
+
+
+def render_frontmatter(fm: dict[str, Any]) -> str:
+    def q(value: str) -> str:
+        return json.dumps(value, ensure_ascii=False)
+
+    def lst(values: list[str]) -> str:
+        return "[" + ", ".join(q(v) for v in values) + "]"
+
+    lines = [
+        "---",
+        f"id: {fm['id']}",
+        f"title: {q(fm['title'])}",
+        f"summary: {q(fm['summary'])}",
+        f"type: {fm['type']}",
+        f"module: {fm['module']}",
+        f"tags: {lst(fm['tags'])}",
+        f"keywords: {lst(fm['keywords'])}",
+        f"applies_to: {q(fm.get('applies_to', ''))}",
+        f"not_applicable: {q(fm.get('not_applicable', ''))}",
+        f"status: {fm.get('status', 'active')}",
+        f"born_req: {fm.get('born_req', 'legacy')}",
+        f"born_prd: {fm.get('born_prd', 'legacy-prd.md')}",
+        f"promoted_to: {lst(fm.get('promoted_to', []))}",
+        "anchors:",
+        f"  files: {lst(fm.get('anchors', {}).get('files', []))}",
+        f"  symbols: {lst(fm.get('anchors', {}).get('symbols', []))}",
+        f"  deps: {lst(fm.get('anchors', {}).get('deps', []))}",
+        f"  errors: {lst(fm.get('anchors', {}).get('errors', []))}",
+        "---",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def cmd_migrate(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    cfg = load_config(repo, args.config, args.project_config)
+    lessons, errors = load_lessons(repo)
+    existing_ids = {lesson["id"] for lesson in lessons}
+    max_num = 0
+    for lid in existing_ids:
+        m = re.match(r"^L-(\d+)$", lid)
+        if m:
+            max_num = max(max_num, int(m.group(1)))
+    folder = repo / LESSON_DIR_REL
+    converted: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    parsed_errors: list[str] = []
+    if folder.exists():
+        for path in sorted(folder.glob("*.md")):
+            if path.name in ("INDEX.md", "README.md") or path.name.startswith("_"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            if text.lstrip().startswith("---"):
+                skipped.append(path.name)
+                continue
+            max_num += 1
+            fm = legacy_to_frontmatter(
+                path, text, f"L-{max_num:04d}", cfg, args.default_module
+            )
+            converted.append(
+                {
+                    "path": str(path),
+                    "id": fm["id"],
+                    "title": fm["title"],
+                    "module": fm["module"],
+                    "tags": fm["tags"],
+                    "keywords": fm["keywords"],
+                }
+            )
+            if args.apply:
+                path.write_text(render_frontmatter(fm) + "\n" + text, encoding="utf-8")
+    if args.apply and converted:
+        reloaded, _ = load_lessons(repo)
+        (folder / "INDEX.md").write_text(render_index(reloaded), encoding="utf-8")
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "repo": str(repo),
+                    "apply": bool(args.apply),
+                    "converted": converted,
+                    "skipped": skipped,
+                    "parse_errors": [str(p) for p, _ in errors],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        for item in converted:
+            print(
+                f"{item['id']} <- {Path(item['path']).name} | module={item['module']} tags={item['tags']}"
+            )
+        print(
+            f"converted={len(converted)} skipped={len(skipped)} apply={bool(args.apply)}"
+        )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -772,6 +1061,19 @@ def main() -> int:
         "--archive", action="store_true", help="explicitly archive stale active lessons"
     )
     p_refs.set_defaults(func=cmd_refs)
+
+    p_mig = sub.add_parser(
+        "migrate", help="convert legacy table-format lessons to frontmatter"
+    )
+    p_mig.add_argument("--repo", default=".")
+    p_mig.add_argument(
+        "--apply", action="store_true", help="write frontmatter (default: preview only)"
+    )
+    p_mig.add_argument("--default-module", default="platform")
+    p_mig.add_argument("--config", default="")
+    p_mig.add_argument("--project-config", default="")
+    p_mig.add_argument("--json", action="store_true")
+    p_mig.set_defaults(func=cmd_migrate)
 
     args = parser.parse_args()
     return args.func(args)

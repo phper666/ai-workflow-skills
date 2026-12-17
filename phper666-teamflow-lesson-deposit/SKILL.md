@@ -61,6 +61,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 - 可选：`applies_to` / `not_applicable`（精排过滤）、`anchors`（代码类坑必填）：`files` / `symbols` / `deps` / `errors`；
 - 元数据只写 frontmatter，正文不再重复元数据表；正文写背景、决策/坑、影响、适用范围、来源/证据（代码坑给 3–5 行错误写法 vs 正确写法，不贴大段代码）；
 - 修改后运行 `scripts/lessons_tool.py index --repo .` 更新 `docs/lessons/INDEX.md`，提交前 `scripts/lessons_tool.py lint --repo .`（校验 ID/标签/必填/`promoted_to` 格式）。
+- **旧项目迁移**：已有 `docs/lessons/` 旧版表格格式（无 frontmatter）→ 先预览 `scripts/lessons_tool.py migrate --repo . --json`（不写文件），再 `--apply` 写入 frontmatter + 自动生成 INDEX；迁移是启发式（module/tags/keywords/anchors 推断），迁移后跑 `lint` 并抽查修正，不直接改业务代码。
 
 ### 跨项目共享（分层，不复制）
 

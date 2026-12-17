@@ -14,6 +14,7 @@
 | `run_eval.py` | 评测 runner（只依赖 Python 3 标准库 + 本机 `opencode` CLI） |
 | `results/` | `deterministic_raw.json` / `deterministic_summary.json` / `llm_raw_runs.json` / `llm_summary.json` |
 | `RESULTS.md` | 本次实测结果、失败样例与局限 |
+| `REAL-PROJECT-MIGRATION.md` | 真实项目 `dsh-hull-desktop` 44 条旧格式 lessons 的迁移验证（临时副本） |
 
 ## 用法
 
