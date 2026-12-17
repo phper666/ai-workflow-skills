@@ -42,7 +42,7 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/main/install.sh)
 ```
 
-自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill → 幂等追加 AGENTS.md 导航段 → 冲突检测。重跑即更新（git pull）。
+自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill 到 canonical `~/.agents/skills/` → 按标记替换全局 `~/.agents/AGENTS.md` 的 `team-workflow` 段 → 冲突检测 → 检测到 `agents-sync` 时自动 `--fix` 镜像到各平台（无 agents-sync 时回退平台目录直链）。重跑即更新（git pull）。
 
 ### GitHub Pages（渲染流程可视化 html）
 
@@ -58,30 +58,19 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 
 > 若链接 404，说明 Pages 未启用或未选 `/docs` 目录。
 
-**平台选择**：
-- 终端交互跑 → 弹出菜单选平台：opencode（默认）/ Claude Code / Cursor / 自定义目录
-- curl 管道一键跑（无交互）→ 默认 opencode
-- 显式覆盖：`SKILLS_DIR=~/.claude/skills bash install.sh`（跳过菜单直接指定）、`REPO_URL=...`、`SKILLS_SRC_DIR=...`
+**技能/规则放置（方案 1）**：
+- 检测到 `agents-sync` → 13 个 skill 链接到 canonical `~/.agents/skills/`，规则写入 `~/.agents/AGENTS.md`，随后 `agents-sync --fix` 镜像各平台（无需手选平台）
+- 无 `agents-sync`（legacy 回退）→ 终端交互菜单选平台（opencode 默认 / Claude Code / Cursor / 自定义目录）；curl 管道无交互默认 opencode
+- 可覆盖：`AGENTS_FILE=...`、`AGENTS_SKILLS_DIR=...`、`AGENTS_SYNC_BIN=none` 禁用 agents-sync 镜像、`SKILLS_DIR=~/.claude/skills`（仅 legacy 模式）、`REPO_URL=...`、`SKILLS_SRC_DIR=...`
 
 ### AI 直接安装
 
 把本仓库 clone/复制到任意目录，用 agent（opencode 等）打开后说「安装」，agent 会读取仓库根 `AGENTS.md` 自动执行 `bash install.sh`（已在仓库内时跳过克隆，直接用当前目录）。
 
-### 通用步骤
+### 手动管理（无 install.sh）
 
-```bash
-git clone <本仓库地址> ~/ai-workflow-skills
-```
-
-### opencode
-
-```bash
-ln -sfn ~/ai-workflow-skills/<skill-name> ~/.config/opencode/skills/<skill-name>
-```
-
-### 其他平台（Claude Code / Cursor / 自建 agent 等）
-
-将 `~/ai-workflow-skills/<skill-name>` 复制或符号链接到该平台约定的 skills 目录（如 `~/.claude/skills/`、项目内 `.agents/skills/`、`.cursor/skills/` 等）。
+- 推荐用 `agents-sync`：skills canonical `~/.agents/skills/`，平台目录由 `agents-sync --fix` 镜像；全局规则 canonical `~/.agents/AGENTS.md`，平台入口 symlink 到它
+- 无 agents-sync 时，再将 `~/ai-workflow-skills/<skill-name>` 复制或符号链接到平台约定的 skills 目录（opencode `~/.config/opencode/skills/`、Claude `~/.claude/skills/`、Cursor `~/.cursor/skills/`、项目内 `.agents/skills/` 等）
 
 ## git 工具 skills（phper666-git-*）
 
