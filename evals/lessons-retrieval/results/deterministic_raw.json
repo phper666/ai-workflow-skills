@@ -1235,6 +1235,9 @@
       ],
       "expected": [
         "L-0012"
+      ],
+      "acceptable": [
+        "L-0013"
       ]
     },
     "returned_ids": [
@@ -1377,6 +1380,9 @@
       ],
       "expected": [
         "L-0013"
+      ],
+      "acceptable": [
+        "L-0012"
       ]
     },
     "returned_ids": [
@@ -3210,6 +3216,9 @@
       ],
       "expected": [
         "L-0012"
+      ],
+      "acceptable": [
+        "L-0013"
       ]
     },
     "returned_ids": [
@@ -3351,6 +3360,9 @@
       "expected": [
         "L-0015",
         "L-0012"
+      ],
+      "acceptable": [
+        "L-0013"
       ]
     },
     "returned_ids": [

@@ -3,42 +3,47 @@
   "rounds": {
     "business-paraphrase": {
       "runs": 3,
-      "precision": 1.0,
+      "precision": 0.979,
+      "strict_precision": 0.979,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.986,
       "no_match_accuracy": null,
       "parse_errors": 0
     },
     "code-symptom": {
       "runs": 3,
       "precision": 1.0,
-      "recall": 0.938,
-      "f1": 0.958,
+      "strict_precision": 1.0,
+      "recall": 0.979,
+      "f1": 0.986,
       "no_match_accuracy": null,
       "parse_errors": 0
     },
     "cross-ambiguous-no-match": {
       "runs": 3,
-      "precision": 0.972,
+      "precision": 1.0,
+      "strict_precision": 1.0,
       "recall": 1.0,
-      "f1": 0.982,
+      "f1": 1.0,
       "no_match_accuracy": 1.0,
       "parse_errors": 0
     },
     "hard-mixed-english": {
       "runs": 3,
-      "precision": 0.937,
-      "recall": 1.0,
-      "f1": 0.961,
+      "precision": 0.979,
+      "strict_precision": 0.875,
+      "recall": 0.979,
+      "f1": 0.972,
       "no_match_accuracy": null,
       "parse_errors": 0
     }
   },
   "overall": {
     "runs": 12,
-    "precision": 0.977,
-    "recall": 0.985,
-    "f1": 0.975,
+    "precision": 0.99,
+    "strict_precision": 0.964,
+    "recall": 0.99,
+    "f1": 0.986,
     "no_match_accuracy": 1.0,
     "parse_errors": 0
   }

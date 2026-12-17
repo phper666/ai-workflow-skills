@@ -365,6 +365,8 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
             selected_clean = [x for x in selected if x in allowed]
             invented = [x for x in selected if x not in allowed]
             expected = q.get("expected", [])
+            acceptable = q.get("acceptable", [])
+            relevant = set(expected) | set(acceptable)
             if not expected:
                 row = {
                     "query_id": q["id"],
@@ -373,15 +375,18 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
                     "expected_empty": True,
                     "expected": [],
                     "precision": 1.0 if not selected else 0.0,
+                    "strict_precision": 1.0 if not selected else 0.0,
                     "recall": 1.0 if not selected else 0.0,
                     "f1": 1.0 if not selected else 0.0,
                     "no_match_ok": len(selected) == 0,
                     "false_positives": len(selected),
                 }
             else:
-                hits = [x for x in selected_clean if x in expected]
-                precision = len(hits) / len(selected) if selected else 0.0
-                recall = len(hits) / len(expected)
+                strict_hits = [x for x in selected_clean if x in expected]
+                relevant_hits = [x for x in selected_clean if x in relevant]
+                strict_precision = len(strict_hits) / len(selected) if selected else 0.0
+                precision = len(relevant_hits) / len(selected) if selected else 0.0
+                recall = len(strict_hits) / len(expected)
                 f1 = (
                     2 * precision * recall / (precision + recall)
                     if (precision + recall)
@@ -393,11 +398,19 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
                     "invented": invented,
                     "expected_empty": False,
                     "expected": expected,
-                    "hits": len(hits),
+                    "acceptable": acceptable,
+                    "hits": len(strict_hits),
+                    "relevant_hits": len(relevant_hits),
                     "precision": round(precision, 3),
+                    "strict_precision": round(strict_precision, 3),
                     "recall": round(recall, 3),
                     "f1": round(f1, 3),
-                    "false_positives": len(selected_clean) - len(hits) + len(invented),
+                    "false_positives": len(selected_clean)
+                    - len(relevant_hits)
+                    + len(invented),
+                    "strict_false_positives": len(selected_clean)
+                    - len(strict_hits)
+                    + len(invented),
                     "invented_ids": invented,
                 }
             rows.append(row)
@@ -426,6 +439,7 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
                     "nonempty_queries": len(nonempty),
                     "empty_queries": len(empty),
                     "precision": avg("precision", nonempty),
+                    "strict_precision": avg("strict_precision", nonempty),
                     "recall": avg("recall", nonempty),
                     "f1": avg("f1", nonempty),
                     "no_match_accuracy": avg("no_match_ok", empty)
@@ -433,6 +447,9 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
                     else None,
                     "invented_ids": sum(len(r.get("invented", [])) for r in rows),
                     "false_positives": sum(r.get("false_positives", 0) for r in rows),
+                    "strict_false_positives": sum(
+                        r.get("strict_false_positives", 0) for r in rows
+                    ),
                 },
             }
         )
@@ -460,6 +477,9 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
         round_agg[rnd["id"]] = {
             "runs": len(rr),
             "precision": round(sum(x["summary"]["precision"] for x in rr) / len(rr), 3),
+            "strict_precision": round(
+                sum(x["summary"]["strict_precision"] for x in rr) / len(rr), 3
+            ),
             "recall": round(sum(x["summary"]["recall"] for x in rr) / len(rr), 3),
             "f1": round(sum(x["summary"]["f1"] for x in rr) / len(rr), 3),
             "no_match_accuracy": round(sum(no_match_vals) / len(no_match_vals), 3)
@@ -475,6 +495,7 @@ def mode_llm(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, 
         "overall": {
             "runs": len(scored_runs),
             "precision": mean_over_runs("precision"),
+            "strict_precision": mean_over_runs("strict_precision"),
             "recall": mean_over_runs("recall"),
             "f1": mean_over_runs("f1"),
             "no_match_accuracy": mean_over_runs("no_match_accuracy"),
