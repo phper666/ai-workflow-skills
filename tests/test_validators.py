@@ -168,6 +168,14 @@ class ValidatorTests(unittest.TestCase):
         path = self.write("DH-20-order-m1-design.md", self.design_doc())
         code, data = self.run_validator("validate-design.sh", str(path))
         self.assertEqual(code, 0, data)
+        template_style = self.write(
+            "DH-21-order-m1-design.md",
+            self.design_doc().replace(
+                "状态：frozen", "> 状态：frozen（评审通过·冻结，可进实现）"
+            ),
+        )
+        code, data = self.run_validator("validate-design.sh", str(template_style))
+        self.assertEqual(code, 0, data)
         bad = self.write(
             "bad-design.md",
             self.design_doc()

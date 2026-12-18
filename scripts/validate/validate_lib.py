@@ -287,8 +287,8 @@ def validate_design(path: Path) -> list[dict]:
     ):
         if not any(req in s for s in sections):
             out.append(violation("DESIGN_SECTION", f"缺少必需章节: {req}", "章节结构"))
-    status_match = re.search(r"(?m)^状态\s*[:：]\s*(\S+)", text)
-    status = status_match.group(1) if status_match else ""
+    status_match = re.search(r"(?m)^\s*>?\s*[-*]?\s*状态\s*[:：]\s*([A-Za-z_]+)", text)
+    status = status_match.group(1).lower() if status_match else ""
     if status not in ("draft", "frozen"):
         out.append(
             violation("DESIGN_STATUS", "缺少合法状态（draft / frozen）", "文档状态")
