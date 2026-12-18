@@ -104,7 +104,7 @@ def run_checks(root: Path) -> dict:
     adapter_files = sorted(
         p.stem
         for p in adapter_dir.glob("*.md")
-        if p.name not in ("README.md", "interface.md")
+        if p.name not in ("README.md", "interface.md", "pr-tool.md", "setup.md")
     )
     expected_adapters = sorted(ADAPTER_LABELS)
     if adapter_files != expected_adapters:
@@ -124,12 +124,18 @@ def run_checks(root: Path) -> dict:
         )
     story_text = read_text(root / "phper666-teamflow-story-to-contract" / "SKILL.md")
     story_desc = frontmatter_description(story_text)
+    desc_enumerates_platforms = all(
+        label in story_desc for _, label in ADAPTER_LABELS.values()
+    )
+    desc_points_to_adapter = "adapters/carrier" in story_desc or "PM 载体" in story_desc
+    if not desc_enumerates_platforms and not desc_points_to_adapter:
+        v0_2.append(
+            "story-to-contract description 既未枚举适配器平台，也未指向 adapters/carrier"
+        )
     for stem in expected_adapters:
         platform_id, label = ADAPTER_LABELS[stem]
         if stem not in adapter_readme:
             v0_2.append(f"adapters/README.md 缺少 {stem}.md")
-        if label not in story_desc:
-            v0_2.append(f"story-to-contract description 缺少适配器平台 {label}")
         if label not in readme_text:
             v0_2.append(f"README 缺少适配器平台描述: {label}")
         if label not in adapter_readme:

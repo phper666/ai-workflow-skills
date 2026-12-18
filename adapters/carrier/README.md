@@ -12,3 +12,10 @@
 | OpenProject | `openproject.md` | `openproject` |
 
 新增平台：实现 `interface.md` 的 6 个操作并在此表登记，同时更新 `phper666-teamflow-story-to-contract/SKILL.md` 的适配器列表与 `docs/platform-support.md`（如涉及平台支持）。
+
+## 平台识别、子任务与任务盘点
+
+- URL/Key 识别：`atlassian.net` → Jira；`tapd.cn` → TAPD；`linear.app` → Linear；`github.com` → GitHub Issues；`work_packages`/OpenProject 实例 → OpenProject（需 `OPENPROJECT_URL` + `OPENPROJECT_API_KEY`）；`lark-task` 由团队配置声明。
+- 子任务创建差异：Jira 创建 issuetype=Sub-task；TAPD 带 parent_id 的子需求；Linear 带 parentId 的 Sub-issue；GitHub 在父 Issue body 添加 `- [ ]` task list 项；`lark-task` 用飞书任务双清单/子任务。
+- 任务盘点：`adapter.listItems(载体标识, filter)` 必须带团队配置声明的 ticket 载体标识；禁止无过滤全量查用户所有任务（例如飞书无参 `feishu_list_tasks` 调用）。
+- 状态回写：核验通过后按 `phper666-teamflow-consensus-scan/references/载体适配.md` 的 status_map 映射更新载体状态（Jira/TAPD/飞书等）。
