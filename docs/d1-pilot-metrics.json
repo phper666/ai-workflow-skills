@@ -1,0 +1,153 @@
+{
+  "base_commit": "9bb00ce",
+  "core": {
+    "skill_dirs": 13,
+    "compat_skill_symlinks": 13,
+    "template_files": 9
+  },
+  "adapters": {
+    "platform_files": {
+      "files": 7,
+      "lines": 88
+    },
+    "carrier_files": 8,
+    "moved_out_of_core": {
+      "files": 10,
+      "lines": 1096,
+      "bytes": 39430
+    }
+  },
+  "compatibility": {
+    "checked": 18,
+    "resolved": 18,
+    "failed": []
+  },
+  "platform_coupling": {
+    "totals": {
+      "agent_refs_before": 12,
+      "agent_refs_after": 0,
+      "carrier_refs_before": 91,
+      "carrier_refs_after": 91,
+      "skills_with_agent_refs": 0,
+      "skills_with_carrier_refs": 6
+    },
+    "per_skill": {
+      "phper666-git-commit": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-git-pr": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 21,
+        "carrier_after": 21
+      },
+      "phper666-git-rollback": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-git-worktree": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-teamflow-change-propagation": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 2,
+        "carrier_after": 2
+      },
+      "phper666-teamflow-consensus-doc": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 1,
+        "carrier_after": 1
+      },
+      "phper666-teamflow-consensus-scan": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 1,
+        "carrier_after": 1
+      },
+      "phper666-teamflow-implement-discipline": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-teamflow-lesson-deposit": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-teamflow-project-overview": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-teamflow-story-to-contract": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 39,
+        "carrier_after": 39
+      },
+      "phper666-teamflow-tech-design": {
+        "agent_before": 0,
+        "agent_after": 0,
+        "carrier_before": 0,
+        "carrier_after": 0
+      },
+      "phper666-teamflow-workflow-setup": {
+        "agent_before": 12,
+        "agent_after": 0,
+        "carrier_before": 27,
+        "carrier_after": 27
+      }
+    }
+  },
+  "installer": {
+    "hardcoded_platform_case_lines_before": 8,
+    "hardcoded_platform_case_lines_after": 0,
+    "manifest_fields_supported": [
+      "skills_dir",
+      "instructions_file",
+      "platform",
+      "support_tier",
+      "capabilities",
+      "fallback"
+    ]
+  },
+  "manifests": {
+    "count": 4,
+    "total_lines": 96,
+    "capability_keys": 48,
+    "fallback_keys": 12
+  },
+  "onboarding_mock_platform": {
+    "d1": {
+      "files_added": 1,
+      "code_files_changed": 0,
+      "core_files_changed": 0,
+      "exit_code": 0,
+      "installed_skill_links": 13,
+      "instructions_written": true,
+      "stderr_excerpt": ""
+    },
+    "base": {
+      "files_added": 1,
+      "code_files_changed": "requires install.sh edit (hardcoded platform map)",
+      "core_files_changed": 0,
+      "exit_code": 2,
+      "installed_skill_links": 0,
+      "instructions_written": false,
+      "stderr_excerpt": "不支持的平台: mock-agent（可选：opencode/claude-code/cursor/dsh-harness）\n"
+    }
+  }
+}

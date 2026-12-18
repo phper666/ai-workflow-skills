@@ -1,0 +1,12 @@
+# core/ — 平台无关流程资产
+
+```text
+core/
+  skills/     # 13 个 phper666 skill（流程规则、references、脚本）
+  templates/  # 平台无关模板（AGENTS.global / UI / q-item / ticket / comment / tools / 质量模板）
+```
+
+- 核心流程规则与门禁只放在这里；新增平台不应修改 core skill。
+- 平台专属内容放 `adapters/platform/` 与 `platforms/<name>/manifest.yml`；PM/SCM 载体适配放 `adapters/carrier/`。
+- 仓库根目录保留 `phper666-*` 与 `templates` 符号链接作为旧路径兼容层；安装器、agents-sync、docs、evals 继续通过旧路径解析。
+- 平台专属文件 `orchestrator-append.md`（opencode+slim）与 `openai.yaml`（Codex）已移到 `adapters/platform/`，旧路径保留 symlink。

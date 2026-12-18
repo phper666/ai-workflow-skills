@@ -3,7 +3,7 @@ display_name: Cursor
 support_tier: tier3
 verified: false
 version_tested: ""
-instructions_file: "unverified"
+instructions_file: "~/.cursor/AGENTS.md"
 skills_dir: "~/.cursor/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
