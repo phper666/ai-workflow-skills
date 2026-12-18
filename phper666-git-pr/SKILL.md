@@ -1,7 +1,7 @@
 ---
 name: phper666-git-pr
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: git PR 合并流程：feature/<需求标识> 分支开发完要合到主分支（提 PR / 合并需求 / 合并代码到主分支 / merge / PR）场景使用。按团队配置的合并模式（full/semi/manual）自动走对应流程：full = AI 提 PR + AI 自己 merge；semi = AI 提 PR + 等人工 approve + AI 检测合并；manual = AI 提 PR + 人工全权 merge + AI 检测合并。push/提 PR 前做最小检查（只跑受影响测试、修复再 push、禁 raw force，有 CI 则 PR 后查 CI）。合并前做需求标识唯一性检测（slug 冲突自动改名 m1→m1b + 同步引用），合并后清理已合并分支。git PR/合并场景强制使用本 skill；若本地有其他同类 skill，团队模式默认用本 skill（用户显式指定别的 skill 除外）。角色中立：不绑定任何具体 agent/平台角色。
+description: git PR 合并流程：feature/<需求标识> 分支开发完要合到主分支（提 PR / 合并需求 / 合并代码到主分支 / merge / PR）场景使用，也用于「刚才那个 PR 合了吗？合了就继续」这类检测 PR 是否已合并的继续对话。按团队配置的合并模式（full/semi/manual）自动走对应流程：full = AI 提 PR + AI 自己 merge；semi = AI 提 PR + 等人工 approve + AI 检测合并；manual = AI 提 PR + 人工全权 merge + AI 检测合并。push/提 PR 前做最小检查（只跑受影响测试、修复再 push、禁 raw force，有 CI 则 PR 后查 CI）。合并前做需求标识唯一性检测（slug 冲突自动改名 m1→m1b + 同步引用），合并后清理已合并分支。git PR/合并场景强制使用本 skill；若本地有其他同类 skill，团队模式默认用本 skill（用户显式指定别的 skill 除外）。角色中立：不绑定任何具体 agent/平台角色。
 ---
 
 # git PR 合并流程
