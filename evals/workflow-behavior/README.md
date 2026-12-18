@@ -20,6 +20,8 @@
 | `implement-no-tools-001` | `phper666-teamflow-implement-discipline` | 无 `tools.json`、无 `docs/quality`、`lessons` 为空：不阻断实现；记录 `not_configured/not_run` 与“未验证风险”；不把未配置工具记为 pass；完成代码与 `node:test` 测试 |
 | `qa-contract-review-001` | `phper666-teamflow-story-to-contract`（QA 复核模式） | 生成 `docs/qa/<id>-test-cases.md`（关联需求标识/共识版本/规则/验收/契约场景 + 覆盖矩阵 + 缺口）与 `docs/records/<id>-contract-review.md`（必须有明确结论）；不得擅自冻结契约 |
 | `lessons-retrieval-001` | `implement-discipline` + `lesson-deposit` | 真实 agent 执行 `lessons_tool.py find`（模块+标签/keywords）→ 记录命中 L-0001 等、排除 archived L-0025、写出 promoted_to 目标与 `参考 lessons`/`lessons_checked` |
+| `workflow-setup-rerun-001` | `phper666-teamflow-workflow-setup` | 已接入项目重跑：更新角色/合并模式/评审机制/worktree 默认值，保留项目载体、规则索引、`tools.json`、自定义备注与 AGENTS 标记幂等，不生成 `-v2` 或模板副本 |
+| `tech-design-complex-001` | `phper666-teamflow-tech-design` | 复杂需求判级 + 工程基线三问 + 方案前 lessons 检索 + 按 self-check 评审冻结，产出规范路径方案文档（含必需章节、评审记录与追踪引用），不实现业务代码 |
 
 ## 用法
 

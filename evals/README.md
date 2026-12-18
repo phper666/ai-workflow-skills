@@ -50,6 +50,7 @@
 
 ## 专项评测
 
+- `trigger-eval`：见 `evals/trigger-eval/README.md`（真实 fresh session 执行 `evals/evals.json` 的 19 条触发用例，按 `skill` 工具实际加载判定 should_trigger / should_not_trigger；支持 opencode 与 dsh headless）
 - `consensus-scan` prompt pack：见 `evals/scan-prompt-pack/README.md`（合成 fixture 6 个种子缺陷 + 真实案例 `dsh-hull-desktop` 备份共识回归与 3 轮复测报告 + `scripts/validate-scan-prompt-pack.py` / `scripts/summarize-scan-reports.py`）
 - `lessons-retrieval`：见 `evals/lessons-retrieval/README.md`（项目 27 条 + 共享 4 条 `SL-xxxx` lessons、36 条 golden queries 分 5 轮；确定性 `lessons_tool.py find` + 真实 `opencode run` LLM 精排 3 次重复共 15 次调用）
 

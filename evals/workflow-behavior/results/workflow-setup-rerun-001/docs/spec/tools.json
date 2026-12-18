@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "providers": {
+    "custom-eslint": {
+      "capability": "lint",
+      "detect": "custom-eslint --version",
+      "run": "custom-eslint .",
+      "timeout": 60,
+      "output": "exit-code"
+    }
+  },
+  "capabilities": {
+    "lint": {
+      "required_for": ["regular", "complex", "security_sensitive"],
+      "provider": "custom-eslint",
+      "fallback": []
+    }
+  }
+}

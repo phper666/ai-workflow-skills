@@ -205,7 +205,7 @@
     {
       "id": "comment-envelope-001",
       "skill": "phper666-teamflow-consensus-scan",
-      "type": "should_not_trigger",
+      "type": "should_trigger",
       "prompt": "把 Q-item 的结论追加到 description",
       "expected": "不把结论追加到 description——按新协议回答走【回答】评论，description 只留问题区（结论区是 skill 派生缓存）",
       "assertions": [

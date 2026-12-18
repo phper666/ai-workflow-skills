@@ -75,8 +75,29 @@ python3 evals/workflow-behavior/run_eval.py --scenario lessons-retrieval-001 --t
 - `implement-no-tools-001`：通过 `run_eval.py --scenario implement-no-tools-001` 端到端复跑一次 → `SUMMARY: PASS (1/1 scenarios)`。
 - `qa-contract-review-001`：真实 agent 运行一次耗时约 10 分钟（超过 600s 同步窗口后后台完成）；`run_eval.py` 的检查逻辑已用该真实产物验证通过，未通过 runner 重跑（同一 `run_agent` 代码路径已由场景 A 验证）。
 
+## 2026-12-18 复跑（prompt 压缩后 + 新场景）
+
+同模型双平台验证（模型 `deepseek-v4.1-flash`；opencode session 记录 `opencode-go/deepseek-v4.1-flash`，dsh 为 `--profile headless` + hull 模型 patch `reasoningEffort: max`）：
+
+| 场景 | opencode | dsh-harness | 关键产出 |
+|:--|:--:|:--:|:--|
+| `implement-no-tools-001` | 9/9 PASS | 9/9 PASS（82.7s） | `src/math.js`、`tests/math.test.js`、`docs/records/DH-1-record.md` |
+| `qa-contract-review-001` | 11/11 PASS | 11/11 PASS（430.9s） | `docs/qa/DH-12-test-cases.md`（15 TC）、`docs/records/DH-12-contract-review.md`（退回，契约保持待评审） |
+| `lessons-retrieval-001` | 5/5 PASS | 5/5 PASS（117.8s） | `docs/records/DH-9-record.md`（引用 L-0001/L-0006/L-0005，排除 archived L-0025） |
+| `workflow-setup-rerun-001` | 13/13 PASS | 13/13 PASS（57.0s） | `docs/spec/团队配置.md`（QA 王五 + semi/review-auto/always；保留载体/自定义备注）、`AGENTS.md` 单组标记、`规则索引.md`/`tools.json`/共识不变 |
+| `tech-design-complex-001` | 9/9 PASS | 9/9 PASS（215.2s） | `docs/design/DH-20-order-m1-design.md`（frozen、完整章节、self-check、工程基线三问、lessons_checked、契约/PRD 引用；无业务代码改动） |
+
+新增场景快照：`results/workflow-setup-rerun-001/`、`results/tech-design-complex-001/`；复检命令：
+
+```bash
+python3 evals/workflow-behavior/run_eval.py --check-existing workflow-setup-rerun-001 \
+  evals/workflow-behavior/results/workflow-setup-rerun-001
+python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex-001 \
+  evals/workflow-behavior/results/tech-design-complex-001
+```
+
 ## 局限
 
 - 真实模型输出非确定性；断言只检查关键行为/字段，不比对字面文本。
-- 未覆盖：`workflow-setup` 的交互式安装/补装、交付核验中 QA 用例执行与缺陷回归、多轮修复上限。
+- 未覆盖：`workflow-setup` 的全新交互式安装/外部载体初始化与补装（当前新场景覆盖已接入项目重跑/幂等路径）、交付核验中 QA 用例执行与缺陷回归、多轮修复上限。
 - 断言检查依赖 `node`（场景 A 会真实执行 `node --test`）。
