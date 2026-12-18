@@ -8,7 +8,11 @@
 | dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；5 行为场景通过） |
 | claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 3 未验证 |
 | cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证 |
-| codex | `codex.md` | 待补 manifest | Tier 3 未验证 |
+| codex | `codex.md` | `platforms/codex/manifest.yml` | Tier 3 未验证 |
+
+## 通用 `.agents/skills` 平台（Tier 3 未验证）
+
+Amp、Cline、GitHub Copilot、Windsurf、Roo Code、OpenHands、Qwen Code、Kimi Code CLI、Goose、Crush、Zed、Droid、Command Code、Pochi 等 14 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 26 平台）。
 
 ## 新增 agent 平台
 

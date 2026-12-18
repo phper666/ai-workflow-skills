@@ -35,7 +35,7 @@
 | 其中 carrier 适配文件 | 10 个文件、1108 行、43,537 bytes |
 | 其中平台专属文件 | 2 个文件、59 行、3,125 bytes |
 | 平台适配文档 | 7 个文件、88 行 |
-| 平台 manifest | 4 个文件、96 行、48 capability 键、12 fallback 键 |
+| 平台 manifest | **26 个平台**、624 行、312 capability 键、78 fallback 键（已实测 2：opencode/dsh；其余 24 默认 Tier 3 未实测） |
 
 > 静态扫描排除 `metadata.source` URL 与仓库 clone URL 中的 `github.com`（它们是源码地址，不是平台行为引用）。
 
@@ -66,7 +66,7 @@
 **已验证收益（高）**
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
-2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件。
+2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **26 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径），其中 2 个已实测 Tier 2 候选（opencode/dsh-harness），24 个明确标注 Tier 3 未验证。
 3. **兼容性 100%**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **49 tests** 全过；快照 47/47、live opencode 5 场景 47/47、live dsh-harness 5 场景 47/47、D1 后完整触发 eval dsh 19/19、opencode 18/19（单条复测 PASS）。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 

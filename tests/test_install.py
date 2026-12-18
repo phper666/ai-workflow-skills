@@ -18,6 +18,7 @@ PLATFORM_PATHS = {
     "claude-code": ("~/.claude/skills", "~/.claude/CLAUDE.md"),
     "cursor": ("~/.cursor/skills", "~/.cursor/AGENTS.md"),
     "dsh-harness": ("~/.agents/skills", "~/.dsh/AGENTS.md"),
+    "codex": ("~/.codex/skills", "~/.codex/AGENTS.md"),
 }
 
 
