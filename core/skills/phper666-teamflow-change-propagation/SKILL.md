@@ -61,8 +61,8 @@ description: 团队 AI 研发工作流中的变更传播：共识文档业务规
 # 影响清单（{规则编号} 变更）
 | 受影响产物 | 路径/ticket | 处理方式 | 责任人 | 状态 |
 |:-----------|:------------|:---------|:-------|:-----|
-| DH-12 契约 | docs/api/jira-dh-12-api-contract.md | 已自动更新 | 张三 | 已确认 |
-| DH-15 契约 | docs/api/jira-dh-15-api-contract.md | 待复核 | 张三 | 待复核 |
+| DH-12 契约 | docs/api/{platform}-dh-12-api-contract.md | 已自动更新 | 张三 | 已确认 |
+| DH-15 契约 | docs/api/{platform}-dh-15-api-contract.md | 待复核 | 张三 | 待复核 |
 | QA 测试矩阵 T-023 | （契约内） | 待复核 | 王五 | 待复核 |
 ```
 

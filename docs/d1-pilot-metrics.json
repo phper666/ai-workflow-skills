@@ -10,11 +10,11 @@
       "files": 7,
       "lines": 88
     },
-    "carrier_files": 8,
+    "carrier_files": 10,
     "moved_out_of_core": {
-      "files": 10,
-      "lines": 1096,
-      "bytes": 39430
+      "files": 12,
+      "lines": 1167,
+      "bytes": 46662
     }
   },
   "compatibility": {
@@ -27,9 +27,9 @@
       "agent_refs_before": 12,
       "agent_refs_after": 0,
       "carrier_refs_before": 91,
-      "carrier_refs_after": 91,
+      "carrier_refs_after": 0,
       "skills_with_agent_refs": 0,
-      "skills_with_carrier_refs": 6
+      "skills_with_carrier_refs": 0
     },
     "per_skill": {
       "phper666-git-commit": {
@@ -42,7 +42,7 @@
         "agent_before": 0,
         "agent_after": 0,
         "carrier_before": 21,
-        "carrier_after": 21
+        "carrier_after": 0
       },
       "phper666-git-rollback": {
         "agent_before": 0,
@@ -60,19 +60,19 @@
         "agent_before": 0,
         "agent_after": 0,
         "carrier_before": 2,
-        "carrier_after": 2
+        "carrier_after": 0
       },
       "phper666-teamflow-consensus-doc": {
         "agent_before": 0,
         "agent_after": 0,
         "carrier_before": 1,
-        "carrier_after": 1
+        "carrier_after": 0
       },
       "phper666-teamflow-consensus-scan": {
         "agent_before": 0,
         "agent_after": 0,
         "carrier_before": 1,
-        "carrier_after": 1
+        "carrier_after": 0
       },
       "phper666-teamflow-implement-discipline": {
         "agent_before": 0,
@@ -96,7 +96,7 @@
         "agent_before": 0,
         "agent_after": 0,
         "carrier_before": 39,
-        "carrier_after": 39
+        "carrier_after": 0
       },
       "phper666-teamflow-tech-design": {
         "agent_before": 0,
@@ -108,7 +108,7 @@
         "agent_before": 12,
         "agent_after": 0,
         "carrier_before": 27,
-        "carrier_after": 27
+        "carrier_after": 0
       }
     }
   },

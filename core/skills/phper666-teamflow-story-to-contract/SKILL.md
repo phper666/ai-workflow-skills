@@ -1,7 +1,7 @@
 ---
 name: phper666-teamflow-story-to-contract
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共识文档+现有代码生成或更新前后端共享的接口契约文档。支持对同一工作项重复执行并按当前共识、待确认项决策、代码、OpenAPI 和其他契约增量收敛已有文档。没有未关闭 P0 时询问是否创建后端实现子任务。用户明确要求创建时，即使存在 P0 也可在风险预览和二次确认后创建一个受阻子任务。默认不修改工作项状态、不提交或推送 Git（**例外**：交付核验通过后按核验结论把工作项移到 Done/留在 Verify——核验落地动作，非随便改状态）。当前适配：Jira、TAPD、飞书任务（lark-task）、GitHub Issues、Linear、OpenProject；支持工作项/Q-item 评论回写（含给飞书任务 Q-item 添加评论，走 lark-cli 原生评论）。也用于契约复核模式（用户说"复核这个契约，我是 FE/QA"）和交付核验模式（用户说"XX 开发完了，核验"、"提测，按契约核验"）。
+description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共识文档+现有代码生成或更新前后端共享的接口契约文档。支持对同一工作项重复执行并按当前共识、待确认项决策、代码、OpenAPI 和其他契约增量收敛已有文档。没有未关闭 P0 时询问是否创建后端实现子任务。用户明确要求创建时，即使存在 P0 也可在风险预览和二次确认后创建一个受阻子任务。默认不修改工作项状态、不提交或推送 Git（**例外**：交付核验通过后按核验结论把工作项移到 Done/留在 Verify——核验落地动作，非随便改状态）。支持多种 PM 载体与工作项/Q-item 评论回写（载体与评论工具映射见 adapters/carrier/）。也用于契约复核模式（用户说"复核这个契约，我是 FE/QA"）和交付核验模式（用户说"XX 开发完了，核验"、"提测，按契约核验"）。
 ---
 
 # 工作项转前后端接口契约
@@ -23,7 +23,7 @@ description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共�
 
 ## 参数语义
 
-- **工作项 URL/Key**：如 `https://team.atlassian.net/browse/DH-12` / `DH-12`（Jira）；TAPD 故事 URL 等。
+- **工作项 URL/Key**：平台工作项 URL 或 Key（如 `DH-12`）；URL 识别规则与所需环境变量见 `adapters/README.md` 与对应 carrier adapter。
 - `--dry-run`：分析并预览契约，不写文件、不回写 PM 工具。
 - `--ask-only`：只扫描模糊点和阻塞项，不生成契约。
 - `--sync-pm`：契约完成后，预览并确认，再把文档路径、摘要和阻塞项写入工作项评论。
@@ -51,8 +51,8 @@ description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共�
 
 1. 读仓库根 `AGENTS.md` → 导航段找载体位置（通常 `docs/spec/团队配置.md`）。
 2. 读团队配置「项目载体」段 → `platform` + `ticket 载体标识`（`{idType, id}`）。
-3. 按 platform 加载对应 adapter（见 [adapters/](adapters/)）：`lark-task`→feishu-task.md、`jira`→jira.md、`tapd`→tapd.md、`linear`→linear.md、`github`→github.md、`openproject`→openproject.md。
-4. 调用 `adapter.listItems(载体标识, filter)` 只列该看板任务——**禁止无过滤全量查用户所有任务**（如飞书 `feishu_list_tasks` 无参调用）。
+3. 按 platform 加载对应 carrier adapter（见 [adapters/](adapters/) 与 `adapters/README.md`）。
+4. 调用 `adapter.listItems(载体标识, filter)` 只列该看板任务——**禁止无过滤全量查用户所有任务**（各载体禁止项见 `adapters/README.md`）。
 5. 输出任务清单摘要（key/title/status/type），不修改 PM 工具。
 
 > 载体作用域必须来自团队配置声明的 ticket 载体标识，禁止用「当前用户所有任务」替代。
@@ -68,7 +68,7 @@ description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共�
 
 ## Phase 1：定位工作项
 
-1. 按 URL/Key 识别 PM 平台并加载对应 adapter（[adapters/](adapters/)）：`atlassian.net`→Jira；`tapd.cn`→TAPD；`linear.app`→Linear；`github.com`→GitHub Issues；`work_packages`/OpenProject 实例→OpenProject（需 `OPENPROJECT_URL` + `OPENPROJECT_API_KEY`）。
+1. 按 URL/Key 识别 PM 平台并加载对应 carrier adapter（[adapters/](adapters/)）：URL 识别规则与所需环境变量见 `adapters/README.md` 与对应 adapter。
 2. 调用 `adapter.parseUrl(url)` 得 `ItemRef { workspaceId?, projectKey?, itemId, itemKey, itemType }`；只有 Key 时从对话或项目配置取平台上下文。
 3. 调用 `adapter.readItem(ref)` 得 `ItemDetail { key, url, title, description, status, type, assignee, parent, children, comments, labels }`。
 4. 调用 `adapter.getCurrentUser()` 得 `{ id, name }`；**不得用父工作项经办人代替当前用户**。
@@ -150,7 +150,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 读取参考：[接口契约模板](references/api-contract-template.md)、[契约生成规则](references/generation-rules.md)、[契约审查规约](references/review-rubric.md)。
 
-优先用仓库已有契约目录和命名；无既有规则时：`docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md`（item_id 小写）。`{prd_slug}` = 需求标识（复杂=PRD 文件名 slug，如 `2026-08-14-m1-prd.md`→`m1`；常规=需求 slug，如 `login`），**必填不留空占位**；契约与共识 `共识-{模块}-{需求标识}.md` 用同一需求标识；示例 `docs/api/jira-scrum-5-m1-api-contract.md`、`docs/api/tapd-1123456789001000001-m1-api-contract.md`。**跨期约束**：item_id 必须含期维度，多期禁止跨期复用编号；同一子需求契约/设计/记录/经验用同一编号前缀 + 同一 prd_slug（如 `feishu-b1-m2-api-contract.md` ↔ `B1-看板-m2-design.md` ↔ `B1-m2-record.md` ↔ `2026-08-16-b1-xxx-m2-lesson.md`）；平台前缀 `{platform}` 必须保留（`feishu-`/`jira-`/`tapd-`）。
+优先用仓库已有契约目录和命名；无既有规则时：`docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md`（item_id 小写）。`{prd_slug}` = 需求标识（复杂=PRD 文件名 slug，如 `2026-08-14-m1-prd.md`→`m1`；常规=需求 slug，如 `login`），**必填不留空占位**；契约与共识 `共识-{模块}-{需求标识}.md` 用同一需求标识；示例 `docs/api/{platform}-scrum-5-m1-api-contract.md`。**跨期约束**：item_id 必须含期维度，多期禁止跨期复用编号；同一子需求契约/设计/记录/经验用同一编号前缀 + 同一 prd_slug（如 `{platform}-b1-m2-api-contract.md` ↔ `B1-看板-m2-design.md` ↔ `B1-m2-record.md` ↔ `2026-08-16-b1-xxx-m2-lesson.md`）；平台前缀 `{platform}` 必须保留。
 
 生成内容必须覆盖：Story/共识规则/开放问题/验收编号的追踪矩阵；前端需要的接口、Schema、枚举、状态、错误；后端必须实现的鉴权、事务、幂等、外部调用、持久化约束；测试可直接执行的成功、参数、权限、冲突、依赖失败场景；请求/响应示例和兼容性说明；协调事项（跨模块/第三方，责任人与截止时间）；数据库变更仅作实现附录，不把 Entity/表结构暴露成外部响应模型。若仓库以 OpenAPI 为正式接口源，同步生成/更新 OpenAPI（Markdown 解释追踪、规则和测试依据，不与 OpenAPI 字段重复漂移）。
 
@@ -183,7 +183,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ## Phase 9：提示或按明确要求创建后端实现子任务
 
-满足以下条件自动进入提示阶段：工作项范围、共识规则、验收编号可追溯；未关闭 P0 数量为 0（P1/P2 可保留）；Markdown/OpenAPI 已完成两轮内验证；父工作项平台支持子任务（Jira Sub-task / TAPD 子需求 / Linear Sub-issue / GitHub task list）。
+满足以下条件自动进入提示阶段：工作项范围、共识规则、验收编号可追溯；未关闭 P0 数量为 0（P1/P2 可保留）；Markdown/OpenAPI 已完成两轮内验证；父工作项平台支持子任务（各平台子任务承载方式见 `adapters/README.md` 与对应 adapter）。
 
 用户明确说“创建子任务”、传 `--create-task` 或同义指令时，即使存在 P0 也进入本阶段：必须把任务标记为受阻，并在描述顶部列出未关闭 P0、受影响接口/字段和“不得实现未决部分”的限制。
 
@@ -193,7 +193,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 1. 先展示拟创建后端子任务的标题、类型、当前用户经办人、描述摘要、依赖和待确认项；存在 P0 明确显示“任务可创建但当前受阻”。
 2. 使用仓库要求的危险操作确认格式，要求用户明确回复 `y`。
-3. 收到 `y` 后调用 `adapter.createItem(parentRef, { title, description, type, assigneeId })`：Jira 创建 issuetype=Sub-task；TAPD 带 parent_id 的子需求；Linear 带 parentId 的 Sub-issue；GitHub 在父 Issue body 添加 `- [ ]` task list 项。
+3. 收到 `y` 后调用 `adapter.createItem(parentRef, { title, description, type, assigneeId })`：各平台子任务创建差异见 `adapters/README.md` 与对应 carrier adapter。
 4. 不修改父工作项状态，不把子任务分配给其他成员。
 5. 创建后重新读取父工作项和子任务，核对结果；失败报告原因，不用不同标题重复创建。
 6. 创建前检查父工作项现有子任务；已有同模块 `BE` 子任务时停止创建并报告其 Key，除非用户明确要求在预览后更新现有任务。
@@ -240,7 +240,7 @@ UI 类需求（有前端实现）增加第 4 层：对照 `docs/ui/UI规范.md`�
 
 **说明**：工具检查是可选项——`docs/spec/tools.json` 未配置/工具未安装/无 runtime **不阻断 Done**，只记录未验证风险；客户在 CI/提交后钩子设强制门禁则由客户环境决定是否拦截。
 
-**核验通过 → 更新 ticket 状态**：从 Verify 移到 Done（更新载体，如 Jira/TAPD/飞书，按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）——核验落地动作，不是随便改状态。**核验不通过 → 留在 Verify + 记录缺口**（偏差清单/待修复项），不移 Done。核验通过后 → 提示用户走 `phper666-git-pr` 提 PR 合并（顺序 A：核验通过才进主分支），合并后按 git-pr 清理分支与 worktree。
+**核验通过 → 更新 ticket 状态**：从 Verify 移到 Done（更新载体，按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）——核验落地动作，不是随便改状态。**核验不通过 → 留在 Verify + 记录缺口**（偏差清单/待修复项），不移 Done。核验通过后 → 提示用户走 `phper666-git-pr` 提 PR 合并（顺序 A：核验通过才进主分支），合并后按 git-pr 清理分支与 worktree。
 
 ## 范围收缩门禁
 
