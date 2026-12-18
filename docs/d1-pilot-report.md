@@ -30,6 +30,7 @@
 | 核心 skill 中 agent 平台引用 | **12 → 0（-100%）** |
 | 核心 skill 中 carrier/SCM 引用 | **91 → 0（-100%）** |
 | 有平台/载体引用的核心 skill 数 | 0 / 13 |
+| 核心模板（非平台专属 symlink）平台/载体词 | **0**（`test_d1_layout` 强制检查） |
 | 移出 core 的平台/载体资产 | 12 个文件、1167 行、46,662 bytes |
 | 其中 carrier 适配文件 | 10 个文件、1108 行、43,537 bytes |
 | 其中平台专属文件 | 2 个文件、59 行、3,125 bytes |
@@ -52,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 45/45、bun 45/45、python3 45/45**（35.4s / 29.7s / 33.7s） |
+| `tests/run-tests.sh` | **node 49/49、bun 49/49、python3 49/49**（43.1s / 35.2s / 36.9s；新增 4 个 D1 布局/兼容/去平台化/mock 平台测试） |
 | `validate-scan-prompt-pack.py` | 37/37 PASS |
 | `lessons-retrieval --mode deterministic` | exit 0；36 queries，top1 1.0，precision@3 0.382，recall 1.0，MRR 1.0，no-match FP 0.0 |
 | 已有 5 个行为快照断言 | **47/47 PASS** |
@@ -71,7 +72,7 @@
 **未验证 / 注意**
 
 - `metadata.source` 与仓库 clone URL 仍含 `github.com`（源码地址，不是平台行为引用）。
-- live eval 只在 opencode 复跑；dsh-harness/Claude Code/Cursor 未在 pilot 分支复跑；完整 19 条触发 eval 未在 pilot 重跑（仅抽测相关 4 条）。
+- live eval 只在 opencode 复跑；dsh-harness/Claude Code/Cursor 未在 pilot 分支复跑；完整 19 条触发 eval 未在 pilot 重跑（仅抽测相关 4 条；隔离 HOME 下 opencode 触发 eval 尝试受 MCP/插件环境阻塞，未作为结果）。
 - 适配器文档通过 skill 内 `adapters` symlink 访问；平台镜像路径（Claude/Cursor/dsh 的 skills 目录镜像）下的运行时解析未实测。
 - 本轮改动涉及 `git-pr`、`workflow-setup`、`story-to-contract` 正文与描述；已用行为/触发 eval 抽测验证，但未做全平台全量回归。
 

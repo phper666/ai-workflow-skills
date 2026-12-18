@@ -38,7 +38,7 @@ feature 分支开发完 → 提 PR 合主分支（phper666-git-pr 自动走对�
 - **semi（半自主）**：AI 提 PR → 等人工 approve → merge（AI 或人工按）→ AI 检测合并
 - **manual（人工）**：AI 提 PR → 人工全权 merge → AI 检测合并（继续对话时）
 
-**检测合并是通用能力**（semi + manual 都要，merge 非 AI 自做时 AI 无法自知结果）：`gh pr view <编号> --json state,mergedAt`（state=merged = 已合并），或 `git branch --merged origin/main`。full 不需要（AI 自己合，结果自知）。
+**检测合并是通用能力**（semi + manual 都要，merge 非 AI 自做时 AI 无法自知结果）：按 PR 适配器查询 PR 状态（`state=merged` = 已合并），或 `git branch --merged origin/main`（本地启发式，非权威）。full 不需要（AI 自己合，结果自知）。
 
 **配置两级（团队配置.md 合并模式表）**：需求级覆盖（`项目 | 需求标识 | 模式`）> 项目级默认（`项目 | 默认模式`）。切换模式 = 改团队配置一行，不改 skill 代码。
 
@@ -115,7 +115,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 ### 文档目录政策（禁止重构）
 
 - **目录是装饰层，禁止扫目录导航**：AI 找文档靠规则编号（CON-Rxxx）+ 固定路径 + 规则索引 + 变更摘要 + 本导航段，不靠 `ls` 目录。文件多不是问题，不要提议按模块/期拆目录
-- **分组视图在文件名前缀**：期前缀（S1/B1）+ 需求标识（`feishu-s1-m1-api-contract.md`，复杂需求=PRD slug、常规需求=需求 slug）已编码模块/期/需求，glob 即分组（`ls docs/api/*m1*`）
+- **分组视图在文件名前缀**：期前缀（S1/B1）+ 需求标识（`{platform}-s1-m1-api-contract.md`，复杂需求=PRD slug、常规需求=需求 slug）已编码模块/期/需求，glob 即分组（`ls docs/api/*m1*`）
 - **升级触发器**：仅当单目录 > 3k-5k 文件或全量 glob 打爆上下文时，才考虑局部升级（模块顶层 → 模块内按期）；升级前必须过「幂等性 + 硬编码路径 + 分发模板兼容」三问，且不移动存量文件
 - **变更摘要滚动归档**：L2 模块文件 `docs/spec/变更摘要-<模块>.md` >100 条 或 跨年 → `git mv` 为 `变更摘要-<模块>-<年份>.md`，指针永远指向当前文件（L1 索引 `变更摘要.md` 永小，不轮转）
 

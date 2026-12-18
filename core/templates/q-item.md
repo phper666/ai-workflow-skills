@@ -14,7 +14,7 @@
 
 - status: open | answered | pending_review | done | closed
   - answered 必须伴随【回答】评论，否则 AI 标记存疑
-  - pending_review = 待复核（OpenProject 需自定义态，不与 In progress 混用）
+  - pending_review = 待复核（部分载体需自定义态，不与 In progress 混用；见对应 carrier adapter）
 - severity: blocker | high | normal | low   ← 唯一落点，summary 不重复
 - assignee: 负责人（载体原生映射）
 - 降级（无 custom_fields 载体）→ description 头 meta 块：
