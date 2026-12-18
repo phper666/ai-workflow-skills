@@ -1,0 +1,4 @@
+{
+  "mode": "non-interactive",
+  "default_policy": "prompt 已明确信息；如缺信息采用仓库现有文档/本地上下文并继续，不向用户提问"
+}
