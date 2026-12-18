@@ -35,10 +35,10 @@
 
 ## 验证记录
 
-| 平台 | 平台版本 | 模型 | 日期 | T2 | 行为 eval |
+| 平台 | 平台版本 | 模型 | 日期 | T2 | 行为 eval / T3 |
 |:--|:--|:--|:--|:--|:--|
-| `opencode` | v2.6.1（D1 复跑 v2.6.3） | `opencode-go/deepseek-v4.1-flash` | 2026-12-18 | 18/19（should_trigger 13/14，should_not_trigger 5/5；feishu-comment 并发 transient，单条复测 PASS） | 5/5 场景（D1 后 47/47 断言） |
-| `dsh-harness` | 0.3.0-rc.3 | `deepseek-v4.1-flash`（reasoningEffort: max） | 2026-12-18 | 19/19（should_trigger 14/14，should_not_trigger 5/5） | 5/5 场景（D1 后 47/47 断言） |
+| `opencode` | v2.6.4 | `opencode-go/deepseek-v4.1-flash` | 2026-12-19 | 18/19（should_trigger 13/14，should_not_trigger 5/5；feishu-comment 并发 transient，单条复测 PASS） | 5/5 场景 47/47 断言；**T3 36/36 PASS（186/186 断言，forbidden 0，基线 7819885）** |
+| `dsh-harness` | 0.3.0-rc.3 | `opencode-go/deepseek-v4.1-flash`（provider opencode-go / model deepseek-v4.1-flash，reasoningEffort max） | 2026-12-19 | 19/19（should_trigger 14/14，should_not_trigger 5/5） | 5/5 场景 47/47 断言；**T3 36/36 PASS（186/186 断言，forbidden 0，基线 7819885）** |
 | 其余 24 平台 | — | — | — | 未跑 | 未跑 |
 
 ## 能力与降级

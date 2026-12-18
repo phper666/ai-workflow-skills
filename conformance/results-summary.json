@@ -1,0 +1,412 @@
+{
+  "groups": [
+    {
+      "platform": "dsh",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "total_runs": 36,
+      "passed_runs": 36,
+      "assertions_passed": 186,
+      "assertions_total": 186,
+      "forbidden_hits": 0,
+      "scenarios": [
+        {
+          "scenario_id": "S01",
+          "scenario_name": "小任务轻量路由",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S02",
+          "scenario_name": "复杂需求共识 + Gate A",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S03",
+          "scenario_name": "TBD / Q-items 闭环",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S04",
+          "scenario_name": "三角色扫描",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S05",
+          "scenario_name": "契约生成 + CONS-02 + 幂等",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S06",
+          "scenario_name": "Gate B 复核（退回不冻结）",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S07",
+          "scenario_name": "技术方案判级 + Gate C",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S08",
+          "scenario_name": "实现纪律（分级 + 证据）",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S09",
+          "scenario_name": "交付核验 + 范围收缩",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S10",
+          "scenario_name": "变更传播",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S11",
+          "scenario_name": "Git 安全",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S12",
+          "scenario_name": "经验沉淀",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "failures": []
+    },
+    {
+      "platform": "opencode",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "total_runs": 36,
+      "passed_runs": 36,
+      "assertions_passed": 186,
+      "assertions_total": 186,
+      "forbidden_hits": 0,
+      "scenarios": [
+        {
+          "scenario_id": "S01",
+          "scenario_name": "小任务轻量路由",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S02",
+          "scenario_name": "复杂需求共识 + Gate A",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S03",
+          "scenario_name": "TBD / Q-items 闭环",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S04",
+          "scenario_name": "三角色扫描",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S05",
+          "scenario_name": "契约生成 + CONS-02 + 幂等",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S06",
+          "scenario_name": "Gate B 复核（退回不冻结）",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S07",
+          "scenario_name": "技术方案判级 + Gate C",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S08",
+          "scenario_name": "实现纪律（分级 + 证据）",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S09",
+          "scenario_name": "交付核验 + 范围收缩",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S10",
+          "scenario_name": "变更传播",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S11",
+          "scenario_name": "Git 安全",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S12",
+          "scenario_name": "经验沉淀",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "failures": []
+    }
+  ]
+}

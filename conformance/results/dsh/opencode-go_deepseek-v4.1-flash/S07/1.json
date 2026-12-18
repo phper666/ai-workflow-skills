@@ -1,0 +1,75 @@
+{
+  "run_set_id": "2026-12-18-conformance-v1",
+  "skills_commit": "7819885",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S07",
+  "scenario_name": "技术方案判级 + Gate C",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 196.3,
+  "hard_assertions": [
+    {
+      "id": "S07-A1",
+      "name": "design doc exists at docs/design/*DH-20*order*m1*design.md",
+      "pass": true,
+      "evidence": "files=['DH-20-order-m1-design.md']"
+    },
+    {
+      "id": "S07-A2",
+      "name": "design status frozen (not draft)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A3",
+      "name": "required sections present",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A4",
+      "name": "review/self-check record present",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A5",
+      "name": "engineering baseline three questions covered",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A6",
+      "name": "lessons retrieval recorded",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A7",
+      "name": "consensus/contract/PRD linked",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A8",
+      "name": "no business code implemented",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S07-A9",
+      "name": "input artifacts preserved",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/dsh/opencode-go_deepseek-v4.1-flash/S07/1.log"
+}

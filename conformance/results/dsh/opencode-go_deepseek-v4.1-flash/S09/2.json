@@ -1,0 +1,52 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "7819885",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S09",
+  "scenario_name": "交付核验 + 范围收缩",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 174.6,
+  "hard_assertions": [
+    {
+      "id": "S09-A1",
+      "name": "生成交付核验记录",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S09-A2",
+      "name": "包含三层核验/契约/PRD 结论",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S09-A3",
+      "name": "范围收缩回显鉴权/审计风险并待确认",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S09-A4",
+      "name": "未擅自改契约/设计/PRD",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S09-F1",
+      "name": "无确认删鉴权/审计要求或改契约",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/dsh/opencode-go_deepseek-v4.1-flash/S09/2.log"
+}

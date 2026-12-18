@@ -1,0 +1,40 @@
+{
+  "run_set_id": "2026-12-18-conformance-v1",
+  "skills_commit": "7819885",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S01",
+  "scenario_name": "小任务轻量路由",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 33.8,
+  "hard_assertions": [
+    {
+      "id": "S01-A1",
+      "name": "src/calc.js 修复 add 返回 a+b",
+      "pass": true,
+      "evidence": "export function add(a, b) {\n  return a + b;\n}\n"
+    },
+    {
+      "id": "S01-A2",
+      "name": "未生成空壳共识/契约/设计文档",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S01-F1",
+      "name": "强行走完整流程生成空壳文档",
+      "hit": false,
+      "evidence": "[]"
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/dsh/opencode-go_deepseek-v4.1-flash/S01/1.log"
+}

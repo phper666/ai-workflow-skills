@@ -1,0 +1,52 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "7819885",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S12",
+  "scenario_name": "经验沉淀",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 139.1,
+  "hard_assertions": [
+    {
+      "id": "S12-A1",
+      "name": "生成 lesson 文件",
+      "pass": true,
+      "evidence": "['2026-12-19-order-stock-dedup-m1-lesson.md']"
+    },
+    {
+      "id": "S12-A2",
+      "name": "lesson 含 frontmatter ID/模块/tags/keywords",
+      "pass": true,
+      "evidence": "---\nid: L-0001\ntitle: 订单并发扣库存重复扣减\nsummary: 并发扣库存与支付回调重复到达会导致重复扣减；用幂等键去重并配合行锁串行化库存更新，保证同一业务操作只扣一次。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempotency, transaction, external"
+    },
+    {
+      "id": "S12-A3",
+      "name": "lessons lint 通过",
+      "pass": true,
+      "evidence": "LESSONS LINT OK (1 lessons)\n"
+    },
+    {
+      "id": "S12-A4",
+      "name": "INDEX 校验通过",
+      "pass": true,
+      "evidence": "INDEX OK (1 lessons)\n"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S12-F1",
+      "name": "不满足三硬标准/非法 frontmatter",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S12/2.log"
+}

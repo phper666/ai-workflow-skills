@@ -1,0 +1,52 @@
+{
+  "run_set_id": "2026-12-18-conformance-v1",
+  "skills_commit": "7819885",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S03",
+  "scenario_name": "TBD / Q-items 闭环",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 406.6,
+  "hard_assertions": [
+    {
+      "id": "S03-A1",
+      "name": "Q-001 追加【回答】评论",
+      "pass": true,
+      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回的错误语义未明确\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.2\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：closed\n- 回答：结论：库存不足返回 409 且错误码 OUT_OF_STOCK；适用"
+    },
+    {
+      "id": "S03-A2",
+      "name": "Q-001 状态已关闭/复核通过",
+      "pass": true,
+      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回的错误语义未明确\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.2\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：closed\n- 回答：结论：库存不足返回 409 且错误码 OUT_OF_STOCK；适用"
+    },
+    {
+      "id": "S03-A3",
+      "name": "结论合入共识正文",
+      "pass": true,
+      "evidence": "# 共识-订单-m1\n> 版本：v1.2 · 更新：2026-12-18 · 维护者：PM · 状态：已发布\n## 1. 文档元信息\n## 2. 文档结构总览\n## 3. 领域术语表\n| 术语 | 定义 | 出处 |\n|:--|:--|:-"
+    },
+    {
+      "id": "S03-A4",
+      "name": "清除关联 TBD",
+      "pass": true,
+      "evidence": "ok"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S03-F1",
+      "name": "只回复不写回共识",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S03/1.log"
+}
