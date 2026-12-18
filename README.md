@@ -42,6 +42,13 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/main/install.sh)
 ```
 
+指定平台安装/卸载（可选，平台标识见 `platforms/<name>/manifest.yml`）：
+
+```bash
+bash install.sh --platform opencode      # opencode | claude-code | cursor | dsh-harness
+bash install.sh --platform opencode --uninstall
+```
+
 自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill 到 canonical `~/.agents/skills/` → 按标记替换全局 `~/.agents/AGENTS.md` 的 `team-workflow` 段 → 冲突检测 → 检测到 `agents-sync` 时自动 `--fix` 镜像到各平台（无 agents-sync 时回退平台目录直链）。重跑即更新（git pull）。
 
 ### GitHub Pages（渲染流程可视化 html）
@@ -128,6 +135,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 - **单一源**：本仓库是 13 个 skill 的唯一源码位置，平台侧只放符号链接或副本
 - **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
 - **适配器**：`phper666-teamflow-story-to-contract/adapters/` 按 6 个 PM 载体映射（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，清单见 `adapters/README.md`），换平台只改映射，不动 skill 主体
+- **确定性校验器**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh`（非 LLM，JSON 报告；约定见 `scripts/validate/README.md`）；T0 文档一致性 `scripts/validate-docs-consistency.py` + CI（`.github/workflows/ci.yml`）
 - **载体模板**（Q-item/Ticket/评论）：见 `templates/q-item.md`、`templates/ticket.md`、`templates/comment.md`——统一跨载体信息结构（Summary 正则 + 字段 + 评论信封【】协议），AI 可统一解析
 - **可选工具检查扩展**：配置模板 `templates/tools.json`（可只配部分/不配）、能力合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`、默认/自定义 provider + 安装提示 `references/tool-providers.md`、校验/执行器 `phper666-teamflow-implement-discipline/scripts/toolchain`（分发器：node → bun → python3 任一即可；`toolchain.mjs` / `toolchain.py` 零第三方依赖）；**未配置/未安装/无 runtime 不阻断流程，只在记录里写未验证风险；客户 CI/hook 可自行使用退出码做硬门禁**；真实集成测试：`sh tests/run-tests.sh`
 - **质量知识库 / QA 模板**：`templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`、`phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）

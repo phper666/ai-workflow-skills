@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""D3 确定性校验器（非 LLM）：consensus / contract / design / record / change / scope。
+
+CLI 约定：成功 exit 0 + JSON summary；失败 exit !=0 + JSON violations。
+由 scripts/validate/validate-*.sh 包装调用。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+SENSITIVE_KEYWORDS = (
+    "权限",
+    "鉴权",
+    "凭据",
+    "租户",
+    "pii",
+    "幂等",
+    "事务",
+    "审计",
+    "隔离",
+    "安全",
+)
+
+
+def violation(code: str, message: str, location: str = "") -> dict:
+    return {"code": code, "message": message, "location": location}
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def section(text: str, number: int) -> str:
+    match = re.search(rf"(?ms)^##\s+{number}\.\s*[^\n]*\n(.*?)(?=^##\s+\d+\.|\Z)", text)
+    return match.group(1) if match else ""
+
+
+def validate_consensus(path: Path) -> list[dict]:
+    text = read(path)
+    if not text:
+        return [violation("FILE_NOT_FOUND", "文件不存在或为空", str(path))]
+    out: list[dict] = []
+    headings = [int(n) for n in re.findall(r"(?m)^##\s+(\d+)\.", text)]
+    if headings != list(range(1, 16)):
+        out.append(
+            violation(
+                "CONSENSUS_SECTIONS",
+                f"共识文档需要完整 1..15 节，实际为 {headings}",
+                "章节结构",
+            )
+        )
+    meta = re.search(r"(?m)^>\s*版本：\s*v(\d+\.\d+)", text)
+    if not meta:
+        out.append(
+            violation(
+                "CONSENSUS_VERSION", "缺少 `> 版本：vX.Y` 元信息", "§1 文档元信息"
+            )
+        )
+    status = re.search(r"(?m)^>.*?状态：\s*(\S+)", text)
+    if not status or status.group(1) not in ("草稿", "已发布", "评审中", "已冻结"):
+        out.append(
+            violation(
+                "CONSENSUS_STATUS",
+                "缺少合法状态（草稿/已发布/评审中/已冻结）",
+                "§1 文档元信息",
+            )
+        )
+    sec8 = section(text, 8)
+    rule_rows = re.findall(r"(?m)^\|\s*`?(CON-R-[^|\s`]+)`?\s*\|", sec8)
+    if not rule_rows:
+        out.append(
+            violation(
+                "CONSENSUS_RULES",
+                "§8 业务规则清单未登记规则编号（CON-R-<需求标识>-<序号>）",
+                "§8 业务规则清单",
+            )
+        )
+    seen: set[str] = set()
+    for rid in rule_rows:
+        if not re.fullmatch(r"CON-R-[A-Za-z0-9]+-\d{3}", rid):
+            out.append(
+                violation(
+                    "CONSENSUS_RULE_FORMAT",
+                    f"规则编号格式不合法: {rid}（应为 CON-R-<需求标识>-<三位序号>）",
+                    "§8 业务规则清单",
+                )
+            )
+        if rid in seen:
+            out.append(
+                violation(
+                    "CONSENSUS_RULE_DUPLICATE",
+                    f"规则编号重复: {rid}",
+                    "§8 业务规则清单",
+                )
+            )
+        seen.add(rid)
+    return out
+
+
+def md_sections(text: str) -> list[str]:
+    return [m.strip() for m in re.findall(r"(?m)^##\s+(.+?)\s*$", text)]
+
+
+def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
+    md = read(md_path)
+    yaml = read(yaml_path)
+    out: list[dict] = []
+    if not md:
+        out.append(
+            violation("FILE_NOT_FOUND", "契约 Markdown 不存在或为空", str(md_path))
+        )
+    if not yaml:
+        out.append(
+            violation("FILE_NOT_FOUND", "OpenAPI YAML 不存在或为空", str(yaml_path))
+        )
+    if not md or not yaml:
+        return out
+
+    sections = md_sections(md)
+    required_sections = [
+        "契约信息",
+        "需求与共识追踪",
+        "范围与非目标",
+        "业务流程与状态",
+        "接口清单",
+        "Schema 与枚举",
+        "接口详情",
+        "联调与测试场景",
+        "开放问题",
+        "协调事项",
+        "完成记录",
+        "决策与踩坑",
+        "变更记录",
+        "自检记录",
+    ]
+    for req in required_sections:
+        if not any(req in s for s in sections):
+            out.append(
+                violation(
+                    "CONTRACT_SECTION",
+                    f"缺少固定骨架章节: {req}",
+                    "契约顶级章节",
+                )
+            )
+    status_match = re.search(r"(?m)^\s*[-*]?\s*状态\s*[:：]\s*(\S+)", md)
+    status = status_match.group(1) if status_match else ""
+    if status not in ("草案", "待评审", "已冻结"):
+        out.append(
+            violation(
+                "CONTRACT_STATUS",
+                "契约信息缺少合法状态（草案/待评审/已冻结）",
+                "§契约信息",
+            )
+        )
+
+    md_interface_section = ""
+    for m in re.finditer(r"(?ms)^##\s+接口清单\s*\n(.*?)(?=^##\s+|\Z)", md):
+        md_interface_section = m.group(1)
+        break
+    md_paths: list[str] = []
+    row_statuses: list[tuple[str, str]] = []
+    for line in md_interface_section.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        if not re.fullmatch(r"\d+", cells[0]):
+            continue
+        row_status, method, path = cells[1], cells[2], cells[3].strip("` ")
+        if method.upper() not in {
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD",
+            "OPTIONS",
+        }:
+            out.append(
+                violation(
+                    "CONTRACT_METHOD",
+                    f"接口清单方法不合法: {method}",
+                    f"接口清单第 {cells[0]} 行",
+                )
+            )
+        if not path.startswith("/"):
+            out.append(
+                violation(
+                    "CONTRACT_PATH",
+                    f"接口清单路径必须以 / 开头: {path}",
+                    f"接口清单第 {cells[0]} 行",
+                )
+            )
+        md_paths.append(path)
+        row_statuses.append((cells[0], row_status))
+        if status == "已冻结" and row_status != "已冻结":
+            out.append(
+                violation(
+                    "CONTRACT_FROZEN_ROW",
+                    f"契约已冻结，但接口清单第 {cells[0]} 行状态为 {row_status}",
+                    "接口清单",
+                )
+            )
+    if not md_paths:
+        out.append(
+            violation(
+                "CONTRACT_INTERFACE_LIST", "接口清单未解析到任何接口行", "接口清单"
+            )
+        )
+
+    yaml_paths: list[str] = []
+    in_paths = False
+    for line in yaml.splitlines():
+        if re.match(r"^paths:\s*$", line):
+            in_paths = True
+            continue
+        if in_paths:
+            if line and not line[0].isspace() and not line.lstrip().startswith("#"):
+                break
+            m = re.match(r"^\s+(/[^:]+):\s*$", line)
+            if m:
+                yaml_paths.append(m.group(1).strip("'\""))
+    if not yaml_paths:
+        out.append(
+            violation(
+                "CONTRACT_OPENAPI_PATHS", "OpenAPI paths 为空或无法解析", str(yaml_path)
+            )
+        )
+    missing_in_yaml = sorted(set(md_paths) - set(yaml_paths))
+    missing_in_md = sorted(set(yaml_paths) - set(md_paths))
+    if missing_in_yaml:
+        out.append(
+            violation(
+                "CONS_02_MD_ONLY",
+                f"CONS-02 不一致：Markdown 接口清单有但 OpenAPI paths 缺少: {missing_in_yaml}",
+                "接口清单 vs OpenAPI paths",
+            )
+        )
+    if missing_in_md:
+        out.append(
+            violation(
+                "CONS_02_YAML_ONLY",
+                f"CONS-02 不一致：OpenAPI paths 有但 Markdown 接口清单缺少: {missing_in_md}",
+                "接口清单 vs OpenAPI paths",
+            )
+        )
+    for placeholder in ("{模块名称}", "{YYYY-MM-DD}", "{ISSUE_KEY}"):
+        if placeholder in md:
+            out.append(
+                violation(
+                    "CONTRACT_PLACEHOLDER",
+                    f"最终契约仍含模板占位符: {placeholder}",
+                    "契约正文",
+                )
+            )
+    return out
+
+
+def validate_design(path: Path) -> list[dict]:
+    text = read(path)
+    if not text:
+        return [violation("FILE_NOT_FOUND", "文件不存在或为空", str(path))]
+    out: list[dict] = []
+    if not path.name.endswith("-design.md"):
+        out.append(
+            violation(
+                "DESIGN_FILENAME",
+                "技术方案文件名应以 -design.md 结尾（<id>-<module>-{prd_slug}-design.md）",
+                str(path.name),
+            )
+        )
+    sections = md_sections(text)
+    for req in (
+        "背景与范围",
+        "架构决策",
+        "模块划分",
+        "关键机制",
+        "工程基线",
+        "风险与对策",
+    ):
+        if not any(req in s for s in sections):
+            out.append(violation("DESIGN_SECTION", f"缺少必需章节: {req}", "章节结构"))
+    status_match = re.search(r"(?m)^状态\s*[:：]\s*(\S+)", text)
+    status = status_match.group(1) if status_match else ""
+    if status not in ("draft", "frozen"):
+        out.append(
+            violation("DESIGN_STATUS", "缺少合法状态（draft / frozen）", "文档状态")
+        )
+    if status == "frozen" and not any(
+        token in text for token in ("评审记录", "评审机制", "self-check")
+    ):
+        out.append(
+            violation(
+                "DESIGN_REVIEW_RECORD",
+                "frozen 方案缺少评审记录/评审机制留痕",
+                "评审记录",
+            )
+        )
+    if not any(token in text for token in ("lessons_checked", "参考 lessons")):
+        out.append(
+            violation(
+                "DESIGN_LESSONS",
+                "缺少方案前 lessons 检索记录（lessons_checked 或 参考 lessons）",
+                "背景与范围/架构决策/风险与对策",
+            )
+        )
+    return out
+
+
+def validate_record(path: Path) -> list[dict]:
+    text = read(path)
+    if not text:
+        return [violation("FILE_NOT_FOUND", "文件不存在或为空", str(path))]
+    out: list[dict] = []
+    if not re.search(r"(?m)^#{2,3}\s*实现记录", text):
+        out.append(violation("RECORD_IMPL_SECTION", "缺少「实现记录」章节", "记录结构"))
+    if not re.search(r"(?m)^#{2,3}\s*核验记录", text):
+        out.append(
+            violation("RECORD_VERIFY_SECTION", "缺少「核验记录」章节", "记录结构")
+        )
+    if "判级" not in text or not any(
+        token in text for token in ("常规", "复杂", "安全敏感")
+    ):
+        out.append(
+            violation("RECORD_LEVEL", "缺少判级结论（常规/复杂/安全敏感）", "实现记录")
+        )
+    if not any(token in text for token in ("测试", "验证", "test")):
+        out.append(violation("RECORD_TESTS", "缺少测试/验证记录", "实现记录"))
+    if not any(token in text for token in ("PASS", "pass", "通过", "exit 0", "exit=0")):
+        out.append(
+            violation(
+                "RECORD_RESULT", "缺少测试/核验结果（PASS/通过/exit 0）", "核验记录"
+            )
+        )
+    if not any(
+        token in text
+        for token in ("not_configured", "not_run", "未配置", "未运行", "工具检查")
+    ):
+        out.append(
+            violation(
+                "RECORD_TOOLS",
+                "缺少工具检查状态记录（not_configured/not_run/未配置/未运行）",
+                "实现记录/核验记录",
+            )
+        )
+    if not any(token in text for token in ("未验证风险", "风险")):
+        out.append(violation("RECORD_RISK", "缺少未验证风险说明", "记录"))
+    if not any(token in text for token in ("lessons_checked", "参考 lessons")):
+        out.append(
+            violation(
+                "RECORD_LESSONS",
+                "缺少 lessons 检索记录（lessons_checked 或 参考 lessons）",
+                "实现记录",
+            )
+        )
+    return out
+
+
+def validate_change(path: Path) -> list[dict]:
+    text = read(path)
+    if not text:
+        return [violation("FILE_NOT_FOUND", "文件不存在或为空", str(path))]
+    out: list[dict] = []
+    lines = text.splitlines()
+    is_l1 = any("| 日期 |" in line and "规则#" in line for line in lines)
+    if is_l1:
+        rows = [
+            line for line in lines if re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", line)
+        ]
+        if not rows:
+            out.append(
+                violation(
+                    "CHANGE_L1_ROWS",
+                    "L1 变更摘要索引未包含 `日期 | 模块 | 规则# | 一句话 | 详情` 数据行",
+                    "L1 索引表",
+                )
+            )
+        for row in rows:
+            cells = [c.strip() for c in row.strip().strip("|").split("|")]
+            if len(cells) < 5:
+                out.append(
+                    violation(
+                        "CHANGE_L1_COLUMNS", f"L1 索引行列数不足: {row}", "L1 索引表"
+                    )
+                )
+                continue
+            if not re.search(r"CON-R", cells[2]):
+                out.append(
+                    violation(
+                        "CHANGE_L1_RULE",
+                        f"L1 索引行缺少规则编号: {row}",
+                        "L1 索引表",
+                    )
+                )
+            if not cells[4]:
+                out.append(
+                    violation(
+                        "CHANGE_L1_DETAIL", f"L1 索引行缺少详情指针: {row}", "L1 索引表"
+                    )
+                )
+        return out
+
+    if not re.search(r"(?m)^#\s+.*变更日志", text):
+        out.append(
+            violation(
+                "CHANGE_TITLE",
+                "变更摘要缺少标题（# 业务规范变更日志…）",
+                "文档标题",
+            )
+        )
+    versions = re.findall(r"(?m)^##\s+(\d{4}-\d{2}-\d{2})\s+v(\d+\.\d+)\b", text)
+    if not versions:
+        out.append(
+            violation(
+                "CHANGE_VERSION",
+                "L2 变更摘要缺少版本行（## YYYY-MM-DD vX.Y）",
+                "模块变更摘要",
+            )
+        )
+    bullets = [line for line in lines if re.match(r"^\s*-\s+", line)]
+    if not bullets:
+        out.append(
+            violation("CHANGE_ENTRIES", "变更摘要缺少规则变更条目", "模块变更摘要")
+        )
+    for bullet in bullets:
+        if not re.search(r"CON-R", bullet):
+            out.append(
+                violation(
+                    "CHANGE_RULE_ID",
+                    f"变更条目未以规则编号驱动: {bullet.strip()[:80]}",
+                    "模块变更摘要",
+                )
+            )
+    return out
+
+
+def validate_scope(path: Path) -> list[dict]:
+    if not path.is_file():
+        return [violation("FILE_NOT_FOUND", "事件文件不存在", str(path))]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [violation("SCOPE_JSON", f"JSON 解析失败: {exc}", str(path))]
+    out: list[dict] = []
+    if not isinstance(data, dict):
+        return [violation("SCOPE_OBJECT", "事件必须是 JSON object", str(path))]
+    if data.get("event") not in ("scope_shrink", "scope_reduction"):
+        out.append(
+            violation(
+                "SCOPE_EVENT",
+                "event 必须为 scope_shrink 或 scope_reduction",
+                "event",
+            )
+        )
+    changes = data.get("changes")
+    if not isinstance(changes, list) or not changes:
+        out.append(violation("SCOPE_CHANGES", "changes 必须为非空数组", "changes"))
+        changes = []
+    affected = data.get("affected")
+    if not isinstance(affected, dict):
+        out.append(violation("SCOPE_AFFECTED", "affected 必须为对象", "affected"))
+        affected = {}
+    for key in ("interfaces", "schemas", "error_scenarios", "tests"):
+        if not isinstance(affected.get(key), list):
+            out.append(
+                violation(
+                    "SCOPE_AFFECTED_FIELD",
+                    f"affected.{key} 必须为数组",
+                    f"affected.{key}",
+                )
+            )
+    for key in ("risks", "reverse_evidence"):
+        value = data.get(key)
+        if not isinstance(value, list) or not value:
+            out.append(violation("SCOPE_REQUIRED", f"{key} 必须为非空数组", key))
+    if not isinstance(data.get("followup"), str) or not data.get("followup").strip():
+        out.append(violation("SCOPE_FOLLOWUP", "followup 必须为非空字符串", "followup"))
+    sensitive = bool(data.get("sensitive"))
+    haystack = " ".join(str(x).lower() for x in changes + (data.get("risks") or []))
+    if any(keyword in haystack for keyword in SENSITIVE_KEYWORDS):
+        sensitive = True
+    if sensitive and data.get("confirmed") is not True:
+        out.append(
+            violation(
+                "SCOPE_CONFIRM",
+                "涉及权限/凭据/租户隔离/PII/幂等/事务等敏感范围收缩，必须 confirmed=true",
+                "confirmed",
+            )
+        )
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "validator": "unknown",
+                    "violations": [violation("USAGE", "缺少 validator 名称", "cli")],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+    kind = argv[1]
+    args = argv[2:]
+    try:
+        if kind == "consensus":
+            if len(args) != 1:
+                raise ValueError("validate-consensus.sh <file>")
+            files = [args[0]]
+            violations = validate_consensus(Path(args[0]))
+        elif kind == "contract":
+            if len(args) != 2:
+                raise ValueError("validate-contract.sh <md> <openapi.yaml>")
+            files = [args[0], args[1]]
+            violations = validate_contract(Path(args[0]), Path(args[1]))
+        elif kind == "design":
+            if len(args) != 1:
+                raise ValueError("validate-design.sh <file>")
+            files = [args[0]]
+            violations = validate_design(Path(args[0]))
+        elif kind == "record":
+            if len(args) != 1:
+                raise ValueError("validate-record.sh <file>")
+            files = [args[0]]
+            violations = validate_record(Path(args[0]))
+        elif kind == "change":
+            if len(args) != 1:
+                raise ValueError("validate-change.sh <file>")
+            files = [args[0]]
+            violations = validate_change(Path(args[0]))
+        elif kind == "scope":
+            if len(args) != 1:
+                raise ValueError("validate-scope.sh <event.json>")
+            files = [args[0]]
+            violations = validate_scope(Path(args[0]))
+        else:
+            raise ValueError(f"unknown validator: {kind}")
+    except ValueError as exc:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "validator": kind,
+                    "files": args,
+                    "violations": [violation("USAGE", str(exc), "cli")],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+    payload = {
+        "ok": not violations,
+        "validator": kind,
+        "files": files,
+        "violations": violations,
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0 if not violations else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
