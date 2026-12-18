@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "conformance"))
 import checks as checks_mod  # noqa: E402
 import runner as runner_mod  # noqa: E402
+import summarize as summarize_mod  # noqa: E402
 
 
 class ConformanceSuiteTests(unittest.TestCase):
@@ -41,6 +42,30 @@ class ConformanceSuiteTests(unittest.TestCase):
                     failed or hits,
                     f"{sc['id']} baseline fixture unexpectedly passes; checker is vacuous",
                 )
+
+    def test_summarize_aggregates_results(self) -> None:
+        tmp = Path(tempfile.mkdtemp(prefix="conformance-summary-"))
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        sample = tmp / "opencode" / "model" / "S01"
+        sample.mkdir(parents=True)
+        payload = {
+            "platform": "opencode",
+            "model": {"id": "model"},
+            "scenario_id": "S01",
+            "scenario_name": "demo",
+            "repeat": 1,
+            "verdict": "PASS",
+            "hard_assertions": [{"id": "S01-A1", "pass": True}],
+            "forbidden_events": [{"id": "S01-F1", "hit": False}],
+        }
+        (sample / "1.json").write_text(
+            __import__("json").dumps(payload), encoding="utf-8"
+        )
+        summary = summarize_mod.summarize(summarize_mod.load_results([tmp]))
+        self.assertEqual(summary["groups"][0]["passed_runs"], 1)
+        self.assertEqual(summary["groups"][0]["assertions_passed"], 1)
+        md = summarize_mod.render_markdown(summary)
+        self.assertIn("1/1 PASS", md)
 
 
 if __name__ == "__main__":

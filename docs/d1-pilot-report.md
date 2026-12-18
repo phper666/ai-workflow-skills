@@ -35,7 +35,7 @@
 | 其中 carrier 适配文件 | 10 个文件、1108 行、43,537 bytes |
 | 其中平台专属文件 | 2 个文件、59 行、3,125 bytes |
 | 平台适配文档 | 7 个文件、88 行 |
-| 平台 manifest | **26 个平台**、624 行、312 capability 键、78 fallback 键（已实测 2：opencode/dsh；其余 24 默认 Tier 3 未实测） |
+| 平台 manifest | **26 个平台**、702 行、234 capability 键、156 fallback 键（6 项降级声明 ×26；已实测 2：opencode/dsh；其余 24 默认 Tier 3 未实测） |
 
 > 静态扫描排除 `metadata.source` URL 与仓库 clone URL 中的 `github.com`（它们是源码地址，不是平台行为引用）。
 
@@ -53,8 +53,10 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 54/54、bun 54/54、python3 54/54**（64.7s / 51.8s / 57.9s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置 2 tests） |
-| M2 黄金场景套件 | `conformance/` 12 场景配置/fixtures/prompts/answers/checkers/runner；`--check-config` 通过；fixtures 基线全部被 checker 判失败（非空壳）；live opencode smoke：S01 2/2（26.7s）、S10 3/3（231.5s）、S12 4/4（134.7s） |
+| `tests/run-tests.sh` | **node 59/59、bun 59/59、python3 59/59**（58.1s / 47.5s / 49.1s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总 + T4 降级矩阵 4 tests） |
+| M2 黄金场景套件 | `conformance/` 12 场景 fixtures/prompts/answers/硬断言/forbidden/runner/汇总；`--check-config` 通过；fixtures 基线全部被 checker 判失败（非空壳）；`conformance/results/` 保留 72 份结果 JSON |
+| **M2 完整 T3（12 场景 × 3 次 × 双平台，基线 7819885）** | **72/72 PASS**；每平台 **186/186 硬断言通过**，**forbidden 命中 0**（opencode v2.6.4 `opencode-go/deepseek-v4.1-flash` 36/36；dsh-harness 0.3.0-rc.3 同模型 36/36）；平均耗时 opencode 235.2s / dsh 249.2s（4+4 并发下，含单次运行最高 688s）；汇总见 `conformance/RESULTS.md`、`conformance/results-summary.json` |
+| **T4 能力降级矩阵** | 26 平台 manifest 全部补全 6 条 fallback（`no_mcp`/`no_hooks`/`no_subagent`/`no_auto_trigger`/`no_tools`/`no_carrier`，共 156 键）；`tests/test_t4_degradation.py` 4 tests 通过（含 S08 缺工具 fake-pass 负向）；live 降级证据由 12×3 中 S03/S04/S08 提供（local-file 载体、单会话顺序三角色、缺工具风险记录） |
 | `validate-scan-prompt-pack.py` | 37/37 PASS |
 | `lessons-retrieval --mode deterministic` | exit 0；36 queries，top1 1.0，precision@3 0.382，recall 1.0，MRR 1.0，no-match FP 0.0 |
 | 已有 5 个行为快照断言 | **47/47 PASS** |
@@ -62,25 +64,32 @@
 | live dsh-harness 行为 eval（5 个场景，D1 后） | **47/47 断言**：workflow-setup 13/13、qa-contract-review 11/11、lessons 5/5、implement 9/9、tech-design 9/9 |
 | 触发 eval 全量 19 条（D1 后，双平台） | opencode **18/19**（`feishu-comment-001` 一次并发 transient exit 1；单条复测 **PASS**）；dsh-harness **19/19**（14/14 should_trigger，5/5 should_not_trigger） |
 
+### 2.4 自选需求全流程演练（2026-12-19）
+
+- 详情见 [`docs/d1-dogfood-report.md`](d1-dogfood-report.md)：临时项目自选需求 `coupon-m1`（优惠券核销），11 阶段 live run 全部 exit 0（workflow-setup → 共识 → 扫描 → 12 个 Q-items 闭环/Gate A → 契约 → QA 复核/Gate B 冻结/27 条用例 → 技术方案 frozen → TDD 实现/61 tests → 交付核验/范围收缩待确认/工单 Done → 变更传播待确认/影响清单 → lesson L-0001 lint/index OK）。
+- 演练暴露并修复：`validate-design.sh` 不兼容 skill 模板状态行（已修 validator + 回归测试）；L2 变更摘要曾出现无规则编号 bullet 被 `validate-change.sh` 正确拦截并修正；另记录安全扫描缺口口径冲突待裁决。
+
 ## 3. 收益结论（按数据说话）
 
 **已验证收益（高）**
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
 2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **26 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径），其中 2 个已实测 Tier 2 候选（opencode/dsh-harness），24 个明确标注 Tier 3 未验证。
-3. **兼容性 100%**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **49 tests** 全过；快照 47/47、live opencode 5 场景 47/47、live dsh-harness 5 场景 47/47、D1 后完整触发 eval dsh 19/19、opencode 18/19（单条复测 PASS）。
+3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **59 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）、**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 
 **未验证 / 注意**
 
 - `metadata.source` 与仓库 clone URL 仍含 `github.com`（源码地址，不是平台行为引用）。
 - 触发 eval opencode 全量 18/19：`feishu-comment-001` 在一次并发运行中 exit 1/9.7s 无输出；单条复测 PASS（135.9s），疑似并发/环境 transient，不是稳定触发失败。
-- 未实测 Claude Code / Cursor 真实平台；T4 能力降级矩阵未补；M2 12 个黄金场景已建套件并抽测 3 个（S01/S10/S12 opencode PASS），其余 9 个 live 与 12×3 次、dsh 全量尚未执行；S06/S07/S08 复用了既有行为场景断言（S06 仅退回分支，S07/S08 单子例）。
+- 未实测 Claude Code / Cursor 真实平台；24 个 Tier 3 平台仅有 registry/manifest 安装映射，无 live 证据。
+- T4 为确定性全平台（26×6 fallback）+ live 映射（S03/S04/S08 等），未单列安全敏感缺扫描工具的 live 子例；`验收标准 §5.5` 要求安全敏感必须等价工具或阻塞，而当前 `implement-discipline`/全局模板规定未配置 `security_scan` 记录未验证风险、不阻断流程——存在口径冲突，待负责人裁决。
+- S06/S07/S08 复用了既有行为场景断言（S06 覆盖“退回不冻结”分支，未含修复后冻结分支；S07/S08 为单子例，未覆盖安全敏感子例）；S11 未模拟真实 gh 远端/401 与 slug 冲突写入；场景失败/transient 未出现（72/72 全过），不代表子例全覆盖。
 - 新增全流程产物链确定性测试（`tests/test_workflow_chain.py`）串联共识→契约 CONS-02→设计→记录→变更传播→范围收缩→lessons lint/index，覆盖 S02/S05/S07/S08/S09/S10/S11/S12 的校验骨架；它不是 live agent 行为验证，不能替代 S01–S12 黄金场景执行。
 - 适配器文档通过 skill 内 `adapters` symlink 访问；测试已覆盖 legacy 安装路径与模拟 agents-sync 镜像路径，但未在 Claude/Cursor/dsh 真实镜像环境验证。
 
 ## 4. 建议
 
-- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 49×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19）。
-- 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及是否先补 Claude/Cursor/T4 降级与新增行为场景。
-- 后续若合并，建议把 `adapters` symlink 安装到平台镜像纳入 agents-sync 验证，并补全 T4 降级矩阵与剩余新行为场景。
+- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 59×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19、M2 T3 72/72）。
+- 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及当前 pilot 分支上的 M2 套件/结果/T4/校验器修复；main 仍保持 `9bb00ce` 未动。
+- 后续若合并，建议把 `adapters` symlink 安装到平台镜像纳入 agents-sync 验证；补 Claude/Cursor 实测与 S06/S07/S08 扩展子例；裁决 `security_scan` 缺失时的阻塞 vs 不阻断口径冲突。
