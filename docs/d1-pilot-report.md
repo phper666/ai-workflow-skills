@@ -53,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 49/49、bun 49/49、python3 49/49**（43.1s / 35.2s / 36.9s；新增 4 个 D1 布局/兼容/去平台化/mock 平台测试） |
+| `tests/run-tests.sh` | **node 50/50、bun 50/50、python3 50/50**（49.1s / 43.3s / 47.5s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层测试） |
 | `validate-scan-prompt-pack.py` | 37/37 PASS |
 | `lessons-retrieval --mode deterministic` | exit 0；36 queries，top1 1.0，precision@3 0.382，recall 1.0，MRR 1.0，no-match FP 0.0 |
 | 已有 5 个行为快照断言 | **47/47 PASS** |
