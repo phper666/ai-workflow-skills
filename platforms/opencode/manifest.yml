@@ -1,0 +1,24 @@
+platform: opencode
+display_name: OpenCode
+support_tier: tier2
+verified: true
+version_tested: "2.6.1"
+instructions_file: "~/.config/opencode/AGENTS.md"
+skills_dir: "~/.config/opencode/skills"
+canonical_skills_dir: "~/.agents/skills"
+canonical_instructions: "~/.agents/AGENTS.md"
+install_mode: "agents-sync mirror; legacy menu default"
+capabilities:
+  skill_discovery: true
+  instruction_file: true
+  shell: true
+  file_write: true
+  mcp: true
+  ask_user: true
+  subagent: true
+  hooks: true
+  background_jobs: true
+fallback:
+  no_mcp: "只读 + 本地草稿 + dry-run"
+  no_hooks: "skill 末尾校验命令 + CI 兜底"
+  no_subagent: "顺序切换视角"
