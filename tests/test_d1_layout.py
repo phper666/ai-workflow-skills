@@ -120,6 +120,27 @@ class D1LayoutTests(unittest.TestCase):
                 f"{path.relative_to(REPO_ROOT)} still has platform/carrier tokens: {hits[:3]}",
             )
 
+    def test_platform_registry_tiers_and_fallbacks(self) -> None:
+        manifests = sorted((REPO_ROOT / "platforms").glob("*/manifest.yml"))
+        self.assertGreaterEqual(len(manifests), 20)
+        verified = []
+        for path in manifests:
+            text = path.read_text(encoding="utf-8")
+            fields = {}
+            for line in text.splitlines():
+                if line and not line.startswith((" ", "\t", "#", "-")) and ":" in line:
+                    k, v = line.split(":", 1)
+                    fields[k.strip()] = v.strip().strip('"').strip("'")
+            pid = fields.get("platform")
+            self.assertTrue(pid, path)
+            self.assertIn(fields.get("support_tier"), {"tier2", "tier3"}, path)
+            self.assertEqual(fields.get("verified") == "true", fields.get("support_tier") == "tier2", path)
+            if fields.get("verified") == "true":
+                verified.append(pid)
+            for key in ("no_mcp", "no_hooks", "no_subagent"):
+                self.assertRegex(text, rf"(?m)^  {key}:", f"{pid} missing fallback {key}")
+        self.assertEqual(sorted(verified), ["dsh-harness", "opencode"])
+
     def test_installed_adapter_resolution_legacy_and_mirror(self) -> None:
         # legacy 模式：安装后的 skill 目录内 adapters symlink 可读
         for platform, skills_rel in (
