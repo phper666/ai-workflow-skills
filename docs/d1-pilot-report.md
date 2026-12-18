@@ -53,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 50/50、bun 50/50、python3 50/50**（49.1s / 43.3s / 47.5s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层测试） |
+| `tests/run-tests.sh` | **node 52/52、bun 52/52、python3 52/52**（含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 2 tests） |
 | `validate-scan-prompt-pack.py` | 37/37 PASS |
 | `lessons-retrieval --mode deterministic` | exit 0；36 queries，top1 1.0，precision@3 0.382，recall 1.0，MRR 1.0，no-match FP 0.0 |
 | 已有 5 个行为快照断言 | **47/47 PASS** |
@@ -75,6 +75,7 @@
 - `metadata.source` 与仓库 clone URL 仍含 `github.com`（源码地址，不是平台行为引用）。
 - 触发 eval opencode 全量 18/19：`feishu-comment-001` 在一次并发运行中 exit 1/9.7s 无输出；单条复测 PASS（135.9s），疑似并发/环境 transient，不是稳定触发失败。
 - 未实测 Claude Code / Cursor 真实平台；T4 能力降级矩阵未补；`git-pr` / `story-to-contract` 契约生成 / `workflow-setup` 首次接入的新 live 行为场景未新增（当前 5 场景已双平台 live 通过）。
+- 新增全流程产物链确定性测试（`tests/test_workflow_chain.py`）串联共识→契约 CONS-02→设计→记录→变更传播→范围收缩→lessons lint/index，覆盖 S02/S05/S07/S08/S09/S10/S11/S12 的校验骨架；它不是 live agent 行为验证，不能替代 S01–S12 黄金场景执行。
 - 适配器文档通过 skill 内 `adapters` symlink 访问；测试已覆盖 legacy 安装路径与模拟 agents-sync 镜像路径，但未在 Claude/Cursor/dsh 真实镜像环境验证。
 
 ## 4. 建议
