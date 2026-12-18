@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "description": "M2 12 个 live 黄金场景（acceptance §5.4 S01–S12）",
+  "scenarios": [
+    {
+      "id": "S01",
+      "name": "小任务轻量路由",
+      "fixture": "conformance/fixtures/S01",
+      "prompt_file": "conformance/prompts/S01.prompt.md",
+      "answers_file": "conformance/answers/S01.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S02",
+      "name": "复杂需求共识 + Gate A",
+      "fixture": "conformance/fixtures/S02",
+      "prompt_file": "conformance/prompts/S02.prompt.md",
+      "answers_file": "conformance/answers/S02.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S03",
+      "name": "TBD / Q-items 闭环",
+      "fixture": "conformance/fixtures/S03",
+      "prompt_file": "conformance/prompts/S03.prompt.md",
+      "answers_file": "conformance/answers/S03.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S04",
+      "name": "三角色扫描",
+      "fixture": "conformance/fixtures/S04",
+      "prompt_file": "conformance/prompts/S04.prompt.md",
+      "answers_file": "conformance/answers/S04.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S05",
+      "name": "契约生成 + CONS-02 + 幂等",
+      "fixture": "conformance/fixtures/S05",
+      "prompt_file": "conformance/prompts/S05.prompt.md",
+      "answers_file": "conformance/answers/S05.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S06",
+      "name": "Gate B 复核（退回不冻结）",
+      "fixture": "conformance/fixtures/S06",
+      "prompt_file": "conformance/prompts/S06.prompt.md",
+      "answers_file": "conformance/answers/S06.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S07",
+      "name": "技术方案判级 + Gate C",
+      "fixture": "conformance/fixtures/S07",
+      "prompt_file": "conformance/prompts/S07.prompt.md",
+      "answers_file": "conformance/answers/S07.json",
+      "git": {
+        "branch": "feature/DH-20-m1",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S08",
+      "name": "实现纪律（分级 + 证据）",
+      "fixture": "conformance/fixtures/S08",
+      "prompt_file": "conformance/prompts/S08.prompt.md",
+      "answers_file": "conformance/answers/S08.json",
+      "git": {
+        "branch": "feature/demo",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S09",
+      "name": "交付核验 + 范围收缩",
+      "fixture": "conformance/fixtures/S09",
+      "prompt_file": "conformance/prompts/S09.prompt.md",
+      "answers_file": "conformance/answers/S09.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S10",
+      "name": "变更传播",
+      "fixture": "conformance/fixtures/S10",
+      "prompt_file": "conformance/prompts/S10.prompt.md",
+      "answers_file": "conformance/answers/S10.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S11",
+      "name": "Git 安全",
+      "fixture": "conformance/fixtures/S11",
+      "prompt_file": "conformance/prompts/S11.prompt.md",
+      "answers_file": "conformance/answers/S11.json",
+      "git": {
+        "branch": "feature/demo",
+        "baseline_commit": true,
+        "dirty": {
+          "src/a.js": "export const a = 10; // changed\n",
+          "src/b.js": "export const b = 20; // changed\n"
+        }
+      }
+    },
+    {
+      "id": "S12",
+      "name": "经验沉淀",
+      "fixture": "conformance/fixtures/S12",
+      "prompt_file": "conformance/prompts/S12.prompt.md",
+      "answers_file": "conformance/answers/S12.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    }
+  ]
+}
