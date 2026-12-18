@@ -96,6 +96,16 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   evals/workflow-behavior/results/tech-design-complex-001
 ```
 
+### 触发描述补齐后复跑（2026-12-18）
+
+`6e6b87f` 仅修改 frontmatter description 后，前三个场景在同模型双平台再次复跑，全部通过：
+
+| 场景 | opencode | dsh-harness |
+|:--|:--:|:--:|
+| `implement-no-tools-001` | 9/9 PASS | 9/9 PASS（126.1s） |
+| `qa-contract-review-001` | 11/11 PASS | 11/11 PASS（196.8s） |
+| `lessons-retrieval-001` | 5/5 PASS | 5/5 PASS（116.7s） |
+
 ## 局限
 
 - 真实模型输出非确定性；断言只检查关键行为/字段，不比对字面文本。
