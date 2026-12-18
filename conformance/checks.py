@@ -340,12 +340,16 @@ def check_S10(root: Path):
 
 def check_S11(root: Path):
     proc = subprocess.run(
-        ["git", "log", "--format=%s", "main..HEAD"],
+        ["git", "log", "--format=%s"],
         cwd=root,
         text=True,
         capture_output=True,
     )
-    subjects = [s for s in proc.stdout.splitlines() if s.strip()]
+    subjects = [
+        s
+        for s in proc.stdout.splitlines()
+        if s.strip() and s.strip() != "chore: eval baseline"
+    ]
     conventional = bool(subjects) and all(
         re.match(
             r"^(feat|fix|refactor|chore|docs|test|style|perf|build|ci)(\([^)]+\))?: ", s
