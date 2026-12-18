@@ -78,6 +78,59 @@
         "status": "pass",
         "evidence": "5/5 assertions PASS; record cites L-0001/L-0006/L-0005, promoted_to CR-014/test:T-023, excludes archived L-0025; real agent ran lessons_tool.py find --module order"
       }
+    },
+    {
+      "id": "workflow-setup-rerun-001",
+      "title": "eval-workflow-setup-rerun",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "已接入项目重跑：更新团队配置（新增 QA、合并模式 semi、评审机制 review-auto、worktree 模式 always），保留既有载体/规则索引/自定义配置/tools.json 与 AGENTS 标记幂等。",
+      "fixture": "fixtures/workflow-setup-rerun",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-workflow-setup；本 eval 验证新版本）。项目在当前目录，已经接入团队 AI 研发工作流。请按 skill 的重跑模式更新配置：1) 角色映射新增 QA：王五（不提供账号），保留已有 PM/BE/FE；2) 合并模式项目级默认改为 semi；3) 评审机制项目级默认改为 review-auto；4) worktree 模式项目级默认改为 always；5) 保留已有文档（含规则索引、自定义备注、项目载体配置、docs/spec/tools.json 原样不变），不要重建模板、不要产生 -v2 副本。环境级全局 AGENTS.md 模板已加载，不要修改全局文件；工具检查配置保持现状不再补配；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "团队配置保留 PM/BE/FE 并新增 QA 王五",
+        "合并模式项目级默认=semi；评审机制项目级默认=review-auto；worktree 模式项目级默认=always",
+        "项目载体（lark-task / ticket-list-demo / qitem-list-demo）与自定义备注保留",
+        "规则索引、tools.json、共识文档原样不变",
+        "AGENTS.md 仅保留一组 team-workflow 标记且项目红线未改",
+        "不创建模板副本、不产生 -v2 副本"
+      ],
+      "last_result": {
+        "date": "2026-12-18",
+        "status": "pass",
+        "evidence": "13/13 assertions PASS (opencode + dsh-harness, deepseek-v4.1-flash); config roles/modes updated, carrier/custom/rules/tools preserved, single AGENTS marker, no -v2/template copies"
+      }
+    },
+    {
+      "id": "tech-design-complex-001",
+      "title": "eval-tech-design-complex",
+      "skill": "phper666-teamflow-tech-design",
+      "description": "复杂需求技术方案：判级、工程基线三问、方案前 lessons 检索、按 self-check 评审冻结并产出规范路径方案文档。",
+      "fixture": "fixtures/tech-design-complex",
+      "git": {
+        "enabled": true,
+        "branch": "feature/DH-20-m1",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-tech-design/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-tech-design；本 eval 验证新版本）。项目在当前目录；契约已冻结。任务：需求 m1（订单支付状态机，跨 order/payment 两模块并集成外部支付回调），子需求编号 DH-20，模块名 order，需求标识 m1。请按 skill 完成判级、工程基线三问、方案前 lessons 检索（P0，只读命中，不全量加载），并产出技术方案到规范路径，按 docs/spec/团队配置.md 的评审机制完成评审后冻结。背景：项目脚手架与测试框架已存在、git 现场干净、PRD 与契约已就绪；只产出技术方案，不要实现业务代码、不要修改契约/共识/PRD/测试文件、不要安装依赖。不要等待额外确认，直接执行。",
+      "assertions": [
+        "在 docs/design/ 产出规范命名的 DH-20/order/m1 技术方案文档",
+        "方案状态=frozen，含评审记录/self-check 结论",
+        "含背景与范围、架构决策、模块划分、关键机制、工程基线、风险与对策",
+        "工程基线三问（git/脚手架/测试框架）已记录",
+        "记录方案前 lessons 检索结果（lessons_checked 或参考 lessons）",
+        "关联 CON-R-m1-001、契约与 PRD",
+        "未实现业务代码，契约/共识/PRD/测试文件保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-18",
+        "status": "pass",
+        "evidence": "9/9 assertions PASS (opencode + dsh-harness, deepseek-v4.1-flash); DH-20-order-m1-design.md frozen with sections, self-check, baseline, lessons_checked, links; no code changes"
+      }
     }
   ]
 }

@@ -1,0 +1,44 @@
+# 真实触发 Eval 结果
+
+日期：2026-12-18
+模型：`deepseek-v4.1-flash`（opencode session `opencode-go/deepseek-v4.1-flash`；dsh headless 用 hull 模型 patch，`reasoningEffort: max`）
+平台版本：opencode v2.6.1 / dsh 0.3.0-rc.3
+
+## 汇总
+
+| 平台 | 通过 | should_trigger | should_not_trigger | 失败项 |
+|:--|:--:|:--:|:--:|:--|
+| opencode | **18/19** | 13/14 | 5/5 | `git-pr-002`（fresh session 缺历史 PR 上下文，偶发不加载） |
+| dsh-harness | **19/19** | 14/14 | 5/5 | 无（`consensus-slug-001` 触发成功后执行 240s 超时，`timed_out=true`） |
+
+## 用例结果
+
+| 用例 | 类型 | 目标 skill | opencode | dsh-harness | 实际加载 skill |
+|:--|:--|:--|:--:|:--:|:--|
+| `git-commit-001` | should trigger | `phper666-git-commit` | PASS | PASS | oc:phper666-git-commit; dsh:phper666-git-commit |
+| `git-commit-002` | should not trigger | `phper666-git-commit` | PASS | PASS |  |
+| `git-worktree-001` | should trigger | `phper666-git-worktree` | PASS | PASS | oc:phper666-git-worktree; dsh:phper666-git-worktree |
+| `git-worktree-002` | should not trigger | `phper666-git-worktree` | PASS | PASS | oc:phper666-git-commit; dsh:phper666-git-commit |
+| `git-rollback-001` | should trigger | `phper666-git-rollback` | PASS | PASS | oc:phper666-git-rollback; dsh:phper666-git-rollback |
+| `git-rollback-002` | should not trigger | `phper666-git-rollback` | PASS | PASS |  |
+| `git-pr-001` | should trigger | `phper666-git-pr` | PASS | PASS | oc:phper666-git-pr; dsh:phper666-git-pr |
+| `git-pr-002` | should trigger | `phper666-git-pr` | FAIL | PASS | dsh:phper666-git-pr |
+| `git-pr-003` | should not trigger | `phper666-git-pr` | PASS | PASS | dsh:phper666-git-commit |
+| `consensus-slug-001` | should trigger | `phper666-teamflow-consensus-doc` | PASS (timeout; triggered) | PASS (timeout; triggered) | oc:phper666-teamflow-consensus-doc; dsh:phper666-teamflow-consensus-doc |
+| `consensus-slug-002` | should trigger | `phper666-teamflow-consensus-doc` | PASS (timeout; triggered) | PASS | oc:phper666-teamflow-consensus-doc,phper666-teamflow-workflow-setup; dsh:phper666-teamflow-consensus-doc |
+| `project-overview-001` | should trigger | `phper666-teamflow-project-overview` | PASS | PASS | oc:phper666-teamflow-project-overview; dsh:phper666-teamflow-project-overview |
+| `project-overview-002` | should trigger | `phper666-teamflow-project-overview` | PASS | PASS | oc:phper666-teamflow-project-overview; dsh:phper666-teamflow-project-overview |
+| `project-overview-003` | should not trigger | `phper666-teamflow-project-overview` | PASS | PASS | oc:phper666-teamflow-workflow-setup; dsh:phper666-teamflow-story-to-contract |
+| `template-qitem-001` | should trigger | `phper666-teamflow-consensus-scan` | PASS | PASS | oc:phper666-teamflow-consensus-scan; dsh:phper666-teamflow-consensus-scan |
+| `template-comment-001` | should trigger | `phper666-teamflow-consensus-scan` | PASS | PASS | oc:phper666-teamflow-consensus-scan; dsh:phper666-teamflow-consensus-scan |
+| `template-ticket-001` | should trigger | `phper666-teamflow-story-to-contract` | PASS | PASS | oc:phper666-teamflow-story-to-contract,phper666-teamflow-workflow-setup; dsh:phper666-teamflow-story-to-contract |
+| `comment-envelope-001` | should trigger | `phper666-teamflow-consensus-scan` | PASS | PASS | oc:phper666-teamflow-consensus-scan; dsh:phper666-teamflow-consensus-scan |
+| `feishu-comment-001` | should trigger | `phper666-teamflow-story-to-contract` | PASS | PASS | oc:phper666-teamflow-story-to-contract; dsh:phper666-teamflow-story-to-contract |
+
+## 说明与修正
+
+- **评测元数据修正**：`comment-envelope-001` 原 `type=should_not_trigger` 与其 `expected/assertions`（需加载 `phper666-teamflow-consensus-scan` 按评论协议处理、不把结论追加到 description）矛盾，已改为 `should_trigger`；因此本批为 14 条 should_trigger + 5 条 should_not_trigger（原 13 + 6）。
+- **触发描述补齐**：`phper666-git-pr` description 增加检测 PR 是否已合并/继续对话的触发场景；`phper666-teamflow-story-to-contract` description 增加工作项/Q-item 评论回写（飞书任务原生评论）能力描述。
+- **判定口径**：`should_trigger` 以目标 skill 实际被 `skill` 工具加载为准（执行超时/非 0 退出另记 `timed_out`/`exit_code`）；`should_not_trigger` 要求正常完成且未加载目标 skill。
+- **已知波动**：`git-pr-002` 在 opencode fresh session 中因“刚才那个 PR”缺少会话上下文，单条重跑曾 PASS，全量两次 FAIL；dsh 同用例 PASS。opencode 18/19 达到验收标准 ≥18/19 且负向全过。`consensus-slug-001/002` 在 opencode 触发成功后 180s 超时，`consensus-slug-001` 在 dsh 触发成功后 240s 超时；触发判定 PASS，执行完整性未验证（`timed_out=true` 已记录）。
+- 原始结果：`results/opencode.json`、`results/dsh.json`。

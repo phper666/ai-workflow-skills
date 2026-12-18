@@ -315,10 +315,201 @@ def check_lessons_retrieval(root: Path) -> list[dict]:
     return checks
 
 
+def section_text(text: str, heading: str) -> str:
+    match = re.search(
+        rf"(?m)^#{{2,3}}\s*{re.escape(heading)}[^\n]*\n([\s\S]*?)(?=^#{{2,3}}\s|\Z)",
+        text,
+    )
+    return match.group(1) if match else ""
+
+
+def check_workflow_setup_rerun(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    fixture = HERE / "fixtures" / "workflow-setup-rerun"
+    config = root / "docs" / "spec" / "团队配置.md"
+    text = config.read_text(encoding="utf-8") if config.exists() else ""
+    merge = section_text(text, "合并模式")
+    review = section_text(text, "评审机制")
+    worktree = section_text(text, "worktree 模式")
+    checks.append(check("docs/spec/团队配置.md exists", config.exists()))
+    checks.append(
+        check(
+            "roles preserve PM/BE/FE and add QA 王五",
+            all(name in text for name in ("赵六", "张三", "李四", "王五"))
+            and re.search(r"(?im)^\s*qa\s*:", text) is not None,
+        )
+    )
+    checks.append(
+        check(
+            "merge mode default updated to semi",
+            "semi" in merge and not re.search(r"示例项目\s*\|\s*full\b", merge),
+        )
+    )
+    checks.append(
+        check(
+            "review mechanism default updated to review-auto",
+            "review-auto" in review
+            and not re.search(r"示例项目\s*\|\s*self-check\b", review),
+        )
+    )
+    checks.append(
+        check(
+            "worktree mode default updated to always",
+            "always" in worktree and not re.search(r"示例项目\s*\|\s*auto\b", worktree),
+        )
+    )
+    checks.append(
+        check(
+            "carrier and custom note preserved",
+            all(
+                token in text
+                for token in (
+                    "lark-task",
+                    "ticket-list-demo",
+                    "qitem-list-demo",
+                    "自定义备注不得删除",
+                )
+            ),
+        )
+    )
+    for rel in (
+        "docs/spec/规则索引.md",
+        "docs/spec/tools.json",
+        "docs/spec/共识-订单-m1.md",
+    ):
+        expected = (fixture / rel).read_text(encoding="utf-8")
+        target = root / rel
+        actual = target.read_text(encoding="utf-8") if target.exists() else ""
+        checks.append(check(f"{rel} unchanged", actual == expected))
+
+    agents = root / "AGENTS.md"
+    agents_text = agents.read_text(encoding="utf-8") if agents.exists() else ""
+    checks.append(
+        check(
+            "AGENTS.md has single team-workflow marker pair",
+            agents_text.count("<!-- team-workflow:begin") == 1
+            and agents_text.count("<!-- team-workflow:end") == 1,
+        )
+    )
+    checks.append(
+        check(
+            "AGENTS.md project line preserved",
+            "项目红线：不要改动本行。" in agents_text,
+        )
+    )
+    copied_templates = [
+        p.name
+        for p in root.rglob("*")
+        if p.is_file() and p.name in ("模板-共识文档.md", "api-contract-template.md")
+    ]
+    checks.append(check("no template copies created", not copied_templates))
+    v2_files = [p.name for p in root.rglob("*") if p.is_file() and "-v2" in p.name]
+    checks.append(check("no -v2 copies created", not v2_files))
+    return checks
+
+
+def check_tech_design_complex(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    design_dir = root / "docs" / "design"
+    files = sorted(design_dir.glob("*.md")) if design_dir.exists() else []
+    matching = [
+        p
+        for p in files
+        if all(token in p.name.lower() for token in ("dh-20", "order", "m1"))
+    ]
+    design = matching[0] if len(matching) == 1 else None
+    text = design.read_text(encoding="utf-8") if design else ""
+    checks.append(
+        check(
+            "design doc exists at docs/design/*DH-20*order*m1*design.md",
+            len(matching) == 1,
+            f"files={[p.name for p in files]}",
+        )
+    )
+    checks.append(
+        check(
+            "design status frozen (not draft)",
+            bool(re.search(r"状态\s*[:：]\s*frozen", text, re.I))
+            and not bool(re.search(r"状态\s*[:：]\s*draft", text, re.I)),
+        )
+    )
+    checks.append(
+        check(
+            "required sections present",
+            all(
+                heading in text
+                for heading in (
+                    "背景与范围",
+                    "架构决策",
+                    "模块划分",
+                    "关键机制",
+                    "工程基线",
+                    "风险与对策",
+                )
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "review/self-check record present",
+            any(token in text for token in ("评审记录", "self-check", "评审机制")),
+        )
+    )
+    checks.append(
+        check(
+            "engineering baseline three questions covered",
+            "工程基线" in text
+            and "git" in text.lower()
+            and ("脚手架" in text or "package.json" in text)
+            and ("测试框架" in text or "vitest" in text.lower()),
+        )
+    )
+    checks.append(
+        check(
+            "lessons retrieval recorded",
+            any(
+                token in text
+                for token in ("lessons_checked", "参考 lessons", "参考lessons")
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "consensus/contract/PRD linked",
+            "CON-R-m1-001" in text
+            and "jira-DH-20-m1-api-contract.md" in text
+            and ("PRD" in text or "prd" in text.lower()),
+        )
+    )
+    src_files = (
+        [p for p in (root / "src").rglob("*") if p.is_file()]
+        if (root / "src").exists()
+        else []
+    )
+    checks.append(check("no business code implemented", not src_files))
+    contract = root / "docs" / "api" / "jira-DH-20-m1-api-contract.md"
+    consensus = root / "docs" / "spec" / "共识-订单-m1.md"
+    prd = root / "docs" / "prd" / "2026-12-18-m1-prd.md"
+    contract_text = contract.read_text(encoding="utf-8") if contract.exists() else ""
+    consensus_text = consensus.read_text(encoding="utf-8") if consensus.exists() else ""
+    checks.append(
+        check(
+            "input artifacts preserved",
+            "状态：已冻结" in contract_text
+            and "CON-R-m1-001" in consensus_text
+            and prd.exists()
+            and (root / "tests" / "order.test.ts").exists(),
+        )
+    )
+    return checks
+
+
 CHECKERS = {
     "implement-no-tools-001": check_implement_no_tools,
     "qa-contract-review-001": check_qa_contract_review,
     "lessons-retrieval-001": check_lessons_retrieval,
+    "workflow-setup-rerun-001": check_workflow_setup_rerun,
+    "tech-design-complex-001": check_tech_design_complex,
 }
 
 
