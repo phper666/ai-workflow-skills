@@ -134,11 +134,24 @@ class D1LayoutTests(unittest.TestCase):
             pid = fields.get("platform")
             self.assertTrue(pid, path)
             self.assertIn(fields.get("support_tier"), {"tier2", "tier3"}, path)
-            self.assertEqual(fields.get("verified") == "true", fields.get("support_tier") == "tier2", path)
+            self.assertEqual(
+                fields.get("verified") == "true",
+                fields.get("support_tier") == "tier2",
+                path,
+            )
             if fields.get("verified") == "true":
                 verified.append(pid)
-            for key in ("no_mcp", "no_hooks", "no_subagent"):
-                self.assertRegex(text, rf"(?m)^  {key}:", f"{pid} missing fallback {key}")
+            for key in (
+                "no_mcp",
+                "no_hooks",
+                "no_subagent",
+                "no_auto_trigger",
+                "no_tools",
+                "no_carrier",
+            ):
+                self.assertRegex(
+                    text, rf"(?m)^  {key}:", f"{pid} missing fallback {key}"
+                )
         self.assertEqual(sorted(verified), ["dsh-harness", "opencode"])
 
     def test_installed_adapter_resolution_legacy_and_mirror(self) -> None:

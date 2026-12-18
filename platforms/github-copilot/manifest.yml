@@ -22,3 +22,6 @@ fallback:
   no_mcp: "只读 + 本地草稿 + dry-run"
   no_hooks: "skill 末尾校验命令 + CI 兜底"
   no_subagent: "顺序切换视角"
+  no_auto_trigger: "显式调用入口 + 手册触发，标注 Tier 2"
+  no_tools: "普通跳过 + 风险记录；安全敏感用等价工具或阻塞"
+  no_carrier: "本地文件载体/手工回填，不改文档产物结构"

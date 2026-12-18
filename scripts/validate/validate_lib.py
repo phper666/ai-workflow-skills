@@ -146,7 +146,7 @@ def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
                     "契约顶级章节",
                 )
             )
-    status_match = re.search(r"(?m)^\s*[-*]?\s*状态\s*[:：]\s*(\S+)", md)
+    status_match = re.search(r"(?m)^\s*[-*]?\s*(?:契约)?状态\s*[:：]\s*(\S+)", md)
     status = status_match.group(1) if status_match else ""
     if status not in ("草案", "待评审", "已冻结"):
         out.append(
@@ -158,7 +158,9 @@ def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
         )
 
     md_interface_section = ""
-    for m in re.finditer(r"(?ms)^##\s+接口清单\s*\n(.*?)(?=^##\s+|\Z)", md):
+    for m in re.finditer(
+        r"(?ms)^##\s+(?:\d+\.\s*)?接口清单\s*\n(.*?)(?=^##\s+|\Z)", md
+    ):
         md_interface_section = m.group(1)
         break
     md_paths: list[str] = []
