@@ -58,7 +58,8 @@
 | `lessons-retrieval --mode deterministic` | exit 0；36 queries，top1 1.0，precision@3 0.382，recall 1.0，MRR 1.0，no-match FP 0.0 |
 | 已有 5 个行为快照断言 | **47/47 PASS** |
 | live opencode 行为 eval（5 个场景） | **47/47 断言**：workflow-setup 13/13、qa-contract-review 11/11（第二阶段改动后复跑）、lessons 5/5、implement 9/9、tech-design 9/9 |
-| 触发 eval（相关用例） | **4/4 PASS**：`feishu-comment-001`（泛化 description 后）、`template-ticket-001`、`git-pr-001`、`git-pr-002` |
+| live dsh-harness 行为 eval（5 个场景，D1 后） | **47/47 断言**：workflow-setup 13/13、qa-contract-review 11/11、lessons 5/5、implement 9/9、tech-design 9/9 |
+| 触发 eval 全量 19 条（D1 后，双平台） | opencode **18/19**（`feishu-comment-001` 一次并发 transient exit 1；单条复测 **PASS**）；dsh-harness **19/19**（14/14 should_trigger，5/5 should_not_trigger） |
 
 ## 3. 收益结论（按数据说话）
 
@@ -66,18 +67,18 @@
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
 2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件。
-3. **兼容性 100%**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 45 tests 全过；快照 47/47、live opencode 5 场景 47/47、相关触发 eval 4/4 通过。
+3. **兼容性 100%**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **49 tests** 全过；快照 47/47、live opencode 5 场景 47/47、live dsh-harness 5 场景 47/47、D1 后完整触发 eval dsh 19/19、opencode 18/19（单条复测 PASS）。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 
 **未验证 / 注意**
 
 - `metadata.source` 与仓库 clone URL 仍含 `github.com`（源码地址，不是平台行为引用）。
-- live eval 只在 opencode 复跑；dsh-harness/Claude Code/Cursor 未在 pilot 分支复跑；完整 19 条触发 eval 未在 pilot 重跑（仅抽测相关 4 条；隔离 HOME 下 opencode 触发 eval 尝试受 MCP/插件环境阻塞，未作为结果）。
-- 适配器文档通过 skill 内 `adapters` symlink 访问；平台镜像路径（Claude/Cursor/dsh 的 skills 目录镜像）下的运行时解析未实测。
-- 本轮改动涉及 `git-pr`、`workflow-setup`、`story-to-contract` 正文与描述；已用行为/触发 eval 抽测验证，但未做全平台全量回归。
+- 触发 eval opencode 全量 18/19：`feishu-comment-001` 在一次并发运行中 exit 1/9.7s 无输出；单条复测 PASS（135.9s），疑似并发/环境 transient，不是稳定触发失败。
+- 未实测 Claude Code / Cursor 真实平台；T4 能力降级矩阵未补；`git-pr` / `story-to-contract` 契约生成 / `workflow-setup` 首次接入的新 live 行为场景未新增（当前 5 场景已双平台 live 通过）。
+- 适配器文档通过 skill 内 `adapters` symlink 访问；测试已覆盖 legacy 安装路径与模拟 agents-sync 镜像路径，但未在 Claude/Cursor/dsh 真实镜像环境验证。
 
 ## 4. 建议
 
-- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、回归全过）。
-- 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及是否先在 dsh-harness 上补一轮 live 回归。
-- 后续若合并，建议把 `adapters` symlink 安装/镜像纳入 `install.sh`/agents-sync 验证，并补全 19 条触发 eval 的双平台回归。
+- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 49×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19）。
+- 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及是否先补 Claude/Cursor/T4 降级与新增行为场景。
+- 后续若合并，建议把 `adapters` symlink 安装到平台镜像纳入 agents-sync 验证，并补全 T4 降级矩阵与剩余新行为场景。

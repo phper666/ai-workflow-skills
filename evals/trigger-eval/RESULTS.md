@@ -42,3 +42,14 @@
 - **判定口径**：`should_trigger` 以目标 skill 实际被 `skill` 工具加载为准（执行超时/非 0 退出另记 `timed_out`/`exit_code`）；`should_not_trigger` 要求正常完成且未加载目标 skill。
 - **已知波动**：`git-pr-002` 在 opencode fresh session 中因“刚才那个 PR”缺少会话上下文，单条重跑曾 PASS，全量两次 FAIL；dsh 同用例 PASS。opencode 18/19 达到验收标准 ≥18/19 且负向全过。`consensus-slug-001/002` 在 opencode 触发成功后 180s 超时，`consensus-slug-001` 在 dsh 触发成功后 240s 超时；触发判定 PASS，执行完整性未验证（`timed_out=true` 已记录）。
 - 原始结果：`results/opencode.json`、`results/dsh.json`。
+
+## D1 试点后全量复跑（2026-12-18）
+
+在 `feature/d1-pilot`（core/adapters 分层）下临时将 `~/.agents/skills/phper666-*` 指向 pilot 后执行全量 19 条，结束后恢复并校验 `RESTORED_OK=True`：
+
+| 平台 | 通过 | should_trigger | should_not_trigger | 说明 |
+|:--|:--:|:--:|:--:|:--|
+| opencode | 18/19 | 13/14 | 5/5 | `feishu-comment-001` 一次并发 transient exit 1/9.7s 无输出；单条复测 PASS（135.9s） |
+| dsh-harness | 19/19 | 14/14 | 5/5 | 全过 |
+
+原始结果：`results/opencode.json`、`results/dsh.json`（已更新为 D1 试点复跑结果）。
