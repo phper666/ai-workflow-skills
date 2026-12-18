@@ -8,7 +8,7 @@
   "adapters": {
     "platform_files": {
       "files": 7,
-      "lines": 88
+      "lines": 92
     },
     "carrier_files": 10,
     "moved_out_of_core": {
@@ -125,10 +125,10 @@
     ]
   },
   "manifests": {
-    "count": 4,
-    "total_lines": 96,
-    "capability_keys": 48,
-    "fallback_keys": 12
+    "count": 26,
+    "total_lines": 624,
+    "capability_keys": 312,
+    "fallback_keys": 78
   },
   "onboarding_mock_platform": {
     "d1": {

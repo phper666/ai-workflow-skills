@@ -1,0 +1,24 @@
+platform: command-code
+display_name: Command Code
+support_tier: tier3
+verified: false
+version_tested: ""
+instructions_file: "~/.agents/AGENTS.md"
+skills_dir: "~/.agents/skills"
+canonical_skills_dir: "~/.agents/skills"
+canonical_instructions: "~/.agents/AGENTS.md"
+install_mode: "universal .agents/skills (Vercel agents.md); runtime unverified"
+capabilities:
+  skill_discovery: unknown
+  instruction_file: unknown
+  shell: unknown
+  file_write: unknown
+  mcp: unknown
+  ask_user: unknown
+  subagent: unknown
+  hooks: unknown
+  background_jobs: unknown
+fallback:
+  no_mcp: "只读 + 本地草稿 + dry-run"
+  no_hooks: "skill 末尾校验命令 + CI 兜底"
+  no_subagent: "顺序切换视角"

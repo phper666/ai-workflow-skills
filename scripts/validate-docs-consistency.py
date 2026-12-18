@@ -191,12 +191,19 @@ def run_checks(root: Path) -> dict:
         ):
             if not data.get(field):
                 v0_4.append(f"{path.relative_to(root)} 缺少字段 {field}")
-        for path_field in ("skills_dir", "canonical_instructions"):
-            value = data.get(path_field, "")
-            if value and value not in install_norm:
-                v0_4.append(
-                    f"{path.relative_to(root)} 的 {path_field}={value} 未出现在 install.sh 映射中"
-                )
+        manifest_driven = (
+            "manifest_field skills_dir" in install_text
+            and "manifest_field instructions_file" in install_text
+        )
+        if not manifest_driven:
+            for path_field in ("skills_dir", "canonical_instructions"):
+                value = data.get(path_field, "")
+                if value and value not in install_norm:
+                    v0_4.append(
+                        f"{path.relative_to(root)} 的 {path_field}={value} 未出现在 install.sh 映射中"
+                    )
+        elif not data.get("skills_dir"):
+            v0_4.append(f"{path.relative_to(root)} 缺少 skills_dir")
     if not manifests:
         v0_4.append("platforms/*/manifest.yml 为空")
     support_text = read_text(root / "docs/platform-support.md")
