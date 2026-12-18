@@ -35,9 +35,6 @@
 
 description 追加，复用同一信封首行格式
 
-## 飞书任务（已实测 2026-08-27）
+## 原生评论载体
 
-- 写：`lark-cli task +comment --task-id {guid} --content "{信封}" --as user`（POST /open-apis/task/v2/comments）
-- 读：`lark-cli api GET "/open-apis/task/v2/comments" --params '{"resource_id":"{guid}","resource_type":"task"}' --as user`
-- 删：`lark-cli api DELETE "/open-apis/task/v2/comments/{comment_id}" --as user`
-- 评论带 content/creator/created_at，AI 按 content【】前缀解析
+按 `adapters/carrier/<载体>.md` 的原生评论命令执行写/读/删（适配器负责具体命令映射）；评论带 content/creator/created_at，AI 按 content【】前缀解析。
