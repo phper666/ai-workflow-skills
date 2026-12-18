@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""T1 安装与注入测试（隔离 HOME，legacy 无 agents-sync 路径）。"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+INSTALL = REPO_ROOT / "install.sh"
+
+PLATFORM_PATHS = {
+    "opencode": ("~/.config/opencode/skills", "~/.config/opencode/AGENTS.md"),
+    "claude-code": ("~/.claude/skills", "~/.claude/CLAUDE.md"),
+    "cursor": ("~/.cursor/skills", "~/.cursor/AGENTS.md"),
+    "dsh-harness": ("~/.agents/skills", "~/.dsh/AGENTS.md"),
+}
+
+
+class InstallTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.home = Path(tempfile.mkdtemp(prefix="install-home-"))
+        self.addCleanup(lambda: shutil.rmtree(self.home, ignore_errors=True))
+        self.env = os.environ.copy()
+        for key in (
+            "SKILLS_DIR",
+            "AGENTS_FILE",
+            "AGENTS_SKILLS_DIR",
+            "REPO_URL",
+            "SKILLS_SRC_DIR",
+        ):
+            self.env.pop(key, None)
+        self.env["HOME"] = str(self.home)
+        self.env["AGENTS_SYNC_BIN"] = "none"
+
+    def run_install(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["bash", str(INSTALL), *args],
+            cwd=REPO_ROOT,
+            env=self.env,
+            capture_output=True,
+            text=True,
+        )
+
+    def skill_names(self) -> list[str]:
+        return sorted(p.parent.name for p in REPO_ROOT.glob("phper666-*/SKILL.md"))
+
+    def test_platform_install_idempotent_and_uninstall(self) -> None:
+        for platform, (skills_rel, agents_rel) in PLATFORM_PATHS.items():
+            with self.subTest(platform=platform):
+                skills_dir = self.home / skills_rel.replace("~/", "")
+                agents_file = self.home / agents_rel.replace("~/", "")
+                agents_file.parent.mkdir(parents=True, exist_ok=True)
+                agents_file.write_text("项目自定义行\n", encoding="utf-8")
+
+                proc = self.run_install("--platform", platform)
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                for name in self.skill_names():
+                    link = skills_dir / name
+                    self.assertTrue(link.is_symlink(), f"missing symlink {link}")
+                    self.assertEqual(link.resolve(), (REPO_ROOT / name).resolve())
+                text = agents_file.read_text(encoding="utf-8")
+                self.assertIn("项目自定义行", text)
+                self.assertEqual(text.count("<!-- team-workflow:begin"), 1)
+                self.assertIn("team-workflow:end", text)
+
+                proc2 = self.run_install("--platform", platform)
+                self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
+                text2 = agents_file.read_text(encoding="utf-8")
+                self.assertEqual(text2, text, "重复安装应幂等")
+                self.assertEqual(text2.count("<!-- team-workflow:begin"), 1)
+                self.assertFalse(list(self.home.rglob("*-v2*")))
+
+                proc3 = self.run_install("--platform", platform, "--uninstall")
+                self.assertEqual(proc3.returncode, 0, proc3.stderr + proc3.stdout)
+                for name in self.skill_names():
+                    self.assertFalse((skills_dir / name).exists())
+                after = agents_file.read_text(encoding="utf-8")
+                self.assertNotIn("team-workflow:begin", after)
+                self.assertIn("项目自定义行", after)
+
+    def test_conflict_detection_warns_but_installs(self) -> None:
+        skills_dir = self.home / ".config/opencode/skills"
+        fake = skills_dir / "commitizen-helper"
+        fake.mkdir(parents=True)
+        (fake / "SKILL.md").write_text(
+            "---\nname: commitizen-helper\ndescription: commit message helper\n---\n",
+            encoding="utf-8",
+        )
+        proc = self.run_install("--platform", "opencode")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn("[git-conflict]", proc.stdout)
+
+    def test_unknown_platform_fails(self) -> None:
+        proc = self.run_install("--platform", "unknown-platform")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("不支持的平台", proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

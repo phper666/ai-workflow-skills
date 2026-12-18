@@ -1,6 +1,6 @@
 # 平台支持矩阵
 
-> 更新日期：2026-12-18；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。当前为 M0 基线：T0 一致性由 `scripts/validate-docs-consistency.py` 保证；T1/T3/T4 在 M1/M2 继续补齐。
+> 更新日期：2026-12-18；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。当前为 M1 进行中：T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D3 校验器与 legacy 安装/幂等/卸载/冲突测试已加入；agents-sync 全平台 T1 与 T3/T4 在 M1/M2 继续补齐。
 
 ## 平台状态
 
