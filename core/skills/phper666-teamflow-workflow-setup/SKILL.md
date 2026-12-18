@@ -22,14 +22,12 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 缺失则询问后加载（**写入全局配置前必须询问用户**）：
 
-1. **全局 AGENTS.md**（canonical `~/.agents/AGENTS.md`，无则创建；各平台入口由 `agents-sync` 维护为 symlink）：
+1. **全局 AGENTS.md**（canonical `~/.agents/AGENTS.md`，无则创建；各平台入口由平台同步工具/安装器维护为 symlink）：
    - 无 `<!-- team-workflow` 段 → 询问"加载团队流程全局模板？（Y/n）" → 将 `ai-workflow-skills/templates/AGENTS.global.md` 全文追加（或写入空文件）
    - 有段但版本号 < 模板版本（`templates/AGENTS.global.md` 的 begin 标记内版本）→ 提示"模板已更新"，询问是否替换段内容
-   - 若本机有 `agents-sync`：改完 canonical 后运行 `agents-sync --fix` 对账各平台入口（缺失入口自动建链/修链）
-2. **opencode + slim 调度层（可选增强）**（检测 `~/.config/opencode/oh-my-opencode-slim/` 存在）：
-   - `orchestrator_append.md` 不存在 → 询问"安装 slim 专属调度层（task 并行 / role 切换 / 工具层 skills）？" → 从 `templates/orchestrator-append.md` 复制
-   - 已存在 → 提示差异（模板版本落后时可询问替换，原文件先备份 `.bak.<timestamp>`）
-3. **通用平台（无 slim）**：跳过 2，仅 1 生效——通用路由/守卫已在全局 AGENTS.md，调度层仅 opencode+slim 需要
+   - 若本机有平台同步工具：改完 canonical 后按平台适配说明同步各平台入口（缺失入口自动建链/修链）
+2. **平台专属调度层（可选增强）**：按当前 agent 平台的适配说明（`../../adapters/platform/<平台>.md`）检查/安装；平台专属模板见平台适配目录，通用平台跳过本步
+3. **通用平台**：仅 1 生效——通用路由/守卫已在全局 AGENTS.md，平台专属调度层不进入通用流程
 
 > 模板单一源 = `ai-workflow-skills/templates/`（git 版本化）；只做加载/替换，不改模板本体。仓库未 clone → 先 `git clone git@github.com:phper666/ai-workflow-skills.git`（或按 README 安装）。
 

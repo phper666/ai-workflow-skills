@@ -33,30 +33,44 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-platform_skills_dir() {
+expand_home() {
   case "$1" in
-    opencode) printf '%s\n' "$HOME/.config/opencode/skills" ;;
-    claude-code) printf '%s\n' "$HOME/.claude/skills" ;;
-    cursor) printf '%s\n' "$HOME/.cursor/skills" ;;
-    dsh-harness) printf '%s\n' "$AGENTS_SKILLS_DIR" ;;
-    *) return 1 ;;
+    "~/"*) printf '%s/%s\n' "$HOME" "${1#\~/}" ;;
+    *) printf '%s\n' "$1" ;;
   esac
+}
+
+manifest_path_for() {
+  local p="$1" candidate
+  for candidate in "$SCRIPT_DIR/platforms/$p/manifest.yml" "$SRC_DIR/platforms/$p/manifest.yml"; do
+    if [ -f "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+manifest_field() {
+  local key="$1" file="$2"
+  sed -n "s/^${key}:[[:space:]]*//p" "$file" | head -n1 | tr -d '"'
+}
+
+platform_skills_dir() {
+  local file val
+  file="$(manifest_path_for "$1")" || return 1
+  val="$(manifest_field skills_dir "$file")"
+  [ -n "$val" ] || return 1
+  expand_home "$val"
 }
 
 platform_instructions_file() {
-  case "$1" in
-    opencode) printf '%s\n' "$HOME/.config/opencode/AGENTS.md" ;;
-    claude-code) printf '%s\n' "$HOME/.claude/CLAUDE.md" ;;
-    cursor) printf '%s\n' "$HOME/.cursor/AGENTS.md" ;;
-    dsh-harness) printf '%s\n' "$HOME/.dsh/AGENTS.md" ;;
-    *) return 1 ;;
-  esac
+  local file val
+  file="$(manifest_path_for "$1")" || return 1
+  val="$(manifest_field instructions_file "$file")"
+  [ -n "$val" ] || return 1
+  expand_home "$val"
 }
-
-if [ -n "$PLATFORM" ] && ! platform_skills_dir "$PLATFORM" >/dev/null 2>&1; then
-  echo "不支持的平台: ${PLATFORM}（可选：opencode/claude-code/cursor/dsh-harness）" >&2
-  exit 2
-fi
 
 # agents-sync 检测：显式 AGENTS_SYNC_BIN > PATH > ~/.local/bin/agents-sync（设为 none 可禁用）
 if [ -n "${AGENTS_SYNC_BIN:-}" ]; then
@@ -94,6 +108,10 @@ if [ "$UNINSTALL" -eq 1 ]; then
     SRC_DIR="$(pwd)"
   elif [ -f "$SCRIPT_DIR/templates/AGENTS.global.md" ]; then
     SRC_DIR="$SCRIPT_DIR"
+  fi
+  if [ -n "$PLATFORM" ] && ! manifest_path_for "$PLATFORM" >/dev/null 2>&1; then
+    echo "不支持的平台: ${PLATFORM}（平台 manifest 不存在）" >&2
+    exit 2
   fi
   resolve_targets
   removed=0
@@ -134,7 +152,7 @@ else
 fi
 
 if [ -n "$PLATFORM" ] && [ ! -f "$SRC_DIR/platforms/$PLATFORM/manifest.yml" ]; then
-  echo "平台 manifest 不存在: $SRC_DIR/platforms/$PLATFORM/manifest.yml" >&2
+  echo "不支持的平台: ${PLATFORM}（平台 manifest 不存在: $SRC_DIR/platforms/$PLATFORM/manifest.yml）" >&2
   exit 2
 fi
 
