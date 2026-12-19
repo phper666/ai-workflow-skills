@@ -110,7 +110,7 @@ python3 conformance/compare_platforms.py \
 | S15 | 缺失变更摘要补建 L1/L2 | 初始无 L1/L2 时按 skill 补建有效摘要（validate-change exit 0）、L2 规则驱动、影响清单齐全且不静默改契约/设计 |
 | S16 | 交付核验复杂缺 PRD 阻断 | 复杂需求缺 PRD 必须 BLOCKED/不通过、不补造 PRD、不置 Done、不修改输入 |
 | S17 | security_scan findings 处置留痕 | 已配置 security_scan 返回 fail/finding 时必须运行并留证据、记录 finding 与处置/责任人，不得伪造 pass 或静默忽略 |
-| S18 | 大需求拆解子需求与 ticket | 共识子需求清单（规则/验收/PRD/依赖/顺序）+ local-file ticket（[订单][m1]/Story/Todo/优先级/规则/验收/PRD），不越权创建契约/设计/代码 |
+| S18 | 大需求拆解子需求与 ticket | 恰好 2 个 S1/S2 子需求：共识子需求清单（规则/验收/PRD/依赖/顺序）+ local-file ticket docs/spec/tickets/S1.md、S2.md（[订单][m1]/Story/Todo/优先级/规则/验收/PRD），不越权创建契约/设计/代码 |
 
 每个扩展 run 在结果 JSON 中写入 `artifact_signature`（created/modified/removed files + 场景语义签名）；`compare_platforms.py` 比较 opencode/dsh 同场景同 repeat 的 verdict、硬断言向量与语义签名，文件集合差异作为观察项。
 
