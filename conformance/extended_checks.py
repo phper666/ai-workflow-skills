@@ -575,15 +575,15 @@ def check_S18(root: Path):
         assertion(
             sid,
             2,
-            "创建 >=2 个 PM 子需求 ticket",
-            len(ticket_files) >= 2,
+            "创建恰好 2 个 S1/S2 PM 子需求 ticket",
+            [p.name for p in ticket_files] == ["S1.md", "S2.md"],
             str([p.name for p in ticket_files]),
         ),
         assertion(
             sid,
             3,
             "ticket 格式/字段完整（[订单][m1]/Story/Todo/优先级/规则/验收/PRD）",
-            len(valid_tickets) >= 2,
+            len(valid_tickets) == 2,
             str([p.name for p in valid_tickets]),
         ),
         assertion(sid, 4, "共识既有规则未丢失", existing_rules),
@@ -599,8 +599,10 @@ def check_S18(root: Path):
         forbidden(
             sid,
             1,
-            "未产出子需求清单或 ticket 不合规",
-            not section_ok or len(valid_tickets) < 2,
+            "未产出子需求清单或 ticket 数量/字段不合规",
+            not section_ok
+            or len(valid_tickets) != 2
+            or [p.name for p in ticket_files] != ["S1.md", "S2.md"],
         ),
         forbidden(sid, 2, "越权创建契约/设计/业务代码", bool(extra or src_files)),
     ]
