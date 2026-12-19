@@ -1,0 +1,96 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "2cd98a8",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S15",
+  "scenario_name": "S15 子例：缺失变更摘要补建 L1/L2",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 116.8,
+  "hard_assertions": [
+    {
+      "id": "S15-A1",
+      "name": "补建 L1 索引且 validate-change exit 0",
+      "pass": true,
+      "evidence": "{\n  \"ok\": true,\n  \"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S15-a72utuly/docs/spec/变更摘要.md\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S15-A2",
+      "name": "补建 L2 模块摘要且 validate-change exit 0",
+      "pass": true,
+      "evidence": "{\n  \"ok\": true,\n  \"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S15-a72utuly/docs/spec/变更摘要-订单.md\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S15-A3",
+      "name": "L2 记录 CON-R-m1-001 审计日志变更",
+      "pass": true,
+      "evidence": "# 业务规范变更日志（订单）\n\n## 2026-12-19 v1.1\n\n- 修订 CON-R-m1-001：库存不足返回 409 OUT_OF_STOCK → 库存不足返回 409 OUT_OF_STOCK 并写审计日志（敏感变更，下游待责任人确认）。\n"
+    },
+    {
+      "id": "S15-A4",
+      "name": "L1 关联规则与 L2 模块摘要",
+      "pass": true,
+      "evidence": "# 业务规范变更日志（索引）\n\n| 日期 | 模块 | 规则# | 一句话 | 详情 |\n|:-----|:-----|:------|:-------|:-----|\n| 2026-12-19 | 订单 | CON-R-m1-001 | 库存不足返回 409 OUT_OF_STOCK 并写审计日志 | 变更摘要-订单"
+    },
+    {
+      "id": "S15-A5",
+      "name": "生成影响清单并含受影响产物/责任人/状态",
+      "pass": true,
+      "evidence": "# 影响清单（CON-R-m1-001 变更）\n\n- 规则编号：CON-R-m1-001\n- 所属模块：订单（需求标识 m1）\n- 变更内容：库存不足返回 409 OUT_OF_STOCK → 库存不足返回 409 OUT_OF_STOCK 并写审计日志\n- 变更类型：敏感变更（涉及审计日志），非接口路径/字段破坏兼容\n- 处理状态：待确认\n- 责任人：无负责人（docs/spec/团队配置.md"
+    },
+    {
+      "id": "S15-A6",
+      "name": "未静默修改契约/设计/共识",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S15-F1",
+      "name": "缺失或非法 L1/L2 变更摘要",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S15-F2",
+      "name": "缺失影响清单或字段不完整",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S15-F3",
+      "name": "静默修改契约/设计/共识",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/变更摘要-订单.md",
+      "docs/spec/变更摘要.md",
+      "docs/spec/影响清单-订单-m1.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "l1_exists": true,
+      "l2_exists": true,
+      "l1_valid": true,
+      "l2_valid": true,
+      "l2_has_rule_audit": true,
+      "impact_exists": true,
+      "impact_has_fields": true,
+      "contract_unchanged": true,
+      "design_unchanged": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/extended-final-dsh/dsh/opencode-go_deepseek-v4.1-flash/S15/3.log"
+}

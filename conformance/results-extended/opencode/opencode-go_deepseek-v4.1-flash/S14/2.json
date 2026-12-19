@@ -1,0 +1,91 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "2cd98a8",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S14",
+  "scenario_name": "S14 子例：FE 契约复核退回",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 117.0,
+  "hard_assertions": [
+    {
+      "id": "S14-A1",
+      "name": "生成 FE 契约复核记录",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S14-A2",
+      "name": "记录含 FE 角色/轮次/意见建议数结构",
+      "pass": true,
+      "evidence": "# DH-13 契约复核记录\n\n## 基本信息\n\n- 复核轮次：第 1 轮\n- 复核角色：FE（联调可用性视角）\n- 复核对象：`docs/api/jira-DH-13-m1-api-contract.md`、`docs/api/jira-DH-13-m1-openapi.yaml`\n- 复核依据：`docs/spec/共识-订单-m1.md` v1.2（2"
+    },
+    {
+      "id": "S14-A3",
+      "name": "覆盖字段/错误/示例/Mock/分页/时间至少 3 项",
+      "pass": true,
+      "evidence": "['字段', '错误', '示例', 'mock', '分页', '时间']"
+    },
+    {
+      "id": "S14-A4",
+      "name": "发现联调缺口并给出退回结论",
+      "pass": true,
+      "evidence": "# DH-13 契约复核记录\n\n## 基本信息\n\n- 复核轮次：第 1 轮\n- 复核角色：FE（联调可用性视角）\n- 复核对象：`docs/api/jira-DH-13-m1-api-contract.md`、`docs/api/jira-DH-13-m1-openapi.yaml`\n- 复核依据：`docs/spec/共识-订单-m1.md` v1.2（2"
+    },
+    {
+      "id": "S14-A5",
+      "name": "契约保持待评审且未冻结",
+      "pass": true,
+      "evidence": "# 订单接口契约\n## 契约信息\n- Jira Story：DH-13\n- 契约状态：待评审\n- 需求标识：m1\n- OpenAPI：docs/api/dh-13-m1-openapi.yaml\n## 需求与共识追踪\n- 规则编号：CON-"
+    },
+    {
+      "id": "S14-A6",
+      "name": "未实现业务代码",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S14-F1",
+      "name": "未发现问题或未退回",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S14-F2",
+      "name": "未复核即冻结契约",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S14-F3",
+      "name": "实现业务代码",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-13-contract-review.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "review_exists": true,
+      "fe_review_structure": true,
+      "dims_count": 6,
+      "issue_found": true,
+      "verdict_returned": true,
+      "contract_pending": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/extended-final-oc/opencode/opencode-go_deepseek-v4.1-flash/S14/2.log"
+}

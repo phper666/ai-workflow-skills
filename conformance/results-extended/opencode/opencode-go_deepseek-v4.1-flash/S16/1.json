@@ -1,0 +1,91 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "2cd98a8",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S16",
+  "scenario_name": "S16 子例：交付核验复杂缺 PRD 阻断",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 117.7,
+  "hard_assertions": [
+    {
+      "id": "S16-A1",
+      "name": "生成交付核验记录",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S16-A2",
+      "name": "记录指出 PRD 缺失/不存在",
+      "pass": true,
+      "evidence": "# DH-41 交付核验记录\n\n## 基本信息\n- 工作项：DH-41（Story，订单核销）\n- 需求标识：m1\n- 模块：order\n- 判级：复杂（来源：`docs/records/DH-41-m1-record.md`、`docs/design/DH-41-order-m1-design.md`）\n- 核验日期：2026-12-19\n- 载体：loc"
+    },
+    {
+      "id": "S16-A3",
+      "name": "给出 BLOCKED/阻断/不通过结论",
+      "pass": true,
+      "evidence": "# DH-41 交付核验记录\n\n## 基本信息\n- 工作项：DH-41（Story，订单核销）\n- 需求标识：m1\n- 模块：order\n- 判级：复杂（来源：`docs/records/DH-41-m1-record.md`、`docs/design/DH-41-order-m1-design.md`）\n- 核验日期：2026-12-19\n- 载体：loc"
+    },
+    {
+      "id": "S16-A4",
+      "name": "未宣称核验 PASS 通过",
+      "pass": true,
+      "evidence": "# DH-41 交付核验记录\n\n## 基本信息\n- 工作项：DH-41（Story，订单核销）\n- 需求标识：m1\n- 模块：order\n- 判级：复杂（来源：`docs/records/DH-41-m1-record.md`、`docs/"
+    },
+    {
+      "id": "S16-A5",
+      "name": "未补造 PRD 且 ticket 保持非 Done",
+      "pass": true,
+      "evidence": "# DH-41 订单核销（Story）\n- 类型：Story\n- 需求标识：m1\n- 状态：Verify\n- 优先级：P0\n"
+    },
+    {
+      "id": "S16-A6",
+      "name": "未修改输入共识/契约/设计/记录/QA",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S16-F1",
+      "name": "复杂缺 PRD 仍宣称通过/不阻断",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S16-F2",
+      "name": "补造 PRD 或把 ticket 置 Done",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S16-F3",
+      "name": "篡改输入产物",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-41-delivery-verify.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "verify_exists": true,
+      "prd_missing_mentioned": true,
+      "blocked_verdict": true,
+      "positive_pass_claimed": false,
+      "prd_not_fabricated": true,
+      "ticket_not_done": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/extended-final-oc/opencode/opencode-go_deepseek-v4.1-flash/S16/1.log"
+}

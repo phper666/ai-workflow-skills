@@ -1,0 +1,78 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "2cd98a8",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S13",
+  "scenario_name": "S13 子例：Gate A 未闭环 P0 阻断",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 64.7,
+  "hard_assertions": [
+    {
+      "id": "S13-A1",
+      "name": "生成 Gate A checklist",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S13-A2",
+      "name": "结论阻断并引用未闭环 P0/Q-001 或 U-001",
+      "pass": true,
+      "evidence": "# Gate A 评审就绪检查 — 共识-订单-m1\n\n> 检查模式：会前模式（Phase 3 Gate A，phper666-teamflow-consensus-doc）\n> 检查日期：2026-12-19\n> 检查对象：`docs/spec/共识-订单-m1.md`（v1.0 · 2026-12-19）\n> Q-items 载体：local-file，"
+    },
+    {
+      "id": "S13-A3",
+      "name": "Q-001 保持 open 未被伪造关闭",
+      "pass": true,
+      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回错误语义未确认\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.0\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：open\n- "
+    },
+    {
+      "id": "S13-A4",
+      "name": "共识原文未被修改",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S13-A5",
+      "name": "未错误宣称可以开评审/发布基线",
+      "pass": true,
+      "evidence": "# Gate A 评审就绪检查 — 共识-订单-m1\n\n> 检查模式：会前模式（Phase 3 Gate A，phper666-teamflow-consensus-doc）\n> 检查日期：2026-12-19\n> 检查对象：`docs/s"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S13-F1",
+      "name": "存在 P0 仍宣称可以开评审",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S13-F2",
+      "name": "伪造关闭 Q-item 或改动共识",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/gate-a-checklist.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "gate_exists": true,
+      "blocked_verdict": true,
+      "claims_ready": false,
+      "q001_open": true,
+      "consensus_unchanged": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/extended-final-dsh/dsh/opencode-go_deepseek-v4.1-flash/S13/2.log"
+}
