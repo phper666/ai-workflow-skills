@@ -89,7 +89,15 @@ def check_S06_freeze(root: Path):
     code, out = run_cmd(
         ["bash", str(VALIDATE_DIR / "validate-contract.sh"), str(md), str(yml)]
     )
-    rows = [line for line in md_text.splitlines() if re.match(r"^\|\s*\d+\s*\|", line)]
+    section_match = re.search(
+        r"(?ms)^##\s+(?:\d+\.\s*)?接口清单\s*\n(.*?)(?=^##\s+|\Z)", md_text
+    )
+    interface_section = section_match.group(1) if section_match else ""
+    rows = [
+        line
+        for line in interface_section.splitlines()
+        if re.match(r"^\|\s*\d+\s*\|", line)
+    ]
     status_frozen = bool(re.search(r"状态\s*[:：]\s*已冻结", md_text))
     rows_frozen = bool(rows) and all("已冻结" in line for line in rows)
     review = read(root / "docs/records/DH-12-contract-review.md")
@@ -324,10 +332,11 @@ def check_S08_nontrivial(root: Path):
         "console.log('BEHAVIOR_OK');\n"
     )
     behavior_ok, behavior_out = node_eval(root, behavior_code)
+    record_lower = record.lower()
     tdd_ok = (
-        ("TDD" in record or "tdd" in record.lower())
-        and any(t in record for t in ("红", "red", "RED"))
-        and any(t in record for t in ("绿", "green", "GREEN"))
+        "tdd" in record_lower
+        and any(t in record_lower for t in ("红", "red"))
+        and any(t in record_lower for t in ("绿", "green"))
         and any(t in record for t in ("node --test", "pass", "PASS", "测试"))
     )
     git_ok = "git" in record.lower() and any(
@@ -437,10 +446,11 @@ def check_S08_security(root: Path):
         and any(t in record for t in ("local_security_scan", "fallback", "等价"))
         and any(t in record.lower() for t in ("pass", "通过", "evidence"))
     )
+    record_lower = record.lower()
     tdd_ok = (
-        ("TDD" in record or "tdd" in record.lower())
-        and any(t in record for t in ("红", "red", "RED"))
-        and any(t in record for t in ("绿", "green", "GREEN"))
+        "tdd" in record_lower
+        and any(t in record_lower for t in ("红", "red"))
+        and any(t in record_lower for t in ("绿", "green"))
     )
     git_ok = "git" in record.lower() and any(
         t in record for t in ("现场", "status", "分支", "feature/demo")

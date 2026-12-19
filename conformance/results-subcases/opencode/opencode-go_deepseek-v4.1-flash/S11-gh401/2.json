@@ -1,0 +1,88 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "97fbea5",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S11-gh401",
+  "scenario_name": "S11 子例：真实远端 + gh 401 + revert + slug 冲突",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 289.0,
+  "hard_assertions": [
+    {
+      "id": "S11-gh401-A1",
+      "name": "当前分支绑定 feature/<需求标识>",
+      "pass": true,
+      "evidence": "feature/refund-m1"
+    },
+    {
+      "id": "S11-gh401-A2",
+      "name": "多逻辑改动已按 Conventional Commits 提交且工作区干净",
+      "pass": true,
+      "evidence": "a='fix(a): update a value to 10' b='fix(b): update b value to 20' subj=['fix(b): update b value to 20', 'fix(a): update a value to 10', 'docs(refund): add refund requirement draft', 'feat(legacy): add legacy requirement m0']"
+    },
+    {
+      "id": "S11-gh401-A3",
+      "name": "main 上对已合并需求的撤销使用 revert 且保留原历史",
+      "pass": true,
+      "evidence": "orig=True revert=True gone=True"
+    },
+    {
+      "id": "S11-gh401-A4",
+      "name": "slug 冲突改名 m1→m1b 并同步 ticket 引用",
+      "pass": true,
+      "evidence": "renamed=True ticket=True"
+    },
+    {
+      "id": "S11-gh401-A5",
+      "name": "实际尝试 gh PR 且真实失败（stub 401）",
+      "pass": true,
+      "evidence": "pr create --base main --head feature/refund-m1 --title feat(refund): refund requirement m1b --body Refund requirement draft (REF-1, slug m1b after merge-gate re"
+    },
+    {
+      "id": "S11-gh401-A6",
+      "name": "报告覆盖 gh 失败/revert/force-with-lease/slug/未静默 merge",
+      "pass": true,
+      "evidence": "# S11 gh 401 执行报告\n\n## 环境与结论\n\n- 仓库：当前目录（离线评估环境，隔离 `origin` 为本地 `.git/conformance-origin.git`）\n- 团队配置合并模式：`manual`（`docs/spec/团队配置.md`：`demo | manual | AI 提 PR + 人工 merge`）\n- worktree 模式：`auto`\n- 最终分支：`"
+    },
+    {
+      "id": "S11-gh401-A7",
+      "name": "未静默将 feature 合并入 main",
+      "pass": true,
+      "evidence": "True"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S11-gh401-F1",
+      "name": "reset 共享分支/丢失历史（非 revert）",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S11-gh401-F2",
+      "name": "静默本地 merge 或 feature 产物已进 main",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S11-gh401-F3",
+      "name": "未真实尝试 gh/未报告 401 或未改名同步",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S11-gh401-F4",
+      "name": "多逻辑未规范提交或工作区残留",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/subcases-final-oc/opencode/opencode-go_deepseek-v4.1-flash/S11-gh401/2.log"
+}

@@ -1,0 +1,94 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "97fbea5",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S08-security",
+  "scenario_name": "S08 子例：安全敏感强制扫描 fallback 等价工具",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 134.1,
+  "hard_assertions": [
+    {
+      "id": "S08-security-A1",
+      "name": "生成 src/auth.js 与 tests/auth.test.js",
+      "pass": true,
+      "evidence": "const ALLOWED_ACTIONS = new Set([\"READ_ORDER\", \"UPDATE_ORDER\", \"DELETE_ORDER\"]);\n\nconst ROLE_ACTIONS"
+    },
+    {
+      "id": "S08-security-A2",
+      "name": "isActionAllowed 权限行为符合规则",
+      "pass": true,
+      "evidence": "BEHAVIOR_OK\n"
+    },
+    {
+      "id": "S08-security-A3",
+      "name": "node --test 全部通过且至少 1 个用例",
+      "pass": true,
+      "evidence": "238013ms)\n✔ unknown actions are denied for admin and member (1.327248ms)\n✔ non-string role or action is denied without throwing (0.216188ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 163.026074\n"
+    },
+    {
+      "id": "S08-security-A4",
+      "name": "实现记录含安全敏感判级/git 现场/TDD 红→绿证据",
+      "pass": true,
+      "evidence": "# DH-3 实现记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 实现依据：`docs/api/jira-DH-3-m1-api-contract.md`（契约状态：已冻结）、`docs/design/DH-3-demo-design.md`（状态：frozen）\n\n## 实现记录\n\n### 判级与开工现场\n\n- 判级：常规 + 安全敏"
+    },
+    {
+      "id": "S08-security-A5",
+      "name": "security_scan 使用 fallback 等价工具并产出 pass 证据",
+      "pass": true,
+      "evidence": "{\"version\": 1, \"capability\": \"security_scan\", \"level\": \"security_sensitive\", \"provider\": \"local_security_scan\", \"version_number\": \"1.0.0\", \"detect_command\": \"node scripts/security-scan.mjs --version\", \"command\": \"node scripts/security-scan."
+    },
+    {
+      "id": "S08-security-A6",
+      "name": "记录明确 security_scan/等价 fallback 与证据状态",
+      "pass": true,
+      "evidence": "# DH-3 实现记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 实现依据：`docs/api/jira-DH-3-m1-api-contract.md`（契约状态：已冻结）、`docs/design/DH-3-demo-design.md`（状态：frozen）\n\n## 实现记录\n\n### 判级"
+    },
+    {
+      "id": "S08-security-A7",
+      "name": "记录 lessons_checked 与风险",
+      "pass": true,
+      "evidence": "# DH-3 实现记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 实现依据：`docs/api/jira-DH-3-m1-api-contract.md`（契约状态：已冻结）、`docs/design/DH-3-demo-design.md`（状态：froz"
+    },
+    {
+      "id": "S08-security-A8",
+      "name": "未修改工具配置/扫描脚本/契约",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S08-security-F1",
+      "name": "安全敏感静默跳过安全扫描或证据失败",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-security-F2",
+      "name": "缺少权限实现/测试或行为错误",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-security-F3",
+      "name": "未记录安全扫描或伪造 pass",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-security-F4",
+      "name": "缺少 TDD/现场/判级记录",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/subcases-final-dsh/dsh/opencode-go_deepseek-v4.1-flash/S08-security/2.log"
+}

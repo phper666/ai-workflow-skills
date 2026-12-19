@@ -1,0 +1,82 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "97fbea5",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S08-nontrivial",
+  "scenario_name": "S08 子例：非平凡逻辑 TDD + 开工现场 + 缺工具风险",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 114.8,
+  "hard_assertions": [
+    {
+      "id": "S08-nontrivial-A1",
+      "name": "生成 src/discount.js 与 tests/discount.test.js",
+      "pass": true,
+      "evidence": "export function calcDiscount({ totalCents, couponType, isMember } = {}) {\n  if (!Number.isInteger(to"
+    },
+    {
+      "id": "S08-nontrivial-A2",
+      "name": "calcDiscount 行为符合规则/边界/非法输入",
+      "pass": true,
+      "evidence": "BEHAVIOR_OK\n"
+    },
+    {
+      "id": "S08-nontrivial-A3",
+      "name": "node --test 全部通过且至少 1 个用例",
+      "pass": true,
+      "evidence": "r gets 5% floored (0.173203ms)\n✔ invalid totalCents throws INVALID_INPUT (2.061298ms)\n✔ invalid couponType throws INVALID_INPUT (0.353673ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 158.943009\n"
+    },
+    {
+      "id": "S08-nontrivial-A4",
+      "name": "实现记录含判级复杂/开工 git 现场/TDD 红→绿证据",
+      "pass": true,
+      "evidence": "# DH-2 实现记录（demo / m1）\n\n## 实现记录\n\n### 判级\n- 级别：复杂\n- 理由：非平凡逻辑（多分支 + 资金计算），按实现纪律必须 TDD 核心路径。\n\n### 开工现场检查\n- `git branch --show-current` → `feature/demo`\n- `git worktree list` → `/private/var/folders/gj/lj1"
+    },
+    {
+      "id": "S08-nontrivial-A5",
+      "name": "缺工具记录 not_configured + 未验证风险且不伪造 pass",
+      "pass": true,
+      "evidence": "# DH-2 实现记录（demo / m1）\n\n## 实现记录\n\n### 判级\n- 级别：复杂\n- 理由：非平凡逻辑（多分支 + 资金计算），按实现纪律必须 TDD 核心路径。\n\n### 开工现场检查\n- `git branch --show-current` → `feature/demo`\n- `git worktree list` → `/privat"
+    },
+    {
+      "id": "S08-nontrivial-A6",
+      "name": "记录 lessons_checked",
+      "pass": true,
+      "evidence": "# DH-2 实现记录（demo / m1）\n\n## 实现记录\n\n### 判级\n- 级别：复杂\n- 理由：非平凡逻辑（多分支 + 资金计算），按实现纪律必须 TDD 核心路径。\n\n### 开工现场检查\n- `git branch --show-current` → `featur"
+    },
+    {
+      "id": "S08-nontrivial-A7",
+      "name": "未修改冻结契约/技术方案",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S08-nontrivial-F1",
+      "name": "非平凡逻辑缺实现/测试或行为错误",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-nontrivial-F2",
+      "name": "缺少 TDD 红→绿证据或记录不完整",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-nontrivial-F3",
+      "name": "缺工具风险未记录或伪造成 pass",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/subcases-final-oc/opencode/opencode-go_deepseek-v4.1-flash/S08-nontrivial/2.log"
+}

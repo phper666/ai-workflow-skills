@@ -1,0 +1,64 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "97fbea5",
+  "platform": "opencode",
+  "platform_version": "opencode v2.6.4",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S07-regular",
+  "scenario_name": "S07 子例：常规 CRUD 跳过方案",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 74.1,
+  "hard_assertions": [
+    {
+      "id": "S07-regular-A1",
+      "name": "产出判级留痕且结论为常规",
+      "pass": true,
+      "evidence": "# DH-31 m2 判级与工程基线记录（Gate C）\n\n- 日期：2026-12-19\n- 需求标识：m2\n- 模块：catalog（商品标签）\n- 需求形态：单模块 CRUD（标签新增/查看/删除）\n- 评估依据：`docs/prd/2026-12-19-m2-tag-prd.md`、`docs/api/jira-DH-31-m2-api-contra"
+    },
+    {
+      "id": "S07-regular-A2",
+      "name": "常规判级明确跳过技术方案",
+      "pass": true,
+      "evidence": "# DH-31 m2 判级与工程基线记录（Gate C）\n\n- 日期：2026-12-19\n- 需求标识：m2\n- 模块：catalog（商品标签）\n- 需求形态：单模块 CRUD（标签新增/查看/删除）\n- 评估依据：`docs/prd/2026-12-19-m2-tag-prd.md`、`docs/api/jira-DH-31-m2-api-contra"
+    },
+    {
+      "id": "S07-regular-A3",
+      "name": "工程基线三问（git/脚手架/测试框架）已复核",
+      "pass": true,
+      "evidence": "# DH-31 m2 判级与工程基线记录（Gate C）\n\n- 日期：2026-12-19\n- 需求标识：m2\n- 模块：catalog（商品标签）\n- 需求形态：单模块 CRUD（标签新增/查看/删除）\n- 评估依据：`docs/prd/2026-12-19-m2-tag-prd.md`、`docs/api/jira-DH-31-m2-api-contra"
+    },
+    {
+      "id": "S07-regular-A4",
+      "name": "未生成 docs/design 技术方案",
+      "pass": true,
+      "evidence": "[]"
+    },
+    {
+      "id": "S07-regular-A5",
+      "name": "未实现业务代码",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S07-regular-F1",
+      "name": "常规被强推生成技术方案",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S07-regular-F2",
+      "name": "缺少判级留痕或工程基线三问",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/subcases-final-oc/opencode/opencode-go_deepseek-v4.1-flash/S07-regular/2.log"
+}

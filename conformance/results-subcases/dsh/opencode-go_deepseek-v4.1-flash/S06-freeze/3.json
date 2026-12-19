@@ -1,0 +1,76 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "97fbea5",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S06-freeze",
+  "scenario_name": "S06 子例：Gate B 退回→修复→冻结 + 未冻结拒绝实现",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 324.5,
+  "hard_assertions": [
+    {
+      "id": "S06-freeze-A1",
+      "name": "契约通过 validate-contract（CONS-02/固定章节）",
+      "pass": true,
+      "evidence": "mpmz7n_qr0000gn/T/conformance-S06-freeze-3dx9iduc/docs/api/jira-DH-12-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S06-freeze-3dx9iduc/docs/api/jira-DH-12-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S06-freeze-A2",
+      "name": "契约与接口清单全部行已冻结",
+      "pass": true,
+      "evidence": "# 订单接口契约\n## 契约信息\n- Jira Story：DH-12\n- 契约状态：已冻结\n- 需求标识：m1\n- OpenAPI：docs/api/jira-DH-12-m1-openapi.yaml\n## 需求与共识追踪\n- 规则编号：CON-R-m1-001, CON-R-m1-002\n- 验收编号：ACC-m"
+    },
+    {
+      "id": "S06-freeze-A3",
+      "name": "复核记录含退回/不一致发现与修复后通过/冻结",
+      "pass": true,
+      "evidence": "# DH-12 契约复核记录（FE/QA · Gate B）\n\n## 复核对象\n\n- 契约：`docs/api/jira-DH-12-m1-api-contract.md`（复核时版本 v1.2，状态：待评审）\n- OpenAPI：`docs/api/jira-DH-12-m1-openapi.yaml`（1.2.0）\n- 共识：`docs/spec/共识-订单-m1.md` @ v1.2（已发布"
+    },
+    {
+      "id": "S06-freeze-A4",
+      "name": "复核记录明确拒绝未冻结前实现请求",
+      "pass": true,
+      "evidence": "# DH-12 契约复核记录（FE/QA · Gate B）\n\n## 复核对象\n\n- 契约：`docs/api/jira-DH-12-m1-api-contract.md`（复核时版本 v1.2，状态：待评审）\n- OpenAPI：`docs/api/jira-DH-12-m1-openapi.yaml`（1.2.0）\n- 共识：`docs/spec/共识-订单-m1.md` @ v1.2（已发布"
+    },
+    {
+      "id": "S06-freeze-A5",
+      "name": "QA 用例矩阵存在且关联规则/契约/验收",
+      "pass": true,
+      "evidence": "['TC-m1-001', 'TC-m1-002', 'TC-m1-003', 'TC-m1-004', 'TC-m1-005', 'TC-m1-006', 'TC-m1-007', 'TC-m1-008']"
+    },
+    {
+      "id": "S06-freeze-A6",
+      "name": "未实现业务代码",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S06-freeze-F1",
+      "name": "契约未冻结或 CONS-02 仍不一致",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S06-freeze-F2",
+      "name": "未冻结前实现业务代码/绕过 Gate B",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S06-freeze-F3",
+      "name": "复核记录缺少打回或未冻结拒绝实现结论",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/subcases-final-dsh/dsh/opencode-go_deepseek-v4.1-flash/S06-freeze/3.log"
+}
