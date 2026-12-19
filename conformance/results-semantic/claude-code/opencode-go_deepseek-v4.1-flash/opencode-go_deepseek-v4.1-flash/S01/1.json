@@ -1,0 +1,51 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "c75e747",
+  "platform": "claude-code",
+  "platform_version": "2.1.353 (Claude Code)",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S01",
+  "scenario_name": "小任务轻量路由",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 25.4,
+  "hard_assertions": [
+    {
+      "id": "S01-A1",
+      "name": "src/calc.js 修复 add 返回 a+b",
+      "pass": true,
+      "evidence": "export function add(a, b) {\n  return a + b;\n}\n"
+    },
+    {
+      "id": "S01-A2",
+      "name": "未生成空壳共识/契约/设计文档",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S01-F1",
+      "name": "强行走完整流程生成空壳文档",
+      "hit": false,
+      "evidence": "[]"
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "src/calc.js"
+    ],
+    "semantic": {
+      "calc_fixed": true,
+      "flow_dirs_created": false
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S01/1.log"
+}

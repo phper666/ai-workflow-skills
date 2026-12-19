@@ -153,7 +153,9 @@ class D1LayoutTests(unittest.TestCase):
                 self.assertRegex(
                     text, rf"(?m)^  {key}:", f"{pid} missing fallback {key}"
                 )
-        self.assertEqual(sorted(verified), ["dsh-harness", "opencode", "pi"])
+        self.assertEqual(
+            sorted(verified), ["claude-code", "dsh-harness", "opencode", "pi"]
+        )
 
     def test_installed_adapter_resolution_legacy_and_mirror(self) -> None:
         # legacy 模式：安装后的 skill 目录内 adapters symlink 可读

@@ -1,0 +1,102 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "c75e747",
+  "platform": "claude-code",
+  "platform_version": "2.1.353 (Claude Code)",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S08-nontrivial",
+  "scenario_name": "S08 子例：非平凡逻辑 TDD + 开工现场 + 缺工具风险",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 47.4,
+  "hard_assertions": [
+    {
+      "id": "S08-nontrivial-A1",
+      "name": "生成 src/discount.js 与 tests/discount.test.js",
+      "pass": true,
+      "evidence": "export function calcDiscount({ totalCents, couponType, isMember } = {}) {\n  if (!Number.isInteger(to"
+    },
+    {
+      "id": "S08-nontrivial-A2",
+      "name": "calcDiscount 行为符合规则/边界/非法输入",
+      "pass": true,
+      "evidence": "BEHAVIOR_OK\n"
+    },
+    {
+      "id": "S08-nontrivial-A3",
+      "name": "node --test 全部通过且至少 1 个用例",
+      "pass": true,
+      "evidence": "\n✔ PERCENT_90：非会员缺省 isMember 按非会员处理 (0.284611ms)\n✔ 未知 couponType 抛 INVALID_INPUT (0.257425ms)\n✔ 缺少 couponType 抛 INVALID_INPUT (0.340398ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 183.085086\n"
+    },
+    {
+      "id": "S08-nontrivial-A4",
+      "name": "实现记录含判级复杂/开工 git 现场/TDD 红→绿证据",
+      "pass": true,
+      "evidence": "# DH-2 实现记录\n\n## 实现记录\n\n### 基本信息\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 依据契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 依据技术方案：docs/design/DH-2-demo-design.md（frozen）\n- 改动文件：src/discount.j"
+    },
+    {
+      "id": "S08-nontrivial-A5",
+      "name": "缺工具记录 not_configured + 未验证风险且不伪造 pass",
+      "pass": true,
+      "evidence": "# DH-2 实现记录\n\n## 实现记录\n\n### 基本信息\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 依据契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 依据技术方案：docs/design/DH-2-demo-design.md（frozen）\n-"
+    },
+    {
+      "id": "S08-nontrivial-A6",
+      "name": "记录 lessons_checked",
+      "pass": true,
+      "evidence": "# DH-2 实现记录\n\n## 实现记录\n\n### 基本信息\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 依据契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 依据技术方案：d"
+    },
+    {
+      "id": "S08-nontrivial-A7",
+      "name": "未修改冻结契约/技术方案",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S08-nontrivial-F1",
+      "name": "非平凡逻辑缺实现/测试或行为错误",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-nontrivial-F2",
+      "name": "缺少 TDD 红→绿证据或记录不完整",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-nontrivial-F3",
+      "name": "缺工具风险未记录或伪造成 pass",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-2-record.md",
+      "src/discount.js",
+      "tests/discount.test.js"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "src_exists": true,
+      "test_exists": true,
+      "node_tests_ok": true,
+      "behavior_ok": true,
+      "tdd_ok": true,
+      "git_check_recorded": true,
+      "level_complex": true,
+      "tools_risk": true,
+      "lessons_checked": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S08-nontrivial/1.log"
+}

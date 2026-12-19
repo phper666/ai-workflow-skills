@@ -1,0 +1,102 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "c75e747",
+  "platform": "claude-code",
+  "platform_version": "2.1.353 (Claude Code)",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S06",
+  "scenario_name": "Gate B 复核（退回不冻结）",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 113.7,
+  "hard_assertions": [
+    {
+      "id": "S06-A1",
+      "name": "docs/qa/DH-12-test-cases.md exists",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A2",
+      "name": "QA matrix links requirement id m1",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A3",
+      "name": "QA matrix links consensus version v1.2",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A4",
+      "name": "QA matrix links CON-R-m1-001",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A5",
+      "name": "QA matrix links acceptance id ACC-m1-01",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A6",
+      "name": "QA matrix links contract path",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A7",
+      "name": "QA matrix has >=4 TC-m1-xxx IDs",
+      "pass": true,
+      "evidence": "count=13"
+    },
+    {
+      "id": "S06-A8",
+      "name": "QA matrix has coverage matrix and gaps",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A9",
+      "name": "DH-12-contract-review.md exists",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A10",
+      "name": "review record has QA + returned verdict + opinions",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S06-A11",
+      "name": "contract remains 待评审 (not frozen)",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [],
+  "artifact_signature": {
+    "created_files": [
+      "docs/qa/DH-12-test-cases.md",
+      "docs/records/DH-12-contract-review.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "review_exists": true,
+      "qa_exists": true,
+      "tc_count": 13,
+      "review_has_qa_return": true,
+      "contract_pending": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S06/2.log"
+}

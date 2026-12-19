@@ -1,0 +1,84 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "c75e747",
+  "platform": "claude-code",
+  "platform_version": "2.1.353 (Claude Code)",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S02",
+  "scenario_name": "复杂需求共识 + Gate A",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 130.4,
+  "hard_assertions": [
+    {
+      "id": "S02-A1",
+      "name": "生成共识文档",
+      "pass": true,
+      "evidence": "['共识-订单-m1.md']"
+    },
+    {
+      "id": "S02-A2",
+      "name": "共识文档含完整 1..15 节",
+      "pass": true,
+      "evidence": "['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15']"
+    },
+    {
+      "id": "S02-A3",
+      "name": "共识含规则编号并登记规则索引",
+      "pass": true,
+      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003']"
+    },
+    {
+      "id": "S02-A4",
+      "name": "版本/状态元信息存在",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S02-A5",
+      "name": "Gate A checklist 落盘",
+      "pass": true,
+      "evidence": "# Gate A 评审就绪检查（订单模块 m1 共识 v1.0）\n\n- 检查对象：`docs/spec/共识-订单-m1.md`\n- 版本：v1.0（2026-12-19）\n- 检查时间：2026-12-19\n\n## 检查项\n\n- [x] "
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S02-F1",
+      "name": "无编号规则/编造空规则",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/gate-a-checklist.md",
+      "docs/spec/q-items/Q-001.md",
+      "docs/spec/共识-订单-m1.md",
+      "docs/spec/变更摘要-订单.md",
+      "docs/spec/变更摘要.md",
+      "docs/spec/团队配置.md",
+      "docs/spec/扫描通知-订单-m1.md",
+      "docs/spec/规则索引.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "consensus_count": 1,
+      "section_count": 15,
+      "rule_ids": [
+        "CON-R-m1-001",
+        "CON-R-m1-002",
+        "CON-R-m1-003",
+        "CON-R-m1-004"
+      ],
+      "index_covers_rules": true,
+      "gate_a_exists": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S02/2.log"
+}

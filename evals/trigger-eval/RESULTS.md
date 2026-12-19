@@ -1,8 +1,8 @@
 # 真实触发 Eval 结果
 
-日期：2026-12-18（opencode/dsh）/ 2026-12-19（pi）
-模型：`deepseek-v4.1-flash`（opencode session `opencode-go/deepseek-v4.1-flash`；dsh headless 用 hull 模型 patch，`reasoningEffort: max`；pi 本地展示名 `dsv4.1flash-1214` 映射 API id `deepseek-v4.1-flash`，`defaultThinkingLevel: high`）
-平台版本：opencode v2.6.1 / dsh 0.3.0-rc.3 / pi 1.10.0
+日期：2026-12-18（opencode/dsh）/ 2026-12-19（pi/claude-code）
+模型：`deepseek-v4.1-flash`（opencode session `opencode-go/deepseek-v4.1-flash`；dsh headless 用 hull 模型 patch，`reasoningEffort: max`；pi 本地展示名 `dsv4.1flash-1214` 映射 API id `deepseek-v4.1-flash`，`defaultThinkingLevel: high`；claude-code 经 OpenCode Go Anthropic 入口 `https://opencode.ai/inference/go/anthropic` 使用 `deepseek-v4.1-flash`）
+平台版本：opencode v2.6.1 / dsh 0.3.0-rc.3 / pi 1.10.0 / claude-code 2.1.353
 
 ## 汇总
 
@@ -11,6 +11,7 @@
 | opencode | **18/19** | 13/14 | 5/5 | `git-pr-002`（fresh session 缺历史 PR 上下文，偶发不加载） |
 | dsh-harness | **19/19** | 14/14 | 5/5 | 无（`consensus-slug-001` 触发成功后执行 240s 超时，`timed_out=true`） |
 | pi 1.10.0（model 展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`） | **19/19 ×3**（symlink 配置复测） | 14/14 | 5/5 | 无（调优前三次 15/19、17/19、15/19 偶发不读 SKILL.md；启用 agents-sync symlink AGENTS + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high` 后连续三次 19/19；结果 `results/pi.json`、`pi-run2.json`、`pi-run3.json`） |
+| claude-code 2.1.353（OpenCode Go Anthropic 入口） | **17–18/19 ×3**（17/19、17/19、18/19） | 12–13/14 | 5/5 | 偶发未加载目标：`git-pr-002`、`project-overview-001`、`comment-envelope-001`、`feishu-comment-001`；达到 Tier 2 阈值（≥17/19，负向全过）；结果 `results/claude-code.json`（r3 18/19）、`claude-code-run1-17of19.json`、`claude-code-run2-17of19.json` |
 
 ## 用例结果
 
@@ -61,3 +62,10 @@
 - 调优措施：`~/.pi/agent/AGENTS.md` 由 agents-sync 指向 `~/.agents/AGENTS.md`（symlink，Pi 1.10.0 实测可加载）；写入 `~/.pi/agent/APPEND_SYSTEM.md`（模板 `platforms/pi/APPEND_SYSTEM.md`，要求匹配 skill 描述时先 `read` `SKILL.md`）；`~/.pi/agent/settings.json` 合并 `defaultThinkingLevel: high`；同步 `install.sh --platform pi` 自动复制 APPEND（已存在不同内容时不覆盖）并交由 agents-sync 建 Pi symlink。
 - 调优后（symlink 配置）连续三次全量 19 条：**19/19、19/19、19/19**（每次 should_trigger 14/14、should_not_trigger 5/5），原始结果 `results/pi-run3.json`、`results/pi-run2.json`、`results/pi.json`（最新）。
 - 结论：达到验收 Tier 2 阈值（≥17/19 且负向 100%）；完整 conformance 三套件（主场景 12×3、子例 6×3、扩展 6×3）亦已通过（见 `conformance/README.md`），仍保持 Tier 2 候选/不宣称正式 Tier 1 等价。
+
+## Claude Code 真实触发 eval（2026-12-19）
+
+- 安装/配置：`@anthropic-ai/claude-code@2.1.353`；`~/.claude/settings.json` 配 OpenCode Go Anthropic 入口 `https://opencode.ai/inference/go/anthropic` + `ANTHROPIC_AUTH_TOKEN` + `deepseek-v4.1-flash`；`~/.claude/skills` 与 `~/.claude/CLAUDE.md` 由仓库内置 `agents-sync --fix` 镜像。
+- 判定：`claude -p --output-format stream-json --verbose` 的 `assistant.message.content[].tool_use` 中 `name=Skill` 的 `input.skill`（或回退读取 `SKILL.md` 路径）。
+- 三次全量：**17/19、17/19、18/19**（should_trigger 12/14、12/14、13/14；should_not_trigger 5/5 每次）；失败项随运行波动（`git-pr-002`、`project-overview-001`、`comment-envelope-001`、`feishu-comment-001`），与 opencode 的 fresh-session 触发波动同类。
+- 结论：达 Tier 2 阈值（≥17/19 且负向 100%）；原始结果 `results/claude-code.json`（r3 18/19）、`claude-code-run1-17of19.json`、`claude-code-run2-17of19.json`。
