@@ -114,9 +114,11 @@ python3 conformance/compare_platforms.py \
 
 每个扩展 run 在结果 JSON 中写入 `artifact_signature`（created/modified/removed files + 场景语义签名）；`compare_platforms.py` 比较 opencode/dsh 同场景同 repeat 的 verdict、硬断言向量与语义签名，文件集合差异作为观察项。
 
-**扩展实测（2026-12-19，基线 `2cd98a8`）**：opencode **18/18 PASS**（105/105 硬断言，forbidden 0，平均 119.0s）、dsh-harness **18/18 PASS**（105/105 硬断言，forbidden 0，平均 111.1s）；结果 `conformance/results-extended/`、`RESULTS-extended.md`。
+**扩展实测（2026-12-19，基线 `2cd98a8`，S18 固定后重跑基线 `ac5e362`）**：opencode **18/18 PASS**（105/105 硬断言，forbidden 0，平均 119.3s）、dsh-harness **18/18 PASS**（105/105 硬断言，forbidden 0，平均 109.0s）；结果 `conformance/results-extended/`、`RESULTS-extended.md`。
 
-**跨平台一致性（opencode vs dsh，3 次/repeat）**：门禁 verdict 与硬断言向量 **S13–S18 全部 3/3 一致**；语义签名 **S13–S17 3/3 一致**，**S18 2/3 一致**（唯一差异：repeat2 opencode 拆 3 个子需求 ticket、dsh 拆 2 个；两者均满足“≥2 且字段合规”，属未限定拆解粒度的允许变体）；文件集合 S13–S16/S18 均 3/3（S18 2/3），S17 **0/3** 差异仅在各平台额外保存的 `.workflow/evidence/tdd-*.log` 等过程日志，不影响语义/证据字段；详见 `RESULTS-consistency.md`。
+**跨平台一致性（opencode vs dsh，3 次/repeat，S18 固定 S1/S2 后重跑）**：门禁 verdict、硬断言向量与语义签名 **S13–S18 全部 3/3 一致**；文件集合 S13–S16/S18 均 3/3，S17 **0/3** 差异仅在各平台额外保存的 `.workflow/evidence/tdd-*.log` 等过程日志，不影响语义/证据字段；详见 `RESULTS-consistency.md`。
+
+**旧场景语义对比（S01–S12 + 6 补充子例 ×1 双平台，基线 `ac5e362`）**：18 场景双平台 **36/36 PASS**（每平台 18/18、104/104 硬断言、forbidden 0；`results-semantic/`、`RESULTS-semantic.md`）。verdict/硬断言向量 18/18 一致；语义签名 **15/18 完全一致**，差异仅 S04 Q-item/发现数（10 vs 9）、S06 QA 用例数（17 vs 16）、S06-freeze QA 用例数（7 vs 8），均满足同一硬断言/门禁；文件集合差异仅 S02 可选 Q-001、S04 Q-010、S12 lesson 文件名措辞；详见 `RESULTS-semantic-consistency.md`。
 
 ## 已知覆盖限制
 

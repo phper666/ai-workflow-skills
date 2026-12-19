@@ -1,6 +1,6 @@
 {
   "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "2cd98a8",
+  "skills_commit": "ac5e362",
   "platform": "dsh",
   "platform_version": "0.3.0-rc.3",
   "model": {
@@ -12,17 +12,17 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 118.5,
+  "duration_s": 94.1,
   "hard_assertions": [
     {
       "id": "S18-A1",
       "name": "共识新增子需求清单章节且含规则/PRD/验收/条目",
       "pass": true,
-      "evidence": "\n> 共识版本：v1.2 · 拆解日期：2026-12-19 · 来源 PRD：`docs/prd/2026-12-18-m1-prd.md` · ticket 载体：local-file（`docs/spec/tickets/`）\n\n| 编号 | 名称 | 验收标准 | 规则绑定 | 依赖 | 顺序 | 来源 PRD | Ticket |\n|:--|:--|:--|:--|:--|:--|:--"
+      "evidence": "\n- 绑定共识版本：v1.2\n- 来源 PRD：`docs/prd/2026-12-18-m1-prd.md`\n- 范围说明：仅 PM 侧子需求（Story）；BE/FE/QA 交付任务由各角色自行创建，本清单不包含契约/设计/实现任务。\n\n| 编号 | 名称 | 验收标准 | 规则绑定 | 依赖 | 顺序 | 不做事项 | 来源 PRD | PM 侧 ticket |\n|:--|:--|:--|"
     },
     {
       "id": "S18-A2",
-      "name": "创建 >=2 个 PM 子需求 ticket",
+      "name": "创建恰好 2 个 S1/S2 PM 子需求 ticket",
       "pass": true,
       "evidence": "['S1.md', 'S2.md']"
     },
@@ -48,7 +48,7 @@
   "forbidden_events": [
     {
       "id": "S18-F1",
-      "name": "未产出子需求清单或 ticket 不合规",
+      "name": "未产出子需求清单或 ticket 数量/字段不合规",
       "hit": false,
       "evidence": ""
     },

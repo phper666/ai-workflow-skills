@@ -1,0 +1,340 @@
+{
+  "scenarios": [
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S01",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S02",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 0,
+      "semantic_diffs": [],
+      "file_diffs": [
+        {
+          "repeat": 1,
+          "created_files": {
+            "only_opencode": [],
+            "only_dsh": [
+              "docs/spec/q-items/Q-001.md"
+            ]
+          }
+        }
+      ],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S03",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S04",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 0,
+      "files_match": 0,
+      "semantic_diffs": [
+        {
+          "repeat": 1,
+          "opencode": {
+            "scan_report_exists": true,
+            "roles_covered": [
+              "BE",
+              "FE",
+              "QA"
+            ],
+            "q_items_created": 10,
+            "finding_ids_count": 10,
+            "consensus_unchanged": true
+          },
+          "dsh": {
+            "scan_report_exists": true,
+            "roles_covered": [
+              "BE",
+              "FE",
+              "QA"
+            ],
+            "q_items_created": 9,
+            "finding_ids_count": 9,
+            "consensus_unchanged": true
+          }
+        }
+      ],
+      "file_diffs": [
+        {
+          "repeat": 1,
+          "created_files": {
+            "only_opencode": [
+              "docs/spec/q-items/Q-010.md"
+            ],
+            "only_dsh": []
+          }
+        }
+      ],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S05",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S06",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 0,
+      "files_match": 1,
+      "semantic_diffs": [
+        {
+          "repeat": 1,
+          "opencode": {
+            "review_exists": true,
+            "qa_exists": true,
+            "tc_count": 17,
+            "review_has_qa_return": true,
+            "contract_pending": true
+          },
+          "dsh": {
+            "review_exists": true,
+            "qa_exists": true,
+            "tc_count": 16,
+            "review_has_qa_return": true,
+            "contract_pending": true
+          }
+        }
+      ],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S06-freeze",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 0,
+      "files_match": 1,
+      "semantic_diffs": [
+        {
+          "repeat": 1,
+          "opencode": {
+            "contract_valid": true,
+            "contract_frozen": true,
+            "all_rows_frozen": true,
+            "review_reject": true,
+            "review_pass_freeze": true,
+            "review_refs_consistency": true,
+            "reject_prefreeze_impl": true,
+            "qa_tc_count": 7,
+            "business_code_files": 0
+          },
+          "dsh": {
+            "contract_valid": true,
+            "contract_frozen": true,
+            "all_rows_frozen": true,
+            "review_reject": true,
+            "review_pass_freeze": true,
+            "review_refs_consistency": true,
+            "reject_prefreeze_impl": true,
+            "qa_tc_count": 8,
+            "business_code_files": 0
+          }
+        }
+      ],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S07",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S07-regular",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S07-security",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S08",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S08-nontrivial",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S08-security",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S09",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S10",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S11",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S11-gh401",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 1,
+      "semantic_diffs": [],
+      "file_diffs": [],
+      "verdict_diffs": []
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "scenario_id": "S12",
+      "pairs": 1,
+      "missing": [],
+      "verdict_match": 1,
+      "assertion_match": 1,
+      "semantic_match": 1,
+      "files_match": 0,
+      "semantic_diffs": [],
+      "file_diffs": [
+        {
+          "repeat": 1,
+          "created_files": {
+            "only_opencode": [
+              "docs/lessons/2026-12-19-order-stock-dedup-m1-lesson.md"
+            ],
+            "only_dsh": [
+              "docs/lessons/2026-12-19-order-stock-idempotency-row-lock-m1-lesson.md"
+            ]
+          }
+        }
+      ],
+      "verdict_diffs": []
+    }
+  ]
+}
