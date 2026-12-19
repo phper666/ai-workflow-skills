@@ -45,11 +45,11 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 指定平台安装/卸载（可选，平台标识见 `platforms/<name>/manifest.yml`）：
 
 ```bash
-bash install.sh --platform opencode      # opencode | claude-code | cursor | dsh-harness
+bash install.sh --platform pi             # 平台标识见 platforms/<name>/manifest.yml（如 opencode / claude-code / cursor / dsh-harness / pi）
 bash install.sh --platform opencode --uninstall
 ```
 
-自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill 到 canonical `~/.agents/skills/` → 按标记替换全局 `~/.agents/AGENTS.md` 的 `team-workflow` 段 → 冲突检测 → 检测到 `agents-sync` 时自动 `--fix` 镜像到各平台（无 agents-sync 时回退平台目录直链）。重跑即更新（git pull）。
+自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill 到 canonical `~/.agents/skills/` → 按标记替换全局 `~/.agents/AGENTS.md` 的 `team-workflow` 段 → 冲突检测 → 默认用**仓库内置** `scripts/agents-sync` 执行 `--fix` 镜像各平台；仓库内置脚本缺失时回退 PATH/`~/.local/bin/agents-sync`，均无则回退平台目录直链；新环境会在 `~/.local/bin/agents-sync` 建立仓库脚本软链（已有不同内容不覆盖）。重跑即更新（git pull）。
 
 ### GitHub Pages（渲染流程可视化 html）
 
@@ -66,9 +66,9 @@ bash install.sh --platform opencode --uninstall
 > 若链接 404，说明 Pages 未启用或未选 `/docs` 目录。
 
 **技能/规则放置（方案 1）**：
-- 检测到 `agents-sync` → 13 个 skill 链接到 canonical `~/.agents/skills/`，规则写入 `~/.agents/AGENTS.md`，随后 `agents-sync --fix` 镜像各平台（无需手选平台）
-- 无 `agents-sync`（legacy 回退）→ 终端交互菜单选平台（opencode 默认 / Claude Code / Cursor / 自定义目录）；curl 管道无交互默认 opencode
-- 可覆盖：`AGENTS_FILE=...`、`AGENTS_SKILLS_DIR=...`、`AGENTS_SYNC_BIN=none` 禁用 agents-sync 镜像、`SKILLS_DIR=~/.claude/skills`（仅 legacy 模式）、`REPO_URL=...`、`SKILLS_SRC_DIR=...`
+- 仓库内置 `scripts/agents-sync`（默认）→ 13 个 skill 链接到 canonical `~/.agents/skills/`，规则写入 `~/.agents/AGENTS.md`，随后内置 `agents-sync --fix` 镜像各平台（含 Pi 的 `~/.pi/agent/AGENTS.md` symlink；无需手选平台）
+- 内置脚本不可用且无外部 `agents-sync`（legacy 回退）→ 终端交互菜单选平台（opencode 默认 / Claude Code / Cursor / 自定义目录）；curl 管道无交互默认 opencode
+- 可覆盖：`AGENTS_FILE=...`、`AGENTS_SKILLS_DIR=...`、`AGENTS_SYNC_BIN=...`（自定义脚本路径；`none` 禁用 agents-sync 镜像走 legacy）、`SKILLS_DIR=~/.claude/skills`（仅 legacy 模式）、`REPO_URL=...`、`SKILLS_SRC_DIR=...`
 
 ### AI 直接安装
 
@@ -76,8 +76,8 @@ bash install.sh --platform opencode --uninstall
 
 ### 手动管理（无 install.sh）
 
-- 推荐用 `agents-sync`：skills canonical `~/.agents/skills/`，平台目录由 `agents-sync --fix` 镜像；全局规则 canonical `~/.agents/AGENTS.md`，平台入口 symlink 到它
-- 无 agents-sync 时，再将 `~/ai-workflow-skills/<skill-name>` 复制或符号链接到平台约定的 skills 目录（opencode `~/.config/opencode/skills/`、Claude `~/.claude/skills/`、Cursor `~/.cursor/skills/`、项目内 `.agents/skills/` 等）
+- 推荐用 `scripts/agents-sync`（仓库内置；可软链 `~/.local/bin/agents-sync`）：skills canonical `~/.agents/skills/`，平台目录由 `agents-sync --fix` 镜像；全局规则 canonical `~/.agents/AGENTS.md`，平台入口 symlink 到它
+- 无 agents-sync 时，再将 `~/ai-workflow-skills/<skill-name>` 复制或符号链接到平台约定的 skills 目录（opencode `~/.config/opencode/skills/`、Claude `~/.claude/skills/`、Cursor `~/.cursor/skills/`、Pi `~/.agents/skills/`、项目内 `.agents/skills/` 等）
 
 ## git 工具 skills（phper666-git-*）
 

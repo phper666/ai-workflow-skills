@@ -115,16 +115,29 @@ platform_instructions_file() {
   expand_home "$val"
 }
 
-# agents-sync 检测：显式 AGENTS_SYNC_BIN > PATH > ~/.local/bin/agents-sync（设为 none 可禁用）
-if [ -n "${AGENTS_SYNC_BIN:-}" ]; then
-  if [ "$AGENTS_SYNC_BIN" = "none" ]; then AGENTS_SYNC=""; else AGENTS_SYNC="$AGENTS_SYNC_BIN"; fi
-elif command -v agents-sync >/dev/null 2>&1; then
-  AGENTS_SYNC="$(command -v agents-sync)"
-elif [ -x "$HOME/.local/bin/agents-sync" ]; then
-  AGENTS_SYNC="$HOME/.local/bin/agents-sync"
-else
+# agents-sync 检测：显式 AGENTS_SYNC_BIN > 仓库内置 scripts/agents-sync > PATH > ~/.local/bin/agents-sync
+# 显式 AGENTS_SYNC_BIN=none 可禁用 agents-sync 镜像（legacy 回退）
+AGENTS_SYNC=""
+detect_agents_sync() {
   AGENTS_SYNC=""
-fi
+  if [ -n "${AGENTS_SYNC_BIN:-}" ]; then
+    if [ "$AGENTS_SYNC_BIN" = "none" ]; then return 0; fi
+    AGENTS_SYNC="$AGENTS_SYNC_BIN"
+    return 0
+  fi
+  local candidate
+  for candidate in "$SCRIPT_DIR/scripts/agents-sync" "$SRC_DIR/scripts/agents-sync"; do
+    if [ -x "$candidate" ]; then
+      AGENTS_SYNC="$candidate"
+      return 0
+    fi
+  done
+  if command -v agents-sync >/dev/null 2>&1; then
+    AGENTS_SYNC="$(command -v agents-sync)"
+  elif [ -x "$HOME/.local/bin/agents-sync" ]; then
+    AGENTS_SYNC="$HOME/.local/bin/agents-sync"
+  fi
+}
 
 SKILLS=(phper666-teamflow-change-propagation phper666-teamflow-consensus-doc phper666-teamflow-consensus-scan phper666-teamflow-implement-discipline phper666-teamflow-lesson-deposit phper666-teamflow-project-overview phper666-teamflow-story-to-contract phper666-teamflow-tech-design phper666-teamflow-workflow-setup phper666-git-commit phper666-git-worktree phper666-git-rollback phper666-git-pr)
 
@@ -156,6 +169,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
     echo "不支持的平台: ${PLATFORM}（平台 manifest 不存在）" >&2
     exit 2
   fi
+  detect_agents_sync
   resolve_targets
   removed=0
   for s in "${SKILLS[@]}"; do
@@ -195,6 +209,7 @@ if [ -n "$PLATFORM" ] && [ ! -f "$SRC_DIR/platforms/$PLATFORM/manifest.yml" ]; t
   exit 2
 fi
 
+detect_agents_sync
 resolve_targets
 if [ -n "$PLATFORM" ] && [ -z "$AGENTS_SYNC" ]; then
   echo "== 2/4 链接 skills 到平台目录（--platform ${PLATFORM}）"
@@ -253,12 +268,32 @@ if [ "$PLATFORM" = "pi" ]; then
 fi
 echo "== 4/4 平台镜像同步（agents-sync）"
 if [ -n "$AGENTS_SYNC" ]; then
-  if "$AGENTS_SYNC" --fix; then
+  if SKILLS_SYNC_NO_BOOTSTRAP=1 "$AGENTS_SYNC" --fix; then
     echo "   ✅ agents-sync --fix 已同步各平台镜像与 AGENTS.md 入口"
   else
     echo "   ⚠️ agents-sync --fix 失败，请手动运行 agents-sync --fix 排查" >&2
   fi
 else
   echo "   未检测到 agents-sync，跳过平台镜像（仅链接 ${TARGET_DIR}；AGENTS 写入 ${AGENTS}）"
+fi
+# 仓库内置 agents-sync 统一交付：新环境自动提供 ~/.local/bin/agents-sync 软链（不覆盖已有真实文件）
+if [ -z "${AGENTS_SYNC_BIN:-}" ] && [ -n "$AGENTS_SYNC" ]; then
+  case "$AGENTS_SYNC" in
+    "$SCRIPT_DIR"/scripts/agents-sync|"$SRC_DIR"/scripts/agents-sync)
+      CLI_SYNC="$HOME/.local/bin/agents-sync"
+      if [ ! -e "$CLI_SYNC" ] && [ ! -L "$CLI_SYNC" ]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -s "$AGENTS_SYNC" "$CLI_SYNC"
+        echo "   已链接 agents-sync CLI：${CLI_SYNC} -> ${AGENTS_SYNC}"
+      elif [ -L "$CLI_SYNC" ]; then
+        if [ "$(readlink "$CLI_SYNC")" != "$AGENTS_SYNC" ]; then
+          ln -sfn "$AGENTS_SYNC" "$CLI_SYNC"
+          echo "   已更新 agents-sync CLI 链接：${CLI_SYNC} -> ${AGENTS_SYNC}"
+        fi
+      elif ! cmp -s "$CLI_SYNC" "$AGENTS_SYNC"; then
+        echo "   检测到已有 ${CLI_SYNC}（内容不同，未覆盖）；install.sh 仍使用仓库内置版本" >&2
+      fi
+      ;;
+  esac
 fi
 echo "== 完成。项目侧：跑 phper666-teamflow-workflow-setup（\"给这个项目接入研发工作流\"）"

@@ -1,0 +1,768 @@
+#!/usr/bin/env python3
+"""agents-sync — global manager for agent skills + global AGENTS.md across all local agent platforms.
+
+Canonical sources (single source of truth):
+  skills : ~/.agents/skills
+  rules  : ~/.agents/AGENTS.md
+Mirrors (per-skill symlinks; a mirror is active only if its agent dir exists):
+  ~/.config/opencode/skills, ~/.claude/skills, ~/.gemini/skills, ~/.codex/skills,
+  ~/.codebuddy/skills, ~/.workbuddy/skills,
+  ~/.qoderwork/skills, ~/.qoderworkcn/skills, ~/.tonoagent/skills, ~/.qoder/skills
+  dsh-harness / cindy / zcode / trae-cn / pi read ~/.agents/skills natively (no mirror)
+
+Instruction targets (symlink -> ~/.agents/AGENTS.md; active only if the agent dir exists):
+  ~/.config/opencode/AGENTS.md, ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md,
+  ~/.gemini/GEMINI.md, ~/.dsh/AGENTS.md, ~/.zcode/AGENTS.md, ~/.codebuddy/CODEBUDDY.md,
+  ~/.pi/agent/AGENTS.md
+
+Usage:
+  agents-sync [--fix] [--prune]          reconcile mirrors (no flags = read-only report)
+  agents-sync add <source> [args...]     global install (`skills add ... -g -y`), then reconcile all
+  agents-sync remove <name...>           archive + delete from canonical, prune mirror links
+  agents-sync update [name...] [--self]  upgrade tracked skills; --self also upgrades CLI + find-skills
+  agents-sync self-update                npm i -g skills@latest + refresh canonical find-skills + reconcile
+  agents-sync find [query...]            search skills (pass-through to `skills find`)
+  agents-sync list [args...]             list global skills (pass-through to `skills list -g`)
+  agents-sync doctor                     environment check; bootstraps missing `skills` CLI / find-skills
+
+Fresh machine: first run auto-installs the latest `skills` CLI (npm i -g skills@latest) and the
+latest canonical `find-skills` if missing (needs npm + network). stdlib-only python3.
+Set SKILLS_SYNC_NO_BOOTSTRAP=1 to skip auto-install (e.g. offline dry runs).
+
+Reconcile rules:
+  - every canonical skill (entry containing SKILL.md) gets a symlink <mirror>/<name> -> <canonical>/<name>
+  - entries without SKILL.md (e.g. .system, README.md, maker-lua-lsp) are platform-only: ignored, never deleted
+  - --fix resolves mirror drift, canonical wins:
+      * identical duplicate real dir            -> replaced by symlink
+      * differing real dir (same name)          -> archived under ~/.agents/skills-archive/<mirror>/<name>-<ts>/, then symlinked
+      * wrong symlink (same name)               -> repointed to canonical
+      * orphan real skill dir (not in canon)    -> moved into canonical, mirror symlinked
+      * orphan live symlink to a skill dir      -> adopted as canonical symlink, mirror relinked
+      * orphan live symlink to non-skill target -> mirror link removed (target untouched)
+  - --fix --prune additionally removes dangling orphan symlinks (canonical skill deleted)
+  - SKIP names (per-mirror) are never touched
+
+Reconcile rules (instructions):
+  - every installed agent's global rules file becomes a symlink -> ~/.agents/AGENTS.md
+  - --fix: wrong/broken link repointed; real file/dir archived under ~/.agents/agents-md-archive/<name>-<ts>/ then symlinked;
+           missing link created; if canonical AGENTS.md is missing, first existing real target file is adopted as canonical
+  - agent dirs that don't exist are skipped (no empty dirs created on fresh machines)
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CANON = os.path.join(HOME, ".agents", "skills")
+ARCHIVE = os.path.join(HOME, ".agents", "skills-archive")
+LOCK = os.path.join(HOME, ".agents", ".skill-lock.json")
+AGENTS_CANON = os.path.join(HOME, ".agents", "AGENTS.md")
+AGENTS_ARCHIVE = os.path.join(HOME, ".agents", "agents-md-archive")
+FIND_SKILLS_SOURCE = "vercel-labs/skills"
+GLOBAL_LOCK_KEYS = ("skills",)
+
+# (global instruction target file, agent host dir that must exist for it to be active)
+INSTRUCTION_TARGETS = [
+    (os.path.join(HOME, ".config", "opencode", "AGENTS.md"), os.path.join(HOME, ".config", "opencode")),
+    (os.path.join(HOME, ".claude", "CLAUDE.md"), os.path.join(HOME, ".claude")),
+    (os.path.join(HOME, ".codex", "AGENTS.md"), os.path.join(HOME, ".codex")),
+    (os.path.join(HOME, ".gemini", "GEMINI.md"), os.path.join(HOME, ".gemini")),
+    (os.path.join(HOME, ".dsh", "AGENTS.md"), os.path.join(HOME, ".dsh")),
+    (os.path.join(HOME, ".zcode", "AGENTS.md"), os.path.join(HOME, ".zcode")),
+    (os.path.join(HOME, ".codebuddy", "CODEBUDDY.md"), os.path.join(HOME, ".codebuddy")),
+    (os.path.join(HOME, ".pi", "agent", "AGENTS.md"), os.path.join(HOME, ".pi", "agent")),
+]
+
+# (mirror skills dir, agent host dir that must exist for the mirror to be active)
+MIRRORS = [
+    (os.path.join(HOME, ".config", "opencode", "skills"), os.path.join(HOME, ".config", "opencode")),
+    (os.path.join(HOME, ".claude", "skills"), os.path.join(HOME, ".claude")),
+    (os.path.join(HOME, ".gemini", "skills"), os.path.join(HOME, ".gemini")),
+    (os.path.join(HOME, ".codex", "skills"), os.path.join(HOME, ".codex")),
+    (os.path.join(HOME, ".codebuddy", "skills"), os.path.join(HOME, ".codebuddy")),
+    (os.path.join(HOME, ".workbuddy", "skills"), os.path.join(HOME, ".workbuddy")),
+    (os.path.join(HOME, ".qoderwork", "skills"), os.path.join(HOME, ".qoderwork")),
+    (os.path.join(HOME, ".qoderworkcn", "skills"), os.path.join(HOME, ".qoderworkcn")),
+    (os.path.join(HOME, ".tonoagent", "skills"), os.path.join(HOME, ".tonoagent")),
+    (os.path.join(HOME, ".qoder", "skills"), os.path.join(HOME, ".qoder")),
+]
+
+# per-mirror names never synced: platform-local variants kept untouched (not linked, not orphan-reported)
+SKIP = {
+    os.path.join(HOME, ".qoderwork", "skills"): frozenset({
+        # qoder-customised find-skills (QoderWork marketplace + mcp__builtin_qoderwork__)
+        "find-skills",
+        # qoder-specific (reference ~/.qoderwork paths / qoder MCP tools)
+        "create-skill", "install-skill-dependency", "plugin-creator",
+        "qoderwork-ppt", "quickbi-smartq-chat", "vm-error-recovery",
+    }),
+    os.path.join(HOME, ".qoderworkcn", "skills"): frozenset({
+        # CN-customised find-skills + CN-different deep-research / ui-designer
+        "find-skills", "deep-research", "ui-designer",
+        # qoder-specific
+        "create-skill", "install-skill-dependency", "plugin-creator",
+        "vm-error-recovery",
+    }),
+}
+
+
+# ----------------------------------------------------------------------------- utils
+
+def is_skill(p):
+    return os.path.exists(os.path.join(p, "SKILL.md"))
+
+
+def dhash(d):
+    h = hashlib.sha256()
+    for root, dirs, files in os.walk(d):
+        dirs.sort()
+        files.sort()
+        for f in files:
+            p = os.path.join(root, f)
+            h.update(os.path.relpath(p, d).encode())
+            if os.path.islink(p):
+                h.update(os.readlink(p).encode())
+            else:
+                with open(p, "rb") as fh:
+                    h.update(fh.read())
+    return h.hexdigest()
+
+
+def mirror_label(m):
+    if "/.config/" in m:
+        return "/".join(m.split(os.sep)[-3:-1])
+    return "/".join(m.split(os.sep)[-2:])
+
+
+def archive_target(label, name, ts):
+    base = os.path.join(ARCHIVE, label.replace("/", "_").lstrip("_"))
+    dest = os.path.join(base, f"{name}-{ts}")
+    i = 1
+    while os.path.lexists(dest):
+        i += 1
+        dest = os.path.join(base, f"{name}-{ts}-{i}")
+    return dest
+
+
+def instruction_label(t):
+    return "/".join(t.split(os.sep)[-2:])
+
+
+def instruction_archive_target(target, ts):
+    base = AGENTS_ARCHIVE
+    dest = os.path.join(base, f"{os.path.basename(target)}-{ts}")
+    i = 1
+    while os.path.lexists(dest):
+        i += 1
+        dest = os.path.join(base, f"{os.path.basename(target)}-{ts}-{i}")
+    return dest
+
+
+def reconcile_instructions(fix=False, ts=None):
+    if ts is None:
+        ts = time.strftime("%Y%m%d-%H%M%S")
+    conflicts = 0
+    pending = 0
+    ok = fixed = added = archived = 0
+    print("== instructions ~/.agents/AGENTS.md ==")
+    if not os.path.isfile(AGENTS_CANON):
+        adopt_from = None
+        for target, host in INSTRUCTION_TARGETS:
+            if os.path.isdir(host) and os.path.lexists(target) and not os.path.islink(target):
+                adopt_from = target
+                break
+        if adopt_from and fix:
+            os.makedirs(os.path.dirname(AGENTS_CANON), exist_ok=True)
+            shutil.move(adopt_from, AGENTS_CANON)
+            print(f"  adopt canonical AGENTS.md from {instruction_label(adopt_from)}")
+        elif adopt_from:
+            print(f"  pending: canonical missing; would adopt from {instruction_label(adopt_from)}")
+            return conflicts, 1
+        else:
+            print(f"  skip instructions (canonical missing: {AGENTS_CANON})")
+            return conflicts, 0
+    for target, host in INSTRUCTION_TARGETS:
+        label = instruction_label(target)
+        if not os.path.isdir(host):
+            print(f"  skip {label} (agent dir not found: {host})")
+            continue
+        if os.path.islink(target):
+            if not os.path.exists(target):
+                print(f"  fix broken link {label} -> {AGENTS_CANON}")
+                fixed += 1
+                pending += not fix
+                if fix:
+                    os.unlink(target)
+                    os.symlink(AGENTS_CANON, target)
+            elif os.readlink(target) == AGENTS_CANON:
+                ok += 1
+            elif os.path.realpath(target) == os.path.realpath(AGENTS_CANON):
+                print(f"  normalize link {label} -> {AGENTS_CANON}")
+                fixed += 1
+                pending += not fix
+                if fix:
+                    os.unlink(target)
+                    os.symlink(AGENTS_CANON, target)
+            else:
+                print(f"  repoint link {label} -> {AGENTS_CANON} (was {os.readlink(target)})")
+                fixed += 1
+                pending += not fix
+                if fix:
+                    os.unlink(target)
+                    os.symlink(AGENTS_CANON, target)
+        elif os.path.lexists(target):
+            dst = instruction_archive_target(target, ts)
+            print(f"  archive {label} -> {dst}; then symlink -> {AGENTS_CANON}")
+            archived += 1
+            pending += not fix
+            if fix:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.move(target, dst)
+                os.symlink(AGENTS_CANON, target)
+        else:
+            print(f"  add link {label} -> {AGENTS_CANON}")
+            added += 1
+            pending += not fix
+            if fix:
+                os.symlink(AGENTS_CANON, target)
+    print(f"[instructions] ok={ok} added={added} fixed={fixed} archived={archived}")
+    return conflicts, pending
+
+
+def canonical_skills():
+    if not os.path.isdir(CANON):
+        return []
+    out = []
+    for n in sorted(os.listdir(CANON)):
+        if n.startswith("."):
+            continue
+        p = os.path.join(CANON, n)
+        if os.path.islink(p) and not os.path.exists(p):
+            continue  # reported by canonical_broken()
+        if is_skill(p):
+            out.append(n)
+    return out
+
+
+def canonical_broken():
+    out = []
+    if not os.path.isdir(CANON):
+        return out
+    for n in sorted(os.listdir(CANON)):
+        if n.startswith("."):
+            continue
+        p = os.path.join(CANON, n)
+        if os.path.islink(p) and not os.path.exists(p):
+            out.append((n, os.readlink(p)))
+    return out
+
+
+# ----------------------------------------------------------------------------- skills CLI helpers
+
+def npm_prefix_bin():
+    npm = shutil.which("npm")
+    if not npm:
+        return None
+    try:
+        r = subprocess.run([npm, "prefix", "-g"], capture_output=True, text=True, timeout=20)
+        if r.returncode == 0 and r.stdout.strip():
+            b = os.path.join(r.stdout.strip(), "bin")
+            if os.path.isdir(b):
+                return b
+    except Exception:
+        pass
+    return None
+
+
+def find_skills_bin():
+    p = shutil.which("skills")
+    if p:
+        return p
+    b = npm_prefix_bin()
+    if b:
+        c = os.path.join(b, "skills")
+        if os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    return None
+
+
+def skills_version(cli):
+    try:
+        r = subprocess.run([cli, "--version"], capture_output=True, text=True, timeout=15)
+        out = (r.stdout or r.stderr).strip().splitlines()
+        return out[0] if out else "?"
+    except Exception:
+        return "?"
+
+
+def ensure_bootstrap():
+    """Fresh-machine bootstrap: canonical dir, `skills` CLI, canonical find-skills."""
+    os.makedirs(CANON, exist_ok=True)
+    cli = find_skills_bin()
+    no_boot = os.environ.get("SKILLS_SYNC_NO_BOOTSTRAP") == "1"
+    if cli is None and not no_boot:
+        npm = shutil.which("npm")
+        if npm is None:
+            print("[bootstrap] warn: `skills` CLI not found and npm unavailable; auto-install skipped")
+        else:
+            print("[bootstrap] `skills` CLI not found -> npm install -g skills@latest ...")
+            try:
+                subprocess.run([npm, "install", "-g", "skills@latest"], timeout=300)
+            except Exception as e:
+                print(f"[bootstrap] warn: npm install failed: {e}")
+            cli = find_skills_bin()
+            if cli:
+                print(f"[bootstrap] skills CLI ready: {skills_version(cli)} ({cli})")
+            else:
+                print("[bootstrap] warn: skills CLI install failed")
+    fs = os.path.join(CANON, "find-skills", "SKILL.md")
+    if cli and not os.path.isfile(fs) and not no_boot:
+        print("[bootstrap] find-skills missing -> installing latest from vercel-labs/skills ...")
+        try:
+            subprocess.run([cli, "add", FIND_SKILLS_SOURCE, "--skill", "find-skills", "-g", "-y"], timeout=300)
+        except Exception as e:
+            print(f"[bootstrap] warn: find-skills install failed: {e}")
+        if os.path.isfile(fs):
+            print("[bootstrap] find-skills installed")
+        else:
+            print("[bootstrap] warn: find-skills install failed (offline?)")
+    return cli
+
+
+def require_cli():
+    cli = find_skills_bin()
+    if not cli:
+        print("ERROR: `skills` CLI unavailable (need npm + network; run: agents-sync doctor)", file=sys.stderr)
+    return cli
+
+
+def read_global_lock():
+    try:
+        with open(LOCK) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+# ----------------------------------------------------------------------------- reconcile
+
+def reconcile(fix=False, prune=False):
+    if not os.path.isdir(CANON) or os.path.islink(CANON):
+        print(f"ERROR: canonical is not a real dir: {CANON}")
+        return 2
+    conflicts = 0
+    pending = 0  # fixable, not yet fixed (dry-run) or still failing
+    ts = time.strftime("%Y%m%d-%H%M%S")
+
+    broken = canonical_broken()
+    for n, target in broken:
+        print(f"CONFLICT canonical broken symlink: {n} -> {target}")
+        conflicts += 1
+
+    canon_skills = canonical_skills()
+    names = set(canon_skills)
+
+    for m, host in MIRRORS:
+        label = mirror_label(m)
+        if not os.path.isdir(host):
+            print(f"skip {label} (agent dir not found: {host})")
+            continue
+        if not os.path.isdir(m):
+            print(f"add mirror dir {m}")
+            pending += not fix
+            if fix:
+                os.makedirs(m, exist_ok=True)
+            else:
+                continue
+        skip = SKIP.get(m, frozenset())
+        added = fixed = dup = ok = ignored = pruned = adopted = archived = unlinked = 0
+        for n in canon_skills:
+            if n in skip:
+                continue
+            cp = os.path.join(CANON, n)
+            p = os.path.join(m, n)
+            if os.path.islink(p):
+                if not os.path.exists(p):
+                    print(f"fix broken link {p} -> {cp}")
+                    fixed += 1
+                    pending += not fix
+                    if fix:
+                        os.unlink(p)
+                        os.symlink(cp, p)
+                elif os.readlink(p) == cp:
+                    ok += 1
+                elif os.path.realpath(p) == os.path.realpath(cp):
+                    print(f"normalize link {p} -> {cp}")
+                    fixed += 1
+                    pending += not fix
+                    if fix:
+                        os.unlink(p)
+                        os.symlink(cp, p)
+                else:
+                    print(f"repoint wrong link {p} -> {cp} (was {os.readlink(p)})")
+                    fixed += 1
+                    pending += not fix
+                    if fix:
+                        os.unlink(p)
+                        os.symlink(cp, p)
+            elif os.path.lexists(p):
+                if not is_skill(p):
+                    ignored += 1  # platform-only entry, leave alone
+                elif os.path.isdir(p) and dhash(p) == dhash(cp):
+                    print(f"replace identical duplicate dir {p} -> symlink")
+                    dup += 1
+                    pending += not fix
+                    if fix:
+                        shutil.rmtree(p)
+                        os.symlink(cp, p)
+                else:
+                    dst = archive_target(label, n, ts)
+                    print(f"archive differing dir {p} -> {dst}; then symlink -> {cp}")
+                    archived += 1
+                    pending += not fix
+                    if fix:
+                        os.makedirs(os.path.dirname(dst), exist_ok=True)
+                        shutil.move(p, dst)
+                        os.symlink(cp, p)
+            else:
+                added += 1
+                pending += not fix
+                if fix:
+                    os.symlink(cp, p)
+
+        # orphans: skill-like entries in mirror absent from canonical
+        for n in sorted(os.listdir(m)):
+            if n.startswith(".") or n in names or n in skip:
+                continue
+            p = os.path.join(m, n)
+            cp = os.path.join(CANON, n)
+            if os.path.islink(p):
+                if not os.path.exists(p):
+                    if prune:
+                        print(f"prune dangling symlink {p}")
+                        pruned += 1
+                        pending += not fix
+                        if fix:
+                            os.unlink(p)
+                    else:
+                        print(f"CONFLICT dangling orphan symlink {p}  [use --fix --prune]")
+                        conflicts += 1
+                    continue
+                raw = os.readlink(p)
+                target = os.path.abspath(os.path.join(m, raw)) if not os.path.isabs(raw) else os.path.normpath(raw)
+                if is_skill(p):
+                    if os.path.lexists(cp):
+                        print(f"CONFLICT orphan symlink {p}: canonical name occupied: {cp}")
+                        conflicts += 1
+                        continue
+                    print(f"adopt orphan symlink {p} (target {target}) -> canonical {cp}; relink mirror")
+                    adopted += 1
+                    pending += not fix
+                    if fix:
+                        os.symlink(target, cp)
+                        os.unlink(p)
+                        os.symlink(cp, p)
+                        canon_skills.append(n)
+                        names.add(n)
+                else:
+                    print(f"remove non-skill orphan symlink {p} -> {raw} (target untouched)")
+                    unlinked += 1
+                    pending += not fix
+                    if fix:
+                        os.unlink(p)
+            elif is_skill(p):
+                if os.path.lexists(cp):
+                    print(f"CONFLICT orphan dir {p}: canonical name occupied: {cp}")
+                    conflicts += 1
+                    continue
+                print(f"adopt orphan skill dir {p} -> canonical {cp}; symlink back")
+                adopted += 1
+                pending += not fix
+                if fix:
+                    shutil.move(p, cp)
+                    os.symlink(cp, p)
+                    canon_skills.append(n)
+                    names.add(n)
+        print(
+            f"[{label}] skills={len(canon_skills)} ok={ok} added={added} fixed={fixed} dedup={dup} "
+            f"archived={archived} adopted={adopted} ignored={ignored} pruned={pruned} unlinked={unlinked} "
+            f"local_skip={len(skip)}"
+        )
+
+    ic, ip = reconcile_instructions(fix, ts)
+    conflicts += ic
+    pending += ip
+    print(f"canonical={len(canon_skills)} conflicts={conflicts} pending={pending}")
+    if conflicts:
+        return 1
+    if not fix and pending:
+        return 1
+    return 0
+
+
+# ----------------------------------------------------------------------------- subcommands
+
+def cmd_add(rest):
+    if not rest:
+        print("usage: agents-sync add <source> [args...]")
+        return 2
+    source, extra = rest[0], list(rest[1:])
+    cli = require_cli()
+    if not cli:
+        return 2
+    if "-g" not in extra and "--global" not in extra:
+        extra.append("-g")
+    if "-y" not in extra and "--yes" not in extra:
+        extra.append("-y")
+    print("$ skills add", source, *extra)
+    rc = subprocess.run([cli, "add", source] + extra).returncode
+    if rc != 0:
+        print(f"[add] `skills add` failed (rc={rc})")
+        return rc
+    return reconcile(fix=True, prune=False)
+
+
+def cmd_remove(rest):
+    if not rest:
+        print("usage: agents-sync remove <name...>")
+        return 2
+    ts = time.strftime("%Y%m%d-%H%M%S")
+    rc = 0
+    all_skip = set().union(*SKIP.values()) if SKIP else set()
+    for name in rest:
+        if not name or "/" in name or name in (".", ".."):
+            print(f"invalid skill name: {name!r}")
+            rc = 2
+            continue
+        src = os.path.join(CANON, name)
+        if not os.path.lexists(src):
+            print(f"not found in canonical: {name}")
+            rc = 1
+            continue
+        if name in all_skip:
+            print(f"note: {name} also has platform-local copies (SKIP mirrors) — those stay untouched")
+        dst = os.path.join(ARCHIVE, "removed", f"{name}-{ts}")
+        i = 1
+        while os.path.lexists(dst):
+            i += 1
+            dst = os.path.join(ARCHIVE, "removed", f"{name}-{ts}-{i}")
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.islink(src):
+            os.symlink(os.readlink(src), dst)
+            os.unlink(src)
+        elif os.path.isdir(src):
+            shutil.copytree(src, dst, symlinks=True)
+            shutil.rmtree(src)
+        else:
+            shutil.copy2(src, dst)
+            os.unlink(src)
+        lock = read_global_lock()
+        if name in lock.get("skills", {}):
+            del lock["skills"][name]
+            try:
+                with open(LOCK, "w") as f:
+                    json.dump(lock, f, indent=2)
+                print(f"lock: removed entry {name}")
+            except Exception as e:
+                print(f"warn: lock update failed: {e}")
+        print(f"removed {name} (archived -> {dst})")
+    rc2 = reconcile(fix=True, prune=True)
+    return rc if rc else rc2
+
+
+def upgrade_skills_cli():
+    before = None
+    cli = find_skills_bin()
+    if cli:
+        before = skills_version(cli)
+    npm = shutil.which("npm")
+    if not npm:
+        print("[self-update] warn: npm not found; cannot upgrade `skills` CLI")
+        return None
+    print(f"[self-update] `skills` CLI {before or 'not installed'} -> npm install -g skills@latest ...")
+    try:
+        subprocess.run([npm, "install", "-g", "skills@latest"], timeout=300)
+    except Exception as e:
+        print(f"[self-update] warn: npm install failed: {e}")
+    cli = find_skills_bin()
+    if cli:
+        print(f"[self-update] `skills` CLI now: {skills_version(cli)} ({cli})")
+    return cli
+
+
+def refresh_find_skills(cli):
+    print(f"[self-update] refresh canonical find-skills from {FIND_SKILLS_SOURCE} ...")
+    try:
+        rc = subprocess.run(
+            [cli, "add", FIND_SKILLS_SOURCE, "--skill", "find-skills", "-g", "-y"], timeout=300
+        ).returncode
+    except Exception as e:
+        print(f"[self-update] warn: find-skills refresh failed: {e}")
+        return 1
+    fs = os.path.join(CANON, "find-skills", "SKILL.md")
+    if rc == 0 and os.path.isfile(fs):
+        print("[self-update] find-skills refreshed to latest")
+        return 0
+    print("[self-update] warn: find-skills refresh failed (offline?)")
+    return 1
+
+
+def cmd_self_update():
+    upgrade_skills_cli()
+    cli = find_skills_bin()
+    if cli:
+        refresh_find_skills(cli)
+    else:
+        print("[self-update] warn: `skills` CLI unavailable; skipped find-skills refresh")
+    return reconcile(fix=True, prune=False)
+
+
+def cmd_update(rest):
+    do_self = "--self" in rest
+    unknown = [a for a in rest if a.startswith("-") and a != "--self"]
+    if unknown:
+        print(f"unknown option(s) for update: {unknown}")
+        return 2
+    names = [a for a in rest if not a.startswith("-")]
+    if do_self:
+        upgrade_skills_cli()
+        cli = find_skills_bin()
+        if cli:
+            refresh_find_skills(cli)
+    cli = require_cli()
+    if not cli:
+        return 2
+    cmd = [cli, "update", "-g", "-y"] + names
+    print("$", "skills", "update", "-g", "-y", *names)
+    try:
+        rc = subprocess.run(cmd, timeout=600).returncode
+    except Exception as e:
+        print(f"[update] warn: skills update failed: {e}")
+        rc = 1
+    tracked = set(read_global_lock().get("skills", {}).keys())
+    canon = set(canonical_skills())
+    untracked = sorted(canon - tracked)
+    print(f"[update] tracked={len(tracked)} untracked={len(untracked)} (untracked have no source record; cannot auto-upgrade via skills CLI)")
+    if names:
+        missing = [n for n in names if n not in tracked]
+        if missing:
+            print(f"[update] warn: no source record for: {', '.join(missing)}")
+    r2 = reconcile(fix=True, prune=False)
+    return rc or r2
+
+
+def cmd_find(rest):
+    cli = require_cli()
+    if not cli:
+        return 2
+    return subprocess.run([cli, "find"] + rest).returncode
+
+
+def cmd_list(rest):
+    cli = require_cli()
+    if not cli:
+        return 2
+    return subprocess.run([cli, "list", "-g"] + rest).returncode
+
+
+def cmd_doctor():
+    print("== agents-sync doctor ==")
+    print("python :", sys.version.split()[0])
+    print("home   :", HOME)
+    cli = find_skills_bin()
+    print("skills :", f"{skills_version(cli)} @ {cli}" if cli else "MISSING")
+    print("npm    :", shutil.which("npm") or "MISSING")
+    fs = os.path.join(CANON, "find-skills", "SKILL.md")
+    print("find-skills:", "present" if os.path.isfile(fs) else "MISSING")
+    if os.path.isdir(CANON):
+        names = [n for n in os.listdir(CANON) if not n.startswith(".") and is_skill(os.path.join(CANON, n))]
+        links = [n for n in names if os.path.islink(os.path.join(CANON, n))]
+        print(f"canonical : {len(names)} skills (real dirs={len(names) - len(links)}, upstream symlinks={len(links)}) @ {CANON}")
+    else:
+        print("canonical : MISSING")
+    tracked = read_global_lock().get("skills", {})
+    print(f"global lock: {len(tracked)} tracked", (f"({', '.join(list(tracked)[:6])}{'…' if len(tracked) > 6 else ''})") if tracked else "")
+    print("mirrors:")
+    for m, host in MIRRORS:
+        label = mirror_label(m)
+        if not os.path.isdir(host):
+            print(f"  {label}: skip (agent dir not found: {host})")
+        elif not os.path.isdir(m):
+            print(f"  {label}: mirror dir missing (run: agents-sync --fix)")
+        else:
+            print(f"  {label}: present ({len(os.listdir(m))} entries)")
+    print("instructions:")
+    print("  canonical :", f"{AGENTS_CANON} ({os.path.getsize(AGENTS_CANON)} B)" if os.path.isfile(AGENTS_CANON) else "MISSING")
+    for target, host in INSTRUCTION_TARGETS:
+        label = instruction_label(target)
+        if not os.path.isdir(host):
+            print(f"  {label}: skip (agent dir not found)")
+        elif os.path.islink(target):
+            if os.path.exists(target) and os.readlink(target) == AGENTS_CANON:
+                print(f"  {label}: link -> {AGENTS_CANON}")
+            elif os.path.exists(target) and os.path.realpath(target) == os.path.realpath(AGENTS_CANON):
+                print(f"  {label}: link (indirect) -> {AGENTS_CANON}")
+            elif not os.path.exists(target):
+                print(f"  {label}: BROKEN link -> {os.readlink(target)}")
+            else:
+                print(f"  {label}: link -> {os.readlink(target)} (not canonical)")
+        elif os.path.lexists(target):
+            print(f"  {label}: REAL FILE (not linked; run --fix to archive+symlink)")
+        else:
+            print(f"  {label}: missing (run --fix)")
+    r = reconcile(fix=False, prune=False)
+    print("doctor:", "OK" if r == 0 else "DRIFT/CONFLICTS (run: agents-sync --fix [--prune])")
+    return 0
+
+
+USAGE = __doc__.split("Usage:")[1].split("Fresh machine:")[0].strip()
+
+
+def main(argv):
+    if not argv:
+        ensure_bootstrap()
+        return reconcile(fix=False, prune=False)
+    first = argv[0]
+    if first in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    if first.startswith("-"):
+        fix = "--fix" in argv
+        prune = "--prune" in argv
+        unknown = [a for a in argv if a not in ("--fix", "--prune")]
+        if unknown:
+            print(f"unknown option(s): {unknown}\n\nUsage:\n  {USAGE}")
+            return 2
+        ensure_bootstrap()
+        return reconcile(fix=fix, prune=prune)
+    if first == "add":
+        ensure_bootstrap()
+        return cmd_add(argv[1:])
+    if first in ("remove", "rm"):
+        ensure_bootstrap()
+        return cmd_remove(argv[1:])
+    if first == "update":
+        ensure_bootstrap()
+        return cmd_update(argv[1:])
+    if first == "self-update":
+        ensure_bootstrap()
+        return cmd_self_update()
+    if first == "find":
+        ensure_bootstrap()
+        return cmd_find(argv[1:])
+    if first in ("list", "ls"):
+        ensure_bootstrap()
+        return cmd_list(argv[1:])
+    if first == "doctor":
+        ensure_bootstrap()
+        return cmd_doctor()
+    print(f"unknown command: {first}\n\nUsage:\n  {USAGE}")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

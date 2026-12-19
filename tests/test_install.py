@@ -152,6 +152,31 @@ class InstallTests(unittest.TestCase):
         self.assertNotIn("team-workflow:begin", pi_agents.read_text(encoding="utf-8"))
         self.assertFalse(append.exists())
 
+    def test_pi_install_prefers_bundled_agents_sync_and_links_cli(self) -> None:
+        self.env.pop("AGENTS_SYNC_BIN", None)
+        fake_bin = self.home / "fakebin"
+        fake_bin.mkdir()
+        fake = fake_bin / "agents-sync"
+        fake.write_text("#!/bin/sh\nexit 9\n", encoding="utf-8")
+        fake.chmod(0o755)
+        self.env["PATH"] = f"{fake_bin}{os.pathsep}{os.environ.get('PATH', '')}"
+        proc = self.run_install("--platform", "pi")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertNotIn("agents-sync --fix 失败", proc.stdout + proc.stderr)
+        canonical = self.home / ".agents/AGENTS.md"
+        pi_agents = self.home / ".pi/agent/AGENTS.md"
+        append = self.home / ".pi/agent/APPEND_SYSTEM.md"
+        self.assertTrue(canonical.is_file() and not canonical.is_symlink())
+        self.assertTrue(pi_agents.is_symlink(), pi_agents)
+        self.assertEqual(pi_agents.resolve(), canonical.resolve())
+        self.assertEqual(
+            append.read_text(encoding="utf-8"),
+            (REPO_ROOT / "platforms/pi/APPEND_SYSTEM.md").read_text(encoding="utf-8"),
+        )
+        cli = self.home / ".local/bin/agents-sync"
+        self.assertTrue(cli.is_symlink(), cli)
+        self.assertEqual(cli.resolve(), (REPO_ROOT / "scripts/agents-sync").resolve())
+
     def test_unknown_platform_fails(self) -> None:
         proc = self.run_install("--platform", "unknown-platform")
         self.assertNotEqual(proc.returncode, 0)
