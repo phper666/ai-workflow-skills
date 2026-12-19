@@ -19,6 +19,7 @@ PLATFORM_PATHS = {
     "cursor": ("~/.cursor/skills", "~/.cursor/AGENTS.md"),
     "dsh-harness": ("~/.agents/skills", "~/.dsh/AGENTS.md"),
     "codex": ("~/.codex/skills", "~/.codex/AGENTS.md"),
+    "pi": ("~/.agents/skills", "~/.pi/agent/AGENTS.md"),
 }
 
 

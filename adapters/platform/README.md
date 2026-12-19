@@ -6,13 +6,14 @@
 |:--|:--|:--|:--|
 | opencode | `opencode.md` | `platforms/opencode/manifest.yml` | Tier 2 候选（T2 18/19；5 行为场景通过） |
 | dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；5 行为场景通过） |
+| pi | `pi.md` | `platforms/pi/manifest.yml` | Tier 3 未稳定达标（pi 1.10.0；S01/S02/S05/S07/S09 冒烟 5/5 PASS；触发 eval 15–17/19） |
 | claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 3 未验证 |
 | cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证 |
 | codex | `codex.md` | `platforms/codex/manifest.yml` | Tier 3 未验证 |
 
 ## 通用 `.agents/skills` 平台（Tier 3 未验证）
 
-Amp、Cline、GitHub Copilot、Windsurf、Roo Code、OpenHands、Qwen Code、Kimi Code CLI、Goose、Crush、Zed、Droid、Command Code、Pochi 等 14 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 26 平台）。
+Amp、Cline、GitHub Copilot、Windsurf、Roo Code、OpenHands、Qwen Code、Kimi Code CLI、Goose、Crush、Zed、Droid、Command Code、Pochi 等 14 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 27 平台）。
 
 ## 新增 agent 平台
 
@@ -34,7 +35,7 @@ Amp、Cline、GitHub Copilot、Windsurf、Roo Code、OpenHands、Qwen Code、Kim
 | 无 ocr / Semgrep 等工具 | `no_tools` | 普通：跳过 + 风险记录；安全敏感：优先等价工具/fallback，无则记录未验证风险（不阻断，客户 CI 可硬卡） |
 | 无对应 PM 载体 | `no_carrier` | 本地文件载体/手工回填，文档产物结构不变 |
 
-确定性校验见 `tests/test_t4_degradation.py`（26 平台 manifest 覆盖 + local-file/缺工具行为断言）；live 降级证据见 `conformance/` 的 S03/S04/S08（local-file 载体、单会话顺序三角色、缺工具风险记录）与 `docs/d1-pilot-report.md`。
+确定性校验见 `tests/test_t4_degradation.py`（27 平台 manifest 覆盖 + local-file/缺工具行为断言）；live 降级证据见 `conformance/` 的 S03/S04/S08（local-file 载体、单会话顺序三角色、缺工具风险记录）与 `docs/d1-pilot-report.md`。
 
 ## 平台专属引导
 

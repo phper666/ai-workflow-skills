@@ -8,11 +8,13 @@
 用法（仓库根执行）：
   python3 evals/trigger-eval/run_eval.py --platform opencode --model opencode-go/deepseek-v4.1-flash
   python3 evals/trigger-eval/run_eval.py --platform dsh --dsh-patch <profile patch.yml> --model deepseek-v4.1-flash
+  python3 evals/trigger-eval/run_eval.py --platform pi --model opencode-go/dsv4.1flash-1214
   python3 evals/trigger-eval/run_eval.py --platform opencode --case git-pr-001
 
 说明：
 - opencode 使用 `opencode run --auto --format json`；
 - dsh 使用 `dsh --profile headless --patch <patch> --json`（patch 用于注入同模型 provider/default-model）；
+- pi 使用 `pi --print --mode json --no-session --approve --provider opencode-go --model dsv4.1flash-1214`（模型显示名映射 API id `deepseek-v4.1-flash`；通过 `tool_execution_start` 的 read/bash SKILL.md 路径判定触发）；
 - 每条用例使用独立临时 git 仓库，不修改本仓库；需要对应 CLI 与本机模型凭证。
 """
 
@@ -211,11 +213,94 @@ def run_dsh(case: dict, args: argparse.Namespace, workdir: Path) -> dict:
     }
 
 
+def run_pi(case: dict, args: argparse.Namespace, workdir: Path) -> dict:
+    cmd = [
+        args.pi_bin,
+        "--print",
+        "--mode",
+        "json",
+        "--no-session",
+        "--approve",
+        "--provider",
+        args.pi_provider,
+        "--model",
+        args.pi_model,
+        case["prompt"],
+    ]
+    started = time.time()
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=workdir,
+            env=os.environ.copy(),
+            text=True,
+            capture_output=True,
+            timeout=args.timeout,
+        )
+        stdout, stderr = proc.stdout, proc.stderr
+        exit_code, timed_out = proc.returncode, False
+    except subprocess.TimeoutExpired as exc:
+        stdout = (
+            (exc.stdout or "")
+            if isinstance(exc.stdout, str)
+            else (exc.stdout or b"").decode(errors="replace")
+        )
+        stderr = (
+            (exc.stderr or "")
+            if isinstance(exc.stderr, str)
+            else (exc.stderr or b"").decode(errors="replace")
+        )
+        exit_code, timed_out = 124, True
+    triggered: list[str] = []
+    final_text = ""
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if obj.get("type") == "tool_execution_start":
+            tool = obj.get("toolName")
+            inp = obj.get("args") or {}
+            sid = ""
+            if tool == "skill":
+                sid = inp.get("name") or inp.get("id") or ""
+            else:
+                raw = json.dumps(inp, ensure_ascii=False)
+                m = re.search(r"([A-Za-z0-9_.-]+)/SKILL\.md", raw)
+                if m:
+                    sid = m.group(1)
+            if sid:
+                triggered.append(str(sid))
+        elif obj.get("type") == "message_end":
+            msg = obj.get("message") or {}
+            if msg.get("role") == "assistant":
+                content = msg.get("content") or []
+                if isinstance(content, list):
+                    for block in content:
+                        if isinstance(block, dict) and block.get("type") == "text":
+                            final_text += block.get("text") or ""
+                elif isinstance(content, str):
+                    final_text += content
+    return {
+        "triggered_skills": sorted(set(triggered)),
+        "final_text": final_text,
+        "exit_code": exit_code,
+        "timed_out": timed_out,
+        "duration_s": round(time.time() - started, 1),
+        "stderr": (stderr or "")[:1000],
+    }
+
+
 def run_case(case: dict, args: argparse.Namespace) -> dict:
     workdir = prepare_workspace()
     try:
         if args.platform == "opencode":
             outcome = run_opencode(case, args, workdir)
+        elif args.platform == "pi":
+            outcome = run_pi(case, args, workdir)
         else:
             outcome = run_dsh(case, args, workdir)
     finally:
@@ -257,6 +342,11 @@ def platform_version(args: argparse.Namespace) -> str:
                 [args.opencode, "--version"], text=True, capture_output=True, timeout=10
             )
             return out.stdout.strip()
+        if args.platform == "pi":
+            out = subprocess.run(
+                [args.pi_bin, "--version"], text=True, capture_output=True, timeout=10
+            )
+            return out.stdout.strip()
         dsh_bin = args.dsh_bin or (
             str(DEFAULT_DSH_BIN) if DEFAULT_DSH_BIN.exists() else shutil.which("dsh")
         )
@@ -275,7 +365,9 @@ def platform_version(args: argparse.Namespace) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--platform", choices=["opencode", "dsh"], default="opencode")
+    parser.add_argument(
+        "--platform", choices=["opencode", "dsh", "pi"], default="opencode"
+    )
     parser.add_argument(
         "--case", action="append", default=None, help="只跑指定 case id（可重复）"
     )
@@ -289,6 +381,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--dsh-bin", default=os.environ.get("DSH_BIN"))
     parser.add_argument("--dsh-patch", default=os.environ.get("DSH_PATCH"))
+    parser.add_argument(
+        "--pi-bin",
+        default=os.environ.get("PI_BIN", shutil.which("pi") or "pi"),
+    )
+    parser.add_argument("--pi-provider", default="opencode-go")
+    parser.add_argument("--pi-model", default="dsv4.1flash-1214")
     parser.add_argument("--output", default=None, help="结果 JSON 输出路径")
     parser.add_argument("--json", action="store_true", help="输出完整 JSON 汇总")
     args = parser.parse_args(argv)
@@ -301,6 +399,9 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("没有匹配的 case")
     if args.platform == "opencode" and shutil.which(args.opencode) is None:
         print(f"opencode CLI not found: {args.opencode}", file=sys.stderr)
+        return 2
+    if args.platform == "pi" and shutil.which(args.pi_bin) is None:
+        print(f"pi CLI not found: {args.pi_bin}", file=sys.stderr)
         return 2
 
     results: list[dict] = []
@@ -338,7 +439,8 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "platform": args.platform,
         "platform_version": platform_version(args),
-        "model": args.model or "",
+        "model": args.model
+        or (f"{args.pi_provider}/{args.pi_model}" if args.platform == "pi" else ""),
         "total": len(results),
         "passed": sum(1 for r in results if r["passed"]),
         "should_trigger_passed": sum(

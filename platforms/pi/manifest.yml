@@ -1,0 +1,27 @@
+platform: pi
+display_name: Pi Coding Agent
+support_tier: tier3
+verified: false
+version_tested: "1.10.0"
+instructions_file: "~/.pi/agent/AGENTS.md"
+skills_dir: "~/.agents/skills"
+canonical_skills_dir: "~/.agents/skills"
+canonical_instructions: "~/.agents/AGENTS.md"
+install_mode: "Agent Skills ~/.agents/skills + user AGENTS.md ~/.pi/agent/AGENTS.md"
+capabilities:
+  skill_discovery: true
+  instruction_file: true
+  shell: true
+  file_write: true
+  mcp: unknown
+  ask_user: unknown
+  subagent: unknown
+  hooks: unknown
+  background_jobs: unknown
+fallback:
+  no_mcp: "只读 + 本地草稿 + dry-run"
+  no_hooks: "skill 末尾校验命令 + CI 兜底"
+  no_subagent: "顺序切换视角"
+  no_auto_trigger: "显式调用入口 + 手册触发，标注 Tier 2"
+  no_tools: "普通跳过 + 风险记录；安全敏感优先等价工具/fallback，无则记录未验证风险（不阻断）"
+  no_carrier: "本地文件载体/手工回填，不改文档产物结构"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ai-workflow-skills 一键安装：克隆 + 链接 13 个 skill + 全局 AGENTS.md 导航段
 # 用法：
-#   bash install.sh [--platform opencode|claude-code|cursor|dsh-harness] [--uninstall]
+#   bash install.sh [--platform <name>] [--uninstall]（平台清单见 platforms/*/manifest.yml，如 opencode / pi / dsh-harness）
 # 可覆盖：SKILLS_DIR=...（legacy 平台目录）；AGENTS_FILE=...；AGENTS_SKILLS_DIR=...；AGENTS_SYNC_BIN=...；REPO_URL=...；SKILLS_SRC_DIR=...
 set -euo pipefail
 REPO_URL="${REPO_URL:-https://github.com/phper666/ai-workflow-skills.git}"
@@ -14,7 +14,7 @@ UNINSTALL=0
 usage() {
   cat <<'EOF'
 用法：bash install.sh [选项]
-  --platform <name>  指定平台：opencode | claude-code | cursor | dsh-harness
+  --platform <name>  指定平台（读取 platforms/<name>/manifest.yml：skills_dir / instructions_file）
   --uninstall        移除本仓库 skill 链接与 AGENTS.md 中的 team-workflow 段
   -h, --help         显示帮助
 环境变量：SKILLS_DIR / AGENTS_FILE / AGENTS_SKILLS_DIR / AGENTS_SYNC_BIN / REPO_URL / SKILLS_SRC_DIR

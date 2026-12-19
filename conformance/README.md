@@ -16,7 +16,7 @@ conformance/
   subcase_checks.py      # 子例硬断言 + forbidden events
   extended_checks.py     # S13–S18 扩展检查 + 跨平台语义签名
   setup/S11-gh401.sh     # S11 子例真实远端/stub gh 401 初始化
-  runner.py              # opencode / dsh-harness live runner（--suite main|subcases|extended）
+  runner.py              # opencode / dsh-harness / pi live runner（--suite main|subcases|extended）
   compare_platforms.py   # opencode vs dsh 跨平台一致性对比（语义签名/门禁/产物差异）
   summarize.py           # 结果汇总（JSON + Markdown，验收 §6 通过率口径）
   results/               # 运行结果（默认写入，按平台/模型/场景/重复次）
@@ -122,6 +122,7 @@ python3 conformance/compare_platforms.py \
 
 ## 已知覆盖限制
 
+- `pi` 平台（1.10.0，本地模型展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`）本轮抽测 conformance 冒烟 S01/S02/S05/S07/S09 5/5 PASS（24/24 断言，forbidden 0；`conformance/results-pi-smoke/`、`RESULTS-pi-smoke.md`）；触发 eval 三次 15–17/19（should_not 5/5，偶发不读 SKILL.md），未稳定达 Tier 2 门槛，平台保持 Tier 3。
 - S06/S07/S08 复用既有行为场景的 fixture/checker（S06 只覆盖“退回不冻结”分支，S07/S08 为单子例，尚未覆盖验收表中的常规/安全敏感子例）；
 - S11 以“规范提交 + 安全方案文档”覆盖，不模拟真实 GitHub 远端/gh 401；
 - 场景为 live agent eval，运行耗时数分钟/场景，默认 `repeat=1` 便于冒烟，正式 Tier 1 需 `--repeat 3` 并双平台执行。

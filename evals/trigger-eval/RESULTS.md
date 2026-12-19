@@ -10,6 +10,7 @@
 |:--|:--:|:--:|:--:|:--|
 | opencode | **18/19** | 13/14 | 5/5 | `git-pr-002`（fresh session 缺历史 PR 上下文，偶发不加载） |
 | dsh-harness | **19/19** | 14/14 | 5/5 | 无（`consensus-slug-001` 触发成功后执行 240s 超时，`timed_out=true`） |
+| pi 1.10.0（model 展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`） | **15–17/19**（三次：15/19、17/19、15/19） | 10–12/14 | 5/5 | `git-commit-001` / `git-pr-001` / `comment-envelope-001` / `feishu-comment-001` 偶发未读 SKILL.md；未稳定达 Tier 2 ≥17/19，平台保持 Tier 3 未稳定 |
 
 ## 用例结果
 

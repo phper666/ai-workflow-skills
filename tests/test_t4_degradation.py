@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T4 能力降级矩阵确定性校验（验收标准 §5.5）。
 
-覆盖 26 平台 manifest 的 6 条降级声明 + local-file/缺工具行为断言；
+覆盖 27 平台 manifest 的 6 条降级声明 + local-file/缺工具行为断言；
 live 证据由 conformance S03/S04/S08 提供（见 docs/platform-support.md）。
 """
 
@@ -46,7 +46,7 @@ def parse_fallback(text: str) -> dict[str, str]:
 class T4DegradationTests(unittest.TestCase):
     def test_all_platform_manifests_declare_six_fallbacks(self) -> None:
         manifests = sorted((REPO_ROOT / "platforms").glob("*/manifest.yml"))
-        self.assertEqual(len(manifests), 26)
+        self.assertEqual(len(manifests), 27)
         for path in manifests:
             fallback = parse_fallback(path.read_text(encoding="utf-8"))
             pid = path.parent.name

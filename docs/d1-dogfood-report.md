@@ -76,7 +76,7 @@ a5a8474 chore: init coupon dogfood project
 
 1. **design validator 与 skill 模板不兼容（已修）**：`phper666-teamflow-tech-design/SKILL.md` 规定 `> 状态：frozen（评审通过·冻结，可进实现）`，原 `validate-design.sh` 只接受行首 `状态：frozen`，导致按 skill 模板生成的方案被误判。已放宽 `scripts/validate/validate_lib.py` 正则并在 `tests/test_validators.py` 加回归用例（pilot 分支）。
 2. **L2 变更摘要规则驱动校验漏检（已记录/修复数据）**：Q 闭环 agent 在 `变更摘要-coupon.md` 写了“闭环 Q-001~Q-012…”无 `CON-R` 编号的 bullet，validate-change 正确报 `CHANGE_RULE_ID`；演练中已改为 `更新 CON-R-m1-001~005：…`。建议在 consensus-scan Phase 5 收尾显式运行 `validate-change.sh`/`validate-consensus.sh`，避免留给人工。
-3. **安全扫描口径冲突（已按负责人拍板 A 收敛）**：原验收标准 §5.5 要求“安全敏感缺扫描工具必须等价工具或阻塞”，与全局模板/implement-discipline 的“未配置 security_scan 记录未验证风险、不阻断流程”冲突。负责人 2026-12-19 拍板 A：本地流程不阻断，安全敏感优先 fallback/等价工具，仍无则明确记录未验证风险并由客户 CI 强卡；已配置 security_scan 时 findings 不得静默忽略。验收标准/26 平台 manifest/文档/T4 断言已同步；S08-security 子例验证等价 fallback 路径。
+3. **安全扫描口径冲突（已按负责人拍板 A 收敛）**：原验收标准 §5.5 要求“安全敏感缺扫描工具必须等价工具或阻塞”，与全局模板/implement-discipline 的“未配置 security_scan 记录未验证风险、不阻断流程”冲突。负责人 2026-12-19 拍板 A：本地流程不阻断，安全敏感优先 fallback/等价工具，仍无则明确记录未验证风险并由客户 CI 强卡；已配置 security_scan 时 findings 不得静默忽略。验收标准/27 平台 manifest/文档/T4 断言已同步；S08-security 子例验证等价 fallback 路径。
 4. **Q-004 范围决策**：PRD 目标提到创建券模板/发放，但规则只覆盖核销；通过 Q-004 明确 m1 只做核销、模板创建/发券移至后续需求，并在共识/契约中收敛范围（符合“未定义不编造、通过 Q-item 决策”）。
 
 ## 6. 未覆盖 / 后续
