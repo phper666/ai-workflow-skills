@@ -51,7 +51,7 @@
 | 无 hooks | `no_hooks` | skill 末尾校验命令 + CI 兜底 | 同上 | S05/S10/S12（显式运行校验器/lessons lint/index） |
 | 无子 agent / 并行 | `no_subagent` | 顺序切换视角 | 同上 | S04（单会话顺序 BE/FE/QA 扫描） |
 | 无自动触发 / 注入差异 | `no_auto_trigger` | 显式调用入口 + 手册触发，标注 Tier 2 | 同上 | 12 场景均显式 prompt 触发；T2 单独测自动触发描述 |
-| 无 ocr / Semgrep 等工具 | `no_tools` | 普通跳过 + 风险记录；安全敏感等价工具或阻塞 | 同上 + S08 fake-pass 负向断言 | S08（tools.json 缺失记录未验证风险） |
+| 无 ocr / Semgrep 等工具 | `no_tools` | 普通跳过 + 风险记录；安全敏感优先等价工具/fallback，无则记录未验证风险（不阻断） | 同上 + S08 fake-pass 负向断言 + S08-security fallback 证据 | S08（tools.json 缺失记录未验证风险）；S08-security（等价 fallback 扫描 evidence） |
 | 无对应 PM 载体 | `no_carrier` | 本地文件载体/手工回填 | 同上 | S03/S04（docs/spec/q-items 本地文件载体） |
 
 > T4 当前为确定性全平台覆盖 + opencode/dsh 现有 live 场景映射；`no_tools` 的安全敏感子例与独立 T4 live 场景未单列（见 `docs/d1-pilot-report.md` 未验证项）。
