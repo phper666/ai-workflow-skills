@@ -3,8 +3,8 @@
 - 平台包：`@earendil-works/pi-coding-agent`（npm，bin `pi`；本地已验证 **1.10.0**）
 - 安装/发现：
   - Pi 原生支持 Agent Skills 位置 `~/.agents/skills/`（canonical；同时支持 `<agent-dir>/skills` = `~/.pi/agent/skills` 和项目 `.agents/skills/`）；`agents-sync` 体系下无需 skills mirror；
-  - 用户指令文件：`<agent-dir>/AGENTS.md` = `~/.pi/agent/AGENTS.md`（`agent-dir` 默认 `~/.pi/agent`，可用 `PI_CODING_AGENT_DIR` 覆盖）；`agents-sync` 已支持 `~/.pi/agent/AGENTS.md` → `~/.agents/AGENTS.md` 的 symlink，**Pi 1.10.0 实测可加载**；
-  - `install.sh --platform pi`：有 agents-sync 时写 canonical `~/.agents/AGENTS.md` 并由 `agents-sync --fix` 建 `~/.pi/agent/AGENTS.md` symlink；无 agents-sync（legacy）时写实体 `~/.pi/agent/AGENTS.md`。两种模式都会把 `platforms/pi/APPEND_SYSTEM.md` 复制到 `~/.pi/agent/APPEND_SYSTEM.md`（已有不同内容时保留原文件并提示手动合并）；
+  - 用户指令文件：`<agent-dir>/AGENTS.md` = `~/.pi/agent/AGENTS.md`（`agent-dir` 默认 `~/.pi/agent`，可用 `PI_CODING_AGENT_DIR` 覆盖）；`agents-sync`（仓库内置 `scripts/agents-sync`，可选）已支持 `~/.pi/agent/AGENTS.md` → `~/.agents/AGENTS.md` 的 symlink，**Pi 1.10.0 实测可加载**；
+  - `install.sh --platform pi`：默认调用仓库内置 `scripts/agents-sync`，写 canonical `~/.agents/AGENTS.md` 并由其建 `~/.pi/agent/AGENTS.md` symlink（无内置脚本且无外部 agents-sync、或显式 `AGENTS_SYNC_BIN=none` 时走 legacy 写实体 `~/.pi/agent/AGENTS.md`）；新环境自动在 `~/.local/bin/agents-sync` 建仓库脚本软链（已有不同内容不覆盖）；两种模式都会把 `platforms/pi/APPEND_SYSTEM.md` 复制到 `~/.pi/agent/APPEND_SYSTEM.md`（已有不同内容时保留原文件并提示手动合并）；
   - 路由提示：`~/.pi/agent/APPEND_SYSTEM.md` 要求匹配 skill 描述时先用 `read` 读取 `SKILL.md` 再回答/执行（Pi 无独立 skill 工具，仅列出可用 skills）。
 - 本地模型配置（2026-12-19）：
   - `~/.pi/agent/auth.json`：`opencode-go` 的 `api_key`（不入库；可 `pi auth login opencode-go --api-key` 交互写入；本机 0600）；

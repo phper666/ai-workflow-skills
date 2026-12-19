@@ -7,7 +7,7 @@ consensus-doc / consensus-scan / story-to-contract / tech-design / implement-dis
 
 执行：`bash install.sh`
 
-脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 13 个 skill 到平台 skills 目录（默认 opencode `~/.config/opencode/skills/`，其他平台用 `SKILLS_DIR` 覆盖）→ 幂等追加 `templates/AGENTS.global.md`（team-workflow 导航段）到宿主 `~/.config/opencode/AGENTS.md` → 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）。
+脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 13 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 幂等写入 `templates/AGENTS.global.md`（team-workflow 导航段）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
 
 ## 其他
 

@@ -7,7 +7,7 @@ instructions_file: "~/.pi/agent/AGENTS.md"
 skills_dir: "~/.agents/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
-install_mode: "Agent Skills ~/.agents/skills + agents-sync symlink ~/.pi/agent/AGENTS.md"
+install_mode: "Agent Skills ~/.agents/skills + ~/.pi/agent/AGENTS.md (bundled scripts/agents-sync symlink; legacy file)"
 capabilities:
   skill_discovery: true
   instruction_file: true

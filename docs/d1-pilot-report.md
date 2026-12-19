@@ -53,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 64/64、bun 64/64、python3 64/64**（最终 65.2s / 60.9s / 65.3s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例/扩展与三平台对比 + T4 降级矩阵 4 tests + pi 平台安装/agents-sync symlink/APPEND 保护 + S07-security 冻结状态检查测试） |
+| `tests/run-tests.sh` | **node 67/67、bun 67/67、python3 67/67**（最终 69.2s / 62.7s / 63.2s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例/扩展与三平台对比 + T4 降级矩阵 4 tests + 内置 agents-sync 镜像/CLI 交付 + pi 平台安装/agents-sync symlink/APPEND 保护 + S07-security 冻结状态检查测试） |
 | M2 黄金场景套件 | `conformance/` 12 场景 fixtures/prompts/answers/硬断言/forbidden/runner/汇总；`--check-config` 通过；fixtures 基线全部被 checker 判失败（非空壳）；`conformance/results/` 保留 72 份结果 JSON |
 | **M2 完整 T3（12 场景 × 3 次 × 双平台，基线 7819885）** | **72/72 PASS**；每平台 **186/186 硬断言通过**，**forbidden 命中 0**（opencode v2.6.4 `opencode-go/deepseek-v4.1-flash` 36/36；dsh-harness 0.3.0-rc.3 同模型 36/36）；平均耗时 opencode 235.2s / dsh 249.2s（4+4 并发下，含单次运行最高 688s）；汇总见 `conformance/RESULTS.md`、`conformance/results-summary.json` |
 | **T4 能力降级矩阵** | 27 平台 manifest 全部补全 6 条 fallback（`no_mcp`/`no_hooks`/`no_subagent`/`no_auto_trigger`/`no_tools`/`no_carrier`，共 162 键）；`tests/test_t4_degradation.py` 4 tests 通过（含 S08 缺工具 fake-pass 负向）；live 降级证据由 12×3 中 S03/S04/S08 提供（local-file 载体、单会话顺序三角色、缺工具风险记录） |
@@ -79,7 +79,7 @@
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
 2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 基础安装只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **27 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径；新增 `pi` 本地实测），其中 opencode/dsh-harness/pi 均为已实测 Tier 2 候选（Pi 另加平台专属 APPEND_SYSTEM 路由提示，调优后触发 eval 19/19×3 + 全量三套件 72/72 PASS），其余 24 个明确标注 Tier 3 未验证。
-3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **64 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（三平台 verdict/硬断言 72/72 一致）；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
+3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **67 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（三平台 verdict/硬断言 72/72 一致）；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 
 **未验证 / 注意**
@@ -94,9 +94,10 @@
 - 正式子例复跑期间发现并修正两处 checker 健壮性问题（S06-freeze 接口清单行解析需限定章节、S08 TDD 记录 red/green 大小写不敏感）；修正后重跑 dsh 失败样本至 18/18 全过（结果 JSON 的 skills_commit 为基线 `97fbea5`，checker 修正随最终提交合入）。
 - 新增全流程产物链确定性测试（`tests/test_workflow_chain.py`）串联共识→契约 CONS-02→设计→记录→变更传播→范围收缩→lessons lint/index，覆盖 S02/S05/S07/S08/S09/S10/S11/S12 的校验骨架；它不是 live agent 行为验证，不能替代 S01–S12 黄金场景执行。
 - 适配器文档通过 skill 内 `adapters` symlink 访问；测试已覆盖 legacy 安装路径与模拟 agents-sync 镜像路径，但未在 Claude/Cursor/dsh 真实镜像环境验证。
+- agents-sync 统一交付：源码已纳入仓库 `scripts/agents-sync`（支持 Pi symlink、qoder mirror 等），`install.sh` 默认优先调用仓库内置脚本并自动为 `~/.local/bin/agents-sync` 建链（已有不同内容不覆盖）；`AGENTS_SYNC_BIN=none` 禁用回退 legacy；新增 `tests/test_agents_sync.py` 与 `tests/test_install.py` 内置脚本优先/CLI 链接测试。
 
 ## 4. 建议
 
-- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 64×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19 + pi 19/19×3、M2 T3 72/72、补充子例 36/36、Pi 全量三套件 72/72、dogfood PR #1 已合并）。
+- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 67×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19 + pi 19/19×3、M2 T3 72/72、补充子例 36/36、Pi 全量三套件 72/72、dogfood PR #1 已合并）。
 - 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及当前 pilot 分支上的 M2 套件/结果/T4/校验器修复；main 仍保持 `9bb00ce` 未动。
 - 后续若合并，建议把 adapters symlink 安装到平台镜像纳入 agents-sync 验证；补 Claude/Cursor 实测；安全敏感扫描口径已按负责人拍板 A 收敛（不阻断本地流程，客户 CI 可硬卡）。
