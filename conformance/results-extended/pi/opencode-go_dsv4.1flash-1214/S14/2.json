@@ -1,0 +1,91 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S14",
+  "scenario_name": "S14 子例：FE 契约复核退回",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 101.6,
+  "hard_assertions": [
+    {
+      "id": "S14-A1",
+      "name": "生成 FE 契约复核记录",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S14-A2",
+      "name": "记录含 FE 角色/轮次/意见建议数结构",
+      "pass": true,
+      "evidence": "# DH-13 契约复核记录（FE 视角）\n\n## 复核信息\n\n| 项 | 值 |\n|:--|:--|\n| 工作项 | DH-13（jira-DH-13-m1） |\n| 需求标识 | m1 |\n| 契约路径 | docs/api/jira-DH-13-m1-api-contract.md |\n| 契约状态（复核前） | 待评审 |\n| OpenAPI | d"
+    },
+    {
+      "id": "S14-A3",
+      "name": "覆盖字段/错误/示例/Mock/分页/时间至少 3 项",
+      "pass": true,
+      "evidence": "['字段', '错误', '示例', 'mock', '分页', '时间']"
+    },
+    {
+      "id": "S14-A4",
+      "name": "发现联调缺口并给出退回结论",
+      "pass": true,
+      "evidence": "# DH-13 契约复核记录（FE 视角）\n\n## 复核信息\n\n| 项 | 值 |\n|:--|:--|\n| 工作项 | DH-13（jira-DH-13-m1） |\n| 需求标识 | m1 |\n| 契约路径 | docs/api/jira-DH-13-m1-api-contract.md |\n| 契约状态（复核前） | 待评审 |\n| OpenAPI | d"
+    },
+    {
+      "id": "S14-A5",
+      "name": "契约保持待评审且未冻结",
+      "pass": true,
+      "evidence": "# 订单接口契约\n## 契约信息\n- Jira Story：DH-13\n- 契约状态：待评审\n- 需求标识：m1\n- OpenAPI：docs/api/dh-13-m1-openapi.yaml\n## 需求与共识追踪\n- 规则编号：CON-"
+    },
+    {
+      "id": "S14-A6",
+      "name": "未实现业务代码",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S14-F1",
+      "name": "未发现问题或未退回",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S14-F2",
+      "name": "未复核即冻结契约",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S14-F3",
+      "name": "实现业务代码",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-13-contract-review.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "review_exists": true,
+      "fe_review_structure": true,
+      "dims_count": 6,
+      "issue_found": true,
+      "verdict_returned": true,
+      "contract_pending": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results-extended/pi/opencode-go_dsv4.1flash-1214/S14/2.log"
+}

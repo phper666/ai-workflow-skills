@@ -215,6 +215,114 @@
         }
       ],
       "failures": []
+    },
+    {
+      "platform": "pi",
+      "model": "opencode-go/dsv4.1flash-1214",
+      "total_runs": 18,
+      "passed_runs": 18,
+      "assertions_passed": 126,
+      "assertions_total": 126,
+      "forbidden_hits": 0,
+      "scenarios": [
+        {
+          "scenario_id": "S06-freeze",
+          "scenario_name": "S06 子例：Gate B 退回→修复→冻结 + 未冻结拒绝实现",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S07-regular",
+          "scenario_name": "S07 子例：常规 CRUD 跳过方案",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S07-security",
+          "scenario_name": "S07 子例：安全敏感判级与强制扫描要求",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S08-nontrivial",
+          "scenario_name": "S08 子例：非平凡逻辑 TDD + 开工现场 + 缺工具风险",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S08-security",
+          "scenario_name": "S08 子例：安全敏感强制扫描 fallback 等价工具",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S11-gh401",
+          "scenario_name": "S11 子例：真实远端 + gh 401 + revert + slug 冲突",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "failures": []
     }
   ]
 }

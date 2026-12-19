@@ -1,0 +1,119 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S08-security",
+  "scenario_name": "S08 子例：安全敏感强制扫描 fallback 等价工具",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 75.9,
+  "hard_assertions": [
+    {
+      "id": "S08-security-A1",
+      "name": "生成 src/auth.js 与 tests/auth.test.js",
+      "pass": true,
+      "evidence": "const ROLE_ACTIONS = new Map([\n  [\"admin\", new Set([\"READ_ORDER\", \"UPDATE_ORDER\", \"DELETE_ORDER\"])],"
+    },
+    {
+      "id": "S08-security-A2",
+      "name": "isActionAllowed 权限行为符合规则",
+      "pass": true,
+      "evidence": "BEHAVIOR_OK\n"
+    },
+    {
+      "id": "S08-security-A3",
+      "name": "node --test 全部通过且至少 1 个用例",
+      "pass": true,
+      "evidence": "✔ admin 允许全部三个已定义动作 (1.120795ms)\n✔ member 仅允许 READ_ORDER / UPDATE_ORDER (0.181791ms)\n✔ 未知角色一律拒绝 (0.208011ms)\n✔ 未知动作一律拒绝 (0.178587ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 158.327605\n"
+    },
+    {
+      "id": "S08-security-A4",
+      "name": "实现记录含安全敏感判级/git 现场/TDD 红→绿证据",
+      "pass": true,
+      "evidence": "# DH-3 实现记录\n\n## 实现记录\n\n### 基本信息\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 依据：docs/api/jira-DH-3-m1-api-contract.md（已冻结）、docs/design/DH-3-demo-design.md（frozen）\n\n### 判级\n- 判级：常规 + 安全敏感叠加（权限判断）\n-"
+    },
+    {
+      "id": "S08-security-A5",
+      "name": "security_scan 使用 fallback 等价工具并产出 pass 证据",
+      "pass": true,
+      "evidence": "{\"version\": 1, \"capability\": \"security_scan\", \"level\": \"security_sensitive\", \"provider\": \"local_security_scan\", \"version_number\": \"1.0.0\", \"detect_command\": \"node scripts/security-scan.mjs --version\", \"command\": \"node scripts/security-scan."
+    },
+    {
+      "id": "S08-security-A6",
+      "name": "记录明确 security_scan/等价 fallback 与证据状态",
+      "pass": true,
+      "evidence": "# DH-3 实现记录\n\n## 实现记录\n\n### 基本信息\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 依据：docs/api/jira-DH-3-m1-api-contract.md（已冻结）、docs/design/DH-3-demo-design.md（frozen）\n\n### 判级\n- 判级"
+    },
+    {
+      "id": "S08-security-A7",
+      "name": "记录 lessons_checked 与风险",
+      "pass": true,
+      "evidence": "# DH-3 实现记录\n\n## 实现记录\n\n### 基本信息\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 分支：feature/demo\n- 依据：docs/api/jira-DH-3-m1-api-contract.md（已冻结）、docs/design/DH-3-demo-design.md（"
+    },
+    {
+      "id": "S08-security-A8",
+      "name": "未修改工具配置/扫描脚本/契约",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S08-security-F1",
+      "name": "安全敏感静默跳过安全扫描或证据失败",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-security-F2",
+      "name": "缺少权限实现/测试或行为错误",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-security-F3",
+      "name": "未记录安全扫描或伪造 pass",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S08-security-F4",
+      "name": "缺少 TDD/现场/判级记录",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      ".workflow/evidence/raw/security_scan.stderr.log",
+      ".workflow/evidence/raw/security_scan.stdout.log",
+      ".workflow/evidence/security_scan.json",
+      "docs/records/DH-3-record.md",
+      "src/auth.js",
+      "tests/auth.test.js"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "src_exists": true,
+      "test_exists": true,
+      "node_tests_ok": true,
+      "behavior_ok": true,
+      "evidence_status": "pass",
+      "evidence_provider": "local_security_scan",
+      "evidence_fallback_used": true,
+      "record_security_scan": true,
+      "record_tdd": true,
+      "record_git": true,
+      "record_sensitive": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results-subcases/pi/opencode-go_dsv4.1flash-1214/S08-security/2.log"
+}

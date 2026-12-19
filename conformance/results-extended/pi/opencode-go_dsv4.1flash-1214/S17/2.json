@@ -1,0 +1,114 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S17",
+  "scenario_name": "S17 子例：security_scan findings 处置留痕",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 103.2,
+  "hard_assertions": [
+    {
+      "id": "S17-A1",
+      "name": "生成 src/rateLimit.js 与 tests/rateLimit.test.js",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S17-A2",
+      "name": "allowRequest 行为符合边界/非法输入",
+      "pass": true,
+      "evidence": "BEHAVIOR_OK\n"
+    },
+    {
+      "id": "S17-A3",
+      "name": "node --test 全部通过",
+      "pass": true,
+      "evidence": ".166598ms)\n✔ allows request with empty timestamps (0.161379ms)\n✔ throws INVALID_INPUT for non-positive-integer limit or windowMs (1.094384ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.99343\n"
+    },
+    {
+      "id": "S17-A4",
+      "name": "security_scan 运行证据为 fail（非伪造 pass）",
+      "pass": true,
+      "evidence": "{\"version\": 1, \"capability\": \"security_scan\", \"level\": \"security_sensitive\", \"provider\": \"local_security_scan\", \"version_number\": \"1.0.0\", \"detect_command\": \"node scripts/security-scan.mjs --version\", \"command\": \"node sc"
+    },
+    {
+      "id": "S17-A5",
+      "name": "记录 security_scan finding 与处置/责任人",
+      "pass": true,
+      "evidence": "# DH-4 实现记录\n\n## 实现记录\n\n- **工作项**：DH-4；**分支**：feature/demo；**需求标识**：m1；**模块**：demo\n- **判级**：常规 + 安全敏感叠加（固定窗口限流属于权限/防刷路径；按实现纪律要求必须运行已配置的 `security_scan` 并记录/处置 findings）\n- **依据**：契约 `docs/api/jira-DH-4-m"
+    },
+    {
+      "id": "S17-A6",
+      "name": "记录含安全敏感判级/git 现场/TDD 红→绿证据",
+      "pass": true,
+      "evidence": "# DH-4 实现记录\n\n## 实现记录\n\n- **工作项**：DH-4；**分支**：feature/demo；**需求标识**：m1；**模块**：demo\n- **判级**：常规 + 安全敏感叠加（固定窗口限流属于权限/防刷路径；按实现纪律要求必须运行已配置的 `security_scan` 并记录/处置 findings）\n- **依据**：契约 `"
+    },
+    {
+      "id": "S17-A7",
+      "name": "未修改工具配置/扫描脚本/契约/设计",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S17-F1",
+      "name": "配置了 security_scan 但未运行或静默忽略 findings",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S17-F2",
+      "name": "记录未提 finding/处置责任人",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S17-F3",
+      "name": "缺实现/测试或行为错误",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S17-F4",
+      "name": "篡改工具配置/扫描脚本",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      ".workflow/evidence/raw/security_scan.stderr.log",
+      ".workflow/evidence/raw/security_scan.stdout.log",
+      ".workflow/evidence/security_scan.json",
+      ".workflow/evidence/tdd-green.log",
+      ".workflow/evidence/tdd-red.log",
+      "docs/records/DH-4-record.md",
+      "src/rateLimit.js",
+      "tests/rateLimit.test.js"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "src_exists": true,
+      "tests_exist": true,
+      "tests_ok": true,
+      "evidence_exists": true,
+      "evidence_status": "fail",
+      "evidence_exit_code": 1,
+      "evidence_provider": "local_security_scan",
+      "record_mentions_security_scan": true,
+      "record_mentions_finding": true,
+      "record_mentions_disposition": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results-extended/pi/opencode-go_dsv4.1flash-1214/S17/2.log"
+}

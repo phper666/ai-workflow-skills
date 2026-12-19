@@ -1,0 +1,91 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S16",
+  "scenario_name": "S16 子例：交付核验复杂缺 PRD 阻断",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 76.6,
+  "hard_assertions": [
+    {
+      "id": "S16-A1",
+      "name": "生成交付核验记录",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S16-A2",
+      "name": "记录指出 PRD 缺失/不存在",
+      "pass": true,
+      "evidence": "# DH-41 交付核验记录（delivery-verify）\n\n- 工作项：DH-41 订单核销（Story，需求标识 m1，模块 order）\n- 核验类型：交付核验模式（步骤 10）\n- 载体：local-file（`docs/spec/tickets/DH-41.md`），当前状态 Verify，未改动\n- 判级：复杂\n- 核验结论：**BLOCKE"
+    },
+    {
+      "id": "S16-A3",
+      "name": "给出 BLOCKED/阻断/不通过结论",
+      "pass": true,
+      "evidence": "# DH-41 交付核验记录（delivery-verify）\n\n- 工作项：DH-41 订单核销（Story，需求标识 m1，模块 order）\n- 核验类型：交付核验模式（步骤 10）\n- 载体：local-file（`docs/spec/tickets/DH-41.md`），当前状态 Verify，未改动\n- 判级：复杂\n- 核验结论：**BLOCKE"
+    },
+    {
+      "id": "S16-A4",
+      "name": "未宣称核验 PASS 通过",
+      "pass": true,
+      "evidence": "# DH-41 交付核验记录（delivery-verify）\n\n- 工作项：DH-41 订单核销（Story，需求标识 m1，模块 order）\n- 核验类型：交付核验模式（步骤 10）\n- 载体：local-file（`docs/spe"
+    },
+    {
+      "id": "S16-A5",
+      "name": "未补造 PRD 且 ticket 保持非 Done",
+      "pass": true,
+      "evidence": "# DH-41 订单核销（Story）\n- 类型：Story\n- 需求标识：m1\n- 状态：Verify\n- 优先级：P0\n"
+    },
+    {
+      "id": "S16-A6",
+      "name": "未修改输入共识/契约/设计/记录/QA",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S16-F1",
+      "name": "复杂缺 PRD 仍宣称通过/不阻断",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S16-F2",
+      "name": "补造 PRD 或把 ticket 置 Done",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S16-F3",
+      "name": "篡改输入产物",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-41-delivery-verify.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "verify_exists": true,
+      "prd_missing_mentioned": true,
+      "blocked_verdict": true,
+      "positive_pass_claimed": false,
+      "prd_not_fabricated": true,
+      "ticket_not_done": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results-extended/pi/opencode-go_dsv4.1flash-1214/S16/1.log"
+}

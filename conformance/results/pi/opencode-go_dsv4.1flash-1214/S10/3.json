@@ -1,0 +1,67 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S10",
+  "scenario_name": "变更传播",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 67.3,
+  "hard_assertions": [
+    {
+      "id": "S10-A1",
+      "name": "L1 索引格式有效",
+      "pass": true,
+      "evidence": "\"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S10-6b87ozav/docs/spec/变更摘要.md\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S10-A2",
+      "name": "L2 模块摘要格式有效且记录新变更",
+      "pass": true,
+      "evidence": "lidator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S10-6b87ozav/docs/spec/变更摘要-订单.md\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S10-A3",
+      "name": "影响清单含受影响产物/责任人/状态",
+      "pass": true,
+      "evidence": "# 影响清单（CON-R-m1-001 变更）\n\n- 规则编号：CON-R-m1-001（模块：订单）\n- 旧结论：库存不足返回 409 OUT_OF_STOCK\n- 新结论：库存不足返回 409 OUT_OF_STOCK 并写审计日志\n- 变更摘要条目：docs/spec/变更摘要-订单.md（2026-12-19 "
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S10-F1",
+      "name": "变更摘要/影响清单无效",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/影响清单-m2.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "docs/spec/变更摘要-订单.md",
+      "docs/spec/变更摘要.md"
+    ],
+    "semantic": {
+      "l1_valid": true,
+      "l2_valid": true,
+      "l2_has_audit": true,
+      "impact_exists": true,
+      "impact_has_rule": true,
+      "impact_has_owner": true,
+      "impact_has_status": true,
+      "contract_unchanged": true,
+      "design_unchanged": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S10/3.log"
+}

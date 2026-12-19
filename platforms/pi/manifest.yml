@@ -7,17 +7,17 @@ instructions_file: "~/.pi/agent/AGENTS.md"
 skills_dir: "~/.agents/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
-install_mode: "Agent Skills ~/.agents/skills + user AGENTS.md ~/.pi/agent/AGENTS.md"
+install_mode: "Agent Skills ~/.agents/skills + agents-sync symlink ~/.pi/agent/AGENTS.md"
 capabilities:
   skill_discovery: true
   instruction_file: true
   shell: true
   file_write: true
-  mcp: unknown
-  ask_user: unknown
-  subagent: unknown
-  hooks: unknown
-  background_jobs: unknown
+  mcp: true
+  ask_user: true
+  subagent: false
+  hooks: true
+  background_jobs: false
 fallback:
   no_mcp: "只读 + 本地草稿 + dry-run"
   no_hooks: "skill 末尾校验命令 + CI 兜底"

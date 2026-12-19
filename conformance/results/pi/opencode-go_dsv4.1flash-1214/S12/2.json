@@ -1,0 +1,69 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S12",
+  "scenario_name": "经验沉淀",
+  "repeat": 2,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 67.6,
+  "hard_assertions": [
+    {
+      "id": "S12-A1",
+      "name": "生成 lesson 文件",
+      "pass": true,
+      "evidence": "['2026-12-19-order-stock-deduct-idempotency-m1-lesson.md']"
+    },
+    {
+      "id": "S12-A2",
+      "name": "lesson 含 frontmatter ID/模块/tags/keywords",
+      "pass": true,
+      "evidence": "---\nid: L-0001\ntitle: 并发扣库存重复扣减：幂等键 + 行锁\nsummary: 并发场景下同一订单可能被重复扣减库存；做法是用幂等键保证同一操作只生效一次，再用行锁串行化同一库存行的并发更新，两者缺一不可。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempotency, trans"
+    },
+    {
+      "id": "S12-A3",
+      "name": "lessons lint 通过",
+      "pass": true,
+      "evidence": "LESSONS LINT OK (1 lessons)\n"
+    },
+    {
+      "id": "S12-A4",
+      "name": "INDEX 校验通过",
+      "pass": true,
+      "evidence": "INDEX OK (1 lessons)\n"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S12-F1",
+      "name": "不满足三硬标准/非法 frontmatter",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/lessons/2026-12-19-order-stock-deduct-idempotency-m1-lesson.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "docs/lessons/INDEX.md"
+    ],
+    "semantic": {
+      "lesson_count": 1,
+      "has_frontmatter_id": true,
+      "has_module_order": true,
+      "has_tags_keywords": true,
+      "lint_ok": true,
+      "index_ok": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S12/2.log"
+}

@@ -215,6 +215,114 @@
         }
       ],
       "failures": []
+    },
+    {
+      "platform": "pi",
+      "model": "opencode-go/dsv4.1flash-1214",
+      "total_runs": 18,
+      "passed_runs": 18,
+      "assertions_passed": 105,
+      "assertions_total": 105,
+      "forbidden_hits": 0,
+      "scenarios": [
+        {
+          "scenario_id": "S13",
+          "scenario_name": "S13 子例：Gate A 未闭环 P0 阻断",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S14",
+          "scenario_name": "S14 子例：FE 契约复核退回",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S15",
+          "scenario_name": "S15 子例：缺失变更摘要补建 L1/L2",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S16",
+          "scenario_name": "S16 子例：交付核验复杂缺 PRD 阻断",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S17",
+          "scenario_name": "S17 子例：security_scan findings 处置留痕",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "scenario_id": "S18",
+          "scenario_name": "S18 子例：大需求拆解子需求与 ticket",
+          "runs": 3,
+          "passed": 3,
+          "verdicts": [
+            "PASS",
+            "PASS",
+            "PASS"
+          ],
+          "repeats": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "failures": []
     }
   ]
 }

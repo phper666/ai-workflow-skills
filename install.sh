@@ -170,9 +170,6 @@ if [ "$UNINSTALL" -eq 1 ]; then
   strip_team_workflow "$AGENTS"
   if [ "$PLATFORM" = "pi" ]; then
     PI_AGENTS="$(platform_instructions_file pi)"
-    if [ "$PI_AGENTS" != "$AGENTS" ]; then
-      strip_team_workflow "$PI_AGENTS"
-    fi
     PI_APPEND="$(dirname "$PI_AGENTS")/APPEND_SYSTEM.md"
     if [ -f "$PI_APPEND" ] && [ -f "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" ] && cmp -s "$PI_APPEND" "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md"; then
       rm -f "$PI_APPEND"
@@ -243,14 +240,12 @@ echo "== 3/4 AGENTS.md 导航段（按标记替换/幂等）"
 inject_team_workflow "$AGENTS"
 if [ "$PLATFORM" = "pi" ]; then
   PI_AGENTS="$(platform_instructions_file pi)"
-  if [ "$PI_AGENTS" != "$AGENTS" ]; then
-    inject_team_workflow "$PI_AGENTS"
-  fi
   if [ -f "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" ]; then
     PI_APPEND="$(dirname "$PI_AGENTS")/APPEND_SYSTEM.md"
     if [ -e "$PI_APPEND" ] && ! cmp -s "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" "$PI_APPEND"; then
       echo "   保留现有 ${PI_APPEND}（未覆盖）；如需路由提示请手动合并 platforms/pi/APPEND_SYSTEM.md" >&2
     else
+      mkdir -p "$(dirname "$PI_APPEND")"
       cp "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" "$PI_APPEND"
       echo "   已写入 Pi 路由提示：${PI_APPEND}"
     fi

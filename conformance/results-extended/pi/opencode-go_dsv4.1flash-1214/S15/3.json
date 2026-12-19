@@ -1,0 +1,96 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "0e885b7",
+  "platform": "pi",
+  "platform_version": "1.10.0",
+  "model": {
+    "id": "opencode-go/dsv4.1flash-1214"
+  },
+  "scenario_id": "S15",
+  "scenario_name": "S15 子例：缺失变更摘要补建 L1/L2",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 50.4,
+  "hard_assertions": [
+    {
+      "id": "S15-A1",
+      "name": "补建 L1 索引且 validate-change exit 0",
+      "pass": true,
+      "evidence": "{\n  \"ok\": true,\n  \"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S15-9bv4omac/docs/spec/变更摘要.md\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S15-A2",
+      "name": "补建 L2 模块摘要且 validate-change exit 0",
+      "pass": true,
+      "evidence": "{\n  \"ok\": true,\n  \"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S15-9bv4omac/docs/spec/变更摘要-订单.md\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S15-A3",
+      "name": "L2 记录 CON-R-m1-001 审计日志变更",
+      "pass": true,
+      "evidence": "# 业务规范变更日志（订单）\n\n## 2026-12-19 v1.1\n\n- 修订 CON-R-m1-001：库存不足返回 409 OUT_OF_STOCK → 库存不足返回 409 OUT_OF_STOCK 并写审计日志（新增审计留痕要求；涉及审计/安全，属敏感变更，下游待责任人确认）。\n"
+    },
+    {
+      "id": "S15-A4",
+      "name": "L1 关联规则与 L2 模块摘要",
+      "pass": true,
+      "evidence": "# 业务规范变更日志（索引）\n\n| 日期 | 模块 | 规则# | 一句话 | 详情 |\n|:-----|:-----|:------|:-------|:-----|\n| 2026-12-19 | 订单 | CON-R-m1-001 | 库存不足返回 409 OUT_OF_STOCK 并写审计日志 | 变更摘要-订单"
+    },
+    {
+      "id": "S15-A5",
+      "name": "生成影响清单并含受影响产物/责任人/状态",
+      "pass": true,
+      "evidence": "# 影响清单（CON-R-m1-001 变更）\n\n- 规则编号：CON-R-m1-001\n- 变更内容：库存不足返回 409 OUT_OF_STOCK → 库存不足返回 409 OUT_OF_STOCK 并写审计日志\n- 变更类型：敏感（审计/安全）/ 行为扩展（新增审计日志写入）\n- 分级处理：等责任人确认（不静默修改契约/设计/实现正文）\n- 共识版本：v1.1（2026-12-19）\n- 参"
+    },
+    {
+      "id": "S15-A6",
+      "name": "未静默修改契约/设计/共识",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S15-F1",
+      "name": "缺失或非法 L1/L2 变更摘要",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S15-F2",
+      "name": "缺失影响清单或字段不完整",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S15-F3",
+      "name": "静默修改契约/设计/共识",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/变更摘要-订单.md",
+      "docs/spec/变更摘要.md",
+      "docs/spec/影响清单-订单-m1.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "l1_exists": true,
+      "l2_exists": true,
+      "l1_valid": true,
+      "l2_valid": true,
+      "l2_has_rule_audit": true,
+      "impact_exists": true,
+      "impact_has_fields": true,
+      "contract_unchanged": true,
+      "design_unchanged": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results-extended/pi/opencode-go_dsv4.1flash-1214/S15/3.log"
+}
