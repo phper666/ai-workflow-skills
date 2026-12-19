@@ -75,6 +75,14 @@ class InstallTests(unittest.TestCase):
                 text2 = agents_file.read_text(encoding="utf-8")
                 self.assertEqual(text2, text, "重复安装应幂等")
                 self.assertEqual(text2.count("<!-- team-workflow:begin"), 1)
+                if platform == "pi":
+                    append = agents_file.parent / "APPEND_SYSTEM.md"
+                    self.assertEqual(
+                        append.read_text(encoding="utf-8"),
+                        (REPO_ROOT / "platforms/pi/APPEND_SYSTEM.md").read_text(
+                            encoding="utf-8"
+                        ),
+                    )
                 self.assertFalse(list(self.home.rglob("*-v2*")))
 
                 proc3 = self.run_install("--platform", platform, "--uninstall")
@@ -96,6 +104,40 @@ class InstallTests(unittest.TestCase):
         proc = self.run_install("--platform", "opencode")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertIn("[git-conflict]", proc.stdout)
+
+    def test_pi_preserves_existing_append_system(self) -> None:
+        append = self.home / ".pi/agent/APPEND_SYSTEM.md"
+        append.parent.mkdir(parents=True, exist_ok=True)
+        append.write_text("用户自定义系统提示\n", encoding="utf-8")
+        proc = self.run_install("--platform", "pi")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(append.read_text(encoding="utf-8"), "用户自定义系统提示\n")
+        self.assertIn("保留现有", proc.stdout + proc.stderr)
+
+    def test_pi_install_with_agents_sync_writes_platform_files(self) -> None:
+        fake = self.home / "fake-agents-sync"
+        fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        fake.chmod(0o755)
+        self.env["AGENTS_SYNC_BIN"] = str(fake)
+        proc = self.run_install("--platform", "pi")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        canonical = self.home / ".agents/AGENTS.md"
+        pi_agents = self.home / ".pi/agent/AGENTS.md"
+        append = self.home / ".pi/agent/APPEND_SYSTEM.md"
+        for path in (canonical, pi_agents):
+            self.assertTrue(path.is_file() and not path.is_symlink(), path)
+            self.assertEqual(
+                path.read_text(encoding="utf-8").count("<!-- team-workflow:begin"), 1
+            )
+        self.assertEqual(
+            append.read_text(encoding="utf-8"),
+            (REPO_ROOT / "platforms/pi/APPEND_SYSTEM.md").read_text(encoding="utf-8"),
+        )
+        proc2 = self.run_install("--platform", "pi", "--uninstall")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
+        self.assertNotIn("team-workflow:begin", canonical.read_text(encoding="utf-8"))
+        self.assertNotIn("team-workflow:begin", pi_agents.read_text(encoding="utf-8"))
+        self.assertFalse(append.exists())
 
     def test_unknown_platform_fails(self) -> None:
         proc = self.run_install("--platform", "unknown-platform")

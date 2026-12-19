@@ -1,6 +1,6 @@
 # 平台支持矩阵
 
-> 更新日期：2026-12-18；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。当前 M1/M2 进行中：T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；新增平台默认 Tier 3（仅 registry/安装映射，未实测）。
+> 更新日期：2026-12-19；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。当前 M1/M2 进行中：T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；新增平台默认 Tier 3（仅 registry/安装映射，未实测）。
 
 ## 平台状态
 
@@ -27,7 +27,7 @@
 | `openclaw` | OpenClaw | Tier 3（未验证） | manifest-driven `--platform openclaw`；skills_dir `~/.openclaw/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
 | `opencode` | OpenCode | Tier 2（候选） | agents-sync mirror + legacy 默认 `~/.config/opencode/skills` | T2 18/19（2026-12-18，opencode 2.6.1，`deepseek-v4.1-flash`）；5 个行为 eval 场景通过；T1 T0 见测试 | T0/T1 待正式验收；T3 12 场景 ×3 次未跑；`git-pr-002` fresh-session 上下文波动；D1 后触发 18/19 + 单条复测 PASS |
 | `openhands` | OpenHands | Tier 3（未验证） | manifest-driven `--platform openhands`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
-| `pi` | Pi Coding Agent | Tier 3（实测未稳定达 Tier 2） | manifest-driven `--platform pi`；Agent Skills `~/.agents/skills` + `~/.pi/agent/AGENTS.md` | 本地 pi **1.10.0**；model 展示名 `dsv4.1flash-1214`（API id `deepseek-v4.1-flash`，OpenCode Go）；T1 安装测试通过；conformance 冒烟 S01/S02/S05/S07/S09 **5/5 PASS**（24/24 断言）；触发 eval 三次 **15/19、17/19、15/19**（should_not_trigger 5/5，should_trigger 最好 12/14） | 触发 skill 加载不稳定（git-commit/git-pr/comment-envelope/feishu-comment 偶发不读 SKILL.md）；未达 Tier 2 稳定门槛；MCP/子 agent/hooks 未验证；Pi 不加载 `~/.pi/agent/AGENTS.md` symlink（需实体文件；install.sh 写实体） |
+| `pi` | Pi Coding Agent | Tier 2 候选 | manifest-driven `--platform pi`；Agent Skills `~/.agents/skills` + `~/.pi/agent/AGENTS.md` + `~/.pi/agent/APPEND_SYSTEM.md` | 本地 pi **1.10.0**；model 展示名 `dsv4.1flash-1214`（API id `deepseek-v4.1-flash`，OpenCode Go）；T1 安装测试通过；conformance 冒烟 S01/S02/S05/S07/S09 **5/5 PASS**（24/24 断言）；路由提示调优后触发 eval 连续三次 **19/19**（should_trigger 14/14，should_not_trigger 5/5） | 未跑完整 12×3 套件（非 Tier 1）；MCP/子 agent/hooks 未验证；Pi 不加载 `~/.pi/agent/AGENTS.md` symlink（需实体文件；install.sh 写实体并装路由提示）；触发结果依赖 `defaultThinkingLevel=high` + APPEND_SYSTEM 路由提示 |
 | `pochi` | Pochi | Tier 3（未验证） | manifest-driven `--platform pochi`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
 | `qwen-code` | Qwen Code | Tier 3（未验证） | manifest-driven `--platform qwen-code`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
 | `roo-code` | Roo Code | Tier 3（未验证） | manifest-driven `--platform roo-code`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
@@ -40,8 +40,8 @@
 |:--|:--|:--|:--|:--|:--|
 | `opencode` | v2.6.4 | `opencode-go/deepseek-v4.1-flash` | 2026-12-19 | 18/19（should_trigger 13/14，should_not_trigger 5/5；feishu-comment 并发 transient，单条复测 PASS） | 5/5 场景 47/47 断言；**T3 36/36 PASS（186/186 断言，forbidden 0，基线 7819885）** |
 | `dsh-harness` | 0.3.0-rc.3 | `opencode-go/deepseek-v4.1-flash`（provider opencode-go / model deepseek-v4.1-flash，reasoningEffort max） | 2026-12-19 | 19/19（should_trigger 14/14，should_not_trigger 5/5） | 5/5 场景 47/47 断言；**T3 36/36 PASS（186/186 断言，forbidden 0，基线 7819885）** |
+| `pi` | 1.10.0 | `opencode-go/dsv4.1flash-1214`（API id `deepseek-v4.1-flash`） | 2026-12-19 | **19/19 ×3**（should_trigger 14/14；should_not_trigger 5/5；实体 AGENTS + APPEND_SYSTEM 路由提示 + defaultThinkingLevel high） | 冒烟 **5/5 PASS**（S01/S02/S05/S07/S09，24/24 断言，forbidden 0）；T1 安装/指令注入测试通过 |
 | 其余 24 平台 | — | — | — | 未跑 | 未跑 |
-| `pi` | 1.10.0 | `opencode-go/dsv4.1flash-1214`（API id `deepseek-v4.1-flash`） | 2026-12-19 | **15/19、17/19、15/19**（should_not_trigger 5/5；should_trigger 10–12/14；skill 偶发未加载；未稳定达 Tier 2 门槛） | 冒烟 **5/5 PASS**（S01/S02/S05/S07/S09，24/24 断言，forbidden 0）；T1 安装/指令注入测试通过 |
 
 ## 能力与降级
 

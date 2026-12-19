@@ -40,6 +40,49 @@ expand_home() {
   esac
 }
 
+inject_team_workflow() {
+  local target="$1"
+  mkdir -p "$(dirname "$target")"
+  if [ -f "$target" ] && grep -q "team-workflow:begin" "$target"; then
+    cp "$target" "$target.bak.$(date +%Y%m%d-%H%M%S)"
+    python3 - "$target" "$SRC_DIR/templates/AGENTS.global.md" <<'PY'
+import re, sys
+path, tpl_path = sys.argv[1], sys.argv[2]
+text = open(path, encoding='utf-8').read()
+tpl = open(tpl_path, encoding='utf-8').read().strip()
+new, n = re.subn(
+    r'<!-- team-workflow:begin v\d+ -->[\s\S]*?<!-- team-workflow:end v\d+ -->',
+    tpl, text, count=1,
+)
+if n != 1:
+    sys.exit('team-workflow markers: expected 1 block, found %d' % n)
+open(path, 'w', encoding='utf-8').write(new if new.endswith('\n') else new + '\n')
+m = re.search(r'<!-- team-workflow:begin v\d+ -->', tpl)
+print('   已替换 team-workflow 段：' + (m.group(0) if m else '模板缺标记'))
+PY
+  else
+    cat "$SRC_DIR/templates/AGENTS.global.md" >> "$target"
+    echo "   已追加到 $target"
+  fi
+}
+
+strip_team_workflow() {
+  local target="$1"
+  if [ ! -f "$target" ] || ! grep -q "team-workflow:begin" "$target"; then
+    return 0
+  fi
+  cp "$target" "$target.bak.$(date +%Y%m%d-%H%M%S)"
+  python3 - "$target" <<'PY'
+import re, sys
+path = sys.argv[1]
+text = open(path, encoding='utf-8').read()
+new, n = re.subn(r'\n?<!-- team-workflow:begin[^>]*-->[\s\S]*?<!-- team-workflow:end[^>]*-->\n?', '\n', text)
+if n:
+    new = re.sub(r'\n{3,}', '\n\n', new).strip('\n') + '\n'
+    open(path, 'w', encoding='utf-8').write(new)
+PY
+}
+
 manifest_path_for() {
   local p="$1" candidate
   for candidate in "$SCRIPT_DIR/platforms/$p/manifest.yml" "$SRC_DIR/platforms/$p/manifest.yml"; do
@@ -124,17 +167,16 @@ if [ "$UNINSTALL" -eq 1 ]; then
       esac
     fi
   done
-  if [ -f "$AGENTS" ] && grep -q "team-workflow:begin" "$AGENTS"; then
-    cp "$AGENTS" "$AGENTS.bak.$(date +%Y%m%d-%H%M%S)"
-    python3 - "$AGENTS" <<'PY'
-import re, sys
-path = sys.argv[1]
-text = open(path, encoding='utf-8').read()
-new, n = re.subn(r'\n?<!-- team-workflow:begin[^>]*-->[\s\S]*?<!-- team-workflow:end[^>]*-->\n?', '\n', text)
-if n:
-    new = re.sub(r'\n{3,}', '\n\n', new).strip('\n') + '\n'
-    open(path, 'w', encoding='utf-8').write(new)
-PY
+  strip_team_workflow "$AGENTS"
+  if [ "$PLATFORM" = "pi" ]; then
+    PI_AGENTS="$(platform_instructions_file pi)"
+    if [ "$PI_AGENTS" != "$AGENTS" ]; then
+      strip_team_workflow "$PI_AGENTS"
+    fi
+    PI_APPEND="$(dirname "$PI_AGENTS")/APPEND_SYSTEM.md"
+    if [ -f "$PI_APPEND" ] && [ -f "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" ] && cmp -s "$PI_APPEND" "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md"; then
+      rm -f "$PI_APPEND"
+    fi
   fi
   echo "已卸载 ${removed} 个 skill 链接（目标目录：${TARGET_DIR}；AGENTS：${AGENTS}）"
   exit 0
@@ -198,27 +240,21 @@ else
   echo "   未找到冲突检测脚本，跳过"
 fi
 echo "== 3/4 AGENTS.md 导航段（按标记替换/幂等）"
-mkdir -p "$(dirname "$AGENTS")"
-if [ -f "$AGENTS" ] && grep -q "team-workflow:begin" "$AGENTS"; then
-  cp "$AGENTS" "$AGENTS.bak.$(date +%Y%m%d-%H%M%S)"
-  python3 - "$AGENTS" "$SRC_DIR/templates/AGENTS.global.md" <<'PY'
-import re, sys
-path, tpl_path = sys.argv[1], sys.argv[2]
-text = open(path, encoding='utf-8').read()
-tpl = open(tpl_path, encoding='utf-8').read().strip()
-new, n = re.subn(
-    r'<!-- team-workflow:begin v\d+ -->[\s\S]*?<!-- team-workflow:end v\d+ -->',
-    tpl, text, count=1,
-)
-if n != 1:
-    sys.exit('team-workflow markers: expected 1 block, found %d' % n)
-open(path, 'w', encoding='utf-8').write(new if new.endswith('\n') else new + '\n')
-m = re.search(r'<!-- team-workflow:begin v\d+ -->', tpl)
-print('   已替换 team-workflow 段：' + (m.group(0) if m else '模板缺标记'))
-PY
-else
-  cat "$SRC_DIR/templates/AGENTS.global.md" >> "$AGENTS"
-  echo "   已追加到 $AGENTS"
+inject_team_workflow "$AGENTS"
+if [ "$PLATFORM" = "pi" ]; then
+  PI_AGENTS="$(platform_instructions_file pi)"
+  if [ "$PI_AGENTS" != "$AGENTS" ]; then
+    inject_team_workflow "$PI_AGENTS"
+  fi
+  if [ -f "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" ]; then
+    PI_APPEND="$(dirname "$PI_AGENTS")/APPEND_SYSTEM.md"
+    if [ -e "$PI_APPEND" ] && ! cmp -s "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" "$PI_APPEND"; then
+      echo "   保留现有 ${PI_APPEND}（未覆盖）；如需路由提示请手动合并 platforms/pi/APPEND_SYSTEM.md" >&2
+    else
+      cp "$SRC_DIR/platforms/pi/APPEND_SYSTEM.md" "$PI_APPEND"
+      echo "   已写入 Pi 路由提示：${PI_APPEND}"
+    fi
+  fi
 fi
 echo "== 4/4 平台镜像同步（agents-sync）"
 if [ -n "$AGENTS_SYNC" ]; then
