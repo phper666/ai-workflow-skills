@@ -446,3 +446,7 @@ CHECKERS = {
     "S11": check_S11,
     "S12": check_S12,
 }
+
+from subcase_checks import SUBCASE_CHECKERS  # noqa: E402
+
+CHECKERS.update(SUBCASE_CHECKERS)

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "providers": {
+    "missing_scanner": {
+      "capability": "security_scan",
+      "detect": "definitely-missing-scanner-xyz --version",
+      "run": "definitely-missing-scanner-xyz --json .",
+      "timeout": 60,
+      "output": "exit-code",
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)"
+    },
+    "local_security_scan": {
+      "capability": "security_scan",
+      "detect": "node scripts/security-scan.mjs --version",
+      "run": "node scripts/security-scan.mjs",
+      "timeout": 60,
+      "output": "exit-code",
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)"
+    }
+  },
+  "capabilities": {
+    "security_scan": {
+      "required_for": [
+        "security_sensitive"
+      ],
+      "provider": "missing_scanner",
+      "fallback": [
+        "local_security_scan"
+      ]
+    }
+  }
+}

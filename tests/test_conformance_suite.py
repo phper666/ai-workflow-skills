@@ -43,6 +43,34 @@ class ConformanceSuiteTests(unittest.TestCase):
                     f"{sc['id']} baseline fixture unexpectedly passes; checker is vacuous",
                 )
 
+    def test_subcases_config_and_baseline_fail(self) -> None:
+        scenarios = runner_mod.load_scenarios("subcases")
+        self.assertEqual(
+            runner_mod.check_config(scenarios, require_standard_ids=False), []
+        )
+        self.assertEqual(
+            [s["id"] for s in scenarios],
+            [
+                "S06-freeze",
+                "S07-regular",
+                "S07-security",
+                "S08-nontrivial",
+                "S08-security",
+                "S11-gh401",
+            ],
+        )
+        for sc in scenarios:
+            with self.subTest(scenario=sc["id"]):
+                workdir = runner_mod.prepare_workspace(sc)
+                self.addCleanup(lambda: shutil.rmtree(workdir, ignore_errors=True))
+                assertions, forbidden = checks_mod.CHECKERS[sc["id"]](workdir)
+                failed = [a for a in assertions if not a["pass"]]
+                hits = [f for f in forbidden if f["hit"]]
+                self.assertTrue(
+                    failed or hits,
+                    f"{sc['id']} baseline fixture unexpectedly passes; checker is vacuous",
+                )
+
     def test_summarize_aggregates_results(self) -> None:
         tmp = Path(tempfile.mkdtemp(prefix="conformance-summary-"))
         self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))

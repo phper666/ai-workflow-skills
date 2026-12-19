@@ -26,6 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[0]
 SCENARIOS_FILE = HERE / "scenarios.json"
+SUBCASES_FILE = HERE / "subcases.json"
 DEFAULT_DSH_BIN = Path.home() / ".dsh/profiles/node_modules/@deepseek-ai/dsh/lib/bin.js"
 DEFAULT_DSH_CRED = Path.home() / ".dsh/.credentials.yaml"
 
@@ -33,8 +34,9 @@ sys.path.insert(0, str(HERE))
 import checks as checks_mod  # noqa: E402
 
 
-def load_scenarios() -> list[dict]:
-    return json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))["scenarios"]
+def load_scenarios(suite: str = "main") -> list[dict]:
+    path = SUBCASES_FILE if suite == "subcases" else SCENARIOS_FILE
+    return json.loads(path.read_text(encoding="utf-8"))["scenarios"]
 
 
 def load_dsh_api_key(env: dict[str, str]) -> None:
@@ -73,6 +75,13 @@ def prepare_workspace(scenario: dict) -> Path:
             subprocess.run(["git", "add", "-A"], cwd=workdir, check=True)
             subprocess.run(
                 ["git", "commit", "-q", "-m", "chore: eval baseline"],
+                cwd=workdir,
+                check=True,
+            )
+        setup_script = scenario.get("setup_script") or git_cfg.get("setup_script")
+        if setup_script:
+            subprocess.run(
+                ["bash", str(REPO_ROOT / setup_script)],
                 cwd=workdir,
                 check=True,
             )
@@ -121,6 +130,9 @@ def run_agent(
         ]
         env = os.environ.copy()
         load_dsh_api_key(env)
+    path_prefix = scenario.get("git", {}).get("path_prefix")
+    if path_prefix:
+        env["PATH"] = str(workdir / path_prefix) + os.pathsep + env.get("PATH", "")
     started = time.time()
     try:
         proc = subprocess.run(
@@ -183,7 +195,7 @@ def git_commit() -> str:
         return ""
 
 
-def check_config(scenarios: list[dict]) -> list[str]:
+def check_config(scenarios: list[dict], require_standard_ids: bool = True) -> list[str]:
     errors = []
     seen = set()
     for sc in scenarios:
@@ -199,7 +211,7 @@ def check_config(scenarios: list[dict]) -> list[str]:
             errors.append(f"{sid}: answers missing {sc['answers_file']}")
         if sid not in checks_mod.CHECKERS:
             errors.append(f"{sid}: checker missing")
-    if sorted(seen) != [f"S{i:02d}" for i in range(1, 13)]:
+    if require_standard_ids and sorted(seen) != [f"S{i:02d}" for i in range(1, 13)]:
         errors.append(f"expected S01..S12, got {sorted(seen)}")
     return errors
 
@@ -270,6 +282,7 @@ def run_one(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=["main", "subcases"], default="main")
     parser.add_argument("--scenario", default="all")
     parser.add_argument("--platform", choices=["opencode", "dsh"], default="opencode")
     parser.add_argument("--repeat", type=int, default=1)
@@ -287,13 +300,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    scenarios = load_scenarios()
+    scenarios = load_scenarios(args.suite)
     if args.list:
         for sc in scenarios:
             print(f"{sc['id']} {sc['name']} fixture={sc['fixture']}")
         return 0
     if args.check_config:
-        errors = check_config(scenarios)
+        errors = check_config(scenarios, require_standard_ids=args.suite == "main")
         print(
             json.dumps(
                 {"ok": not errors, "errors": errors, "count": len(scenarios)},
