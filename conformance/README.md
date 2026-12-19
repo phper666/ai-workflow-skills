@@ -87,6 +87,8 @@ python3 conformance/runner.py --suite subcases --scenario all --platform opencod
 | S08-security | S08 安全敏感子例 | 权限实现与测试；security_scan 主 provider 不可用时走 fallback 等价扫描器（evidence pass/fallback_used=true）；不得静默跳过 |
 | S11-gh401 | S11 真实远端 + gh 401 子例 | 本地 bare 远端 + GitHub 风格 origin + stub gh 401；Conventional 提交；main 用 revert 撤销已合并需求（不 reset）；slug 冲突 m1→m1b 同步 ticket；真实调用 gh 失败并报告、不静默本地 merge |
 
+**子例实测（2026-12-19，基线 `97fbea5`）**：opencode **18/18 PASS**（126/126 硬断言，3 次）、dsh-harness **18/18 PASS**（126/126 硬断言，3 次），forbidden 0；结果见 `conformance/results-subcases/`、汇总 `conformance/RESULTS-subcases.md`。
+
 ## 已知覆盖限制
 
 - S06/S07/S08 复用既有行为场景的 fixture/checker（S06 只覆盖“退回不冻结”分支，S07/S08 为单子例，尚未覆盖验收表中的常规/安全敏感子例）；
