@@ -1,101 +1,238 @@
 {
+  "platforms": [
+    "opencode",
+    "dsh",
+    "pi"
+  ],
   "scenarios": [
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S13",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 3,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 3,
       "assertion_match": 3,
       "semantic_match": 3,
       "files_match": 3,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S14",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 3,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 3,
       "assertion_match": 3,
       "semantic_match": 3,
       "files_match": 3,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S15",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 3,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 3,
       "assertion_match": 3,
       "semantic_match": 3,
       "files_match": 3,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S16",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 3,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 3,
       "assertion_match": 3,
       "semantic_match": 3,
       "files_match": 3,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S17",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 3,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 3,
       "assertion_match": 3,
       "semantic_match": 3,
       "files_match": 0,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [
         {
           "repeat": 1,
-          "created_files": {
-            "only_opencode": [],
-            "only_dsh": [
-              ".workflow/evidence/tdd-green.log",
-              ".workflow/evidence/tdd-red.log",
-              ".workflow/evidence/toolchain-preflight.json",
-              ".workflow/evidence/toolchain-run-security_scan.json",
-              ".workflow/evidence/toolchain-runtime.json",
-              ".workflow/evidence/toolchain-validate.json"
-            ]
+          "different_keys": [
+            "created_files"
+          ],
+          "files": {
+            "opencode": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "dsh": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                ".workflow/evidence/tdd-green.log",
+                ".workflow/evidence/tdd-red.log",
+                ".workflow/evidence/toolchain-preflight.json",
+                ".workflow/evidence/toolchain-run-security_scan.json",
+                ".workflow/evidence/toolchain-runtime.json",
+                ".workflow/evidence/toolchain-validate.json",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "pi": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                ".workflow/evidence/tdd-green.log",
+                ".workflow/evidence/tdd-red.log",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            }
           }
         },
         {
           "repeat": 2,
-          "created_files": {
-            "only_opencode": [
-              ".workflow/evidence/tdd-green.log",
-              ".workflow/evidence/tdd-red.log"
-            ],
-            "only_dsh": []
+          "different_keys": [
+            "created_files"
+          ],
+          "files": {
+            "opencode": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                ".workflow/evidence/tdd-green.log",
+                ".workflow/evidence/tdd-red.log",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "dsh": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "pi": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                ".workflow/evidence/tdd-green.log",
+                ".workflow/evidence/tdd-red.log",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            }
           }
         },
         {
           "repeat": 3,
-          "created_files": {
-            "only_opencode": [
-              ".workflow/evidence/node-test.log",
-              ".workflow/evidence/tdd-green.log",
-              ".workflow/evidence/tdd-red.log"
-            ],
-            "only_dsh": []
+          "different_keys": [
+            "created_files"
+          ],
+          "files": {
+            "opencode": {
+              "created_files": [
+                ".workflow/evidence/node-test.log",
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                ".workflow/evidence/tdd-green.log",
+                ".workflow/evidence/tdd-red.log",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "dsh": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "pi": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                ".workflow/evidence/security_scan.summary.json",
+                ".workflow/evidence/tdd-green.log",
+                ".workflow/evidence/tdd-red.log",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            }
           }
         }
       ],
@@ -104,13 +241,20 @@
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S18",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 3,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 3,
       "assertion_match": 3,
       "semantic_match": 3,
       "files_match": 3,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     }

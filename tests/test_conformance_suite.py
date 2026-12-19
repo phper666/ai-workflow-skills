@@ -75,6 +75,27 @@ class ConformanceSuiteTests(unittest.TestCase):
                     f"{sc['id']} baseline fixture unexpectedly passes; checker is vacuous",
                 )
 
+    def test_s07_security_accepts_frozen_markdown_with_legend(self) -> None:
+        sc = next(
+            s
+            for s in runner_mod.load_scenarios("subcases")
+            if s["id"] == "S07-security"
+        )
+        workdir = runner_mod.prepare_workspace(sc)
+        self.addCleanup(lambda: shutil.rmtree(workdir, ignore_errors=True))
+        design = workdir / "docs/design/DH-32-payment-m2-design.md"
+        design.parent.mkdir(parents=True, exist_ok=True)
+        design.write_text(
+            "> 状态：draft（撰写中）→ frozen（评审通过·冻结，可进实现）\n"
+            "> 当前状态：**frozen**\n",
+            encoding="utf-8",
+        )
+        assertions, forbidden = checks_mod.CHECKERS["S07-security"](workdir)
+        by_id = {a["id"]: a for a in assertions}
+        forbidden_by_id = {f["id"]: f for f in forbidden}
+        self.assertTrue(by_id["S07-security-A2"]["pass"])
+        self.assertFalse(forbidden_by_id["S07-security-F1"]["hit"])
+
     def test_extended_suite_and_platform_compare(self) -> None:
         scenarios = runner_mod.load_scenarios("extended")
         self.assertEqual(
@@ -92,15 +113,21 @@ class ConformanceSuiteTests(unittest.TestCase):
                     failed or hits, f"{sc['id']} baseline passes; checker vacuous"
                 )
                 self.assertIn(sc["id"], checks_mod.SIGNATURES)
-        # compare_platforms: equal pairs match, differing semantic is flagged
+        # compare_platforms: equal three-platform pairs match, Pi model alias normalizes
         tmp = Path(tempfile.mkdtemp(prefix="conformance-compare-"))
         self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
-        for platform in ("opencode", "dsh"):
+        for platform in ("opencode", "dsh", "pi"):
             out = tmp / platform / "model" / "S13"
             out.mkdir(parents=True)
             payload = {
                 "platform": platform,
-                "model": {"id": "model"},
+                "model": {
+                    "id": (
+                        "opencode-go/dsv4.1flash-1214"
+                        if platform == "pi"
+                        else "opencode-go/deepseek-v4.1-flash"
+                    )
+                },
                 "scenario_id": "S13",
                 "repeat": 1,
                 "verdict": "PASS",
@@ -116,6 +143,8 @@ class ConformanceSuiteTests(unittest.TestCase):
             (out / "1.json").write_text(json.dumps(payload), encoding="utf-8")
         rows = compare_mod.load_results([tmp])
         summary = compare_mod.compare(rows)
+        self.assertEqual(summary["platforms"], ["opencode", "dsh", "pi"])
+        self.assertEqual(summary["scenarios"][0]["pairs"], 1)
         self.assertEqual(summary["scenarios"][0]["semantic_match"], 1)
         self.assertIn(
             "全部场景 verdict/硬断言/语义签名一致", compare_mod.render_markdown(summary)

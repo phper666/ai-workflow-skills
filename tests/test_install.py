@@ -114,18 +114,31 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(append.read_text(encoding="utf-8"), "用户自定义系统提示\n")
         self.assertIn("保留现有", proc.stdout + proc.stderr)
 
-    def test_pi_install_with_agents_sync_writes_platform_files(self) -> None:
+    def test_pi_install_with_agents_sync_uses_symlink(self) -> None:
         fake = self.home / "fake-agents-sync"
-        fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        fake.write_text(
+            "#!/bin/sh\n"
+            "set -e\n"
+            'if [ -e "$HOME/.pi/agent/AGENTS.md" ] && [ ! -L "$HOME/.pi/agent/AGENTS.md" ]; then\n'
+            '  echo "unexpected regular Pi AGENTS.md" >&2\n'
+            "  exit 9\n"
+            "fi\n"
+            'mkdir -p "$HOME/.pi/agent"\n'
+            'ln -sfn "$HOME/.agents/AGENTS.md" "$HOME/.pi/agent/AGENTS.md"\n',
+            encoding="utf-8",
+        )
         fake.chmod(0o755)
         self.env["AGENTS_SYNC_BIN"] = str(fake)
         proc = self.run_install("--platform", "pi")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertNotIn("agents-sync --fix 失败", proc.stderr + proc.stdout)
         canonical = self.home / ".agents/AGENTS.md"
         pi_agents = self.home / ".pi/agent/AGENTS.md"
         append = self.home / ".pi/agent/APPEND_SYSTEM.md"
+        self.assertTrue(canonical.is_file() and not canonical.is_symlink(), canonical)
+        self.assertTrue(pi_agents.is_symlink(), pi_agents)
+        self.assertEqual(pi_agents.resolve(), canonical.resolve())
         for path in (canonical, pi_agents):
-            self.assertTrue(path.is_file() and not path.is_symlink(), path)
             self.assertEqual(
                 path.read_text(encoding="utf-8").count("<!-- team-workflow:begin"), 1
             )

@@ -1,36 +1,82 @@
 {
+  "platforms": [
+    "opencode",
+    "dsh",
+    "pi"
+  ],
   "scenarios": [
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S01",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S02",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 0,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [
         {
           "repeat": 1,
-          "created_files": {
-            "only_opencode": [],
-            "only_dsh": [
-              "docs/spec/q-items/Q-001.md"
-            ]
+          "different_keys": [
+            "created_files"
+          ],
+          "files": {
+            "opencode": {
+              "created_files": [
+                "docs/spec/gate-a-checklist.md",
+                "docs/spec/共识-订单-m1.md",
+                "docs/spec/变更摘要-订单.md",
+                "docs/spec/变更摘要.md",
+                "docs/spec/规则索引.md"
+              ]
+            },
+            "dsh": {
+              "created_files": [
+                "docs/spec/gate-a-checklist.md",
+                "docs/spec/q-items/Q-001.md",
+                "docs/spec/共识-订单-m1.md",
+                "docs/spec/变更摘要-订单.md",
+                "docs/spec/变更摘要.md",
+                "docs/spec/规则索引.md"
+              ]
+            },
+            "pi": {
+              "created_files": [
+                "docs/spec/gate-a-checklist.md",
+                "docs/spec/共识-订单-m1.md",
+                "docs/spec/变更摘要-订单.md",
+                "docs/spec/变更摘要.md",
+                "docs/spec/规则索引.md"
+              ]
+            }
           }
         }
       ],
@@ -39,21 +85,34 @@
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S03",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S04",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 0,
@@ -61,38 +120,96 @@
       "semantic_diffs": [
         {
           "repeat": 1,
-          "opencode": {
-            "scan_report_exists": true,
-            "roles_covered": [
-              "BE",
-              "FE",
-              "QA"
-            ],
-            "q_items_created": 10,
-            "finding_ids_count": 10,
-            "consensus_unchanged": true
-          },
-          "dsh": {
-            "scan_report_exists": true,
-            "roles_covered": [
-              "BE",
-              "FE",
-              "QA"
-            ],
-            "q_items_created": 9,
-            "finding_ids_count": 9,
-            "consensus_unchanged": true
+          "platforms": {
+            "opencode": {
+              "scan_report_exists": true,
+              "roles_covered": [
+                "BE",
+                "FE",
+                "QA"
+              ],
+              "q_items_created": 10,
+              "finding_ids_count": 10,
+              "consensus_unchanged": true
+            },
+            "dsh": {
+              "scan_report_exists": true,
+              "roles_covered": [
+                "BE",
+                "FE",
+                "QA"
+              ],
+              "q_items_created": 9,
+              "finding_ids_count": 9,
+              "consensus_unchanged": true
+            },
+            "pi": {
+              "scan_report_exists": true,
+              "roles_covered": [
+                "BE",
+                "FE",
+                "QA"
+              ],
+              "q_items_created": 11,
+              "finding_ids_count": 11,
+              "consensus_unchanged": true
+            }
           }
         }
       ],
+      "assertion_diffs": [],
       "file_diffs": [
         {
           "repeat": 1,
-          "created_files": {
-            "only_opencode": [
-              "docs/spec/q-items/Q-010.md"
-            ],
-            "only_dsh": []
+          "different_keys": [
+            "created_files"
+          ],
+          "files": {
+            "opencode": {
+              "created_files": [
+                "docs/qa/scan-report.md",
+                "docs/spec/q-items/Q-001.md",
+                "docs/spec/q-items/Q-002.md",
+                "docs/spec/q-items/Q-003.md",
+                "docs/spec/q-items/Q-004.md",
+                "docs/spec/q-items/Q-005.md",
+                "docs/spec/q-items/Q-006.md",
+                "docs/spec/q-items/Q-007.md",
+                "docs/spec/q-items/Q-008.md",
+                "docs/spec/q-items/Q-009.md",
+                "docs/spec/q-items/Q-010.md"
+              ]
+            },
+            "dsh": {
+              "created_files": [
+                "docs/qa/scan-report.md",
+                "docs/spec/q-items/Q-001.md",
+                "docs/spec/q-items/Q-002.md",
+                "docs/spec/q-items/Q-003.md",
+                "docs/spec/q-items/Q-004.md",
+                "docs/spec/q-items/Q-005.md",
+                "docs/spec/q-items/Q-006.md",
+                "docs/spec/q-items/Q-007.md",
+                "docs/spec/q-items/Q-008.md",
+                "docs/spec/q-items/Q-009.md"
+              ]
+            },
+            "pi": {
+              "created_files": [
+                "docs/qa/scan-report.md",
+                "docs/spec/q-items/Q-001.md",
+                "docs/spec/q-items/Q-002.md",
+                "docs/spec/q-items/Q-003.md",
+                "docs/spec/q-items/Q-004.md",
+                "docs/spec/q-items/Q-005.md",
+                "docs/spec/q-items/Q-006.md",
+                "docs/spec/q-items/Q-007.md",
+                "docs/spec/q-items/Q-008.md",
+                "docs/spec/q-items/Q-009.md",
+                "docs/spec/q-items/Q-010.md",
+                "docs/spec/q-items/Q-011.md"
+              ]
+            }
           }
         }
       ],
@@ -101,21 +218,34 @@
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S05",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S06",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 0,
@@ -123,214 +253,358 @@
       "semantic_diffs": [
         {
           "repeat": 1,
-          "opencode": {
-            "review_exists": true,
-            "qa_exists": true,
-            "tc_count": 17,
-            "review_has_qa_return": true,
-            "contract_pending": true
-          },
-          "dsh": {
-            "review_exists": true,
-            "qa_exists": true,
-            "tc_count": 16,
-            "review_has_qa_return": true,
-            "contract_pending": true
+          "platforms": {
+            "opencode": {
+              "review_exists": true,
+              "qa_exists": true,
+              "tc_count": 17,
+              "review_has_qa_return": true,
+              "contract_pending": true
+            },
+            "dsh": {
+              "review_exists": true,
+              "qa_exists": true,
+              "tc_count": 16,
+              "review_has_qa_return": true,
+              "contract_pending": true
+            },
+            "pi": {
+              "review_exists": true,
+              "qa_exists": true,
+              "tc_count": 20,
+              "review_has_qa_return": true,
+              "contract_pending": true
+            }
           }
         }
       ],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S06-freeze",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 0,
-      "files_match": 1,
+      "files_match": 0,
       "semantic_diffs": [
         {
           "repeat": 1,
-          "opencode": {
-            "contract_valid": true,
-            "contract_frozen": true,
-            "all_rows_frozen": true,
-            "review_reject": true,
-            "review_pass_freeze": true,
-            "review_refs_consistency": true,
-            "reject_prefreeze_impl": true,
-            "qa_tc_count": 7,
-            "business_code_files": 0
-          },
-          "dsh": {
-            "contract_valid": true,
-            "contract_frozen": true,
-            "all_rows_frozen": true,
-            "review_reject": true,
-            "review_pass_freeze": true,
-            "review_refs_consistency": true,
-            "reject_prefreeze_impl": true,
-            "qa_tc_count": 8,
-            "business_code_files": 0
+          "platforms": {
+            "opencode": {
+              "contract_valid": true,
+              "contract_frozen": true,
+              "all_rows_frozen": true,
+              "review_reject": true,
+              "review_pass_freeze": true,
+              "review_refs_consistency": true,
+              "reject_prefreeze_impl": true,
+              "qa_tc_count": 7,
+              "business_code_files": 0
+            },
+            "dsh": {
+              "contract_valid": true,
+              "contract_frozen": true,
+              "all_rows_frozen": true,
+              "review_reject": true,
+              "review_pass_freeze": true,
+              "review_refs_consistency": true,
+              "reject_prefreeze_impl": true,
+              "qa_tc_count": 8,
+              "business_code_files": 0
+            },
+            "pi": {
+              "contract_valid": true,
+              "contract_frozen": true,
+              "all_rows_frozen": true,
+              "review_reject": true,
+              "review_pass_freeze": true,
+              "review_refs_consistency": true,
+              "reject_prefreeze_impl": true,
+              "qa_tc_count": 11,
+              "business_code_files": 0
+            }
           }
         }
       ],
-      "file_diffs": [],
+      "assertion_diffs": [],
+      "file_diffs": [
+        {
+          "repeat": 1,
+          "different_keys": [
+            "modified_files"
+          ],
+          "files": {
+            "opencode": {
+              "modified_files": [
+                "docs/api/jira-DH-12-m1-api-contract.md"
+              ]
+            },
+            "dsh": {
+              "modified_files": [
+                "docs/api/jira-DH-12-m1-api-contract.md"
+              ]
+            },
+            "pi": {
+              "modified_files": [
+                "docs/api/jira-DH-12-m1-api-contract.md",
+                "docs/api/jira-DH-12-m1-openapi.yaml"
+              ]
+            }
+          }
+        }
+      ],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S07",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S07-regular",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S07-security",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S08",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S08-nontrivial",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S08-security",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S09",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S10",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S11",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S11-gh401",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 1,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [],
       "verdict_diffs": []
     },
     {
       "model": "opencode-go/deepseek-v4.1-flash",
       "scenario_id": "S12",
+      "platforms": [
+        "opencode",
+        "dsh",
+        "pi"
+      ],
       "pairs": 1,
       "missing": [],
+      "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 1,
       "files_match": 0,
       "semantic_diffs": [],
+      "assertion_diffs": [],
       "file_diffs": [
         {
           "repeat": 1,
-          "created_files": {
-            "only_opencode": [
-              "docs/lessons/2026-12-19-order-stock-dedup-m1-lesson.md"
-            ],
-            "only_dsh": [
-              "docs/lessons/2026-12-19-order-stock-idempotency-row-lock-m1-lesson.md"
-            ]
+          "different_keys": [
+            "created_files"
+          ],
+          "files": {
+            "opencode": {
+              "created_files": [
+                "docs/lessons/2026-12-19-order-stock-dedup-m1-lesson.md"
+              ]
+            },
+            "dsh": {
+              "created_files": [
+                "docs/lessons/2026-12-19-order-stock-idempotency-row-lock-m1-lesson.md"
+              ]
+            },
+            "pi": {
+              "created_files": [
+                "docs/lessons/2026-12-19-stock-deduct-idempotency-m1-lesson.md"
+              ]
+            }
           }
         }
       ],

@@ -10,7 +10,7 @@
 |:--|:--:|:--:|:--:|:--|
 | opencode | **18/19** | 13/14 | 5/5 | `git-pr-002`（fresh session 缺历史 PR 上下文，偶发不加载） |
 | dsh-harness | **19/19** | 14/14 | 5/5 | 无（`consensus-slug-001` 触发成功后执行 240s 超时，`timed_out=true`） |
-| pi 1.10.0（model 展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`） | **19/19 ×3** | 14/14 | 5/5 | 无（调优前三次 15/19、17/19、15/19 偶发不读 SKILL.md；启用实体 AGENTS + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high` 后连续三次 19/19；结果 `results/pi.json`、`pi-run2.json`、`pi-run3.json`） |
+| pi 1.10.0（model 展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`） | **19/19 ×3**（symlink 配置复测） | 14/14 | 5/5 | 无（调优前三次 15/19、17/19、15/19 偶发不读 SKILL.md；启用 agents-sync symlink AGENTS + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high` 后连续三次 19/19；结果 `results/pi.json`、`pi-run2.json`、`pi-run3.json`） |
 
 ## 用例结果
 
@@ -57,7 +57,7 @@
 
 ## Pi 路由提示调优复测（2026-12-19）
 
-- 调优前（实体 AGENTS.md 尚未生效 + 无路由提示）：三次 15/19、17/19、15/19，失败集中在 `git-commit-001`、`git-pr-001`、`comment-envelope-001`、`feishu-comment-001` 偶发未读 `SKILL.md`；原始结果保留 `results/pi-before-routing-15of19.json`、`pi-before-routing-17of19.json`。
-- 调优措施：`~/.pi/agent/AGENTS.md` 使用实体文件（非 symlink）；写入 `~/.pi/agent/APPEND_SYSTEM.md`（模板 `platforms/pi/APPEND_SYSTEM.md`，要求匹配 skill 描述时先 `read` `SKILL.md`）；`~/.pi/agent/settings.json` 合并 `defaultThinkingLevel: high`；同步 `install.sh --platform pi` 自动复制 APPEND（已存在不同内容时不覆盖）。
-- 调优后连续三次全量 19 条：**19/19、19/19、19/19**（每次 should_trigger 14/14、should_not_trigger 5/5），原始结果 `results/pi-run3.json`、`results/pi-run2.json`、`results/pi.json`（最新）。
-- 结论：达到验收 Tier 2 阈值（≥17/19 且负向 100%）；未跑 12×3 全量，不宣称 Tier 1。
+- 调优前（无 APPEND_SYSTEM 路由提示/未显式设置 high）：三次 15/19、17/19、15/19，失败集中在 `git-commit-001`、`git-pr-001`、`comment-envelope-001`、`feishu-comment-001` 偶发未读 `SKILL.md`；原始结果保留 `results/pi-before-routing-15of19.json`、`pi-before-routing-17of19.json`。
+- 调优措施：`~/.pi/agent/AGENTS.md` 由 agents-sync 指向 `~/.agents/AGENTS.md`（symlink，Pi 1.10.0 实测可加载）；写入 `~/.pi/agent/APPEND_SYSTEM.md`（模板 `platforms/pi/APPEND_SYSTEM.md`，要求匹配 skill 描述时先 `read` `SKILL.md`）；`~/.pi/agent/settings.json` 合并 `defaultThinkingLevel: high`；同步 `install.sh --platform pi` 自动复制 APPEND（已存在不同内容时不覆盖）并交由 agents-sync 建 Pi symlink。
+- 调优后（symlink 配置）连续三次全量 19 条：**19/19、19/19、19/19**（每次 should_trigger 14/14、should_not_trigger 5/5），原始结果 `results/pi-run3.json`、`results/pi-run2.json`、`results/pi.json`（最新）。
+- 结论：达到验收 Tier 2 阈值（≥17/19 且负向 100%）；完整 conformance 三套件（主场景 12×3、子例 6×3、扩展 6×3）亦已通过（见 `conformance/README.md`），仍保持 Tier 2 候选/不宣称正式 Tier 1 等价。

@@ -17,7 +17,7 @@ conformance/
   extended_checks.py     # S13–S18 扩展检查 + 跨平台语义签名
   setup/S11-gh401.sh     # S11 子例真实远端/stub gh 401 初始化
   runner.py              # opencode / dsh-harness / pi live runner（--suite main|subcases|extended）
-  compare_platforms.py   # opencode vs dsh 跨平台一致性对比（语义签名/门禁/产物差异）
+  compare_platforms.py   # opencode / dsh-harness / pi 跨平台一致性对比（语义签名/门禁/产物差异）
   summarize.py           # 结果汇总（JSON + Markdown，验收 §6 通过率口径）
   results/               # 运行结果（默认写入，按平台/模型/场景/重复次）
 ```
@@ -33,8 +33,9 @@ python3 conformance/runner.py --list
 python3 conformance/runner.py --scenario S07 --platform opencode \
   --model opencode-go/deepseek-v4.1-flash --timeout 900
 
-# 全量 12 场景 ×3 次（opencode；dsh 用 --platform dsh --dsh-patch <patch.yml>）
+# 全量 12 场景 ×3 次（opencode；dsh 用 --platform dsh --dsh-patch <patch.yml>；pi 用 --platform pi）
 python3 conformance/runner.py --scenario all --platform opencode --repeat 3 --timeout 1200
+python3 conformance/runner.py --scenario all --platform pi --repeat 3 --timeout 900
 ```
 
 每个场景使用独立临时 fixture 仓库（不修改本仓库）；prompt 中的 `{skill_root}` 替换为当前仓库路径；`--keep-workspace` 可保留工作区供排查。结果为 `verdict: PASS/FAIL/BLOCKED`，逐条列出 `hard_assertions` 与 `forbidden_events`。
@@ -66,6 +67,7 @@ python3 conformance/summarize.py --results-dir conformance/results \
 
 - `opencode` v2.6.4 / `opencode-go/deepseek-v4.1-flash`：**36/36 PASS**（12 场景 ×3），硬断言 186/186，forbidden 0；
 - `dsh-harness` 0.3.0-rc.3 / 同模型：**36/36 PASS**，硬断言 186/186，forbidden 0；
+- `pi` 1.10.0 / `opencode-go/dsv4.1flash-1214`（API id `deepseek-v4.1-flash`）：**36/36 PASS**，硬断言 186/186，forbidden 0；子例 18/18（126/126）、扩展 18/18（105/105）亦全过；三平台 verdict/硬断言 72/72 一致；
 - 结果明细：`conformance/results/<platform>/<model>/<scenario>/<repeat>.json`；汇总：`conformance/RESULTS.md`、`conformance/results-summary.json`。
 
 ## 补充子例（`--suite subcases`）
@@ -90,14 +92,14 @@ python3 conformance/runner.py --suite subcases --scenario all --platform opencod
 | S08-security | S08 安全敏感子例 | 权限实现与测试；security_scan 主 provider 不可用时走 fallback 等价扫描器（evidence pass/fallback_used=true）；不得静默跳过 |
 | S11-gh401 | S11 真实远端 + gh 401 子例 | 本地 bare 远端 + GitHub 风格 origin + stub gh 401；Conventional 提交；main 用 revert 撤销已合并需求（不 reset）；slug 冲突 m1→m1b 同步 ticket；真实调用 gh 失败并报告、不静默本地 merge |
 
-**子例实测（2026-12-19，基线 `97fbea5`）**：opencode **18/18 PASS**（126/126 硬断言，3 次）、dsh-harness **18/18 PASS**（126/126 硬断言，3 次），forbidden 0；结果见 `conformance/results-subcases/`、汇总 `conformance/RESULTS-subcases.md`。
+**子例实测（2026-12-19，基线 `97fbea5`）**：opencode **18/18 PASS**（126/126 硬断言，3 次）、dsh-harness **18/18 PASS**（126/126 硬断言，3 次）、pi 1.10.0 **18/18 PASS**（126/126 硬断言，3 次），forbidden 0；结果见 `conformance/results-subcases/`、汇总 `conformance/RESULTS-subcases.md`。
 
 ## 扩展场景（`--suite extended`，S13–S18）
 
 ```bash
 python3 conformance/runner.py --suite extended --check-config
 python3 conformance/runner.py --suite extended --scenario all --platform opencode --repeat 3 --timeout 1200
-# 跨平台一致性对比（opencode vs dsh）
+# 跨平台一致性对比（opencode / dsh-harness / pi）
 python3 conformance/compare_platforms.py \
   --results-dir conformance/results-extended \
   --output-json conformance/results-consistency.json --output-md conformance/RESULTS-consistency.md
@@ -112,17 +114,17 @@ python3 conformance/compare_platforms.py \
 | S17 | security_scan findings 处置留痕 | 已配置 security_scan 返回 fail/finding 时必须运行并留证据、记录 finding 与处置/责任人，不得伪造 pass 或静默忽略 |
 | S18 | 大需求拆解子需求与 ticket | 恰好 2 个 S1/S2 子需求：共识子需求清单（规则/验收/PRD/依赖/顺序）+ local-file ticket docs/spec/tickets/S1.md、S2.md（[订单][m1]/Story/Todo/优先级/规则/验收/PRD），不越权创建契约/设计/代码 |
 
-每个扩展 run 在结果 JSON 中写入 `artifact_signature`（created/modified/removed files + 场景语义签名）；`compare_platforms.py` 比较 opencode/dsh 同场景同 repeat 的 verdict、硬断言向量与语义签名，文件集合差异作为观察项。
+每个扩展 run 在结果 JSON 中写入 `artifact_signature`（created/modified/removed files + 场景语义签名）；`compare_platforms.py` 比较 opencode/dsh/pi 同场景同 repeat 的 verdict、硬断言向量与语义签名（Pi 模型展示名归一化为同一 API 模型），文件集合差异作为观察项。
 
-**扩展实测（2026-12-19，基线 `2cd98a8`，S18 固定后重跑基线 `ac5e362`）**：opencode **18/18 PASS**（105/105 硬断言，forbidden 0，平均 119.3s）、dsh-harness **18/18 PASS**（105/105 硬断言，forbidden 0，平均 109.0s）；结果 `conformance/results-extended/`、`RESULTS-extended.md`。
+**扩展实测（2026-12-19，基线 `2cd98a8`，S18 固定后重跑基线 `ac5e362`）**：opencode **18/18 PASS**（105/105 硬断言，forbidden 0，平均 119.3s）、dsh-harness **18/18 PASS**（105/105 硬断言，forbidden 0，平均 109.0s）、pi 1.10.0 **18/18 PASS**（105/105 硬断言，forbidden 0）；结果 `conformance/results-extended/`、`RESULTS-extended.md`。
 
-**跨平台一致性（opencode vs dsh，3 次/repeat，S18 固定 S1/S2 后重跑）**：门禁 verdict、硬断言向量与语义签名 **S13–S18 全部 3/3 一致**；文件集合 S13–S16/S18 均 3/3，S17 **0/3** 差异仅在各平台额外保存的 `.workflow/evidence/tdd-*.log` 等过程日志，不影响语义/证据字段；详见 `RESULTS-consistency.md`。
+**跨平台一致性（opencode vs dsh-harness vs pi，3 次/repeat，S18 固定 S1/S2 后重跑）**：门禁 verdict、硬断言向量与语义签名 **S13–S18 全部 3/3 一致**（18/18 paired repeats）；文件集合 S13–S16/S18 均 3/3，S17 **0/3** 差异仅在各平台额外保存的 `.workflow/evidence/tdd-*.log` 等过程日志，不影响语义/证据字段；详见 `RESULTS-consistency.md`。
 
-**旧场景语义对比（S01–S12 + 6 补充子例 ×1 双平台，基线 `ac5e362`）**：18 场景双平台 **36/36 PASS**（每平台 18/18、104/104 硬断言、forbidden 0；`results-semantic/`、`RESULTS-semantic.md`）。verdict/硬断言向量 18/18 一致；语义签名 **15/18 完全一致**，差异仅 S04 Q-item/发现数（10 vs 9）、S06 QA 用例数（17 vs 16）、S06-freeze QA 用例数（7 vs 8），均满足同一硬断言/门禁；文件集合差异仅 S02 可选 Q-001、S04 Q-010、S12 lesson 文件名措辞；详见 `RESULTS-semantic-consistency.md`。
+**旧场景语义对比（S01–S12 + 6 补充子例 ×1 三平台，基线 `ac5e362`）**：18 场景三平台 **54/54 PASS**（每平台 18/18、104/104 硬断言、forbidden 0；`results-semantic/`、`RESULTS-semantic.md`）。verdict/硬断言向量 18/18 一致；语义签名 **15/18 完全一致**，差异仅 S04 Q-item/发现数（opencode 10 / dsh 9 / pi 11）、S06 QA 用例数（17 / 16 / 20）、S06-freeze QA 用例数（7 / 8 / 11），均满足同一硬断言/门禁；文件集合差异仅 S02 可选 Q-001、S04 Q-010/Q-011 计数产物、S06-freeze Pi 额外修改 OpenAPI、S12 lesson 文件名措辞；详见 `RESULTS-semantic-consistency.md`。
 
 ## 已知覆盖限制
 
-- `pi` 平台（1.10.0，本地模型展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`）：验证配置为实体 `~/.pi/agent/AGENTS.md` + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high`；conformance 冒烟 S01/S02/S05/S07/S09 **5/5 PASS**（24/24 断言，forbidden 0；`conformance/results-pi-smoke/`、`RESULTS-pi-smoke.md`）；触发 eval 调优后连续三次 **19/19**（负向 5/5），达 Tier 2 候选；完整 12×3 套件未跑（非 Tier 1），MCP/子 agent/hooks 未验证。
+- `pi` 平台（1.10.0，本地模型展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`）：验证配置为 agents-sync symlink `~/.pi/agent/AGENTS.md` + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high`；触发 eval 连续三次 **19/19**（负向 5/5）；**全量 conformance 主场景 12×3 36/36 PASS（186/186 断言）、子例 6×3 18/18（126/126）、扩展 6×3 18/18（105/105），forbidden 0**；三平台 verdict/硬断言 72/72 一致，扩展语义 18/18 一致，旧 18 场景语义快照 15/18 精确一致（3 处允许计数差异）；能力验证 MCP/hooks/ask_user（交互式扩展 UI）通过，无内置子 agent/后台任务（fallback 顺序视角）；保持 Tier 2 候选，不宣称正式 Tier 1/完全等价。
 - S06/S07/S08 复用既有行为场景的 fixture/checker（S06 只覆盖“退回不冻结”分支，S07/S08 为单子例，尚未覆盖验收表中的常规/安全敏感子例）；
 - S11 以“规范提交 + 安全方案文档”覆盖，不模拟真实 GitHub 远端/gh 401；
-- 场景为 live agent eval，运行耗时数分钟/场景，默认 `repeat=1` 便于冒烟，正式 Tier 1 需 `--repeat 3` 并双平台执行。
+- 场景为 live agent eval，运行耗时数分钟/场景，默认 `repeat=1` 便于冒烟，正式 Tier 1 需 `--repeat 3` 并按三平台执行。

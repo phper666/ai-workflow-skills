@@ -38,7 +38,7 @@ python3 evals/trigger-eval/run_eval.py --platform opencode --case git-pr-001
 
 - opencode 默认模型如未传 `--model` 则走本机默认；需要同模型对比时显式传 `--model`。
 - dsh 需要 `--dsh-patch`（或环境变量 `DSH_PATCH`）提供 `opencode-go/deepseek-v4.1-flash` provider 与默认模型覆盖。
-- pi 需要：实体 `~/.pi/agent/AGENTS.md`（symlink 不加载）、`~/.pi/agent/APPEND_SYSTEM.md`（模板 `platforms/pi/APPEND_SYSTEM.md`，`install.sh --platform pi` 自动安装）、`~/.pi/agent/settings.json` 合并 `{"defaultThinkingLevel":"high"}`；不配路由提示时全量仅 15–17/19。
+- pi 需要：`~/.pi/agent/AGENTS.md`（agents-sync symlink → `~/.agents/AGENTS.md`，Pi 1.10.0 实测可加载；legacy 安装写实体文件也可）、`~/.pi/agent/APPEND_SYSTEM.md`（模板 `platforms/pi/APPEND_SYSTEM.md`，`install.sh --platform pi` 自动安装）、`~/.pi/agent/settings.json` 合并 `{"defaultThinkingLevel":"high"}`；不配路由提示时全量仅 15–17/19。
 - 同时跑多平台/复测时，确保 `~/.agents/skills/phper666-*` 指向目标分支（本轮临时指向 pilot 后恢复，校验 `RESTORED_OK=True`）。
 - `--case` 可重复；`--workers` 控制并发；`--json` 输出完整结果；`--output` 写入 JSON 结果文件。
 

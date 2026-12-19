@@ -6,7 +6,7 @@
 |:--|:--|:--|:--|
 | opencode | `opencode.md` | `platforms/opencode/manifest.yml` | Tier 2 候选（T2 18/19；5 行为场景通过） |
 | dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；5 行为场景通过） |
-| pi | `pi.md` | `platforms/pi/manifest.yml` | Tier 2 候选（pi 1.10.0；S01/S02/S05/S07/S09 冒烟 5/5 PASS；路由提示调优后触发 eval 19/19 ×3，负向 5/5） |
+| pi | `pi.md` | `platforms/pi/manifest.yml` | Tier 2 候选（pi 1.10.0；注册/指令 symlink + APPEND_SYSTEM；触发 eval 19/19 ×3；主场景 12×3 36/36、子例 18/18、扩展 18/18，三平台 verdict/硬断言 72/72 一致） |
 | claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 3 未验证 |
 | cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证 |
 | codex | `codex.md` | `platforms/codex/manifest.yml` | Tier 3 未验证 |

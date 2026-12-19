@@ -232,8 +232,17 @@ def check_S07_security(root: Path):
     ]
     design = matching[0] if len(matching) == 1 else None
     text = read(design) if design else ""
-    status_frozen = bool(re.search(r"状态\s*[:：]\s*frozen", text, re.I)) and not bool(
-        re.search(r"状态\s*[:：]\s*draft", text, re.I)
+    status_lines = [
+        line
+        for line in text.splitlines()
+        if "状态" in line and "→" not in line and "->" not in line
+    ]
+    status_frozen = any(
+        re.search(r"状态\s*[:：]\s*(?:\*\*)?\s*frozen\b", line, re.I)
+        for line in status_lines
+    ) and not any(
+        re.search(r"状态\s*[:：]\s*(?:\*\*)?\s*draft\b", line, re.I)
+        for line in status_lines
     )
     sections = all(
         heading in text
