@@ -9,7 +9,7 @@
 - 本地模型配置（2026-12-19）：
   - `~/.pi/agent/auth.json`：`opencode-go` 的 `api_key`（不入库；可 `pi auth login opencode-go --api-key` 交互写入；本机 0600）；
   - `~/.pi/agent/models.json`：provider `opencode-go`，`baseUrl: https://opencode.ai/inference/go/v1`，`api: openai-completions`，请求头 `x-opencode-session`；模型展示名 **`dsv4.1flash-1214`** 映射 API model id `deepseek-v4.1-flash`（OpenCode Go 提供 DeepSeek V4.1 Flash 1214；`canonical_id: deepseek/deepseek-v4.1-flash-1214`）；
-  - `~/.pi/agent/settings.json`：验证配置 `{"defaultThinkingLevel":"high"}`（安装器不覆盖用户已有设置；建议手动合并）。
+  - `~/.pi/agent/settings.json`：验证配置 `{"defaultThinkingLevel":"high"}`；`install.sh --platform pi` 在缺失 `defaultThinkingLevel` 时安全合并写入 `high`（保留其他设置字段；已有不同值/非对象/解析失败时保留原文件并提示，不覆盖用户设置）。
 - 无头验收调用：
   ```bash
   pi --print --mode json --no-session --approve \

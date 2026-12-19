@@ -53,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 67/67、bun 67/67、python3 67/67**（最终 69.2s / 62.7s / 63.2s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例/扩展与三平台对比 + T4 降级矩阵 4 tests + 内置 agents-sync 镜像/CLI 交付 + pi 平台安装/agents-sync symlink/APPEND 保护 + S07-security 冻结状态检查测试） |
+| `tests/run-tests.sh` | **node 68/68、bun 68/68、python3 68/68**（最终 81.1s / 78.4s / 74.3s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例/扩展与三平台对比 + T4 降级矩阵 4 tests + 内置 agents-sync 镜像/CLI 交付 + pi 平台安装/agents-sync symlink/APPEND 保护/settings 合并 + S07-security 冻结状态检查测试） |
 | M2 黄金场景套件 | `conformance/` 12 场景 fixtures/prompts/answers/硬断言/forbidden/runner/汇总；`--check-config` 通过；fixtures 基线全部被 checker 判失败（非空壳）；`conformance/results/` 保留 72 份结果 JSON |
 | **M2 完整 T3（12 场景 × 3 次 × 双平台，基线 7819885）** | **72/72 PASS**；每平台 **186/186 硬断言通过**，**forbidden 命中 0**（opencode v2.6.4 `opencode-go/deepseek-v4.1-flash` 36/36；dsh-harness 0.3.0-rc.3 同模型 36/36）；平均耗时 opencode 235.2s / dsh 249.2s（4+4 并发下，含单次运行最高 688s）；汇总见 `conformance/RESULTS.md`、`conformance/results-summary.json` |
 | **T4 能力降级矩阵** | 27 平台 manifest 全部补全 6 条 fallback（`no_mcp`/`no_hooks`/`no_subagent`/`no_auto_trigger`/`no_tools`/`no_carrier`，共 162 键）；`tests/test_t4_degradation.py` 4 tests 通过（含 S08 缺工具 fake-pass 负向）；live 降级证据由 12×3 中 S03/S04/S08 提供（local-file 载体、单会话顺序三角色、缺工具风险记录） |
@@ -79,7 +79,7 @@
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
 2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 基础安装只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **27 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径；新增 `pi` 本地实测），其中 opencode/dsh-harness/pi 均为已实测 Tier 2 候选（Pi 另加平台专属 APPEND_SYSTEM 路由提示，调优后触发 eval 19/19×3 + 全量三套件 72/72 PASS），其余 24 个明确标注 Tier 3 未验证。
-3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **67 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（三平台 verdict/硬断言 72/72 一致）；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
+3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **68 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（三平台 verdict/硬断言 72/72 一致）；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 
 **未验证 / 注意**
@@ -90,7 +90,7 @@
 - T4 为确定性全平台（27×6 fallback）+ live 映射（S03/S04/S08/S11 等）；2026-12-19 负责人拍板 A：安全敏感缺扫描工具不阻断本地流程，优先 fallback/等价工具，仍无则记录未验证风险；已同步更新验收标准 §5.4/§5.5、27 平台 manifest no_tools 文案、适配层/平台支持文档与 T4 测试断言；S08-security 覆盖等价 fallback 证据。
 - S06/S07/S08/S11 补充子例已补齐并双平台 3 次全过：S06-freeze（退回→修复→冻结+未冻结拒绝实现）、S07-regular（常规跳过方案）、S07-security（安全敏感强制扫描要求）、S08-nontrivial（分支/资金逻辑 TDD 证据）、S08-security（security_scan 主 provider 不可用走 fallback 等价扫描器并留 evidence）、S11-gh401（本地 bare 远端 + 隔离 gh 401 stub + revert + slug 改名 + 不静默 merge）；S11 为离线模拟远端/gh stub（真实 GitHub PR 在 dogfood 演练完成，PR #1 merged）。
 - 跨平台一致性（opencode vs dsh，扩展 6 场景 ×3）：verdict 与硬断言向量 **S13–S18 全部 3/3 一致**；语义签名 **S13–S18 全部 3/3 一致**（S18 已固定恰好 2 个子需求 S1/S2 并重跑）；文件集合 S13–S16/S18 均 3/3，S17 差异仅在各平台额外保存的 .workflow/evidence/tdd-*.log 过程日志；详见 conformance/RESULTS-consistency.md。\n- 旧场景跨平台语义快照（S01–S12 + 6 补充子例各 ×1 双平台，基线 ac5e362）：verdict/硬断言向量 18/18 一致；语义签名 15/18 完全一致，3 处差异均为允许的计数自由度（S04 Q-item/发现数 10 vs 9、S06 QA 用例数 17 vs 16、S06-freeze QA 用例数 7 vs 8），门禁/字段结论相同；文件路径差异仅 S02 可选 Q-001、S04 Q-010、S12 lesson 文件名措辞；详见 conformance/RESULTS-semantic-consistency.md。
-- 新增 Pi 平台（pi 1.10.0，模型展示名 `dsv4.1flash-1214`）：agents-sync symlink + APPEND_SYSTEM 路由提示 + `defaultThinkingLevel=high` 下触发 eval 连续三次 19/19（负向 5/5），全量 conformance 主场景 12×3、子例 6×3、扩展 6×3 全部通过（36/36、18/18、18/18；断言 186/186、126/126、105/105；forbidden 0）；三平台 verdict/硬断言 72/72 一致，扩展语义 18/18 一致，旧 18 场景语义 15/18 精确一致（S04/S06/S06-freeze 允许计数差异）；MCP/hooks/ask_user（交互式扩展 UI）实测通过，无内置子 agent/后台任务；达 Tier 2 候选，不宣称正式 Tier 1/完全等价。
+- 新增 Pi 平台（pi 1.10.0，模型展示名 `dsv4.1flash-1214`）：内置 `scripts/agents-sync` symlink + APPEND_SYSTEM 路由提示 + `defaultThinkingLevel=high`（install.sh 缺失时安全合并 settings，保留已有值/其他字段）下触发 eval 连续三次 19/19（负向 5/5），全量 conformance 主场景 12×3、子例 6×3、扩展 6×3 全部通过（36/36、18/18、18/18；断言 186/186、126/126、105/105；forbidden 0）；三平台 verdict/硬断言 72/72 一致，扩展语义 18/18 一致，旧 18 场景语义 15/18 精确一致（S04/S06/S06-freeze 允许计数差异）；MCP/hooks/ask_user（交互式扩展 UI）实测通过，无内置子 agent/后台任务；达 Tier 2 候选，不宣称正式 Tier 1/完全等价。
 - 正式子例复跑期间发现并修正两处 checker 健壮性问题（S06-freeze 接口清单行解析需限定章节、S08 TDD 记录 red/green 大小写不敏感）；修正后重跑 dsh 失败样本至 18/18 全过（结果 JSON 的 skills_commit 为基线 `97fbea5`，checker 修正随最终提交合入）。
 - 新增全流程产物链确定性测试（`tests/test_workflow_chain.py`）串联共识→契约 CONS-02→设计→记录→变更传播→范围收缩→lessons lint/index，覆盖 S02/S05/S07/S08/S09/S10/S11/S12 的校验骨架；它不是 live agent 行为验证，不能替代 S01–S12 黄金场景执行。
 - 适配器文档通过 skill 内 `adapters` symlink 访问；测试已覆盖 legacy 安装路径与模拟 agents-sync 镜像路径，但未在 Claude/Cursor/dsh 真实镜像环境验证。
@@ -98,6 +98,6 @@
 
 ## 4. 建议
 
-- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 67×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19 + pi 19/19×3、M2 T3 72/72、补充子例 36/36、Pi 全量三套件 72/72、dogfood PR #1 已合并）。
+- `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 68×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19 + pi 19/19×3、M2 T3 72/72、补充子例 36/36、Pi 全量三套件 72/72、dogfood PR #1 已合并）。
 - 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及当前 pilot 分支上的 M2 套件/结果/T4/校验器修复；main 仍保持 `9bb00ce` 未动。
 - 后续若合并，建议把 adapters symlink 安装到平台镜像纳入 agents-sync 验证；补 Claude/Cursor 实测；安全敏感扫描口径已按负责人拍板 A 收敛（不阻断本地流程，客户 CI 可硬卡）。
