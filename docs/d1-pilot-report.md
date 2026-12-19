@@ -53,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 60/60、bun 60/60、python3 60/60**（63.1s / 61.1s / 56.1s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例 + T4 降级矩阵 4 tests） |
+| `tests/run-tests.sh` | **node 60/60、bun 60/60、python3 60/60**（最终 47.7s / 46.5s / 46.7s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例 + T4 降级矩阵 4 tests） |
 | M2 黄金场景套件 | `conformance/` 12 场景 fixtures/prompts/answers/硬断言/forbidden/runner/汇总；`--check-config` 通过；fixtures 基线全部被 checker 判失败（非空壳）；`conformance/results/` 保留 72 份结果 JSON |
 | **M2 完整 T3（12 场景 × 3 次 × 双平台，基线 7819885）** | **72/72 PASS**；每平台 **186/186 硬断言通过**，**forbidden 命中 0**（opencode v2.6.4 `opencode-go/deepseek-v4.1-flash` 36/36；dsh-harness 0.3.0-rc.3 同模型 36/36）；平均耗时 opencode 235.2s / dsh 249.2s（4+4 并发下，含单次运行最高 688s）；汇总见 `conformance/RESULTS.md`、`conformance/results-summary.json` |
 | **T4 能力降级矩阵** | 26 平台 manifest 全部补全 6 条 fallback（`no_mcp`/`no_hooks`/`no_subagent`/`no_auto_trigger`/`no_tools`/`no_carrier`，共 156 键）；`tests/test_t4_degradation.py` 4 tests 通过（含 S08 缺工具 fake-pass 负向）；live 降级证据由 12×3 中 S03/S04/S08 提供（local-file 载体、单会话顺序三角色、缺工具风险记录） |
@@ -85,7 +85,7 @@
 - `metadata.source` 与仓库 clone URL 仍含 `github.com`（源码地址，不是平台行为引用）。
 - 触发 eval opencode 全量 18/19：`feishu-comment-001` 在一次并发运行中 exit 1/9.7s 无输出；单条复测 PASS（135.9s），疑似并发/环境 transient，不是稳定触发失败。
 - 未实测 Claude Code / Cursor 真实平台；24 个 Tier 3 平台仅有 registry/manifest 安装映射，无 live 证据。
-- T4 为确定性全平台（26×6 fallback）+ live 映射（S03/S04/S08 等），未单列安全敏感缺扫描工具的 live 子例；`验收标准 §5.5` 要求安全敏感必须等价工具或阻塞，而当前 `implement-discipline`/全局模板规定未配置 `security_scan` 记录未验证风险、不阻断流程——存在口径冲突，待负责人裁决。
+- T4 为确定性全平台（26×6 fallback）+ live 映射（S03/S04/S08/S11 等）；2026-12-19 负责人拍板 A：安全敏感缺扫描工具不阻断本地流程，优先 fallback/等价工具，仍无则记录未验证风险；已同步更新验收标准 §5.4/§5.5、26 平台 manifest no_tools 文案、适配层/平台支持文档与 T4 测试断言；S08-security 覆盖等价 fallback 证据。
 - S06/S07/S08/S11 补充子例已补齐并双平台 3 次全过：S06-freeze（退回→修复→冻结+未冻结拒绝实现）、S07-regular（常规跳过方案）、S07-security（安全敏感强制扫描要求）、S08-nontrivial（分支/资金逻辑 TDD 证据）、S08-security（security_scan 主 provider 不可用走 fallback 等价扫描器并留 evidence）、S11-gh401（本地 bare 远端 + 隔离 gh 401 stub + revert + slug 改名 + 不静默 merge）；S11 为离线模拟远端/gh stub（真实 GitHub PR 在 dogfood 演练完成，PR #1 merged）。
 - 正式子例复跑期间发现并修正两处 checker 健壮性问题（S06-freeze 接口清单行解析需限定章节、S08 TDD 记录 red/green 大小写不敏感）；修正后重跑 dsh 失败样本至 18/18 全过（结果 JSON 的 skills_commit 为基线 `97fbea5`，checker 修正随最终提交合入）。
 - 新增全流程产物链确定性测试（`tests/test_workflow_chain.py`）串联共识→契约 CONS-02→设计→记录→变更传播→范围收缩→lessons lint/index，覆盖 S02/S05/S07/S08/S09/S10/S11/S12 的校验骨架；它不是 live agent 行为验证，不能替代 S01–S12 黄金场景执行。
@@ -95,4 +95,4 @@
 
 - `feature/d1-pilot` 数据支持“D1 结构分层 + manifest 驱动安装”的高收益（新平台接入 0 代码改动、兼容 100%、核心平台/载体引用清零、测试 60×3、双平台 5 场景 live 47/47、D1 后触发 eval opencode 18/19 + dsh 19/19、M2 T3 72/72、补充子例 36/36、dogfood PR #1 已合并）。
 - 是否合并到 main 需确认：是否接受对 `git-pr`/`workflow-setup`/`story-to-contract` 正文与描述的改写，以及当前 pilot 分支上的 M2 套件/结果/T4/校验器修复；main 仍保持 `9bb00ce` 未动。
-- 后续若合并，建议把 `adapters` symlink 安装到平台镜像纳入 agents-sync 验证；补 Claude/Cursor 实测；裁决 `security_scan` 缺失时的阻塞 vs 不阻断口径冲突。
+- 后续若合并，建议把 adapters symlink 安装到平台镜像纳入 agents-sync 验证；补 Claude/Cursor 实测；安全敏感扫描口径已按负责人拍板 A 收敛（不阻断本地流程，客户 CI 可硬卡）。

@@ -31,7 +31,7 @@ Amp、Cline、GitHub Copilot、Windsurf、Roo Code、OpenHands、Qwen Code、Kim
 | 无 hooks | `no_hooks` | skill 末尾显式校验命令 + CI 兜底，并在记录注明 |
 | 无子 agent / 并行 | `no_subagent` | 顺序切换视角/角色，不丢 BE/FE/QA 覆盖 |
 | 无自动触发 / 指令注入差异 | `no_auto_trigger` | 显式调用入口 + 手册触发仍可工作，并标注 Tier 2/手工触发 |
-| 无 ocr / Semgrep 等工具 | `no_tools` | 普通：跳过 + 风险记录；安全敏感：等价工具或阻塞 |
+| 无 ocr / Semgrep 等工具 | `no_tools` | 普通：跳过 + 风险记录；安全敏感：优先等价工具/fallback，无则记录未验证风险（不阻断，客户 CI 可硬卡） |
 | 无对应 PM 载体 | `no_carrier` | 本地文件载体/手工回填，文档产物结构不变 |
 
 确定性校验见 `tests/test_t4_degradation.py`（26 平台 manifest 覆盖 + local-file/缺工具行为断言）；live 降级证据见 `conformance/` 的 S03/S04/S08（local-file 载体、单会话顺序三角色、缺工具风险记录）与 `docs/d1-pilot-report.md`。
