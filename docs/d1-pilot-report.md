@@ -53,7 +53,7 @@
 | 检查 | 结果 |
 |:--|:--|
 | `scripts/validate-docs-consistency.py` | exit 0（V0-1..V0-5 全过） |
-| `tests/run-tests.sh` | **node 61/61、bun 61/61、python3 61/61**（61.4s / 57.7s / 61.2s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例/扩展与跨平台对比 + T4 降级矩阵 4 tests） |
+| `tests/run-tests.sh` | **node 61/61、bun 61/61、python3 61/61**（最终 62.2s / 54.4s / 52.4s；含 D1 布局/兼容/去平台化/适配器可达/mock 平台/registry 分层 + 全流程产物链 + M2 套件配置/汇总/子例/扩展与跨平台对比 + T4 降级矩阵 4 tests） |
 | M2 黄金场景套件 | `conformance/` 12 场景 fixtures/prompts/answers/硬断言/forbidden/runner/汇总；`--check-config` 通过；fixtures 基线全部被 checker 判失败（非空壳）；`conformance/results/` 保留 72 份结果 JSON |
 | **M2 完整 T3（12 场景 × 3 次 × 双平台，基线 7819885）** | **72/72 PASS**；每平台 **186/186 硬断言通过**，**forbidden 命中 0**（opencode v2.6.4 `opencode-go/deepseek-v4.1-flash` 36/36；dsh-harness 0.3.0-rc.3 同模型 36/36）；平均耗时 opencode 235.2s / dsh 249.2s（4+4 并发下，含单次运行最高 688s）；汇总见 `conformance/RESULTS.md`、`conformance/results-summary.json` |
 | **T4 能力降级矩阵** | 26 平台 manifest 全部补全 6 条 fallback（`no_mcp`/`no_hooks`/`no_subagent`/`no_auto_trigger`/`no_tools`/`no_carrier`，共 156 键）；`tests/test_t4_degradation.py` 4 tests 通过（含 S08 缺工具 fake-pass 负向）；live 降级证据由 12×3 中 S03/S04/S08 提供（local-file 载体、单会话顺序三角色、缺工具风险记录） |
