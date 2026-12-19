@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -107,12 +108,31 @@ class InstallTests(unittest.TestCase):
 
     def test_pi_preserves_existing_append_system(self) -> None:
         append = self.home / ".pi/agent/APPEND_SYSTEM.md"
+        settings = self.home / ".pi/agent/settings.json"
         append.parent.mkdir(parents=True, exist_ok=True)
         append.write_text("用户自定义系统提示\n", encoding="utf-8")
+        settings.write_text(
+            json.dumps({"defaultThinkingLevel": "max", "keep": True}), encoding="utf-8"
+        )
         proc = self.run_install("--platform", "pi")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertEqual(append.read_text(encoding="utf-8"), "用户自定义系统提示\n")
+        self.assertEqual(
+            json.loads(settings.read_text(encoding="utf-8")),
+            {"defaultThinkingLevel": "max", "keep": True},
+        )
         self.assertIn("保留现有", proc.stdout + proc.stderr)
+
+    def test_pi_settings_merges_missing_default_thinking_level(self) -> None:
+        settings = self.home / ".pi/agent/settings.json"
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        settings.write_text(json.dumps({"keep": True}), encoding="utf-8")
+        proc = self.run_install("--platform", "pi")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(
+            json.loads(settings.read_text(encoding="utf-8")),
+            {"keep": True, "defaultThinkingLevel": "high"},
+        )
 
     def test_pi_install_with_agents_sync_uses_symlink(self) -> None:
         fake = self.home / "fake-agents-sync"

@@ -265,6 +265,31 @@ if [ "$PLATFORM" = "pi" ]; then
       echo "   已写入 Pi 路由提示：${PI_APPEND}"
     fi
   fi
+  PI_SETTINGS="$(dirname "$PI_AGENTS")/settings.json"
+  python3 - "$PI_SETTINGS" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+try:
+    raw = path.read_text(encoding="utf-8") if path.exists() else ""
+    data = json.loads(raw) if raw.strip() else {}
+except Exception as exc:
+    print(f"   保留现有 {path}（JSON 解析失败：{exc}）；未写入 defaultThinkingLevel", file=sys.stderr)
+    raise SystemExit(0)
+if not isinstance(data, dict):
+    print(f"   保留现有 {path}（非 JSON 对象）；未写入 defaultThinkingLevel", file=sys.stderr)
+    raise SystemExit(0)
+if "defaultThinkingLevel" in data:
+    if data["defaultThinkingLevel"] != "high":
+        print(f"   保留现有 {path} 的 defaultThinkingLevel={data['defaultThinkingLevel']}（不覆盖为 high）")
+else:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data["defaultThinkingLevel"] = "high"
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"   已补齐 Pi 默认思考级别 high：{path}")
+PY
 fi
 echo "== 4/4 平台镜像同步（agents-sync）"
 if [ -n "$AGENTS_SYNC" ]; then
