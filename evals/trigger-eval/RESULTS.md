@@ -1,8 +1,8 @@
 # 真实触发 Eval 结果
 
-日期：2026-12-18
-模型：`deepseek-v4.1-flash`（opencode session `opencode-go/deepseek-v4.1-flash`；dsh headless 用 hull 模型 patch，`reasoningEffort: max`）
-平台版本：opencode v2.6.1 / dsh 0.3.0-rc.3
+日期：2026-12-18（opencode/dsh）/ 2026-12-19（pi）
+模型：`deepseek-v4.1-flash`（opencode session `opencode-go/deepseek-v4.1-flash`；dsh headless 用 hull 模型 patch，`reasoningEffort: max`；pi 本地展示名 `dsv4.1flash-1214` 映射 API id `deepseek-v4.1-flash`，`defaultThinkingLevel: high`）
+平台版本：opencode v2.6.1 / dsh 0.3.0-rc.3 / pi 1.10.0
 
 ## 汇总
 
@@ -10,7 +10,7 @@
 |:--|:--:|:--:|:--:|:--|
 | opencode | **18/19** | 13/14 | 5/5 | `git-pr-002`（fresh session 缺历史 PR 上下文，偶发不加载） |
 | dsh-harness | **19/19** | 14/14 | 5/5 | 无（`consensus-slug-001` 触发成功后执行 240s 超时，`timed_out=true`） |
-| pi 1.10.0（model 展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`） | **15–17/19**（三次：15/19、17/19、15/19） | 10–12/14 | 5/5 | `git-commit-001` / `git-pr-001` / `comment-envelope-001` / `feishu-comment-001` 偶发未读 SKILL.md；未稳定达 Tier 2 ≥17/19，平台保持 Tier 3 未稳定 |
+| pi 1.10.0（model 展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`） | **19/19 ×3** | 14/14 | 5/5 | 无（调优前三次 15/19、17/19、15/19 偶发不读 SKILL.md；启用实体 AGENTS + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high` 后连续三次 19/19；结果 `results/pi.json`、`pi-run2.json`、`pi-run3.json`） |
 
 ## 用例结果
 
@@ -40,7 +40,7 @@
 
 - **评测元数据修正**：`comment-envelope-001` 原 `type=should_not_trigger` 与其 `expected/assertions`（需加载 `phper666-teamflow-consensus-scan` 按评论协议处理、不把结论追加到 description）矛盾，已改为 `should_trigger`；因此本批为 14 条 should_trigger + 5 条 should_not_trigger（原 13 + 6）。
 - **触发描述补齐**：`phper666-git-pr` description 增加检测 PR 是否已合并/继续对话的触发场景；`phper666-teamflow-story-to-contract` description 增加工作项/Q-item 评论回写（飞书任务原生评论）能力描述。
-- **判定口径**：`should_trigger` 以目标 skill 实际被 `skill` 工具加载为准（执行超时/非 0 退出另记 `timed_out`/`exit_code`）；`should_not_trigger` 要求正常完成且未加载目标 skill。
+- **判定口径**：`should_trigger` 以目标 skill 实际被加载为准（opencode/dsh 为 `skill` 工具调用；pi 为 `tool_execution_start` 读取 `SKILL.md`）；执行超时/非 0 退出另记 `timed_out`/`exit_code`；`should_not_trigger` 要求正常完成且未加载目标 skill。
 - **已知波动**：`git-pr-002` 在 opencode fresh session 中因“刚才那个 PR”缺少会话上下文，单条重跑曾 PASS，全量两次 FAIL；dsh 同用例 PASS。opencode 18/19 达到验收标准 ≥18/19 且负向全过。`consensus-slug-001/002` 在 opencode 触发成功后 180s 超时，`consensus-slug-001` 在 dsh 触发成功后 240s 超时；触发判定 PASS，执行完整性未验证（`timed_out=true` 已记录）。
 - 原始结果：`results/opencode.json`、`results/dsh.json`。
 
@@ -54,3 +54,10 @@
 | dsh-harness | 19/19 | 14/14 | 5/5 | 全过 |
 
 原始结果：`results/opencode.json`、`results/dsh.json`（已更新为 D1 试点复跑结果）。
+
+## Pi 路由提示调优复测（2026-12-19）
+
+- 调优前（实体 AGENTS.md 尚未生效 + 无路由提示）：三次 15/19、17/19、15/19，失败集中在 `git-commit-001`、`git-pr-001`、`comment-envelope-001`、`feishu-comment-001` 偶发未读 `SKILL.md`；原始结果保留 `results/pi-before-routing-15of19.json`、`pi-before-routing-17of19.json`。
+- 调优措施：`~/.pi/agent/AGENTS.md` 使用实体文件（非 symlink）；写入 `~/.pi/agent/APPEND_SYSTEM.md`（模板 `platforms/pi/APPEND_SYSTEM.md`，要求匹配 skill 描述时先 `read` `SKILL.md`）；`~/.pi/agent/settings.json` 合并 `defaultThinkingLevel: high`；同步 `install.sh --platform pi` 自动复制 APPEND（已存在不同内容时不覆盖）。
+- 调优后连续三次全量 19 条：**19/19、19/19、19/19**（每次 should_trigger 14/14、should_not_trigger 5/5），原始结果 `results/pi-run3.json`、`results/pi-run2.json`、`results/pi.json`（最新）。
+- 结论：达到验收 Tier 2 阈值（≥17/19 且负向 100%）；未跑 12×3 全量，不宣称 Tier 1。

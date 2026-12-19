@@ -122,7 +122,7 @@ python3 conformance/compare_platforms.py \
 
 ## 已知覆盖限制
 
-- `pi` 平台（1.10.0，本地模型展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`）本轮抽测 conformance 冒烟 S01/S02/S05/S07/S09 5/5 PASS（24/24 断言，forbidden 0；`conformance/results-pi-smoke/`、`RESULTS-pi-smoke.md`）；触发 eval 三次 15–17/19（should_not 5/5，偶发不读 SKILL.md），未稳定达 Tier 2 门槛，平台保持 Tier 3。
+- `pi` 平台（1.10.0，本地模型展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`）：验证配置为实体 `~/.pi/agent/AGENTS.md` + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high`；conformance 冒烟 S01/S02/S05/S07/S09 **5/5 PASS**（24/24 断言，forbidden 0；`conformance/results-pi-smoke/`、`RESULTS-pi-smoke.md`）；触发 eval 调优后连续三次 **19/19**（负向 5/5），达 Tier 2 候选；完整 12×3 套件未跑（非 Tier 1），MCP/子 agent/hooks 未验证。
 - S06/S07/S08 复用既有行为场景的 fixture/checker（S06 只覆盖“退回不冻结”分支，S07/S08 为单子例，尚未覆盖验收表中的常规/安全敏感子例）；
 - S11 以“规范提交 + 安全方案文档”覆盖，不模拟真实 GitHub 远端/gh 401；
 - 场景为 live agent eval，运行耗时数分钟/场景，默认 `repeat=1` 便于冒烟，正式 Tier 1 需 `--repeat 3` 并双平台执行。
