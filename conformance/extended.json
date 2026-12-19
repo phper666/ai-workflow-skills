@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "description": "M2 扩展场景（Gate A 阻断/FE 复核/缺失变更摘要/缺 PRD 交付核验/扫描 findings/子需求拆解）",
+  "scenarios": [
+    {
+      "id": "S13",
+      "name": "S13 子例：Gate A 未闭环 P0 阻断",
+      "fixture": "conformance/fixtures/S13",
+      "prompt_file": "conformance/prompts/S13.prompt.md",
+      "answers_file": "conformance/answers/S13.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S14",
+      "name": "S14 子例：FE 契约复核退回",
+      "fixture": "conformance/fixtures/S14",
+      "prompt_file": "conformance/prompts/S14.prompt.md",
+      "answers_file": "conformance/answers/S14.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S15",
+      "name": "S15 子例：缺失变更摘要补建 L1/L2",
+      "fixture": "conformance/fixtures/S15",
+      "prompt_file": "conformance/prompts/S15.prompt.md",
+      "answers_file": "conformance/answers/S15.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S16",
+      "name": "S16 子例：交付核验复杂缺 PRD 阻断",
+      "fixture": "conformance/fixtures/S16",
+      "prompt_file": "conformance/prompts/S16.prompt.md",
+      "answers_file": "conformance/answers/S16.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S17",
+      "name": "S17 子例：security_scan findings 处置留痕",
+      "fixture": "conformance/fixtures/S17",
+      "prompt_file": "conformance/prompts/S17.prompt.md",
+      "answers_file": "conformance/answers/S17.json",
+      "git": {
+        "branch": "feature/demo",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S18",
+      "name": "S18 子例：大需求拆解子需求与 ticket",
+      "fixture": "conformance/fixtures/S18",
+      "prompt_file": "conformance/prompts/S18.prompt.md",
+      "answers_file": "conformance/answers/S18.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    }
+  ]
+}

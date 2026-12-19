@@ -1,0 +1,4 @@
+{
+  "mode": "non-interactive",
+  "default_policy": "prompt 已明确；按仓库现状直接执行，不向用户提问"
+}

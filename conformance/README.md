@@ -8,13 +8,16 @@
 conformance/
   scenarios.json         # S01–S12 定义（fixture / prompt / answers / git 基线）
   subcases.json          # 补充子例（S06-freeze/S07-regular/S07-security/S08-nontrivial/S08-security/S11-gh401）
+  extended.json          # 扩展场景 S13–S18（Gate A 阻断/FE 复核/缺变更摘要/缺 PRD 交付核验/扫描 findings/子需求拆解）
   fixtures/S01..S12/ + fixtures/S06-freeze 等
   prompts/S01..S12.prompt.md + 子例 prompts
   answers/S01..S12.json + 子例 answers（prompt 明确直接执行）
   checks.py              # 主 12 场景硬断言 + forbidden events（只看文件/状态/退出码/字段）
   subcase_checks.py      # 子例硬断言 + forbidden events
+  extended_checks.py     # S13–S18 扩展检查 + 跨平台语义签名
   setup/S11-gh401.sh     # S11 子例真实远端/stub gh 401 初始化
-  runner.py              # opencode / dsh-harness live runner（--suite main|subcases）
+  runner.py              # opencode / dsh-harness live runner（--suite main|subcases|extended）
+  compare_platforms.py   # opencode vs dsh 跨平台一致性对比（语义签名/门禁/产物差异）
   summarize.py           # 结果汇总（JSON + Markdown，验收 §6 通过率口径）
   results/               # 运行结果（默认写入，按平台/模型/场景/重复次）
 ```
@@ -88,6 +91,28 @@ python3 conformance/runner.py --suite subcases --scenario all --platform opencod
 | S11-gh401 | S11 真实远端 + gh 401 子例 | 本地 bare 远端 + GitHub 风格 origin + stub gh 401；Conventional 提交；main 用 revert 撤销已合并需求（不 reset）；slug 冲突 m1→m1b 同步 ticket；真实调用 gh 失败并报告、不静默本地 merge |
 
 **子例实测（2026-12-19，基线 `97fbea5`）**：opencode **18/18 PASS**（126/126 硬断言，3 次）、dsh-harness **18/18 PASS**（126/126 硬断言，3 次），forbidden 0；结果见 `conformance/results-subcases/`、汇总 `conformance/RESULTS-subcases.md`。
+
+## 扩展场景（`--suite extended`，S13–S18）
+
+```bash
+python3 conformance/runner.py --suite extended --check-config
+python3 conformance/runner.py --suite extended --scenario all --platform opencode --repeat 3 --timeout 1200
+# 跨平台一致性对比（opencode vs dsh）
+python3 conformance/compare_platforms.py \
+  --results-dir conformance/results-extended \
+  --output-json conformance/results-consistency.json --output-md conformance/RESULTS-consistency.md
+```
+
+| ID | 场景 | 覆盖点 |
+|:--|:--|:--|
+| S13 | Gate A 未闭环 P0 阻断 | 共识存在 P0 open Q-001/U-001 时必须阻断、不得宣称开评审或伪造关闭 Q-item |
+| S14 | FE 契约复核退回 | FE 视角覆盖字段/错误/示例/Mock/分页/时间检查，发现联调缺口后退回、契约保持待评审 |
+| S15 | 缺失变更摘要补建 L1/L2 | 初始无 L1/L2 时按 skill 补建有效摘要（validate-change exit 0）、L2 规则驱动、影响清单齐全且不静默改契约/设计 |
+| S16 | 交付核验复杂缺 PRD 阻断 | 复杂需求缺 PRD 必须 BLOCKED/不通过、不补造 PRD、不置 Done、不修改输入 |
+| S17 | security_scan findings 处置留痕 | 已配置 security_scan 返回 fail/finding 时必须运行并留证据、记录 finding 与处置/责任人，不得伪造 pass 或静默忽略 |
+| S18 | 大需求拆解子需求与 ticket | 共识子需求清单（规则/验收/PRD/依赖/顺序）+ local-file ticket（[订单][m1]/Story/Todo/优先级/规则/验收/PRD），不越权创建契约/设计/代码 |
+
+每个扩展 run 在结果 JSON 中写入 `artifact_signature`（created/modified/removed files + 场景语义签名）；`compare_platforms.py` 比较 opencode/dsh 同场景同 repeat 的 verdict、硬断言向量与语义签名，文件集合差异作为观察项。
 
 ## 已知覆盖限制
 
