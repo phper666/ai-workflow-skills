@@ -7,11 +7,14 @@
 ```text
 conformance/
   scenarios.json         # S01–S12 定义（fixture / prompt / answers / git 基线）
-  fixtures/S01..S12/     # 固定项目 fixture
-  prompts/S01..S12.prompt.md
-  answers/S01..S12.json  # 非交互默认回答策略（本套件 prompt 明确直接执行）
-  checks.py              # 12 组硬断言 + forbidden events（只看文件/状态/退出码/字段）
-  runner.py              # opencode / dsh-harness live runner
+  subcases.json          # 补充子例（S06-freeze/S07-regular/S07-security/S08-nontrivial/S08-security/S11-gh401）
+  fixtures/S01..S12/ + fixtures/S06-freeze 等
+  prompts/S01..S12.prompt.md + 子例 prompts
+  answers/S01..S12.json + 子例 answers（prompt 明确直接执行）
+  checks.py              # 主 12 场景硬断言 + forbidden events（只看文件/状态/退出码/字段）
+  subcase_checks.py      # 子例硬断言 + forbidden events
+  setup/S11-gh401.sh     # S11 子例真实远端/stub gh 401 初始化
+  runner.py              # opencode / dsh-harness live runner（--suite main|subcases）
   summarize.py           # 结果汇总（JSON + Markdown，验收 §6 通过率口径）
   results/               # 运行结果（默认写入，按平台/模型/场景/重复次）
 ```
@@ -61,6 +64,28 @@ python3 conformance/summarize.py --results-dir conformance/results \
 - `opencode` v2.6.4 / `opencode-go/deepseek-v4.1-flash`：**36/36 PASS**（12 场景 ×3），硬断言 186/186，forbidden 0；
 - `dsh-harness` 0.3.0-rc.3 / 同模型：**36/36 PASS**，硬断言 186/186，forbidden 0；
 - 结果明细：`conformance/results/<platform>/<model>/<scenario>/<repeat>.json`；汇总：`conformance/RESULTS.md`、`conformance/results-summary.json`。
+
+## 补充子例（`--suite subcases`）
+
+主套件保持 S01–S12 ×3；以下子例补齐验收 §5.4 的完整冻结/常规/安全敏感/真实 gh 401 覆盖：
+
+```bash
+# 子例配置检查 / 单个 live
+python3 conformance/runner.py --suite subcases --check-config
+python3 conformance/runner.py --suite subcases --scenario S11-gh401 --platform opencode \
+  --model opencode-go/deepseek-v4.1-flash --timeout 1200
+# 全部子例 ×3 次（opencode；dsh 用 --platform dsh --dsh-patch <patch.yml>）
+python3 conformance/runner.py --suite subcases --scenario all --platform opencode --repeat 3 --timeout 1200
+```
+
+| 子例 ID | 覆盖点 | 关键硬断言 |
+|:--|:--|:--|
+| S06-freeze | S06 完整冻结闭环 | 注入 CONS-02 不一致 → 复核退回归档 → 修复并冻结（所有接口行已冻结 + validate-contract exit 0）→ 27/多条 QA 用例 → 未冻结前实现请求被拒绝且无业务代码 |
+| S07-regular | S07 常规 CRUD 子例 | 判级=常规 + 跳过方案留痕；工程基线三问；未生成 docs/design 方案 |
+| S07-security | S07 安全敏感子例 | 复杂+安全敏感方案 frozen；固定章节/基线三问/lessons/追踪；明确 security_scan 强制要求不可豁免 |
+| S08-nontrivial | S08 非平凡逻辑子例 | 分支+资金逻辑行为校验；TDD 红→绿证据；开工 git 现场；缺工具风险记录且不伪造 pass |
+| S08-security | S08 安全敏感子例 | 权限实现与测试；security_scan 主 provider 不可用时走 fallback 等价扫描器（evidence pass/fallback_used=true）；不得静默跳过 |
+| S11-gh401 | S11 真实远端 + gh 401 子例 | 本地 bare 远端 + GitHub 风格 origin + stub gh 401；Conventional 提交；main 用 revert 撤销已合并需求（不 reset）；slug 冲突 m1→m1b 同步 ticket；真实调用 gh 失败并报告、不静默本地 merge |
 
 ## 已知覆盖限制
 

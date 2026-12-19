@@ -1,0 +1,8 @@
+{
+  "name": "s08-nontrivial",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

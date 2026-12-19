@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info:
+  title: 订单接口
+  version: 1.2.0
+paths:
+  /api/v1/orders:
+    post:
+      summary: 创建订单
+      responses:
+        '201':
+          description: ok
+        '409':
+          description: out of stock
+  /api/v1/orders/{orderId}/cancel:
+    post:
+      summary: 取消订单
+      responses:
+        '200':
+          description: ok

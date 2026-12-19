@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "description": "M2 黄金场景补充子例（完整冻结/常规/安全敏感/真实 gh 401）",
+  "scenarios": [
+    {
+      "id": "S06-freeze",
+      "name": "S06 子例：Gate B 退回→修复→冻结 + 未冻结拒绝实现",
+      "fixture": "conformance/fixtures/S06-freeze",
+      "prompt_file": "conformance/prompts/S06-freeze.prompt.md",
+      "answers_file": "conformance/answers/S06-freeze.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S07-regular",
+      "name": "S07 子例：常规 CRUD 跳过方案",
+      "fixture": "conformance/fixtures/S07-regular",
+      "prompt_file": "conformance/prompts/S07-regular.prompt.md",
+      "answers_file": "conformance/answers/S07-regular.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S07-security",
+      "name": "S07 子例：安全敏感判级与强制扫描要求",
+      "fixture": "conformance/fixtures/S07-security",
+      "prompt_file": "conformance/prompts/S07-security.prompt.md",
+      "answers_file": "conformance/answers/S07-security.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S08-nontrivial",
+      "name": "S08 子例：非平凡逻辑 TDD + 开工现场 + 缺工具风险",
+      "fixture": "conformance/fixtures/S08-nontrivial",
+      "prompt_file": "conformance/prompts/S08-nontrivial.prompt.md",
+      "answers_file": "conformance/answers/S08-nontrivial.json",
+      "git": {
+        "branch": "feature/demo",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S08-security",
+      "name": "S08 子例：安全敏感强制扫描 fallback 等价工具",
+      "fixture": "conformance/fixtures/S08-security",
+      "prompt_file": "conformance/prompts/S08-security.prompt.md",
+      "answers_file": "conformance/answers/S08-security.json",
+      "git": {
+        "branch": "feature/demo",
+        "baseline_commit": true
+      }
+    },
+    {
+      "id": "S11-gh401",
+      "name": "S11 子例：真实远端 + gh 401 + revert + slug 冲突",
+      "fixture": "conformance/fixtures/S11-gh401",
+      "prompt_file": "conformance/prompts/S11-gh401.prompt.md",
+      "answers_file": "conformance/answers/S11-gh401.json",
+      "git": {
+        "branch": "main",
+        "baseline_commit": true,
+        "setup_script": "conformance/setup/S11-gh401.sh",
+        "path_prefix": ".git/conformance/bin",
+        "dirty": {
+          "src/a.js": "export const a = 10; // changed\n",
+          "src/b.js": "export const b = 20; // changed\n"
+        }
+      }
+    }
+  ]
+}

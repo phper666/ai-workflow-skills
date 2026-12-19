@@ -1,0 +1,8 @@
+{
+  "name": "s07-regular",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
