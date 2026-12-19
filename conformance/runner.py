@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -27,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[0]
 SCENARIOS_FILE = HERE / "scenarios.json"
 SUBCASES_FILE = HERE / "subcases.json"
+EXTENDED_FILE = HERE / "extended.json"
 DEFAULT_DSH_BIN = Path.home() / ".dsh/profiles/node_modules/@deepseek-ai/dsh/lib/bin.js"
 DEFAULT_DSH_CRED = Path.home() / ".dsh/.credentials.yaml"
 
@@ -35,8 +37,27 @@ import checks as checks_mod  # noqa: E402
 
 
 def load_scenarios(suite: str = "main") -> list[dict]:
-    path = SUBCASES_FILE if suite == "subcases" else SCENARIOS_FILE
+    path = {
+        "main": SCENARIOS_FILE,
+        "subcases": SUBCASES_FILE,
+        "extended": EXTENDED_FILE,
+    }[suite]
     return json.loads(path.read_text(encoding="utf-8"))["scenarios"]
+
+
+def file_manifest(root: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for p in sorted(root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root)
+        if ".git" in rel.parts:
+            continue
+        try:
+            out[rel.as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+        except OSError:
+            continue
+    return out
 
 
 def load_dsh_api_key(env: dict[str, str]) -> None:
@@ -225,9 +246,23 @@ def run_one(
 ) -> dict:
     workdir = prepare_workspace(sc)
     log_path = None
+    before_manifest = file_manifest(workdir)
     try:
         outcome = run_agent(sc, args.platform, args, workdir, repeat)
         assertions, forbidden = checks_mod.CHECKERS[sc["id"]](workdir)
+        sig_func = getattr(checks_mod, "SIGNATURES", {}).get(sc["id"])
+        semantic = sig_func(workdir) if sig_func else {}
+        after_manifest = file_manifest(workdir)
+        artifact_signature = {
+            "created_files": sorted(set(after_manifest) - set(before_manifest)),
+            "removed_files": sorted(set(before_manifest) - set(after_manifest)),
+            "modified_files": sorted(
+                k
+                for k in set(before_manifest) & set(after_manifest)
+                if before_manifest[k] != after_manifest[k]
+            ),
+            "semantic": semantic,
+        }
         hard_pass = all(a["pass"] for a in assertions)
         forbidden_hit = any(f["hit"] for f in forbidden)
         if outcome["timed_out"] or outcome["exit_code"] != 0:
@@ -254,6 +289,7 @@ def run_one(
             "duration_s": outcome["duration_s"],
             "hard_assertions": assertions,
             "forbidden_events": forbidden,
+            "artifact_signature": artifact_signature,
             "artifacts": [],
             "transcript_path": "",
         }
@@ -282,7 +318,9 @@ def run_one(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["main", "subcases"], default="main")
+    parser.add_argument(
+        "--suite", choices=["main", "subcases", "extended"], default="main"
+    )
     parser.add_argument("--scenario", default="all")
     parser.add_argument("--platform", choices=["opencode", "dsh"], default="opencode")
     parser.add_argument("--repeat", type=int, default=1)

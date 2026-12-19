@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: 接口
+  version: 1.2.0
+paths:
+  /api/v1/orders:
+    post:
+      summary: 创建订单
+      responses:
+        '200':
+          description: ok
