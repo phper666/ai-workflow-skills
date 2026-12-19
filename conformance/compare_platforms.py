@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""跨平台一致性对比：opencode / dsh-harness / pi 同场景同 repeat 的语义签名/门禁/产物差异。"""
+"""跨平台一致性对比：opencode / dsh-harness / pi / claude-code 同场景同 repeat 的语义签名/门禁/产物差异。"""
 
 from __future__ import annotations
 
@@ -8,8 +8,13 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-PLATFORMS = ("opencode", "dsh", "pi")
-PLATFORM_LABELS = {"opencode": "opencode", "dsh": "dsh-harness", "pi": "pi"}
+PLATFORMS = ("opencode", "dsh", "pi", "claude-code")
+PLATFORM_LABELS = {
+    "opencode": "opencode",
+    "dsh": "dsh-harness",
+    "pi": "pi",
+    "claude-code": "claude-code",
+}
 # Pi 以本地模型展示名 dsv4.1flash-1214 指向同一 API 模型 deepseek-v4.1-flash。
 MODEL_ALIASES = {
     "opencode-go/dsv4.1flash-1214": "opencode-go/deepseek-v4.1-flash",
@@ -222,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--platforms",
         default=",".join(PLATFORMS),
-        help="comma-separated platforms (default: opencode,dsh,pi)",
+        help="comma-separated platforms (default: opencode,dsh,pi,claude-code)",
     )
     parser.add_argument("--output-json")
     parser.add_argument("--output-md")

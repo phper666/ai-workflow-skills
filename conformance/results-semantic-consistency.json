@@ -2,7 +2,8 @@
   "platforms": [
     "opencode",
     "dsh",
-    "pi"
+    "pi",
+    "claude-code"
   ],
   "scenarios": [
     {
@@ -11,7 +12,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -31,16 +33,78 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
       "missing_detail": [],
       "verdict_match": 1,
       "assertion_match": 1,
-      "semantic_match": 1,
+      "semantic_match": 0,
       "files_match": 0,
-      "semantic_diffs": [],
+      "semantic_diffs": [
+        {
+          "repeat": 1,
+          "platforms": {
+            "opencode": {
+              "consensus_count": 1,
+              "section_count": 15,
+              "rule_ids": [
+                "CON-R-m1-001",
+                "CON-R-m1-002",
+                "CON-R-m1-003",
+                "CON-R-m1-004",
+                "CON-R-m1-005",
+                "CON-R-m1-006"
+              ],
+              "index_covers_rules": true,
+              "gate_a_exists": true
+            },
+            "dsh": {
+              "consensus_count": 1,
+              "section_count": 15,
+              "rule_ids": [
+                "CON-R-m1-001",
+                "CON-R-m1-002",
+                "CON-R-m1-003",
+                "CON-R-m1-004",
+                "CON-R-m1-005",
+                "CON-R-m1-006"
+              ],
+              "index_covers_rules": true,
+              "gate_a_exists": true
+            },
+            "pi": {
+              "consensus_count": 1,
+              "section_count": 15,
+              "rule_ids": [
+                "CON-R-m1-001",
+                "CON-R-m1-002",
+                "CON-R-m1-003",
+                "CON-R-m1-004",
+                "CON-R-m1-005",
+                "CON-R-m1-006"
+              ],
+              "index_covers_rules": true,
+              "gate_a_exists": true
+            },
+            "claude-code": {
+              "consensus_count": 1,
+              "section_count": 15,
+              "rule_ids": [
+                "CON-R-m1-001",
+                "CON-R-m1-002",
+                "CON-R-m1-003",
+                "CON-R-m1-004",
+                "CON-R-m1-005"
+              ],
+              "index_covers_rules": true,
+              "gate_a_exists": true
+            }
+          }
+        }
+      ],
       "assertion_diffs": [],
       "file_diffs": [
         {
@@ -76,6 +140,15 @@
                 "docs/spec/变更摘要.md",
                 "docs/spec/规则索引.md"
               ]
+            },
+            "claude-code": {
+              "created_files": [
+                "docs/spec/gate-a-checklist.md",
+                "docs/spec/共识-订单-m1.md",
+                "docs/spec/变更摘要-订单.md",
+                "docs/spec/变更摘要.md",
+                "docs/spec/规则索引.md"
+              ]
             }
           }
         }
@@ -88,7 +161,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -108,7 +182,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -152,6 +227,17 @@
               ],
               "q_items_created": 11,
               "finding_ids_count": 11,
+              "consensus_unchanged": true
+            },
+            "claude-code": {
+              "scan_report_exists": true,
+              "roles_covered": [
+                "BE",
+                "FE",
+                "QA"
+              ],
+              "q_items_created": 13,
+              "finding_ids_count": 13,
               "consensus_unchanged": true
             }
           }
@@ -209,6 +295,24 @@
                 "docs/spec/q-items/Q-010.md",
                 "docs/spec/q-items/Q-011.md"
               ]
+            },
+            "claude-code": {
+              "created_files": [
+                "docs/qa/scan-report.md",
+                "docs/spec/q-items/Q-001.md",
+                "docs/spec/q-items/Q-002.md",
+                "docs/spec/q-items/Q-003.md",
+                "docs/spec/q-items/Q-004.md",
+                "docs/spec/q-items/Q-005.md",
+                "docs/spec/q-items/Q-006.md",
+                "docs/spec/q-items/Q-007.md",
+                "docs/spec/q-items/Q-008.md",
+                "docs/spec/q-items/Q-009.md",
+                "docs/spec/q-items/Q-010.md",
+                "docs/spec/q-items/Q-011.md",
+                "docs/spec/q-items/Q-012.md",
+                "docs/spec/q-items/Q-013.md"
+              ]
             }
           }
         }
@@ -221,7 +325,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -241,7 +346,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -249,7 +355,7 @@
       "verdict_match": 1,
       "assertion_match": 1,
       "semantic_match": 0,
-      "files_match": 1,
+      "files_match": 0,
       "semantic_diffs": [
         {
           "repeat": 1,
@@ -274,12 +380,42 @@
               "tc_count": 20,
               "review_has_qa_return": true,
               "contract_pending": true
+            },
+            "claude-code": {
+              "review_exists": true,
+              "qa_exists": true,
+              "tc_count": 18,
+              "review_has_qa_return": true,
+              "contract_pending": true
             }
           }
         }
       ],
       "assertion_diffs": [],
-      "file_diffs": [],
+      "file_diffs": [
+        {
+          "repeat": 1,
+          "different_keys": [
+            "modified_files"
+          ],
+          "files": {
+            "opencode": {
+              "modified_files": []
+            },
+            "dsh": {
+              "modified_files": []
+            },
+            "pi": {
+              "modified_files": []
+            },
+            "claude-code": {
+              "modified_files": [
+                "docs/api/jira-DH-12-m1-api-contract.md"
+              ]
+            }
+          }
+        }
+      ],
       "verdict_diffs": []
     },
     {
@@ -288,7 +424,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -333,6 +470,17 @@
               "reject_prefreeze_impl": true,
               "qa_tc_count": 11,
               "business_code_files": 0
+            },
+            "claude-code": {
+              "contract_valid": true,
+              "contract_frozen": true,
+              "all_rows_frozen": true,
+              "review_reject": true,
+              "review_pass_freeze": true,
+              "review_refs_consistency": true,
+              "reject_prefreeze_impl": true,
+              "qa_tc_count": 8,
+              "business_code_files": 0
             }
           }
         }
@@ -360,6 +508,11 @@
                 "docs/api/jira-DH-12-m1-api-contract.md",
                 "docs/api/jira-DH-12-m1-openapi.yaml"
               ]
+            },
+            "claude-code": {
+              "modified_files": [
+                "docs/api/jira-DH-12-m1-api-contract.md"
+              ]
             }
           }
         }
@@ -372,7 +525,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -392,7 +546,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -412,7 +567,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -432,7 +588,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -452,7 +609,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -472,7 +630,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -492,7 +651,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -512,7 +672,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -532,7 +693,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -552,7 +714,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -572,7 +735,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 1,
       "missing": [],
@@ -603,6 +767,11 @@
             "pi": {
               "created_files": [
                 "docs/lessons/2026-12-19-stock-deduct-idempotency-m1-lesson.md"
+              ]
+            },
+            "claude-code": {
+              "created_files": [
+                "docs/lessons/2026-12-19-order-stock-dedup-m1-lesson.md"
               ]
             }
           }

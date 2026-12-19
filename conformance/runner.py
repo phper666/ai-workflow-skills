@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""M2 黄金场景 live runner（opencode / dsh-harness）。
+"""M2 黄金场景 live runner（opencode / dsh-harness / pi / claude-code）。
 
 用法：
   python3 conformance/runner.py --list
   python3 conformance/runner.py --check-config
   python3 conformance/runner.py --scenario S07 --platform opencode --timeout 900
   python3 conformance/runner.py --scenario all --platform dsh --dsh-patch <patch.yml> --repeat 3
+  python3 conformance/runner.py --scenario all --platform pi --repeat 3 --timeout 900
+  python3 conformance/runner.py --scenario all --platform claude-code \\
+    --model opencode-go/deepseek-v4.1-flash --claude-model deepseek-v4.1-flash --repeat 3 --timeout 900
 
 默认使用临时工作区；每条结果按 acceptance §7 写入 results/<platform>/<model>/<scenario>/<repeat>.json。
 """
@@ -143,6 +146,20 @@ def run_agent(
             prompt,
         ]
         env = os.environ.copy()
+    elif platform == "claude-code":
+        cmd = [
+            args.claude_bin,
+            "-p",
+            "--model",
+            args.claude_model,
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--no-session-persistence",
+            "--dangerously-skip-permissions",
+            prompt,
+        ]
+        env = os.environ.copy()
     else:
         if not args.dsh_patch:
             raise SystemExit("dsh 需要 --dsh-patch <patch.yml> 或环境变量 DSH_PATCH")
@@ -217,6 +234,14 @@ def platform_version(platform: str, args: argparse.Namespace) -> str:
                 [args.pi_bin, "--version"], text=True, capture_output=True, timeout=10
             )
             return p.stdout.strip()
+        if platform == "claude-code":
+            p = subprocess.run(
+                [args.claude_bin, "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
+            )
+            return p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
         dsh_bin = args.dsh_bin or str(DEFAULT_DSH_BIN)
         base = ["node", dsh_bin] if dsh_bin.endswith(".js") else [dsh_bin]
         p = subprocess.run(
@@ -298,15 +323,11 @@ def run_one(
             "platform_version": platform_version_str,
             "model": {
                 "id": args.model
-                or (
-                    "opencode-default"
-                    if args.platform == "opencode"
-                    else (
-                        f"{args.pi_provider}/{args.pi_model}"
-                        if args.platform == "pi"
-                        else "dsh-patch"
-                    )
-                )
+                or {
+                    "opencode": "opencode-default",
+                    "pi": f"{args.pi_provider}/{args.pi_model}",
+                    "claude-code": f"opencode-go/{args.claude_model}",
+                }.get(args.platform, "dsh-patch")
             },
             "scenario_id": sc["id"],
             "scenario_name": sc["name"],
@@ -351,7 +372,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--scenario", default="all")
     parser.add_argument(
-        "--platform", choices=["opencode", "dsh", "pi"], default="opencode"
+        "--platform",
+        choices=["opencode", "dsh", "pi", "claude-code"],
+        default="opencode",
     )
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=1200)
@@ -367,6 +390,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--pi-provider", default="opencode-go")
     parser.add_argument("--pi-model", default="dsv4.1flash-1214")
+    parser.add_argument(
+        "--claude-bin",
+        default=os.environ.get("CLAUDE_BIN", shutil.which("claude") or "claude"),
+    )
+    parser.add_argument(
+        "--claude-model",
+        default=os.environ.get("CLAUDE_MODEL", "deepseek-v4.1-flash"),
+    )
     parser.add_argument("--output-dir", default=str(HERE / "results"))
     parser.add_argument("--keep-workspace", action="store_true")
     parser.add_argument("--list", action="store_true")

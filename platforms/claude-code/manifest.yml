@@ -1,23 +1,23 @@
 platform: claude-code
 display_name: Claude Code
-support_tier: tier3
-verified: false
-version_tested: ""
+support_tier: tier2
+verified: true
+version_tested: "2.1.353"
 instructions_file: "~/.claude/CLAUDE.md"
 skills_dir: "~/.claude/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
-install_mode: "legacy menu option 2 / agents-sync mirror"
+install_mode: "bundled agents-sync mirror ~/.claude/skills + ~/.claude/CLAUDE.md symlink"
 capabilities:
-  skill_discovery: unknown
+  skill_discovery: true
   instruction_file: true
-  shell: unknown
-  file_write: unknown
-  mcp: unknown
-  ask_user: unknown
-  subagent: unknown
-  hooks: unknown
-  background_jobs: unknown
+  shell: true
+  file_write: true
+  mcp: true
+  ask_user: true
+  subagent: true
+  hooks: true
+  background_jobs: true
 fallback:
   no_mcp: "只读 + 本地草稿 + dry-run"
   no_hooks: "skill 末尾校验命令 + CI 兜底"

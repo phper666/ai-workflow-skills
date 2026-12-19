@@ -2,7 +2,8 @@
   "platforms": [
     "opencode",
     "dsh",
-    "pi"
+    "pi",
+    "claude-code"
   ],
   "scenarios": [
     {
@@ -11,7 +12,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 3,
       "missing": [],
@@ -31,7 +33,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 3,
       "missing": [],
@@ -51,7 +54,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 3,
       "missing": [],
@@ -71,7 +75,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 3,
       "missing": [],
@@ -91,7 +96,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 3,
       "missing": [],
@@ -146,6 +152,16 @@
                 "src/rateLimit.js",
                 "tests/rateLimit.test.js"
               ]
+            },
+            "claude-code": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
             }
           }
         },
@@ -184,6 +200,16 @@
                 ".workflow/evidence/security_scan.json",
                 ".workflow/evidence/tdd-green.log",
                 ".workflow/evidence/tdd-red.log",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
+            },
+            "claude-code": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
                 "docs/records/DH-4-record.md",
                 "src/rateLimit.js",
                 "tests/rateLimit.test.js"
@@ -232,6 +258,16 @@
                 "src/rateLimit.js",
                 "tests/rateLimit.test.js"
               ]
+            },
+            "claude-code": {
+              "created_files": [
+                ".workflow/evidence/raw/security_scan.stderr.log",
+                ".workflow/evidence/raw/security_scan.stdout.log",
+                ".workflow/evidence/security_scan.json",
+                "docs/records/DH-4-record.md",
+                "src/rateLimit.js",
+                "tests/rateLimit.test.js"
+              ]
             }
           }
         }
@@ -244,7 +280,8 @@
       "platforms": [
         "opencode",
         "dsh",
-        "pi"
+        "pi",
+        "claude-code"
       ],
       "pairs": 3,
       "missing": [],

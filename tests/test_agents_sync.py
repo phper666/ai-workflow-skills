@@ -32,6 +32,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
         )
         (self.home / ".config/opencode").mkdir(parents=True)
         (self.home / ".pi/agent").mkdir(parents=True)
+        (self.home / ".claude").mkdir(parents=True)
 
     def run_sync(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
@@ -49,12 +50,16 @@ class BundledAgentsSyncTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         canonical_skill = self.home / ".agents/skills/demo"
         canonical_agents = self.home / ".agents/AGENTS.md"
-        opencode_skill = self.home / ".config/opencode/skills/demo"
-        self.assertTrue(opencode_skill.is_symlink())
-        self.assertEqual(opencode_skill.resolve(), canonical_skill.resolve())
+        for target in (
+            self.home / ".config/opencode/skills/demo",
+            self.home / ".claude/skills/demo",
+        ):
+            self.assertTrue(target.is_symlink(), target)
+            self.assertEqual(target.resolve(), canonical_skill.resolve())
         for target in (
             self.home / ".config/opencode/AGENTS.md",
             self.home / ".pi/agent/AGENTS.md",
+            self.home / ".claude/CLAUDE.md",
         ):
             self.assertTrue(target.is_symlink(), target)
             self.assertEqual(target.resolve(), canonical_agents.resolve())
@@ -63,7 +68,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
             "Pi 使用 canonical，不建 skills mirror",
         )
         self.assertFalse(
-            (self.home / ".claude").exists(), "不存在的 agent 宿主目录不应被创建"
+            (self.home / ".gemini").exists(), "不存在的 agent 宿主目录不应被创建"
         )
 
     def test_bundled_agents_sync_help(self) -> None:

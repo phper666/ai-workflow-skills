@@ -116,7 +116,7 @@ class ConformanceSuiteTests(unittest.TestCase):
         # compare_platforms: equal three-platform pairs match, Pi model alias normalizes
         tmp = Path(tempfile.mkdtemp(prefix="conformance-compare-"))
         self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
-        for platform in ("opencode", "dsh", "pi"):
+        for platform in ("opencode", "dsh", "pi", "claude-code"):
             out = tmp / platform / "model" / "S13"
             out.mkdir(parents=True)
             payload = {
@@ -143,7 +143,7 @@ class ConformanceSuiteTests(unittest.TestCase):
             (out / "1.json").write_text(json.dumps(payload), encoding="utf-8")
         rows = compare_mod.load_results([tmp])
         summary = compare_mod.compare(rows)
-        self.assertEqual(summary["platforms"], ["opencode", "dsh", "pi"])
+        self.assertEqual(summary["platforms"], ["opencode", "dsh", "pi", "claude-code"])
         self.assertEqual(summary["scenarios"][0]["pairs"], 1)
         self.assertEqual(summary["scenarios"][0]["semantic_match"], 1)
         self.assertIn(
