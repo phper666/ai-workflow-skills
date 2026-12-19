@@ -37,6 +37,7 @@ EXPECTED_PLATFORM_DOCS = {
     "claude-code.md",
     "cursor.md",
     "codex.md",
+    "pi.md",
 }
 
 
@@ -92,7 +93,7 @@ class D1LayoutTests(unittest.TestCase):
         platform_docs = {p.name for p in (REPO_ROOT / "adapters/platform").glob("*.md")}
         self.assertEqual(platform_docs, EXPECTED_PLATFORM_DOCS)
         manifests = sorted((REPO_ROOT / "platforms").glob("*/manifest.yml"))
-        self.assertEqual(len(manifests), 26)
+        self.assertEqual(len(manifests), 27)
 
         for skill, expected_file in (
             ("phper666-git-pr", "pr-tool.md"),

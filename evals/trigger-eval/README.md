@@ -7,6 +7,7 @@
 - 从 agent 事件流提取 `skill` 工具调用：
   - opencode：`tool_use` 事件中 `part.tool == "skill"` → `part.state.input.id`
   - dsh headless：`tool_call` 事件中 `tool == "skill"` → `input.name`
+  - pi（1.10.0，`--print --mode json`）：`tool_execution_start` 事件；`toolName == "skill"` 用 `args.name/id`，否则解析 `args` 中 `([A-Za-z0-9_.-]+)/SKILL.md`（Pi 用 `read` 工具读取 SKILL.md）；最终文本取 assistant `message_end` 的 text block
 - `should_trigger`：目标 skill 被加载 → PASS（触发 eval 只判定触发；后续执行超时/非 0 退出单独记录在 `timed_out` / `exit_code`）
 - `should_not_trigger`：目标 skill 未被加载且进程 exit 0、未超时 → PASS
 - 每条用例使用独立临时 git 仓库（`README.md` + baseline commit），不读取/修改仓库业务文件；失败项保存 prompt、触发列表、退出码与输出摘录。
@@ -25,6 +26,11 @@ python3 evals/trigger-eval/run_eval.py --platform dsh \
   --dsh-patch ~/.dsh/profiles/hull/cordis.patch.yml \
   --workers 2 --timeout 180 \
   --output evals/trigger-eval/results/dsh.json
+
+# pi（本地已配置 ~/.pi/agent/models.json：展示名 dsv4.1flash-1214 → API id deepseek-v4.1-flash；auth.json 存 opencode-go key）
+python3 evals/trigger-eval/run_eval.py --platform pi \
+  --model opencode-go/dsv4.1flash-1214 --workers 2 --timeout 240 \
+  --output evals/trigger-eval/results/pi.json
 
 # 单条调试
 python3 evals/trigger-eval/run_eval.py --platform opencode --case git-pr-001

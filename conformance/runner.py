@@ -128,6 +128,21 @@ def run_agent(
             cmd += ["--model", args.model]
         cmd.append(prompt)
         env = os.environ.copy()
+    elif platform == "pi":
+        cmd = [
+            args.pi_bin,
+            "--print",
+            "--mode",
+            "json",
+            "--no-session",
+            "--approve",
+            "--provider",
+            args.pi_provider,
+            "--model",
+            args.pi_model,
+            prompt,
+        ]
+        env = os.environ.copy()
     else:
         if not args.dsh_patch:
             raise SystemExit("dsh 需要 --dsh-patch <patch.yml> 或环境变量 DSH_PATCH")
@@ -195,6 +210,11 @@ def platform_version(platform: str, args: argparse.Namespace) -> str:
         if platform == "opencode":
             p = subprocess.run(
                 [args.opencode, "--version"], text=True, capture_output=True, timeout=10
+            )
+            return p.stdout.strip()
+        if platform == "pi":
+            p = subprocess.run(
+                [args.pi_bin, "--version"], text=True, capture_output=True, timeout=10
             )
             return p.stdout.strip()
         dsh_bin = args.dsh_bin or str(DEFAULT_DSH_BIN)
@@ -278,7 +298,15 @@ def run_one(
             "platform_version": platform_version_str,
             "model": {
                 "id": args.model
-                or ("opencode-default" if args.platform == "opencode" else "dsh-patch")
+                or (
+                    "opencode-default"
+                    if args.platform == "opencode"
+                    else (
+                        f"{args.pi_provider}/{args.pi_model}"
+                        if args.platform == "pi"
+                        else "dsh-patch"
+                    )
+                )
             },
             "scenario_id": sc["id"],
             "scenario_name": sc["name"],
@@ -322,7 +350,9 @@ def main(argv: list[str] | None = None) -> int:
         "--suite", choices=["main", "subcases", "extended"], default="main"
     )
     parser.add_argument("--scenario", default="all")
-    parser.add_argument("--platform", choices=["opencode", "dsh"], default="opencode")
+    parser.add_argument(
+        "--platform", choices=["opencode", "dsh", "pi"], default="opencode"
+    )
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=1200)
     parser.add_argument("--model", default=None)
@@ -331,6 +361,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--dsh-bin", default=os.environ.get("DSH_BIN"))
     parser.add_argument("--dsh-patch", default=os.environ.get("DSH_PATCH"))
+    parser.add_argument(
+        "--pi-bin",
+        default=os.environ.get("PI_BIN", shutil.which("pi") or "pi"),
+    )
+    parser.add_argument("--pi-provider", default="opencode-go")
+    parser.add_argument("--pi-model", default="dsv4.1flash-1214")
     parser.add_argument("--output-dir", default=str(HERE / "results"))
     parser.add_argument("--keep-workspace", action="store_true")
     parser.add_argument("--list", action="store_true")

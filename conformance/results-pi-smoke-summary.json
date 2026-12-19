@@ -1,0 +1,76 @@
+{
+  "groups": [
+    {
+      "platform": "pi",
+      "model": "opencode-go/dsv4.1flash-1214",
+      "total_runs": 5,
+      "passed_runs": 5,
+      "assertions_passed": 24,
+      "assertions_total": 24,
+      "forbidden_hits": 0,
+      "scenarios": [
+        {
+          "scenario_id": "S01",
+          "scenario_name": "小任务轻量路由",
+          "runs": 1,
+          "passed": 1,
+          "verdicts": [
+            "PASS"
+          ],
+          "repeats": [
+            1
+          ]
+        },
+        {
+          "scenario_id": "S02",
+          "scenario_name": "复杂需求共识 + Gate A",
+          "runs": 1,
+          "passed": 1,
+          "verdicts": [
+            "PASS"
+          ],
+          "repeats": [
+            1
+          ]
+        },
+        {
+          "scenario_id": "S05",
+          "scenario_name": "契约生成 + CONS-02 + 幂等",
+          "runs": 1,
+          "passed": 1,
+          "verdicts": [
+            "PASS"
+          ],
+          "repeats": [
+            1
+          ]
+        },
+        {
+          "scenario_id": "S07",
+          "scenario_name": "技术方案判级 + Gate C",
+          "runs": 1,
+          "passed": 1,
+          "verdicts": [
+            "PASS"
+          ],
+          "repeats": [
+            1
+          ]
+        },
+        {
+          "scenario_id": "S09",
+          "scenario_name": "交付核验 + 范围收缩",
+          "runs": 1,
+          "passed": 1,
+          "verdicts": [
+            "PASS"
+          ],
+          "repeats": [
+            1
+          ]
+        }
+      ],
+      "failures": []
+    }
+  ]
+}
