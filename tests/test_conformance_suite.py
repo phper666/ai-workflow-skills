@@ -30,6 +30,7 @@ class ConformanceSuiteTests(unittest.TestCase):
             self.assertTrue((REPO_ROOT / sc["prompt_file"]).is_file())
             self.assertTrue((REPO_ROOT / sc["answers_file"]).is_file())
             self.assertIn(sc["id"], checks_mod.CHECKERS)
+            self.assertIn(sc["id"], checks_mod.SIGNATURES)
 
     def test_fixtures_fail_checkers_before_agent(self) -> None:
         for sc in runner_mod.load_scenarios():
@@ -62,6 +63,7 @@ class ConformanceSuiteTests(unittest.TestCase):
             ],
         )
         for sc in scenarios:
+            self.assertIn(sc["id"], checks_mod.SIGNATURES)
             with self.subTest(scenario=sc["id"]):
                 workdir = runner_mod.prepare_workspace(sc)
                 self.addCleanup(lambda: shutil.rmtree(workdir, ignore_errors=True))

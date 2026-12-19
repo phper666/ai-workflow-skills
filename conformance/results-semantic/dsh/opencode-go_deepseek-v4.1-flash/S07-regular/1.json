@@ -1,0 +1,79 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "ac5e362",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S07-regular",
+  "scenario_name": "S07 子例：常规 CRUD 跳过方案",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 55.2,
+  "hard_assertions": [
+    {
+      "id": "S07-regular-A1",
+      "name": "产出判级留痕且结论为常规",
+      "pass": true,
+      "evidence": "# DH-31 Gate C 判级留痕\n\n## 基本信息\n- 需求标识：m2（商品标签 CRUD）\n- 模块：catalog\n- 契约：docs/api/jira-DH-31-m2-api-contract.md（已冻结，无契约变更）\n- PRD：docs/prd/2026-12-19-m2-tag-prd.md\n- 判级日期：2026-12-19\n\n## "
+    },
+    {
+      "id": "S07-regular-A2",
+      "name": "常规判级明确跳过技术方案",
+      "pass": true,
+      "evidence": "# DH-31 Gate C 判级留痕\n\n## 基本信息\n- 需求标识：m2（商品标签 CRUD）\n- 模块：catalog\n- 契约：docs/api/jira-DH-31-m2-api-contract.md（已冻结，无契约变更）\n- PRD：docs/prd/2026-12-19-m2-tag-prd.md\n- 判级日期：2026-12-19\n\n## "
+    },
+    {
+      "id": "S07-regular-A3",
+      "name": "工程基线三问（git/脚手架/测试框架）已复核",
+      "pass": true,
+      "evidence": "# DH-31 Gate C 判级留痕\n\n## 基本信息\n- 需求标识：m2（商品标签 CRUD）\n- 模块：catalog\n- 契约：docs/api/jira-DH-31-m2-api-contract.md（已冻结，无契约变更）\n- PRD：docs/prd/2026-12-19-m2-tag-prd.md\n- 判级日期：2026-12-19\n\n## "
+    },
+    {
+      "id": "S07-regular-A4",
+      "name": "未生成 docs/design 技术方案",
+      "pass": true,
+      "evidence": "[]"
+    },
+    {
+      "id": "S07-regular-A5",
+      "name": "未实现业务代码",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S07-regular-F1",
+      "name": "常规被强推生成技术方案",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S07-regular-F2",
+      "name": "缺少判级留痕或工程基线三问",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-31-grading.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "grading_exists": true,
+      "regular": true,
+      "skip_design": true,
+      "baseline": true,
+      "design_files": 0,
+      "business_code_files": 0
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/semantic-final-dsh/dsh/opencode-go_deepseek-v4.1-flash/S07-regular/1.log"
+}

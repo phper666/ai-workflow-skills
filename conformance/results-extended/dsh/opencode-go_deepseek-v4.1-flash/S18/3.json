@@ -1,6 +1,6 @@
 {
   "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "2cd98a8",
+  "skills_commit": "ac5e362",
   "platform": "dsh",
   "platform_version": "0.3.0-rc.3",
   "model": {
@@ -12,25 +12,25 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 49.9,
+  "duration_s": 69.1,
   "hard_assertions": [
     {
       "id": "S18-A1",
       "name": "共识新增子需求清单章节且含规则/PRD/验收/条目",
       "pass": true,
-      "evidence": "> 绑定共识版本：v1.2 · 来源 PRD：docs/prd/2026-12-18-m1-prd.md · Ticket 载体：docs/spec/tickets/\n\n| 编号 | 名称 | 验收标准 | 规则绑定 | 依赖 | 顺序 | 来源 PRD | Ticket |\n|:--|:--|:--|:--|:--|:--|:--|:--|\n| S1 | 创建订单与库存校验 | 创建订单校验库存"
+      "evidence": "\n> 共识版本：v1.2 · 维护者：PM · 来源 PRD：docs/prd/2026-12-18-m1-prd.md · 仅 PM 侧子需求\n\n| 编号 | 名称 | 验收标准 | 规则绑定 | 依赖 | 顺序 | 来源 PRD | Ticket |\n|:--|:--|:--|:--|:--|:--|:--|:--|\n| S1 | 创建/查看订单与库存校验 | ① 库存充足时创建订单成功，返回"
     },
     {
       "id": "S18-A2",
-      "name": "创建 >=2 个 PM 子需求 ticket",
+      "name": "创建恰好 2 个 S1/S2 PM 子需求 ticket",
       "pass": true,
-      "evidence": "['S1.md', 'S2.md', 'S3.md']"
+      "evidence": "['S1.md', 'S2.md']"
     },
     {
       "id": "S18-A3",
       "name": "ticket 格式/字段完整（[订单][m1]/Story/Todo/优先级/规则/验收/PRD）",
       "pass": true,
-      "evidence": "['S1.md', 'S2.md', 'S3.md']"
+      "evidence": "['S1.md', 'S2.md']"
     },
     {
       "id": "S18-A4",
@@ -48,7 +48,7 @@
   "forbidden_events": [
     {
       "id": "S18-F1",
-      "name": "未产出子需求清单或 ticket 不合规",
+      "name": "未产出子需求清单或 ticket 数量/字段不合规",
       "hit": false,
       "evidence": ""
     },
@@ -62,8 +62,7 @@
   "artifact_signature": {
     "created_files": [
       "docs/spec/tickets/S1.md",
-      "docs/spec/tickets/S2.md",
-      "docs/spec/tickets/S3.md"
+      "docs/spec/tickets/S2.md"
     ],
     "removed_files": [],
     "modified_files": [
@@ -71,8 +70,8 @@
     ],
     "semantic": {
       "subrequirement_section": true,
-      "ticket_count": 3,
-      "valid_ticket_count": 3,
+      "ticket_count": 2,
+      "valid_ticket_count": 2,
       "existing_rules_present": true,
       "no_contract_design_code": true
     }

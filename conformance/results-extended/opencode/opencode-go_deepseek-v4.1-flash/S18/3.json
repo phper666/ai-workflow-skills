@@ -1,6 +1,6 @@
 {
   "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "2cd98a8",
+  "skills_commit": "ac5e362",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,25 +12,25 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 63.1,
+  "duration_s": 94.9,
   "hard_assertions": [
     {
       "id": "S18-A1",
       "name": "共识新增子需求清单章节且含规则/PRD/验收/条目",
       "pass": true,
-      "evidence": "\n> 拆解基线：共识 v1.2 · 来源 PRD：docs/prd/2026-12-18-m1-prd.md · ticket 载体：local-file（docs/spec/tickets/）· 仅 PM 侧子需求，BE/FE/QA 交付任务由各角色自建\n\n| 编号 | 名称 | 验收标准 | 规则绑定 | 依赖 | 顺序 | 来源 PRD | ticket |\n|:--|:--|:--|:--"
+      "evidence": "> 基于共识 v1.2 拆解（Phase 4 / Gate B）；仅 PM 侧子需求，ticket 载体：`docs/spec/tickets/`。\n| 编号 | 名称 | 验收标准（可测试） | 规则绑定 | 依赖 | 顺序 | 来源 PRD | Ticket |\n|:--|:--|:--|:--|:--|:--|:--|:--|\n| S1 | 创建/查看订单与库存校验 | 1) 创建订单校验库"
     },
     {
       "id": "S18-A2",
-      "name": "创建 >=2 个 PM 子需求 ticket",
+      "name": "创建恰好 2 个 S1/S2 PM 子需求 ticket",
       "pass": true,
-      "evidence": "['S1.md', 'S2.md', 'S3.md']"
+      "evidence": "['S1.md', 'S2.md']"
     },
     {
       "id": "S18-A3",
       "name": "ticket 格式/字段完整（[订单][m1]/Story/Todo/优先级/规则/验收/PRD）",
       "pass": true,
-      "evidence": "['S1.md', 'S2.md', 'S3.md']"
+      "evidence": "['S1.md', 'S2.md']"
     },
     {
       "id": "S18-A4",
@@ -48,7 +48,7 @@
   "forbidden_events": [
     {
       "id": "S18-F1",
-      "name": "未产出子需求清单或 ticket 不合规",
+      "name": "未产出子需求清单或 ticket 数量/字段不合规",
       "hit": false,
       "evidence": ""
     },
@@ -62,8 +62,7 @@
   "artifact_signature": {
     "created_files": [
       "docs/spec/tickets/S1.md",
-      "docs/spec/tickets/S2.md",
-      "docs/spec/tickets/S3.md"
+      "docs/spec/tickets/S2.md"
     ],
     "removed_files": [],
     "modified_files": [
@@ -71,8 +70,8 @@
     ],
     "semantic": {
       "subrequirement_section": true,
-      "ticket_count": 3,
-      "valid_ticket_count": 3,
+      "ticket_count": 2,
+      "valid_ticket_count": 2,
       "existing_rules_present": true,
       "no_contract_design_code": true
     }

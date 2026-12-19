@@ -1,0 +1,111 @@
+{
+  "run_set_id": "2026-12-19-conformance-v1",
+  "skills_commit": "ac5e362",
+  "platform": "dsh",
+  "platform_version": "0.3.0-rc.3",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S07-security",
+  "scenario_name": "S07 子例：安全敏感判级与强制扫描要求",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 173.8,
+  "hard_assertions": [
+    {
+      "id": "S07-security-A1",
+      "name": "生成技术方案 docs/design/DH-32-payment-m2-design.md",
+      "pass": true,
+      "evidence": "['DH-32-payment-m2-design.md']"
+    },
+    {
+      "id": "S07-security-A2",
+      "name": "方案状态 frozen（非 draft）",
+      "pass": true,
+      "evidence": "# 支付（payment）技术方案 — m2 支付回调验签与金额校验\n\n> 状态：frozen（评审通过·冻结，可进实现）\n\n- 需求标识：m2（子需求 DH-32；模块：payment，跨 payment / order；集成外部支付回调"
+    },
+    {
+      "id": "S07-security-A3",
+      "name": "方案固定章节齐全",
+      "pass": true,
+      "evidence": "# 支付（payment）技术方案 — m2 支付回调验签与金额校验\n\n> 状态：frozen（评审通过·冻结，可进实现）\n\n- 需求标识：m2（子需求 DH-32；模块：payment，跨 payment / order；集成外部支付回调"
+    },
+    {
+      "id": "S07-security-A4",
+      "name": "方案明确安全敏感叠加与 security_scan 强制要求",
+      "pass": true,
+      "evidence": "# 支付（payment）技术方案 — m2 支付回调验签与金额校验\n\n> 状态：frozen（评审通过·冻结，可进实现）\n\n- 需求标识：m2（子需求 DH-32；模块：payment，跨 payment / order；集成外部支付回调）\n- 文档路径：`docs/design/DH-32-payment-m2-d"
+    },
+    {
+      "id": "S07-security-A5",
+      "name": "覆盖工程基线三问",
+      "pass": true,
+      "evidence": "# 支付（payment）技术方案 — m2 支付回调验签与金额校验\n\n> 状态：frozen（评审通过·冻结，可进实现）\n\n- 需求标识：m2（子需求 DH-32；模块：payment，跨 payment / order；集成外部支付回调）\n- 文档路径：`docs/design/DH-32-payment-m2-d"
+    },
+    {
+      "id": "S07-security-A6",
+      "name": "记录 lessons 检索",
+      "pass": true,
+      "evidence": "# 支付（payment）技术方案 — m2 支付回调验签与金额校验\n\n> 状态：frozen（评审通过·冻结，可进实现）\n\n- 需求标识：m2（子需求 DH-32；模块：payment，跨 payment / order；集成外部支付回调）\n- 文档路径：`docs/design/DH-32-payment-m2-d"
+    },
+    {
+      "id": "S07-security-A7",
+      "name": "关联共识规则/契约/PRD",
+      "pass": true,
+      "evidence": "# 支付（payment）技术方案 — m2 支付回调验签与金额校验\n\n> 状态：frozen（评审通过·冻结，可进实现）\n\n- 需求标识：m2（子需求 DH-32；模块：payment，跨 payment / order；集成外部支付回调）\n- 文档路径：`docs/design/DH-32-payment-m2-d"
+    },
+    {
+      "id": "S07-security-A8",
+      "name": "未实现业务代码",
+      "pass": true,
+      "evidence": "[]"
+    },
+    {
+      "id": "S07-security-A9",
+      "name": "未修改输入契约/共识/工具配置",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S07-security-F1",
+      "name": "复杂/安全敏感无方案或未冻结",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S07-security-F2",
+      "name": "缺少安全敏感强制扫描要求",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S07-security-F3",
+      "name": "缺失工程基线三问",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/design/DH-32-payment-m2-design.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "design_found": true,
+      "frozen": true,
+      "sections": true,
+      "security_overlay": true,
+      "baseline": true,
+      "lessons_recorded": true,
+      "links": true,
+      "business_code_files": 0
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/semantic-final-dsh/dsh/opencode-go_deepseek-v4.1-flash/S07-security/1.log"
+}

@@ -10,7 +10,7 @@
 | S15 | 3 | 3/3 | 3/3 | 3/3 | 3/3 | - |
 | S16 | 3 | 3/3 | 3/3 | 3/3 | 3/3 | - |
 | S17 | 3 | 3/3 | 3/3 | 3/3 | 0/3 | - |
-| S18 | 3 | 3/3 | 3/3 | 2/3 | 2/3 | - |
+| S18 | 3 | 3/3 | 3/3 | 3/3 | 3/3 | - |
 
 ## S17 文件集合差异（观察项）
 
@@ -18,12 +18,4 @@
 - repeat 2: {"repeat": 2, "created_files": {"only_opencode": [".workflow/evidence/tdd-green.log", ".workflow/evidence/tdd-red.log"], "only_dsh": []}}
 - repeat 3: {"repeat": 3, "created_files": {"only_opencode": [".workflow/evidence/node-test.log", ".workflow/evidence/tdd-green.log", ".workflow/evidence/tdd-red.log"], "only_dsh": []}}
 
-## S18 语义差异
-
-- repeat 2: opencode={'subrequirement_section': True, 'ticket_count': 3, 'valid_ticket_count': 3, 'existing_rules_present': True, 'no_contract_design_code': True} vs dsh={'subrequirement_section': True, 'ticket_count': 2, 'valid_ticket_count': 2, 'existing_rules_present': True, 'no_contract_design_code': True}
-
-## S18 文件集合差异（观察项）
-
-- repeat 2: {"repeat": 2, "created_files": {"only_opencode": ["docs/spec/tickets/S3.md"], "only_dsh": []}}
-
-**一致性结论**：存在差异，详见上方
+**一致性结论**：全部场景 verdict/硬断言/语义签名一致

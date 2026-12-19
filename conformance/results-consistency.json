@@ -108,38 +108,10 @@
       "missing": [],
       "verdict_match": 3,
       "assertion_match": 3,
-      "semantic_match": 2,
-      "files_match": 2,
-      "semantic_diffs": [
-        {
-          "repeat": 2,
-          "opencode": {
-            "subrequirement_section": true,
-            "ticket_count": 3,
-            "valid_ticket_count": 3,
-            "existing_rules_present": true,
-            "no_contract_design_code": true
-          },
-          "dsh": {
-            "subrequirement_section": true,
-            "ticket_count": 2,
-            "valid_ticket_count": 2,
-            "existing_rules_present": true,
-            "no_contract_design_code": true
-          }
-        }
-      ],
-      "file_diffs": [
-        {
-          "repeat": 2,
-          "created_files": {
-            "only_opencode": [
-              "docs/spec/tickets/S3.md"
-            ],
-            "only_dsh": []
-          }
-        }
-      ],
+      "semantic_match": 3,
+      "files_match": 3,
+      "semantic_diffs": [],
+      "file_diffs": [],
       "verdict_diffs": []
     }
   ]
