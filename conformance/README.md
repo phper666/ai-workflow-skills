@@ -114,6 +114,10 @@ python3 conformance/compare_platforms.py \
 
 每个扩展 run 在结果 JSON 中写入 `artifact_signature`（created/modified/removed files + 场景语义签名）；`compare_platforms.py` 比较 opencode/dsh 同场景同 repeat 的 verdict、硬断言向量与语义签名，文件集合差异作为观察项。
 
+**扩展实测（2026-12-19，基线 `2cd98a8`）**：opencode **18/18 PASS**（105/105 硬断言，forbidden 0，平均 119.0s）、dsh-harness **18/18 PASS**（105/105 硬断言，forbidden 0，平均 111.1s）；结果 `conformance/results-extended/`、`RESULTS-extended.md`。
+
+**跨平台一致性（opencode vs dsh，3 次/repeat）**：门禁 verdict 与硬断言向量 **S13–S18 全部 3/3 一致**；语义签名 **S13–S17 3/3 一致**，**S18 2/3 一致**（唯一差异：repeat2 opencode 拆 3 个子需求 ticket、dsh 拆 2 个；两者均满足“≥2 且字段合规”，属未限定拆解粒度的允许变体）；文件集合 S13–S16/S18 均 3/3（S18 2/3），S17 **0/3** 差异仅在各平台额外保存的 `.workflow/evidence/tdd-*.log` 等过程日志，不影响语义/证据字段；详见 `RESULTS-consistency.md`。
+
 ## 已知覆盖限制
 
 - S06/S07/S08 复用既有行为场景的 fixture/checker（S06 只覆盖“退回不冻结”分支，S07/S08 为单子例，尚未覆盖验收表中的常规/安全敏感子例）；
