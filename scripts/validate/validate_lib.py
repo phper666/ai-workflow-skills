@@ -105,20 +105,46 @@ def md_sections(text: str) -> list[str]:
     return [m.strip() for m in re.findall(r"(?m)^##\s+(.+?)\s*$", text)]
 
 
-def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
+def contract_kind(text: str, out: list[dict]) -> str:
+    match = re.search(
+        r"(?m)^\s*[-*]?\s*(?:接口形态|接口类型|interfaceKind|interface_kind)\s*[:：]\s*`?([A-Za-z0-9_-]+)",
+        text,
+        re.IGNORECASE,
+    )
+    if not match:
+        return "http"
+    kind = match.group(1).lower()
+    if kind not in ("http", "library", "cli"):
+        out.append(
+            violation(
+                "CONTRACT_KIND",
+                f"接口形态不合法: {kind}（应为 http / library / cli）",
+                "§契约信息",
+            )
+        )
+        return "http"
+    return kind
+
+
+def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
     md = read(md_path)
-    yaml = read(yaml_path)
     out: list[dict] = []
     if not md:
         out.append(
             violation("FILE_NOT_FOUND", "契约 Markdown 不存在或为空", str(md_path))
         )
-    if not yaml:
-        out.append(
-            violation("FILE_NOT_FOUND", "OpenAPI YAML 不存在或为空", str(yaml_path))
-        )
-    if not md or not yaml:
         return out
+
+    kind = contract_kind(md, out)
+    yaml = read(yaml_path) if yaml_path else ""
+    if kind == "http" and not yaml:
+        out.append(
+            violation(
+                "FILE_NOT_FOUND",
+                "OpenAPI YAML 不存在或为空（HTTP 契约必需；library/cli 可省略）",
+                str(yaml_path or ""),
+            )
+        )
 
     sections = md_sections(md)
     required_sections = [
@@ -164,7 +190,7 @@ def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
         md_interface_section = m.group(1)
         break
     md_paths: list[str] = []
-    row_statuses: list[tuple[str, str]] = []
+    md_identifiers: list[str] = []
     for line in md_interface_section.splitlines():
         if not line.strip().startswith("|"):
             continue
@@ -173,33 +199,54 @@ def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
             continue
         if not re.fullmatch(r"\d+", cells[0]):
             continue
-        row_status, method, path = cells[1], cells[2], cells[3].strip("` ")
-        if method.upper() not in {
-            "GET",
-            "POST",
-            "PUT",
-            "PATCH",
-            "DELETE",
-            "HEAD",
-            "OPTIONS",
-        }:
-            out.append(
-                violation(
-                    "CONTRACT_METHOD",
-                    f"接口清单方法不合法: {method}",
-                    f"接口清单第 {cells[0]} 行",
+        row_status = cells[1]
+        if kind == "http":
+            method, path = cells[2], cells[3].strip("` ")
+            if method.upper() not in {
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "HEAD",
+                "OPTIONS",
+            }:
+                out.append(
+                    violation(
+                        "CONTRACT_METHOD",
+                        f"接口清单方法不合法: {method}",
+                        f"接口清单第 {cells[0]} 行",
+                    )
                 )
-            )
-        if not path.startswith("/"):
-            out.append(
-                violation(
-                    "CONTRACT_PATH",
-                    f"接口清单路径必须以 / 开头: {path}",
-                    f"接口清单第 {cells[0]} 行",
+            if not path.startswith("/"):
+                out.append(
+                    violation(
+                        "CONTRACT_PATH",
+                        f"接口清单路径必须以 / 开头: {path}",
+                        f"接口清单第 {cells[0]} 行",
+                    )
                 )
-            )
-        md_paths.append(path)
-        row_statuses.append((cells[0], row_status))
+            md_paths.append(path)
+        else:
+            identifier = cells[2].strip("` ")
+            entry = cells[3].strip("` ")
+            if not identifier or re.search(r"\s", identifier):
+                out.append(
+                    violation(
+                        "CONTRACT_IDENTIFIER",
+                        f"接口清单接口标识不合法: {identifier or '(空)'}",
+                        f"接口清单第 {cells[0]} 行",
+                    )
+                )
+            if not entry:
+                out.append(
+                    violation(
+                        "CONTRACT_ENTRY",
+                        f"接口清单入口/导出不能为空（第 {cells[0]} 行）",
+                        f"接口清单第 {cells[0]} 行",
+                    )
+                )
+            md_identifiers.append(identifier)
         if status == "已冻结" and row_status != "已冻结":
             out.append(
                 violation(
@@ -208,49 +255,56 @@ def validate_contract(md_path: Path, yaml_path: Path) -> list[dict]:
                     "接口清单",
                 )
             )
-    if not md_paths:
+    if kind == "http" and not md_paths:
+        out.append(
+            violation(
+                "CONTRACT_INTERFACE_LIST", "接口清单未解析到任何接口行", "接口清单"
+            )
+        )
+    if kind != "http" and not md_identifiers:
         out.append(
             violation(
                 "CONTRACT_INTERFACE_LIST", "接口清单未解析到任何接口行", "接口清单"
             )
         )
 
-    yaml_paths: list[str] = []
-    in_paths = False
-    for line in yaml.splitlines():
-        if re.match(r"^paths:\s*$", line):
-            in_paths = True
-            continue
-        if in_paths:
-            if line and not line[0].isspace() and not line.lstrip().startswith("#"):
-                break
-            m = re.match(r"^\s+(/[^:]+):\s*$", line)
-            if m:
-                yaml_paths.append(m.group(1).strip("'\""))
-    if not yaml_paths:
-        out.append(
-            violation(
-                "CONTRACT_OPENAPI_PATHS", "OpenAPI paths 为空或无法解析", str(yaml_path)
+    if kind == "http" and yaml:
+        yaml_paths: list[str] = []
+        in_paths = False
+        for line in yaml.splitlines():
+            if re.match(r"^paths:\s*$", line):
+                in_paths = True
+                continue
+            if in_paths:
+                if line and not line[0].isspace() and not line.lstrip().startswith("#"):
+                    break
+                m = re.match(r"^\s+(/[^:]+):\s*$", line)
+                if m:
+                    yaml_paths.append(m.group(1).strip("'\""))
+        if not yaml_paths:
+            out.append(
+                violation(
+                    "CONTRACT_OPENAPI_PATHS", "OpenAPI paths 为空或无法解析", str(yaml_path)
+                )
             )
-        )
-    missing_in_yaml = sorted(set(md_paths) - set(yaml_paths))
-    missing_in_md = sorted(set(yaml_paths) - set(md_paths))
-    if missing_in_yaml:
-        out.append(
-            violation(
-                "CONS_02_MD_ONLY",
-                f"CONS-02 不一致：Markdown 接口清单有但 OpenAPI paths 缺少: {missing_in_yaml}",
-                "接口清单 vs OpenAPI paths",
+        missing_in_yaml = sorted(set(md_paths) - set(yaml_paths))
+        missing_in_md = sorted(set(yaml_paths) - set(md_paths))
+        if missing_in_yaml:
+            out.append(
+                violation(
+                    "CONS_02_MD_ONLY",
+                    f"CONS-02 不一致：Markdown 接口清单有但 OpenAPI paths 缺少: {missing_in_yaml}",
+                    "接口清单 vs OpenAPI paths",
+                )
             )
-        )
-    if missing_in_md:
-        out.append(
-            violation(
-                "CONS_02_YAML_ONLY",
-                f"CONS-02 不一致：OpenAPI paths 有但 Markdown 接口清单缺少: {missing_in_md}",
-                "接口清单 vs OpenAPI paths",
+        if missing_in_md:
+            out.append(
+                violation(
+                    "CONS_02_YAML_ONLY",
+                    f"CONS-02 不一致：OpenAPI paths 有但 Markdown 接口清单缺少: {missing_in_md}",
+                    "接口清单 vs OpenAPI paths",
+                )
             )
-        )
     for placeholder in ("{模块名称}", "{YYYY-MM-DD}", "{ISSUE_KEY}"):
         if placeholder in md:
             out.append(
@@ -520,10 +574,12 @@ def main(argv: list[str]) -> int:
             files = [args[0]]
             violations = validate_consensus(Path(args[0]))
         elif kind == "contract":
-            if len(args) != 2:
-                raise ValueError("validate-contract.sh <md> <openapi.yaml>")
-            files = [args[0], args[1]]
-            violations = validate_contract(Path(args[0]), Path(args[1]))
+            if len(args) not in (1, 2):
+                raise ValueError("validate-contract.sh <md> [openapi.yaml]")
+            files = args[:]
+            violations = validate_contract(
+                Path(args[0]), Path(args[1]) if len(args) == 2 else None
+            )
         elif kind == "design":
             if len(args) != 1:
                 raise ValueError("validate-design.sh <file>")

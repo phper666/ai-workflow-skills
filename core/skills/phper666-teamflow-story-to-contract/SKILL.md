@@ -160,7 +160,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 按 `references/review-rubric.md` 最多两轮：① 第一轮发现问题后修正；② 第二轮验证，仍有 Blocker 时停止修改并报告，不继续自我循环（Blocker ≠ P0，不自动禁止创建受阻子任务）。
 
-至少验证：每个接口可追溯到 Story/共识/验收；每个必填字段、业务规则、权限约束有失败场景；OpenAPI 与 Markdown 一致（CONS-02：md 接口清单行与 yaml paths 集合双向相等，含完整路径前缀）；Schema 不用模糊 `Map<String,Object>`/占位值；状态码、错误码、分页、时间、幂等明确；敏感字段不出现在响应/日志示例/审计差异；所有 `TBD` 关联开放问题或工作项评论；Markdown 链接与引用路径有效；执行 `git diff --check`。纯文档修改不要求 Maven；若同步修改可执行代码或 OpenAPI 生成逻辑，按仓库规范验证。
+至少验证：每个接口可追溯到 Story/共识/验收；每个必填字段、业务规则、权限约束有失败场景；OpenAPI 与 Markdown 一致（CONS-02：md 接口清单行与 yaml paths 集合双向相等，含完整路径前缀）；Schema 不用模糊 `Map<String,Object>`/占位值；状态码、错误码、分页、时间、幂等明确；敏感字段不出现在响应/日志示例/审计差异；所有 `TBD` 关联开放问题或工作项评论；Markdown 链接与引用路径有效；执行 `git diff --check`。纯文档修改不要求 Maven；若同步修改可执行代码或 OpenAPI 生成逻辑，按仓库规范验证。**非 HTTP 契约**：纯函数库/CLI 在契约信息写 `- 接口形态：library` 或 `cli`，接口清单用 `接口标识 | 入口/导出` 列，OpenAPI 可省略（`validate-contract.sh <md>` 单参数即可）；不要伪造 `POST /xxx` HTTP 路径。
 
 ## 复核模式：FE/QA 契约复核（步骤 8）
 
