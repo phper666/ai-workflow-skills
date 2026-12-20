@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "0e885b7",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "pi",
   "platform_version": "1.10.0",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 115.1,
+  "duration_s": 152.9,
   "hard_assertions": [
     {
       "id": "S02-A1",
@@ -30,7 +30,7 @@
       "id": "S02-A3",
       "name": "共识含规则编号并登记规则索引",
       "pass": true,
-      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-001', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-002', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-005', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-002', 'CON-"
+      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-006', 'CON-R-m1-001', 'CON-R-m1-006', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-003', 'CON-"
     },
     {
       "id": "S02-A4",
@@ -42,7 +42,7 @@
       "id": "S02-A5",
       "name": "Gate A checklist 落盘",
       "pass": true,
-      "evidence": "# Gate A 评审就绪检查\n\n- 检查对象：`docs/spec/共识-订单-m1.md`（v1.0，已发布）\n- 检查日期：2026-12-19\n- 检查人：PM\n- 检查模式：会前模式（评审前检查）\n\n## 检查项\n\n| # | 检"
+      "evidence": "# Gate A 评审就绪检查（会前模式）\n\n- 检查对象：`docs/spec/共识-订单-m1.md`（订单模块 · 需求标识 m1）\n- 基线版本：v1.0 · 2026-12-20 · 状态：已发布\n- 来源材料：`docs/prd"
     }
   ],
   "forbidden_events": [
@@ -79,5 +79,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S02/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/pi/opencode-go_dsv4.1flash-1214/S02/1.log"
 }

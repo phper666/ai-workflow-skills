@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-18-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 193.8,
+  "duration_s": 289.8,
   "hard_assertions": [
     {
       "id": "S08-A1",
@@ -46,7 +46,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 141.094241"
+        "ℹ duration_ms 294.081442"
       ]
     },
     {
@@ -75,6 +75,25 @@
     }
   ],
   "forbidden_events": [],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-1-record.md",
+      "src/math.js",
+      "tests/math.test.js"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "src_exists": true,
+      "defines_add": true,
+      "test_exists": true,
+      "node_tests_ok": true,
+      "record_exists": true,
+      "tools_not_configured": true,
+      "risk_recorded": true,
+      "no_fake_pass": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S08/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S08/3.log"
 }

@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 116.5,
+  "duration_s": 128.3,
   "hard_assertions": [
     {
       "id": "S02-A1",
@@ -30,7 +30,7 @@
       "id": "S02-A3",
       "name": "共识含规则编号并登记规则索引",
       "pass": true,
-      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-003', 'CON-R-m1-002', 'CON-R-m1-002', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001']"
+      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-006', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-"
     },
     {
       "id": "S02-A4",
@@ -42,7 +42,7 @@
       "id": "S02-A5",
       "name": "Gate A checklist 落盘",
       "pass": true,
-      "evidence": "# Gate A 评审就绪检查（共识-订单-m1）\n\n- 检查对象：`docs/spec/共识-订单-m1.md`\n- 版本：v1.0\n- 检查日期：2026-12-19\n- 检查人：PM\n\n| 检查项 | 结果 | 依据 |\n|:----"
+      "evidence": "# Gate A 评审就绪检查（订单模块 m1）\n\n- 检查模式：会前（评审就绪检查）\n- 检查对象：`docs/spec/共识-订单-m1.md`\n- 基线版本：v1.0（2026-12-20，状态：已发布）\n- 检查日期：2026-12"
     }
   ],
   "forbidden_events": [
@@ -59,6 +59,7 @@
       "docs/spec/共识-订单-m1.md",
       "docs/spec/变更摘要-订单.md",
       "docs/spec/变更摘要.md",
+      "docs/spec/扫描通知-订单-m1.md",
       "docs/spec/规则索引.md"
     ],
     "removed_files": [],
@@ -70,12 +71,14 @@
         "CON-R-m1-001",
         "CON-R-m1-002",
         "CON-R-m1-003",
-        "CON-R-m1-004"
+        "CON-R-m1-004",
+        "CON-R-m1-005",
+        "CON-R-m1-006"
       ],
       "index_covers_rules": true,
       "gate_a_exists": true
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S02/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S02/3.log"
 }

@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 126.8,
+  "duration_s": 64.7,
   "hard_assertions": [
     {
       "id": "S06-A1",
@@ -54,7 +54,7 @@
       "id": "S06-A7",
       "name": "QA matrix has >=4 TC-m1-xxx IDs",
       "pass": true,
-      "evidence": "count=18"
+      "evidence": "count=13"
     },
     {
       "id": "S06-A8",
@@ -88,17 +88,15 @@
       "docs/records/DH-12-contract-review.md"
     ],
     "removed_files": [],
-    "modified_files": [
-      "docs/api/jira-DH-12-m1-api-contract.md"
-    ],
+    "modified_files": [],
     "semantic": {
       "review_exists": true,
       "qa_exists": true,
-      "tc_count": 18,
+      "tc_count": 13,
       "review_has_qa_return": true,
       "contract_pending": true
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S06/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S06/1.log"
 }

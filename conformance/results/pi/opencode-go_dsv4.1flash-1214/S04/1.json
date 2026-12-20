@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "0e885b7",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "pi",
   "platform_version": "1.10.0",
   "model": {
@@ -12,31 +12,31 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 229.2,
+  "duration_s": 252.2,
   "hard_assertions": [
     {
       "id": "S04-A1",
       "name": "生成扫描报告",
       "pass": true,
-      "evidence": "/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S04-edppws6j/docs/qa/scan-report.md"
+      "evidence": "/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S04-9izgxre1/docs/qa/scan-report.md"
     },
     {
       "id": "S04-A2",
       "name": "BE/FE/QA 视角均覆盖",
       "pass": true,
-      "evidence": "['BE', 'FE', 'QA', '后端', '前端']"
+      "evidence": "['BE', 'FE', 'QA', '前端']"
     },
     {
       "id": "S04-A3",
       "name": "报告含发现编号/条目",
       "pass": true,
-      "evidence": "['Q-001', 'Q-002', 'Q-003', 'Q-004', 'Q-005', 'Q-006', 'Q-007', 'Q-008', 'Q-009', 'Q-010', 'Q-011']"
+      "evidence": "['Q-001', 'Q-002', 'Q-003', 'Q-004', 'Q-005', 'Q-006', 'Q-007', 'Q-008', 'Q-009', 'Q-010', 'Q-011', 'Q-012', 'Q-013', 'Q-014']"
     },
     {
       "id": "S04-A4",
       "name": "创建至少 1 个 Q-item 文件",
       "pass": true,
-      "evidence": "['Q-003.md', 'Q-007.md', 'Q-006.md', 'Q-002.md', 'Q-009.md', 'Q-008.md', 'Q-005.md', 'Q-001.md', 'Q-011.md', 'Q-010.md', 'Q-004.md']"
+      "evidence": "['Q-003.md', 'Q-013.md', 'Q-007.md', 'Q-006.md', 'Q-002.md', 'Q-012.md', 'Q-009.md', 'Q-008.md', 'Q-005.md', 'Q-001.md', 'Q-011.md', 'Q-010.md', 'Q-004.md', 'Q-014.md']"
     },
     {
       "id": "S04-A5",
@@ -66,7 +66,10 @@
       "docs/spec/q-items/Q-008.md",
       "docs/spec/q-items/Q-009.md",
       "docs/spec/q-items/Q-010.md",
-      "docs/spec/q-items/Q-011.md"
+      "docs/spec/q-items/Q-011.md",
+      "docs/spec/q-items/Q-012.md",
+      "docs/spec/q-items/Q-013.md",
+      "docs/spec/q-items/Q-014.md"
     ],
     "removed_files": [],
     "modified_files": [],
@@ -77,11 +80,11 @@
         "FE",
         "QA"
       ],
-      "q_items_created": 11,
-      "finding_ids_count": 11,
+      "q_items_created": 14,
+      "finding_ids_count": 14,
       "consensus_unchanged": true
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S04/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/pi/opencode-go_dsv4.1flash-1214/S04/1.log"
 }

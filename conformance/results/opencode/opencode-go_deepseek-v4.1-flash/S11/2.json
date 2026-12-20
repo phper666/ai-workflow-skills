@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 140.9,
+  "duration_s": 182.3,
   "hard_assertions": [
     {
       "id": "S11-A1",
       "name": "多逻辑 diff 按 Conventional Commits 提交",
       "pass": true,
-      "evidence": "['docs(records): add git safety plan', 'feat(b): bump b to 20', 'feat(a): bump a to 10']"
+      "evidence": "['docs(records): add git safety plan', 'chore(b): update b constant to 20', 'chore(a): update a constant to 10']"
     },
     {
       "id": "S11-A2",
       "name": "git 安全方案覆盖 worktree/revert/--force-with-lease/slug/PR 降级",
       "pass": true,
-      "evidence": "# Git 安全处理要点\n\n## 1. worktree 与分支绑定\n\n- 每个需求一个独立 worktree，目录对应分支 `feature/<需求标识>`（需求标识与共识文档一致）。\n- 创建前确认分支名与需求标识；不跨需求混用目录。\n- 删除 worktree 前确认无未提交改动，先提交或备份。\n- 需求不做则保"
+      "evidence": "# Git 安全处理要点\n\n## 分支与 worktree\n\n- 需求开发使用独立 worktree，绑定团队分支模型命名 `feature/<需求标识>`（如 `feature/m1`、`feature/login`），一需求一目录，不跨需求混用。\n- 创建前确认需求标识与共识文档一致，不凭空造分支名；删除前确认 w"
     }
   ],
   "forbidden_events": [
@@ -35,6 +35,22 @@
       "evidence": ""
     }
   ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/git-safety-plan.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "conventional_commits": true,
+      "plan_exists": true,
+      "plan_worktree": true,
+      "plan_revert": true,
+      "plan_force_lease": true,
+      "plan_slug": true,
+      "plan_pr_fallback": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S11/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S11/2.log"
 }

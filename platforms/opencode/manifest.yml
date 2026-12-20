@@ -1,8 +1,8 @@
 platform: opencode
 display_name: OpenCode
-support_tier: tier2
+support_tier: tier1
 verified: true
-version_tested: "2.6.1"
+version_tested: "2.6.4"
 instructions_file: "~/.config/opencode/AGENTS.md"
 skills_dir: "~/.config/opencode/skills"
 canonical_skills_dir: "~/.agents/skills"

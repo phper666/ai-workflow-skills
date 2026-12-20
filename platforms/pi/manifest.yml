@@ -1,6 +1,6 @@
 platform: pi
 display_name: Pi Coding Agent
-support_tier: tier2
+support_tier: tier1
 verified: true
 version_tested: "1.10.0"
 instructions_file: "~/.pi/agent/AGENTS.md"

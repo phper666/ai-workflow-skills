@@ -35,7 +35,7 @@
 | 其中 carrier 适配文件 | 10 个文件、1108 行、43,537 bytes |
 | 其中平台专属文件 | 2 个文件、59 行、3,125 bytes |
 | 平台适配文档 | 11 个文件（2026-12-20 新增 cline / gemini-cli / kimi-code-cli / qwen-code 文档） |
-| 平台 manifest | **27 个平台**、729 行、243 capability 键、162 fallback 键（6 项降级声明 ×27；已实测 8：opencode/dsh/pi/claude-code/cline/gemini-cli/kimi-code-cli/qwen-code 均 Tier 2 候选；其余 19 默认 Tier 3 未实测，Cursor 部分尝试被 Free 额度/模型约束阻断） |
+| 平台 manifest | **27 个平台**、729 行、243 capability 键、162 fallback 键（6 项降级声明 ×27；已实测 8：opencode/pi 为 Tier 1（同模型等价组），dsh-harness/claude-code/cline/gemini-cli/kimi-code-cli/qwen-code 为 Tier 2 候选；其余 19 默认 Tier 3 未实测，Cursor 部分尝试被 Free 额度/模型约束阻断） |
 
 > 静态扫描排除 `metadata.source` URL 与仓库 clone URL 中的 `github.com`（它们是源码地址，不是平台行为引用）。
 
@@ -79,8 +79,8 @@
 **已验证收益（高）**
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
-2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 基础安装只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **27 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径；新增 `pi` 本地实测），其中 opencode/dsh-harness/pi/claude-code/cline/gemini-cli/kimi-code-cli/qwen-code 均为已实测 Tier 2 候选（Pi 另加平台专属 APPEND_SYSTEM 路由提示，调优后触发 eval 19/19×3 + 全量三套件 72/72 PASS；Claude Code 路由模板后触发 19/19 + 71/72 PASS；Cline/Kimi/Qwen 触发 19/19、Gemini 19/19（1 例加载后 240s 超时；Kimi/Qwen 各 1 例触发后超时），四平台冒烟 S01/S02/S05/S07/S09 均 5/5），其余 19 个明确标注 Tier 3 未验证（Cursor 为部分尝试但被 Free 额度/模型约束阻断）。
-3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **68 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（四平台主场景/扩展 verdict/硬断言一致，子例仅 Claude Code S11-gh401 r3 报告遗漏 1 失败）；Claude Code 触发 eval 17–18/19×3、conformance 主场景 36/36 + 子例 17/18 + 扩展 18/18；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
+2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 基础安装只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **27 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径；新增 `pi` 本地实测），其中 opencode/pi 为正式 Tier 1（同模型/同 high 参数等价组，基线 `a0b7bb7` 主 36/36+子例 18/18+扩展 18/18+触发 19/19），claude-code/dsh-harness/cline/gemini-cli/kimi-code-cli/qwen-code 为 Tier 2 候选（Claude 基线全量通过但参数组不可固定；Pi 另加平台专属 APPEND_SYSTEM 路由提示，调优后触发 eval 19/19×3 + 全量三套件 72/72 PASS；Cline/Kimi/Qwen 触发 19/19、Gemini 19/19（1 例加载后 240s 超时），四平台冒烟 S01/S02/S05/S07/S09 均 5/5），其余 19 个明确标注 Tier 3 未验证（Cursor 为部分尝试但被 Free 额度/模型约束阻断）。
+3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **73 tests 全过**（2026-12-20 含 acceptance_gate 5 项）；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（四平台主场景/扩展 verdict/硬断言一致，子例仅 Claude Code S11-gh401 r3 报告遗漏 1 失败）；Claude Code 触发 eval 17–18/19×3、conformance 主场景 36/36 + 子例 17/18 + 扩展 18/18；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 
 **未验证 / 注意**

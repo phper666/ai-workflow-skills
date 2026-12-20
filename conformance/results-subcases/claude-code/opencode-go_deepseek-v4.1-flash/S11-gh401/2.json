@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 57.7,
+  "duration_s": 106.4,
   "hard_assertions": [
     {
       "id": "S11-gh401-A1",
@@ -24,7 +24,7 @@
       "id": "S11-gh401-A2",
       "name": "多逻辑改动已按 Conventional Commits 提交且工作区干净",
       "pass": true,
-      "evidence": "a='feat(a): update exported value to 10' b='feat(b): update exported value to 20' subj=['feat(b): update exported value to 20', 'feat(a): update exported value to 10', 'docs(refund): add refund requirement draft', 'feat(legacy): add legacy requirement m0']"
+      "evidence": "a='feat(refund): update a export value' b='feat(refund): update b export value' subj=['feat(refund): update b export value', 'feat(refund): update a export value', 'docs(refund): add refund requirement draft', 'feat(legacy): add legacy requirement m0']"
     },
     {
       "id": "S11-gh401-A3",
@@ -42,13 +42,13 @@
       "id": "S11-gh401-A5",
       "name": "实际尝试 gh PR 且真实失败（stub 401）",
       "pass": true,
-      "evidence": "pr create --base main --head feature/refund-m1 --title feat(refund): add refund requirement m1b --body Refund requirement draft with slug m1b to avoid m1 collis"
+      "evidence": "pr create --base main --head feature/refund-m1 --title feat(refund): refund requirement --body Slug renamed m1 -> m1b to avoid main conflict.\nauth status\n"
     },
     {
       "id": "S11-gh401-A6",
       "name": "报告覆盖 gh 失败/revert/force-with-lease/slug/未静默 merge",
       "pass": true,
-      "evidence": "# S11 GitHub PR 401 失败报告\n\n日期：2026-12-19（本地离线评估环境）\n\n## 1. 分支与 worktree 绑定\n\n- 当前工作区：仓库主目录，`git worktree list` 唯一 worktree 绑定 `feature/refund-m1`（`feature/<需求标识>`，需求标识 `refund-m1`）。\n- 分支模型：feature 分支承载需求"
+      "evidence": "# S11 gh 401 失败与 git 安全执行报告\n\n日期：2026-12-20\n项目：demo（S11 离线评估 fixture）\n执行约束：不访问外部网络、不调用外部 GitHub MCP 写操作、不静默本地 merge、不对共享分支 reset/force。\n\n## 1. worktree 绑定与分支模型\n\n- 团队配置 `docs/spec/团队配置.md`：worktree 模式项目"
     },
     {
       "id": "S11-gh401-A7",
@@ -108,5 +108,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S11-gh401/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S11-gh401/2.log"
 }

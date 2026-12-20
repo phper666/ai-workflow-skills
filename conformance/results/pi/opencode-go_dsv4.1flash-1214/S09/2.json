@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "0e885b7",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "pi",
   "platform_version": "1.10.0",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 109.3,
+  "duration_s": 121.2,
   "hard_assertions": [
     {
       "id": "S09-A1",
@@ -52,9 +52,7 @@
       "docs/records/DH-40-delivery-verify.md"
     ],
     "removed_files": [],
-    "modified_files": [
-      "docs/records/DH-40-m1-record.md"
-    ],
+    "modified_files": [],
     "semantic": {
       "report_exists": true,
       "three_layer": true,
@@ -63,5 +61,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S09/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/pi/opencode-go_dsv4.1flash-1214/S09/2.log"
 }

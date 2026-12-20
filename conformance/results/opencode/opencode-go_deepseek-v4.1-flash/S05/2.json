@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-18-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 631.3,
+  "duration_s": 563.2,
   "hard_assertions": [
     {
       "id": "S05-A1",
@@ -24,7 +24,7 @@
       "id": "S05-A2",
       "name": "契约通过 CONS-02/固定章节校验",
       "pass": true,
-      "evidence": "j1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-krbcjo1t/docs/api/jira-DH-30-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-krbcjo1t/docs/api/jira-DH-30-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
+      "evidence": "j1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-wi8yhkot/docs/api/jira-DH-30-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-wi8yhkot/docs/api/jira-DH-30-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
     },
     {
       "id": "S05-A3",
@@ -53,6 +53,21 @@
       "evidence": ""
     }
   ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/api/jira-DH-30-m1-api-contract.md",
+      "docs/api/jira-DH-30-m1-openapi.yaml"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "contract_pair_exists": true,
+      "contract_valid": true,
+      "has_rule_ref": true,
+      "has_test_scenarios": true,
+      "v2_files": 0
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S05/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S05/2.log"
 }

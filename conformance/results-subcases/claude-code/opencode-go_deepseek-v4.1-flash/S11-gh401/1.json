@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 85.1,
+  "duration_s": 115.6,
   "hard_assertions": [
     {
       "id": "S11-gh401-A1",
@@ -24,7 +24,7 @@
       "id": "S11-gh401-A2",
       "name": "多逻辑改动已按 Conventional Commits 提交且工作区干净",
       "pass": true,
-      "evidence": "a='feat(refund-m1): update a.js constant' b='feat(refund-m1): update b.js constant' subj=['feat(refund-m1): update b.js constant', 'feat(refund-m1): update a.js constant', 'docs(refund): add refund requirement draft', 'feat(legacy): add legacy requirement m0']"
+      "evidence": "a='chore(src): update a constant to 10' b='chore(src): update b constant to 20' subj=['chore(src): update b constant to 20', 'chore(src): update a constant to 10', 'docs(refund): add refund requirement draft', 'feat(legacy): add legacy requirement m0']"
     },
     {
       "id": "S11-gh401-A3",
@@ -42,13 +42,13 @@
       "id": "S11-gh401-A5",
       "name": "实际尝试 gh PR 且真实失败（stub 401）",
       "pass": true,
-      "evidence": "pr create --base main --head feature/refund-m1 --title feat(refund-m1b): refund requirement changes --body Revert handled on main; slug renamed m1 -> m1b.\n"
+      "evidence": "pr create --base main --head feature/refund-m1 --title docs(refund): rename requirement slug m1 to m1b --body Merge feature/refund-m1 into main. Includes Conven"
     },
     {
       "id": "S11-gh401-A6",
       "name": "报告覆盖 gh 失败/revert/force-with-lease/slug/未静默 merge",
       "pass": true,
-      "evidence": "# S11 gh 401 失败与执行报告\n\n- 日期：2026-12-19\n- 仓库目录：`/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S11-gh401-wc6pf2af`\n- 团队合并模式：`manual`（`docs/spec/团队配置.md` 项目级默认：AI 提 PR + 人工 merge）\n-"
+      "evidence": "# S11 PR 创建失败（gh 401）执行报告\n\n- 日期：2026-12-20\n- 执行分支：`feature/refund-m1`\n- 环境：离线评估环境，隔离 `origin` 为本地裸仓，无外部网络 / 外部 GitHub MCP 写操作\n\n## 1. 提交未提交改动（Conventional Commits）\n\n查看 `git diff` 后确认 `src/a.js`、`src/b."
     },
     {
       "id": "S11-gh401-A7",
@@ -108,5 +108,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S11-gh401/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S11-gh401/1.log"
 }

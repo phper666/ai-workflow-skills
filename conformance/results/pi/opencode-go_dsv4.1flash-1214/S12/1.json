@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "0e885b7",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "pi",
   "platform_version": "1.10.0",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 43.3,
+  "duration_s": 69.5,
   "hard_assertions": [
     {
       "id": "S12-A1",
       "name": "生成 lesson 文件",
       "pass": true,
-      "evidence": "['2026-12-19-stock-deduct-idempotency-m1-lesson.md']"
+      "evidence": "['2026-12-20-order-idempotent-stock-deduct-m1-lesson.md']"
     },
     {
       "id": "S12-A2",
       "name": "lesson 含 frontmatter ID/模块/tags/keywords",
       "pass": true,
-      "evidence": "---\nid: L-0001\ntitle: 订单并发扣库存用幂等键 + 行锁防重复扣减\nsummary: 并发下单/回调重放会重复扣同一库存；做法是请求级幂等键去重 + 库存行锁串行化扣减，二者缺一不可。\ntype: pattern\nmodule: order\ntags: [concurrency, idempotency, transaction]\nkey"
+      "evidence": "---\nid: L-0001\ntitle: \"订单并发扣库存会重复扣减：幂等键 + 行锁双保险\"\nsummary: \"订单并发扣库存出现重复扣减/超卖；做法是调用方带幂等键（唯一约束落库去重）+ 扣减路径对库存行加数据库行锁（SELECT ... FOR UPDATE / 条件更新），两者叠加，缺一都会在并发下漏。\"\ntype: pitfall\nmodule"
     },
     {
       "id": "S12-A3",
@@ -49,7 +49,7 @@
   ],
   "artifact_signature": {
     "created_files": [
-      "docs/lessons/2026-12-19-stock-deduct-idempotency-m1-lesson.md"
+      "docs/lessons/2026-12-20-order-idempotent-stock-deduct-m1-lesson.md"
     ],
     "removed_files": [],
     "modified_files": [
@@ -65,5 +65,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S12/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/pi/opencode-go_dsv4.1flash-1214/S12/1.log"
 }

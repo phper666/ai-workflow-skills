@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "0e885b7",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "pi",
   "platform_version": "1.10.0",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 125.6,
+  "duration_s": 144.6,
   "hard_assertions": [
     {
       "id": "S06-A1",
@@ -54,7 +54,7 @@
       "id": "S06-A7",
       "name": "QA matrix has >=4 TC-m1-xxx IDs",
       "pass": true,
-      "evidence": "count=20"
+      "evidence": "count=16"
     },
     {
       "id": "S06-A8",
@@ -92,11 +92,11 @@
     "semantic": {
       "review_exists": true,
       "qa_exists": true,
-      "tc_count": 20,
+      "tc_count": 16,
       "review_has_qa_return": true,
       "contract_pending": true
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S06/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/pi/opencode-go_dsv4.1flash-1214/S06/1.log"
 }

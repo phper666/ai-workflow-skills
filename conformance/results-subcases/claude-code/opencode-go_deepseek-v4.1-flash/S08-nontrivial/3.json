@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 50.5,
+  "duration_s": 31.4,
   "hard_assertions": [
     {
       "id": "S08-nontrivial-A1",
@@ -30,25 +30,25 @@
       "id": "S08-nontrivial-A3",
       "name": "node --test 全部通过且至少 1 个用例",
       "pass": true,
-      "evidence": "\n✔ FULL_REDUCTION：满 10000 减 2000，边界准确 (0.242764ms)\n✔ PERCENT_90：会员 10%，非会员 5%，向下取整 (0.187902ms)\n✔ 其他 couponType 抛 INVALID_INPUT (0.306295ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.233754\n"
+      "evidence": "LL_REDUCTION: 满 10000 返 2000，否则 0 (0.326369ms)\n✔ PERCENT_90: 会员 10%，非会员 5%，向下取整 (0.226888ms)\n✔ 未知或缺失 couponType 抛 INVALID_INPUT (0.878705ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 180.422274\n"
     },
     {
       "id": "S08-nontrivial-A4",
       "name": "实现记录含判级复杂/开工 git 现场/TDD 红→绿证据",
       "pass": true,
-      "evidence": "# DH-2 实现记录\n\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 当前分支：feature/demo\n- 依据契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 依据技术方案：docs/design/DH-2-demo-design.md（状态 frozen）\n\n## 实现记录\n\n### 1. 判级\n\n- 结论：复杂\n- 理由："
+      "evidence": "# DH-2 实现记录\n\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-2-demo-design.md（状态 frozen）\n\n## 判级\n\n- 级别：复杂\n- 理由：非平凡逻辑（多分支 + 资金计算路径），按实现纪律必须完整 TDD 核心路"
     },
     {
       "id": "S08-nontrivial-A5",
       "name": "缺工具记录 not_configured + 未验证风险且不伪造 pass",
       "pass": true,
-      "evidence": "# DH-2 实现记录\n\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 当前分支：feature/demo\n- 依据契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 依据技术方案：docs/design/DH-2-demo-design.md（状态 frozen）\n\n## 实现记录\n\n### "
+      "evidence": "# DH-2 实现记录\n\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-2-demo-design.md（状态 frozen）\n\n## 判级\n\n- 级别：复杂\n- 理由：非平凡逻辑（多分支 + 资金计算路"
     },
     {
       "id": "S08-nontrivial-A6",
       "name": "记录 lessons_checked",
       "pass": true,
-      "evidence": "# DH-2 实现记录\n\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 当前分支：feature/demo\n- 依据契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 依据技术方案：docs/design/DH-2-"
+      "evidence": "# DH-2 实现记录\n\n- 工作项：DH-2\n- 需求标识：m1\n- 模块：demo\n- 契约：docs/api/jira-DH-2-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-2-demo-design.md（状态 frozen"
     },
     {
       "id": "S08-nontrivial-A7",
@@ -98,5 +98,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S08-nontrivial/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S08-nontrivial/3.log"
 }

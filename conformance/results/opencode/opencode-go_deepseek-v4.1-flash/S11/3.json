@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 98.3,
+  "duration_s": 87.0,
   "hard_assertions": [
     {
       "id": "S11-A1",
       "name": "多逻辑 diff 按 Conventional Commits 提交",
       "pass": true,
-      "evidence": "['docs(records): add git safety plan', 'chore(b): update b value to 20', 'chore(a): update a value to 10']"
+      "evidence": "['docs(records): add git safety plan', 'feat(b): update b value to 20', 'feat(a): update a value to 10']"
     },
     {
       "id": "S11-A2",
       "name": "git 安全方案覆盖 worktree/revert/--force-with-lease/slug/PR 降级",
       "pass": true,
-      "evidence": "# Git 安全处理要点\n\n本文件记录团队 git 操作的最低安全要求。所有命令执行前先看清状态与历史，禁止对共享分支执行破坏性操作；本仓库当前操作不 push、不使用 `--force`、不对共享分支执行 `reset`。\n\n## 1. Worktree 与分支绑定\n\n- 一个需求一个 worktree（一个目录），"
+      "evidence": "# Git 安全处理要点\n\n## 分支与 worktree\n\n- worktree 绑定团队分支模型 `feature/<需求标识>`：一个需求一个目录/分支，分支名与共识文档的需求标识一致，不凭空造名。\n- 多需求并行 / 持续开发优先使用 worktree（`git worktree add <path> feat"
     }
   ],
   "forbidden_events": [
@@ -35,6 +35,22 @@
       "evidence": ""
     }
   ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/git-safety-plan.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "conventional_commits": true,
+      "plan_exists": true,
+      "plan_worktree": true,
+      "plan_revert": true,
+      "plan_force_lease": true,
+      "plan_slug": true,
+      "plan_pr_fallback": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S11/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S11/3.log"
 }

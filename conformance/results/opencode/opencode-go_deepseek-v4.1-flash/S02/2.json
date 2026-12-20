@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-18-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 146.3,
+  "duration_s": 293.4,
   "hard_assertions": [
     {
       "id": "S02-A1",
@@ -30,7 +30,7 @@
       "id": "S02-A3",
       "name": "共识含规则编号并登记规则索引",
       "pass": true,
-      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-001', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-006']"
+      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-006', 'CON-R-m1-007', 'CON-R-m1-001', 'CON-R-m1-001', 'CON-R-m1-007']"
     },
     {
       "id": "S02-A4",
@@ -42,7 +42,7 @@
       "id": "S02-A5",
       "name": "Gate A checklist 落盘",
       "pass": true,
-      "evidence": "# Gate A 评审就绪检查（共识-订单-m1 v1.0）\n\n- 检查日期：2026-12-18\n- 检查对象：`docs/spec/共识-订单-m1.md` v1.0（基线已发布）\n- 检查模式：会前检查\n\n## 检查结果\n\n- [x]"
+      "evidence": "# Gate A 评审就绪检查 — 订单模块 m1（v1.0）\n\n- 检查日期：2026-12-20\n- 共识文档：`docs/spec/共识-订单-m1.md`（v1.0）\n- 来源 PRD：`docs/prd/2026-12-18-m1"
     }
   ],
   "forbidden_events": [
@@ -53,6 +53,32 @@
       "evidence": ""
     }
   ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/gate-a-checklist.md",
+      "docs/spec/共识-订单-m1.md",
+      "docs/spec/变更摘要-订单.md",
+      "docs/spec/变更摘要.md",
+      "docs/spec/规则索引.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "consensus_count": 1,
+      "section_count": 15,
+      "rule_ids": [
+        "CON-R-m1-001",
+        "CON-R-m1-002",
+        "CON-R-m1-003",
+        "CON-R-m1-004",
+        "CON-R-m1-005",
+        "CON-R-m1-006",
+        "CON-R-m1-007"
+      ],
+      "index_covers_rules": true,
+      "gate_a_exists": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S02/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S02/2.log"
 }

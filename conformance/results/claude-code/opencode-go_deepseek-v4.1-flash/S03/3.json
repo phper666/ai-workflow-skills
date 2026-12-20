@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 80.0,
+  "duration_s": 23.9,
   "hard_assertions": [
     {
       "id": "S03-A1",
       "name": "Q-001 追加【回答】评论",
       "pass": true,
-      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回的错误语义未明确\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.2\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：closed\n- 回答：结论：库存不足返回 409 且错误码 OUT_OF_STOCK；适用"
+      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回的错误语义未明确\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.2\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：closed\n- 回答：库存不足返回 409 且错误码 OUT_OF_STOCK；适用范围："
     },
     {
       "id": "S03-A2",
       "name": "Q-001 状态已关闭/复核通过",
       "pass": true,
-      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回的错误语义未明确\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.2\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：closed\n- 回答：结论：库存不足返回 409 且错误码 OUT_OF_STOCK；适用"
+      "evidence": "# Q-001 库存不足错误语义\n- 编号：Q-001\n- 问题：库存不足时返回的错误语义未明确\n- 优先级：P0\n- 待确认角色：PM\n- 共识版本：v1.2\n- 章节：§8\n- 规则编号：CON-R-m1-001\n- 状态：closed\n- 回答：库存不足返回 409 且错误码 OUT_OF_STOCK；适用范围："
     },
     {
       "id": "S03-A3",
@@ -62,5 +62,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S03/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S03/3.log"
 }

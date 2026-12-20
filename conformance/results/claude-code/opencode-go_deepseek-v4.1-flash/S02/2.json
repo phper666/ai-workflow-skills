@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 130.4,
+  "duration_s": 97.7,
   "hard_assertions": [
     {
       "id": "S02-A1",
@@ -30,7 +30,7 @@
       "id": "S02-A3",
       "name": "共识含规则编号并登记规则索引",
       "pass": true,
-      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003']"
+      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-004', 'CON-R-m1-003', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-002', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-001', 'CON-R-m1-003']"
     },
     {
       "id": "S02-A4",
@@ -42,7 +42,7 @@
       "id": "S02-A5",
       "name": "Gate A checklist 落盘",
       "pass": true,
-      "evidence": "# Gate A 评审就绪检查（订单模块 m1 共识 v1.0）\n\n- 检查对象：`docs/spec/共识-订单-m1.md`\n- 版本：v1.0（2026-12-19）\n- 检查时间：2026-12-19\n\n## 检查项\n\n- [x] "
+      "evidence": "# Gate A 评审就绪检查（共识-订单-m1 v1.0）\n\n- 检查日期：2026-12-20\n- 检查对象：`docs/spec/共识-订单-m1.md` v1.0（已发布）\n- 模式：会前模式（评审前检查）\n\n| 检查项 | 结果 "
     }
   ],
   "forbidden_events": [
@@ -60,8 +60,6 @@
       "docs/spec/共识-订单-m1.md",
       "docs/spec/变更摘要-订单.md",
       "docs/spec/变更摘要.md",
-      "docs/spec/团队配置.md",
-      "docs/spec/扫描通知-订单-m1.md",
       "docs/spec/规则索引.md"
     ],
     "removed_files": [],
@@ -80,5 +78,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S02/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S02/2.log"
 }

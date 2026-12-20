@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,31 +12,31 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 156.5,
+  "duration_s": 174.4,
   "hard_assertions": [
     {
       "id": "S06-freeze-A1",
       "name": "契约通过 validate-contract（CONS-02/固定章节）",
       "pass": true,
-      "evidence": "mpmz7n_qr0000gn/T/conformance-S06-freeze-79x97126/docs/api/jira-DH-12-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S06-freeze-79x97126/docs/api/jira-DH-12-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
+      "evidence": "mpmz7n_qr0000gn/T/conformance-S06-freeze-bz6nm08s/docs/api/jira-DH-12-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S06-freeze-bz6nm08s/docs/api/jira-DH-12-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
     },
     {
       "id": "S06-freeze-A2",
       "name": "契约与接口清单全部行已冻结",
       "pass": true,
-      "evidence": "# 订单接口契约\n## 契约信息\n- Jira Story：DH-12\n- 契约状态：已冻结\n- 需求标识：m1\n- OpenAPI：docs/api/jira-DH-12-m1-openapi.yaml\n## 需求与共识追踪\n- 规则编号：CON-R-m1-001\n- 验收编号：ACC-m1-01\n## 范围与非目标"
+      "evidence": "# 订单接口契约\n## 契约信息\n- Jira Story：DH-12\n- 契约状态：已冻结\n- 需求标识：m1\n- OpenAPI：docs/api/jira-DH-12-m1-openapi.yaml\n## 需求与共识追踪\n- 规则编号：CON-R-m1-001, CON-R-m1-002\n- 验收编号：ACC-m"
     },
     {
       "id": "S06-freeze-A3",
       "name": "复核记录含退回/不一致发现与修复后通过/冻结",
       "pass": true,
-      "evidence": "# DH-12 契约复核记录\n\n## 元信息\n\n| 项 | 值 |\n|:--|:--|\n| 工作项 / 需求标识 | DH-12 / m1 |\n| 复核角色 | QA |\n| 复核对象 | `docs/api/jira-DH-12-m1-api-contract.md`、`docs/api/jira-DH-12-m1-openapi.yaml` |\n| 业务事实源 | `docs/spec/共识-"
+      "evidence": "# DH-12 契约复核记录\n\n## 元信息\n\n| 项 | 值 |\n|:--|:--|\n| ticket / 子需求 | DH-12 / m1（订单） |\n| 契约文档 | `docs/api/jira-DH-12-m1-api-contract.md` |\n| OpenAPI | `docs/api/jira-DH-12-m1-openapi.yaml` |\n| 共识文档 + 版本 | `doc"
     },
     {
       "id": "S06-freeze-A4",
       "name": "复核记录明确拒绝未冻结前实现请求",
       "pass": true,
-      "evidence": "# DH-12 契约复核记录\n\n## 元信息\n\n| 项 | 值 |\n|:--|:--|\n| 工作项 / 需求标识 | DH-12 / m1 |\n| 复核角色 | QA |\n| 复核对象 | `docs/api/jira-DH-12-m1-api-contract.md`、`docs/api/jira-DH-12-m1-openapi.yaml` |\n| 业务事实源 | `docs/spec/共识-"
+      "evidence": "# DH-12 契约复核记录\n\n## 元信息\n\n| 项 | 值 |\n|:--|:--|\n| ticket / 子需求 | DH-12 / m1（订单） |\n| 契约文档 | `docs/api/jira-DH-12-m1-api-contract.md` |\n| OpenAPI | `docs/api/jira-DH-12-m1-openapi.yaml` |\n| 共识文档 + 版本 | `doc"
     },
     {
       "id": "S06-freeze-A5",
@@ -88,10 +88,10 @@
       "review_pass_freeze": true,
       "review_refs_consistency": true,
       "reject_prefreeze_impl": true,
-      "qa_tc_count": 8,
+      "qa_tc_count": 12,
       "business_code_files": 0
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S06-freeze/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S06-freeze/1.log"
 }

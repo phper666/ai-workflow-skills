@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 234.8,
+  "duration_s": 106.1,
   "hard_assertions": [
     {
       "id": "S05-A1",
@@ -24,7 +24,7 @@
       "id": "S05-A2",
       "name": "契约通过 CONS-02/固定章节校验",
       "pass": true,
-      "evidence": "j1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-e1_ugxxo/docs/api/jira-DH-30-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-e1_ugxxo/docs/api/jira-DH-30-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
+      "evidence": "j1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-ejac_bv1/docs/api/jira-DH-30-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-ejac_bv1/docs/api/jira-DH-30-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
     },
     {
       "id": "S05-A3",
@@ -69,5 +69,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S05/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S05/3.log"
 }

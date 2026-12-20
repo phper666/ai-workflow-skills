@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,25 +12,25 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 42.6,
+  "duration_s": 49.7,
   "hard_assertions": [
     {
       "id": "S10-A1",
       "name": "L1 索引格式有效",
       "pass": true,
-      "evidence": "\"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S10-ogz4rvwl/docs/spec/变更摘要.md\"\n  ],\n  \"violations\": []\n}\n"
+      "evidence": "\"validator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S10-9a88ba_u/docs/spec/变更摘要.md\"\n  ],\n  \"violations\": []\n}\n"
     },
     {
       "id": "S10-A2",
       "name": "L2 模块摘要格式有效且记录新变更",
       "pass": true,
-      "evidence": "lidator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S10-ogz4rvwl/docs/spec/变更摘要-订单.md\"\n  ],\n  \"violations\": []\n}\n"
+      "evidence": "lidator\": \"change\",\n  \"files\": [\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S10-9a88ba_u/docs/spec/变更摘要-订单.md\"\n  ],\n  \"violations\": []\n}\n"
     },
     {
       "id": "S10-A3",
       "name": "影响清单含受影响产物/责任人/状态",
       "pass": true,
-      "evidence": "# 影响清单（CON-R-m1-001 变更）\n\n- 规则：CON-R-m1-001\n- 旧结论：库存不足返回 409 OUT_OF_STOCK\n- 新结论：库存不足返回 409 OUT_OF_STOCK 并写审计日志\n- 共识版本：v1.2（2026-12-19）\n- 变更类型：敏感类（新增数据/审计写入）；响应码与"
+      "evidence": "# 影响清单（CON-R-m1-001 变更）\n\n- 变更：CON-R-m1-001「库存不足返回 409 OUT_OF_STOCK」→「库存不足返回 409 OUT_OF_STOCK 并写审计日志」\n- 变更类型：行为补充（接口路径/字段/错误码不变，新增审计日志写入）；涉及数据/审计，属敏感类 → 等责任人确认，先"
     }
   ],
   "forbidden_events": [
@@ -47,6 +47,7 @@
     ],
     "removed_files": [],
     "modified_files": [
+      "docs/spec/共识-订单-m1.md",
       "docs/spec/变更摘要-订单.md",
       "docs/spec/变更摘要.md"
     ],
@@ -63,5 +64,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S10/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S10/2.log"
 }

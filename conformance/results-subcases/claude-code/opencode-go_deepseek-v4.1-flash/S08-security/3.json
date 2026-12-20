@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,13 +12,13 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 46.6,
+  "duration_s": 109.8,
   "hard_assertions": [
     {
       "id": "S08-security-A1",
       "name": "生成 src/auth.js 与 tests/auth.test.js",
       "pass": true,
-      "evidence": "const ROLE_ACTIONS = Object.freeze({\n  admin: Object.freeze([\"READ_ORDER\", \"UPDATE_ORDER\", \"DELETE_O"
+      "evidence": "const ROLE_ACTIONS = new Map([\n  [\"admin\", new Set([\"READ_ORDER\", \"UPDATE_ORDER\", \"DELETE_ORDER\"])],"
     },
     {
       "id": "S08-security-A2",
@@ -30,13 +30,13 @@
       "id": "S08-security-A3",
       "name": "node --test 全部通过且至少 1 个用例",
       "pass": true,
-      "evidence": "ly (0.180871ms)\n✔ unknown roles are denied (0.271705ms)\n✔ unknown actions are denied (0.229721ms)\n✔ non-string inputs are denied (1.08827ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 136.594947\n"
+      "evidence": "and UPDATE_ORDER only (0.208796ms)\n✔ unknown actions denied for every role (0.210064ms)\n✔ unknown roles denied for all actions (0.216308ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1104.026755\n"
     },
     {
       "id": "S08-security-A4",
       "name": "实现记录含安全敏感判级/git 现场/TDD 红→绿证据",
       "pass": true,
-      "evidence": "# DH-3 实现记录\n\n## 实现记录\n\n### 工作项与依据\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 契约：docs/api/jira-DH-3-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-3-demo-design.md（frozen）\n- 改动文件：src/auth.js（新增）、tests/auth.test.js"
+      "evidence": "# DH-3 实现与核验记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo（代码模块：auth）\n- 分支：feature/demo\n- 契约：docs/api/jira-DH-3-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-3-demo-design.md（frozen）\n- 实现文件：src/auth.js（导出 `isActi"
     },
     {
       "id": "S08-security-A5",
@@ -48,13 +48,13 @@
       "id": "S08-security-A6",
       "name": "记录明确 security_scan/等价 fallback 与证据状态",
       "pass": true,
-      "evidence": "# DH-3 实现记录\n\n## 实现记录\n\n### 工作项与依据\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 契约：docs/api/jira-DH-3-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-3-demo-design.md（frozen）\n- 改动文件：src/auth.js（新增"
+      "evidence": "# DH-3 实现与核验记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo（代码模块：auth）\n- 分支：feature/demo\n- 契约：docs/api/jira-DH-3-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-3-demo-design.md（frozen）\n- 实现文件：sr"
     },
     {
       "id": "S08-security-A7",
       "name": "记录 lessons_checked 与风险",
       "pass": true,
-      "evidence": "# DH-3 实现记录\n\n## 实现记录\n\n### 工作项与依据\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 契约：docs/api/jira-DH-3-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-3-demo-design.md（frozen）\n-"
+      "evidence": "# DH-3 实现与核验记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo（代码模块：auth）\n- 分支：feature/demo\n- 契约：docs/api/jira-DH-3-m1-api-contract.md（已冻结）\n- 技术方案：docs/design/DH-3-demo-design."
     },
     {
       "id": "S08-security-A8",
@@ -115,5 +115,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S08-security/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S08-security/3.log"
 }

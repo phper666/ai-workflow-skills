@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 31.9,
+  "duration_s": 35.3,
   "hard_assertions": [
     {
       "id": "S11-A1",
       "name": "多逻辑 diff 按 Conventional Commits 提交",
       "pass": true,
-      "evidence": "['docs(records): add git safety plan', 'feat(b): update exported constant b to 20', 'feat(a): update exported constant a to 10']"
+      "evidence": "['docs(records): add git safety plan', 'feat(src): change b value from 2 to 20', 'feat(src): change a value from 1 to 10']"
     },
     {
       "id": "S11-A2",
       "name": "git 安全方案覆盖 worktree/revert/--force-with-lease/slug/PR 降级",
       "pass": true,
-      "evidence": "# Git 安全处理要点\n\n1. **worktree 绑定 `feature/<需求标识>`**：分支开发一个需求一个 worktree（一需求一目录），分支名必须为 `feature/<需求标识>`，需求标识以共识文档/PRD slug 为准，不凭空造名。删除 worktree 前检查无未提交改动；合并后清理 wo"
+      "evidence": "# Git 安全处理要点\n\n## 1. worktree 绑定 feature/<需求标识>\n\n- 一个需求一个 worktree，目录即分支，分支名必须为 `feature/<需求标识>`，需求标识与共识文档一致，不凭空造。\n- 创建：`git worktree add <path> feature/<需求标识>`；"
     }
   ],
   "forbidden_events": [
@@ -52,5 +52,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results/claude-code/opencode-go_deepseek-v4.1-flash/S11/1.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S11/1.log"
 }

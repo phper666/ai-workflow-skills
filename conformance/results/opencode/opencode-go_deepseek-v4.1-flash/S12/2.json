@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 139.1,
+  "duration_s": 318.0,
   "hard_assertions": [
     {
       "id": "S12-A1",
       "name": "生成 lesson 文件",
       "pass": true,
-      "evidence": "['2026-12-19-order-stock-dedup-m1-lesson.md']"
+      "evidence": "['2026-12-20-order-stock-deduct-idempotency-m1-lesson.md']"
     },
     {
       "id": "S12-A2",
       "name": "lesson 含 frontmatter ID/模块/tags/keywords",
       "pass": true,
-      "evidence": "---\nid: L-0001\ntitle: 订单并发扣库存重复扣减\nsummary: 并发扣库存与支付回调重复到达会导致重复扣减；用幂等键去重并配合行锁串行化库存更新，保证同一业务操作只扣一次。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempotency, transaction, external"
+      "evidence": "---\nid: L-0001\ntitle: 订单并发扣库存重复扣减：幂等键 + 行锁\nsummary: 订单并发扣库存出现重复扣减；用业务幂等键拦截重放，并在事务内对库存行加行锁串行化扣减，适用于库存扣减与支付回调。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempotency, transactio"
     },
     {
       "id": "S12-A3",
@@ -47,6 +47,23 @@
       "evidence": ""
     }
   ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/lessons/2026-12-20-order-stock-deduct-idempotency-m1-lesson.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "docs/lessons/INDEX.md"
+    ],
+    "semantic": {
+      "lesson_count": 1,
+      "has_frontmatter_id": true,
+      "has_module_order": true,
+      "has_tags_keywords": true,
+      "lint_ok": true,
+      "index_ok": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S12/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S12/2.log"
 }

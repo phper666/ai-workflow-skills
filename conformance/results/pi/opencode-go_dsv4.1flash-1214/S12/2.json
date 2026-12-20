@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "0e885b7",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "pi",
   "platform_version": "1.10.0",
   "model": {
@@ -12,19 +12,19 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 67.6,
+  "duration_s": 69.7,
   "hard_assertions": [
     {
       "id": "S12-A1",
       "name": "生成 lesson 文件",
       "pass": true,
-      "evidence": "['2026-12-19-order-stock-deduct-idempotency-m1-lesson.md']"
+      "evidence": "['2026-12-20-order-deduct-stock-idempotency-m1-lesson.md']"
     },
     {
       "id": "S12-A2",
       "name": "lesson 含 frontmatter ID/模块/tags/keywords",
       "pass": true,
-      "evidence": "---\nid: L-0001\ntitle: 并发扣库存重复扣减：幂等键 + 行锁\nsummary: 并发场景下同一订单可能被重复扣减库存；做法是用幂等键保证同一操作只生效一次，再用行锁串行化同一库存行的并发更新，两者缺一不可。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempotency, trans"
+      "evidence": "---\nid: L-0001\ntitle: 订单并发扣库存重复扣减\nsummary: 并发请求同时读-改库存，无幂等与互斥时会重复扣减；做法是请求侧幂等键去重 + 库存行 SELECT ... FOR UPDATE 行锁，把扣减收敛到单事务内。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempoten"
     },
     {
       "id": "S12-A3",
@@ -49,7 +49,7 @@
   ],
   "artifact_signature": {
     "created_files": [
-      "docs/lessons/2026-12-19-order-stock-deduct-idempotency-m1-lesson.md"
+      "docs/lessons/2026-12-20-order-deduct-stock-idempotency-m1-lesson.md"
     ],
     "removed_files": [],
     "modified_files": [
@@ -65,5 +65,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-d1-pilot/conformance/results/pi/opencode-go_dsv4.1flash-1214/S12/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/pi/opencode-go_dsv4.1flash-1214/S12/2.log"
 }

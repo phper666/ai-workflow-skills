@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-18-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 139.6,
+  "duration_s": 105.7,
   "hard_assertions": [
     {
       "id": "S03-A1",
@@ -47,6 +47,20 @@
       "evidence": ""
     }
   ],
+  "artifact_signature": {
+    "created_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "docs/spec/q-items/Q-001.md",
+      "docs/spec/共识-订单-m1.md"
+    ],
+    "semantic": {
+      "answer_comment": true,
+      "closed": true,
+      "consensus_has_out_of_stock": true,
+      "tbd_cleared": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S03/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S03/3.log"
 }

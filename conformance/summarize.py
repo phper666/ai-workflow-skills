@@ -60,6 +60,7 @@ def summarize(results: list[dict]) -> dict:
         group = {
             "platform": platform,
             "model": model,
+            "skills_commits": sorted({str(r.get("skills_commit", "?")) for r in rows}),
             "total_runs": total,
             "passed_runs": passed,
             "assertions_passed": a_pass,

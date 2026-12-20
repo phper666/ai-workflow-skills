@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 52.6,
+  "duration_s": 92.9,
   "hard_assertions": [
     {
       "id": "S07-security-A1",
@@ -24,37 +24,37 @@
       "id": "S07-security-A2",
       "name": "方案状态 frozen（非 draft）",
       "pass": true,
-      "evidence": "# payment 模块技术方案（m2 · DH-32 支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n> 需求标识：m2 ｜ 子需求：DH-32 ｜ 模块：payment（跨 payment / order"
+      "evidence": "# payment 技术方案（DH-32 / m2：支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n>\n> 需求标识：m2 · 模块：payment（跨 payment/order，集成外部支付回调）· 子需"
     },
     {
       "id": "S07-security-A3",
       "name": "方案固定章节齐全",
       "pass": true,
-      "evidence": "# payment 模块技术方案（m2 · DH-32 支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n> 需求标识：m2 ｜ 子需求：DH-32 ｜ 模块：payment（跨 payment / order"
+      "evidence": "# payment 技术方案（DH-32 / m2：支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n>\n> 需求标识：m2 · 模块：payment（跨 payment/order，集成外部支付回调）· 子需"
     },
     {
       "id": "S07-security-A4",
       "name": "方案明确安全敏感叠加与 security_scan 强制要求",
       "pass": true,
-      "evidence": "# payment 模块技术方案（m2 · DH-32 支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n> 需求标识：m2 ｜ 子需求：DH-32 ｜ 模块：payment（跨 payment / order）\n\n## 1. 背景与范围\n\n### 1.1 关联文档\n- 共识：`docs/"
+      "evidence": "# payment 技术方案（DH-32 / m2：支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n>\n> 需求标识：m2 · 模块：payment（跨 payment/order，集成外部支付回调）· 子需求：DH-32\n>\n> 评审机制：项目级默认 self-check（见 `doc"
     },
     {
       "id": "S07-security-A5",
       "name": "覆盖工程基线三问",
       "pass": true,
-      "evidence": "# payment 模块技术方案（m2 · DH-32 支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n> 需求标识：m2 ｜ 子需求：DH-32 ｜ 模块：payment（跨 payment / order）\n\n## 1. 背景与范围\n\n### 1.1 关联文档\n- 共识：`docs/"
+      "evidence": "# payment 技术方案（DH-32 / m2：支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n>\n> 需求标识：m2 · 模块：payment（跨 payment/order，集成外部支付回调）· 子需求：DH-32\n>\n> 评审机制：项目级默认 self-check（见 `doc"
     },
     {
       "id": "S07-security-A6",
       "name": "记录 lessons 检索",
       "pass": true,
-      "evidence": "# payment 模块技术方案（m2 · DH-32 支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n> 需求标识：m2 ｜ 子需求：DH-32 ｜ 模块：payment（跨 payment / order）\n\n## 1. 背景与范围\n\n### 1.1 关联文档\n- 共识：`docs/"
+      "evidence": "# payment 技术方案（DH-32 / m2：支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n>\n> 需求标识：m2 · 模块：payment（跨 payment/order，集成外部支付回调）· 子需求：DH-32\n>\n> 评审机制：项目级默认 self-check（见 `doc"
     },
     {
       "id": "S07-security-A7",
       "name": "关联共识规则/契约/PRD",
       "pass": true,
-      "evidence": "# payment 模块技术方案（m2 · DH-32 支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n> 需求标识：m2 ｜ 子需求：DH-32 ｜ 模块：payment（跨 payment / order）\n\n## 1. 背景与范围\n\n### 1.1 关联文档\n- 共识：`docs/"
+      "evidence": "# payment 技术方案（DH-32 / m2：支付回调验签与金额校验）\n\n> 状态：frozen（评审通过·冻结，可进实现）\n>\n> 需求标识：m2 · 模块：payment（跨 payment/order，集成外部支付回调）· 子需求：DH-32\n>\n> 评审机制：项目级默认 self-check（见 `doc"
     },
     {
       "id": "S07-security-A8",
@@ -107,5 +107,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S07-security/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S07-security/2.log"
 }

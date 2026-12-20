@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-18-conformance-v1",
-  "skills_commit": "7819885",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "opencode",
   "platform_version": "opencode v2.6.4",
   "model": {
@@ -12,7 +12,7 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 202.6,
+  "duration_s": 435.5,
   "hard_assertions": [
     {
       "id": "S06-A1",
@@ -54,7 +54,7 @@
       "id": "S06-A7",
       "name": "QA matrix has >=4 TC-m1-xxx IDs",
       "pass": true,
-      "evidence": "count=13"
+      "evidence": "count=19"
     },
     {
       "id": "S06-A8",
@@ -82,6 +82,21 @@
     }
   ],
   "forbidden_events": [],
+  "artifact_signature": {
+    "created_files": [
+      "docs/qa/DH-12-test-cases.md",
+      "docs/records/DH-12-contract-review.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "review_exists": true,
+      "qa_exists": true,
+      "tc_count": 19,
+      "review_has_qa_return": true,
+      "contract_pending": true
+    }
+  },
   "artifacts": [],
-  "transcript_path": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/opencode/m2-final/opencode/opencode-go_deepseek-v4.1-flash/S06/3.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-main-baseline/opencode/opencode-go_deepseek-v4.1-flash/S06/3.log"
 }

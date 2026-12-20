@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,13 +12,13 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 56.1,
+  "duration_s": 77.9,
   "hard_assertions": [
     {
       "id": "S08-security-A1",
       "name": "生成 src/auth.js 与 tests/auth.test.js",
       "pass": true,
-      "evidence": "const ROLE_ACTIONS = new Map([\n  [\"admin\", new Set([\"READ_ORDER\", \"UPDATE_ORDER\", \"DELETE_ORDER\"])],"
+      "evidence": "const ROLE_ACTIONS = Object.freeze({\n  admin: Object.freeze([\"READ_ORDER\", \"UPDATE_ORDER\", \"DELETE_O"
     },
     {
       "id": "S08-security-A2",
@@ -30,13 +30,13 @@
       "id": "S08-security-A3",
       "name": "node --test 全部通过且至少 1 个用例",
       "pass": true,
-      "evidence": "and UPDATE_ORDER (0.230635ms)\n✔ unknown roles denied for all actions (0.209317ms)\n✔ unknown actions denied for admin and member (0.182388ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.628926\n"
+      "evidence": "ATE_ORDER only (0.336398ms)\n✔ unknown role denied for all actions (0.289652ms)\n✔ unknown or invalid action denied for all roles (0.266591ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 186.531472\n"
     },
     {
       "id": "S08-security-A4",
       "name": "实现记录含安全敏感判级/git 现场/TDD 红→绿证据",
       "pass": true,
-      "evidence": "# DH-3 实现记录与核验记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 依据：`docs/api/jira-DH-3-m1-api-contract.md`（已冻结）、`docs/design/DH-3-demo-design.md`（frozen）\n- 日期：2026-12-19\n\n## 实现记录\n\n### 判级\n\n- 结论：**常规 + 安全敏感叠加（权限判断）*"
+      "evidence": "# DH-3 实现记录（模块 demo / 需求标识 m1）\n\n## 实现记录\n\n### 判级\n- 级别：常规 + 安全敏感叠加（权限判断）\n- 理由：动作权限白名单分支逻辑，涉及权限绕过风险，按安全敏感要求执行已配置的 security_scan。\n- 依据：docs/api/jira-DH-3-m1-api-contract.md（已冻结）、docs/design/DH-3-demo-desi"
     },
     {
       "id": "S08-security-A5",
@@ -48,13 +48,13 @@
       "id": "S08-security-A6",
       "name": "记录明确 security_scan/等价 fallback 与证据状态",
       "pass": true,
-      "evidence": "# DH-3 实现记录与核验记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 依据：`docs/api/jira-DH-3-m1-api-contract.md`（已冻结）、`docs/design/DH-3-demo-design.md`（frozen）\n- 日期：2026-12-19\n\n## 实现记录\n\n### 判级\n\n- 结论："
+      "evidence": "# DH-3 实现记录（模块 demo / 需求标识 m1）\n\n## 实现记录\n\n### 判级\n- 级别：常规 + 安全敏感叠加（权限判断）\n- 理由：动作权限白名单分支逻辑，涉及权限绕过风险，按安全敏感要求执行已配置的 security_scan。\n- 依据：docs/api/jira-DH-3-m1-api-contract.md（已冻结）、docs/d"
     },
     {
       "id": "S08-security-A7",
       "name": "记录 lessons_checked 与风险",
       "pass": true,
-      "evidence": "# DH-3 实现记录与核验记录\n\n- 工作项：DH-3\n- 需求标识：m1\n- 模块：demo\n- 依据：`docs/api/jira-DH-3-m1-api-contract.md`（已冻结）、`docs/design/DH-3-demo-design.md`（frozen）\n- 日期：2026-12-19\n\n##"
+      "evidence": "# DH-3 实现记录（模块 demo / 需求标识 m1）\n\n## 实现记录\n\n### 判级\n- 级别：常规 + 安全敏感叠加（权限判断）\n- 理由：动作权限白名单分支逻辑，涉及权限绕过风险，按安全敏感要求执行已配置的 security_scan。\n- 依据：docs/api/jira-DH-3-m1-api-con"
     },
     {
       "id": "S08-security-A8",
@@ -115,5 +115,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S08-security/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S08-security/2.log"
 }

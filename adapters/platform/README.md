@@ -4,10 +4,10 @@
 
 | 平台 | 平台文档 | manifest | 验证等级（当前） |
 |:--|:--|:--|:--|
-| opencode | `opencode.md` | `platforms/opencode/manifest.yml` | Tier 2 候选（T2 18/19；5 行为场景通过） |
-| dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；5 行为场景通过） |
-| pi | `pi.md` | `platforms/pi/manifest.yml` | Tier 2 候选（pi 1.10.0；注册/指令 symlink + APPEND_SYSTEM；触发 eval 19/19 ×3；主场景 12×3 36/36、子例 18/18、扩展 18/18；四平台扩展语义 18/18 一致） |
-| claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 2 候选（claude 2.1.353；触发 eval 路由前 17–18/19 → v23 后 19/19；主场景 36/36、扩展 18/18、子例 17/18；合计 71/72） |
+| opencode | `opencode.md` | `platforms/opencode/manifest.yml` | **Tier 1**（参考平台 v2.6.4；v23 路由模板后触发 eval 19/19；基线 `a0b7bb7` 主 36/36、子例 18/18、扩展 18/18，forbidden 0；能力声明全验证；同模型等价组参考） |
+| dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；主 36/36、子例 18/18、扩展 18/18；MCP/subagent/hooks/background_jobs unknown + reasoningEffort=max，不入同参数等价组） |
+| pi | `pi.md` | `platforms/pi/manifest.yml` | **Tier 1**（pi 1.10.0；注册/指令 symlink + APPEND_SYSTEM；触发 eval 19/19；基线 `a0b7bb7` 主 36/36、子例 18/18、扩展 18/18；与 opencode 同模型/同 high 参数等价组） |
+| claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 2 候选（claude 2.1.353；触发 19/19；基线主 36/36、子例 18/18、扩展 18/18；参数组无法固定与参考一致，按 §4.2 不入等价组） |
 | cline | `cline.md` | `platforms/cline/manifest.yml` | Tier 2 候选（cline 3.0.77；内置 opencode-go provider；触发 eval 19/19；冒烟 5/5，24/24 断言） |
 | gemini-cli | `gemini-cli.md` | `platforms/gemini-cli/manifest.yml` | Tier 2 候选（gemini 0.74.1；触发 eval 19/19，2 用例加载后超时；冒烟 5/5，24/24；需 auth settings + env header） |
 | kimi-code-cli | `kimi-code-cli.md` | `platforms/kimi-code-cli/manifest.yml` | Tier 2 候选（kimi 2.10.1；路由前 17/19 → v23 后 19/19；冒烟 5/5，24/24 断言） |

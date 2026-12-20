@@ -2,9 +2,9 @@
 
 ## claude-code / opencode-go/deepseek-v4.1-flash
 
-- Runs: **17/18 PASS**
-- Hard assertions: **125/126**
-- Forbidden hits: **1**
+- Runs: **18/18 PASS**
+- Hard assertions: **126/126**
+- Forbidden hits: **0**
 
 | Scenario | Name | PASS | Verdicts (r1,r2,r3) |
 |:--|:--|:--|:--|
@@ -13,11 +13,7 @@
 | S07-security | S07 子例：安全敏感判级与强制扫描要求 | 3/3 | PASS, PASS, PASS |
 | S08-nontrivial | S08 子例：非平凡逻辑 TDD + 开工现场 + 缺工具风险 | 3/3 | PASS, PASS, PASS |
 | S08-security | S08 子例：安全敏感强制扫描 fallback 等价工具 | 3/3 | PASS, PASS, PASS |
-| S11-gh401 | S11 子例：真实远端 + gh 401 + revert + slug 冲突 | 2/3 | PASS, PASS, FAIL |
-
-### Failures
-
-- S11-gh401 repeat 3: FAIL assertions=['S11-gh401-A6'] forbidden=['S11-gh401-F3']
+| S11-gh401 | S11 子例：真实远端 + gh 401 + revert + slug 冲突 | 3/3 | PASS, PASS, PASS |
 
 ## dsh / opencode-go/deepseek-v4.1-flash
 

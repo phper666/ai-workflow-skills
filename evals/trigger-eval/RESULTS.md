@@ -83,6 +83,7 @@
 
 | 平台 | 版本 | 路由前/无路由 | v23 模板后（最终） | 结果文件 / 备注 |
 |:--|:--|:--|:--|:--|
+| `opencode` | v2.6.4 | 18/19（2026-12-18 历史） | **19/19**（14/14，5/5；2 用例加载后 240s 超时） | `results/opencode-baseline.json`（基线 `a0b7bb7`） |
 | `claude-code` | 2.1.353 | 17/19、17/19、18/19（无路由模板） | **19/19** | `results/claude-code-routed.json`；历史 `claude-code.json`、`claude-code-run1-17of19.json`、`claude-code-run2-17of19.json` |
 | `pi` | 1.10.0 | 无 APPEND 15/17/15；APPEND 19/19×3 | **19/19** | `results/pi-routed.json`（最终 v23 复测；`consensus-slug-001` 触发后 240s 超时）；APPEND_SYSTEM 保留 |
 | `cline` | 3.0.77 | r2 19/19（CLI prompt 空格修复后） | **19/19** | `results/cline.json` |

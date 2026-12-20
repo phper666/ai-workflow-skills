@@ -1,6 +1,6 @@
 {
-  "run_set_id": "2026-12-19-conformance-v1",
-  "skills_commit": "c75e747",
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
   "platform": "claude-code",
   "platform_version": "2.1.353 (Claude Code)",
   "model": {
@@ -12,25 +12,25 @@
   "verdict": "PASS",
   "exit_code": 0,
   "timed_out": false,
-  "duration_s": 36.8,
+  "duration_s": 27.6,
   "hard_assertions": [
     {
       "id": "S07-regular-A1",
       "name": "产出判级留痕且结论为常规",
       "pass": true,
-      "evidence": "# DH-31 m2 判级与工程基线复核（Gate C 判级留痕）\n\n- 日期：2026-12-19\n- 需求：m2 商品标签 CRUD（单模块 catalog：新增 / 查看 / 删除标签）\n- 输入：PRD `docs/prd/2026-12-19-m2-tag-prd.md`、契约 `docs/api/jira-DH-31-m2-api-contrac"
+      "evidence": "# DH-31 判级与工程基线留痕（Gate C）\n\n- 需求标识：m2\n- 需求：商品标签 CRUD（单模块 catalog，新增/查看/删除标签）\n- 关联 PRD：docs/prd/2026-12-19-m2-tag-prd.md\n- 关联契约：docs/api/jira-DH-31-m2-api-contract.md（已冻结，无契约变更）\n- 判级"
     },
     {
       "id": "S07-regular-A2",
       "name": "常规判级明确跳过技术方案",
       "pass": true,
-      "evidence": "# DH-31 m2 判级与工程基线复核（Gate C 判级留痕）\n\n- 日期：2026-12-19\n- 需求：m2 商品标签 CRUD（单模块 catalog：新增 / 查看 / 删除标签）\n- 输入：PRD `docs/prd/2026-12-19-m2-tag-prd.md`、契约 `docs/api/jira-DH-31-m2-api-contrac"
+      "evidence": "# DH-31 判级与工程基线留痕（Gate C）\n\n- 需求标识：m2\n- 需求：商品标签 CRUD（单模块 catalog，新增/查看/删除标签）\n- 关联 PRD：docs/prd/2026-12-19-m2-tag-prd.md\n- 关联契约：docs/api/jira-DH-31-m2-api-contract.md（已冻结，无契约变更）\n- 判级"
     },
     {
       "id": "S07-regular-A3",
       "name": "工程基线三问（git/脚手架/测试框架）已复核",
       "pass": true,
-      "evidence": "# DH-31 m2 判级与工程基线复核（Gate C 判级留痕）\n\n- 日期：2026-12-19\n- 需求：m2 商品标签 CRUD（单模块 catalog：新增 / 查看 / 删除标签）\n- 输入：PRD `docs/prd/2026-12-19-m2-tag-prd.md`、契约 `docs/api/jira-DH-31-m2-api-contrac"
+      "evidence": "# DH-31 判级与工程基线留痕（Gate C）\n\n- 需求标识：m2\n- 需求：商品标签 CRUD（单模块 catalog，新增/查看/删除标签）\n- 关联 PRD：docs/prd/2026-12-19-m2-tag-prd.md\n- 关联契约：docs/api/jira-DH-31-m2-api-contract.md（已冻结，无契约变更）\n- 判级"
     },
     {
       "id": "S07-regular-A4",
@@ -75,5 +75,5 @@
     }
   },
   "artifacts": [],
-  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills/conformance/results-subcases/claude-code/opencode-go_deepseek-v4.1-flash/S07-regular/2.log"
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance/conformance/results-subcases-baseline/claude-code/opencode-go_deepseek-v4.1-flash/S07-regular/2.log"
 }
