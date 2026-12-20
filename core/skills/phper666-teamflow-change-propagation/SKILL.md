@@ -27,6 +27,20 @@ description: 团队 AI 研发工作流中的变更传播：共识文档业务规
 
 **历史 lessons 参考（P1）**：运行 `lessons_tool.py find --repo . --module <模块> --text "<规则编号 + 变更摘要>" --tags rollback,integration,data-migration,state-machine --limit 5 --json`，读 0–3 条 active 辅助发现隐式耦合（写入影响清单「参考 lessons」）；**不替代规则引用搜索**，无命中写 `lessons_checked: 0`。
 
+**引用图扫描（P1，确定性脚本）**：沿规则编号扫描 `docs/` 所有引用（契约/QA/设计/记录/共识/子需求等），产出影响候选并可按需生成影响清单骨架：
+
+```bash
+python3 <skills_root>/phper666-teamflow-change-propagation/scripts/ref_scan.py scan \
+  --repo . --rule <规则编号> [--rule <规则编号> ...] --json
+# 需要落到 docs/spec/影响清单-<规则编号>.md 时加 --write-impact
+python3 <skills_root>/phper666-teamflow-change-propagation/scripts/ref_scan.py scan \
+  --repo . --rule <规则编号> --write-impact
+```
+
+- 默认扫描 `docs/**/*.{md,yaml,yml,json,jsonc,txt}`，跳过 `影响清单-*.md` 自身；每条引用输出 `rule/kind/path/line/snippet`；
+- `--write-impact` 生成的清单状态为「待复核」、责任人「待指派」；已存在文件默认不覆盖（保护人工补齐的责任人/状态），需 `--force`；
+- AI 仍需补充脚本扫不到的外部载体（PM 工具子需求/ticket）并交责任人确认；脚本失败/编号未登记 → 退化人工 grep + 全量通知确认。
+
 沿规则编号找引用（AI 做，人确认）：
 
 - `docs/api/` 契约文档中引用该规则编号的接口/场景
