@@ -1,16 +1,16 @@
 platform: gemini-cli
 display_name: Gemini CLI
-support_tier: tier3
-verified: false
-version_tested: ""
+support_tier: tier2
+verified: true
+version_tested: "0.74.1"
 instructions_file: "~/.gemini/GEMINI.md"
 skills_dir: "~/.gemini/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
-install_mode: "agents-sync/legacy path ~/.gemini/skills"
+install_mode: "agents-sync/legacy path ~/.gemini/skills + ~/.gemini/GEMINI.md (runtime verified; needs env session header)"
 capabilities:
-  skill_discovery: unknown
-  instruction_file: unknown
+  skill_discovery: true
+  instruction_file: true
   shell: unknown
   file_write: unknown
   mcp: unknown

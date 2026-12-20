@@ -21,6 +21,10 @@ PLATFORM_PATHS = {
     "dsh-harness": ("~/.agents/skills", "~/.dsh/AGENTS.md"),
     "codex": ("~/.codex/skills", "~/.codex/AGENTS.md"),
     "pi": ("~/.agents/skills", "~/.pi/agent/AGENTS.md"),
+    "cline": ("~/.agents/skills", "~/.agents/AGENTS.md"),
+    "gemini-cli": ("~/.gemini/skills", "~/.gemini/GEMINI.md"),
+    "kimi-code-cli": ("~/.agents/skills", "~/.agents/AGENTS.md"),
+    "qwen-code": ("~/.agents/skills", "~/.qwen/QWEN.md"),
 }
 
 

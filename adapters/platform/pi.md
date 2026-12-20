@@ -26,7 +26,7 @@
   - 降级遵循平台 manifest 6 项 fallback（无 MCP 只读/本地草稿/dry-run；无 hooks 末尾校验 + CI；无子 agent 顺序切换视角；缺工具记未验证风险不阻断）。
 - 实测（2026-12-19，pi 1.10.0 / model `dsv4.1flash-1214`）：
   - T1：`tests/test_install.py` 通过（含 `--platform pi` legacy 实体、agents-sync symlink、APPEND_SYSTEM 保护/卸载、隔离 HOME）；`test_d1_layout.py`/`test_t4_degradation.py` 通过；
-  - 触发 eval：调优前三次 15/19、17/19、15/19；当前 symlink 配置（agents-sync + `APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high`）连续三次 **19/19、19/19、19/19**（should_trigger 14/14、should_not_trigger 5/5；`evals/trigger-eval/results/pi.json`、`pi-run2.json`、`pi-run3.json`）；
+  - 触发 eval：调优前三次 15/19、17/19、15/19；当前 symlink 配置（agents-sync + `APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high`）连续三次 **19/19、19/19、19/19**（should_trigger 14/14、should_not_trigger 5/5；`evals/trigger-eval/results/pi.json`、`pi-run2.json`、`pi-run3.json`）；v23 全局路由模板后最终复测 **19/19**（`results/pi-routed.json`；`consensus-slug-001` 触发后 240s 超时）；
   - conformance 全量：主场景 12×3 **36/36 PASS（186/186 断言）**、子例 6×3 **18/18 PASS（126/126 断言）**、扩展 6×3 **18/18 PASS（105/105 断言）**，forbidden 0；冒烟 S01/S02/S05/S07/S09 5/5 亦保留（`conformance/results-pi-smoke/`、`RESULTS-pi-smoke.md`）；
   - 四平台对比：完整三套件主场景/扩展 verdict/硬断言一致（子例仅 Claude Code S11-gh401 r3 报告遗漏导致 1 差异）；扩展 S13–S18 verdict/硬断言/语义 18/18 一致；旧 18 场景语义快照 verdict/硬断言 18/18 一致、语义 14/18 精确一致（差异 S02/S04/S06/S06-freeze，见报告）；详见 `conformance/RESULTS-consistency.md`、`RESULTS-semantic-consistency.md`
   - 结论：达 **Tier 2 候选**（完整 12×3+子例+扩展通过；与 opencode/dsh 的跨平台一致性对比由结构化汇总与语义快照覆盖）；未改主分支，不宣称正式 Tier 1/完全等价。

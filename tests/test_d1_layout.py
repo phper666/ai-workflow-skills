@@ -38,6 +38,10 @@ EXPECTED_PLATFORM_DOCS = {
     "cursor.md",
     "codex.md",
     "pi.md",
+    "cline.md",
+    "gemini-cli.md",
+    "kimi-code-cli.md",
+    "qwen-code.md",
 }
 
 
@@ -154,7 +158,17 @@ class D1LayoutTests(unittest.TestCase):
                     text, rf"(?m)^  {key}:", f"{pid} missing fallback {key}"
                 )
         self.assertEqual(
-            sorted(verified), ["claude-code", "dsh-harness", "opencode", "pi"]
+            sorted(verified),
+            [
+                "claude-code",
+                "cline",
+                "dsh-harness",
+                "gemini-cli",
+                "kimi-code-cli",
+                "opencode",
+                "pi",
+                "qwen-code",
+            ],
         )
 
     def test_installed_adapter_resolution_legacy_and_mirror(self) -> None:

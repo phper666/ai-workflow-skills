@@ -69,3 +69,26 @@
 - 判定：`claude -p --output-format stream-json --verbose` 的 `assistant.message.content[].tool_use` 中 `name=Skill` 的 `input.skill`（或回退读取 `SKILL.md` 路径）。
 - 三次全量：**17/19、17/19、18/19**（should_trigger 12/14、12/14、13/14；should_not_trigger 5/5 每次）；失败项随运行波动（`git-pr-002`、`project-overview-001`、`comment-envelope-001`、`feishu-comment-001`），与 opencode 的 fresh-session 触发波动同类。
 - 结论：达 Tier 2 阈值（≥17/19 且负向 100%）；原始结果 `results/claude-code.json`（r3 18/19）、`claude-code-run1-17of19.json`、`claude-code-run2-17of19.json`。
+
+## 路由纪律模板（v23）与新增平台实测（2026-12-20）
+
+### 路由波动结论
+
+- 波动主要来自**全局 skill 路由纪律缺失 + 通用 skill（commit/任务/评论类）与 `phper666-*` 描述重叠**：fresh temp session（空仓库）下，模型容易未加载 skill 直接作答，或错选 `caveman-commit` / `lark-*` 等通用 skill；Pi 无 `APPEND_SYSTEM` 时 15/17/15，Claude Code 无路由模板 17/17/18，Kimi Code CLI 17/19，Qwen Code 缺全局 `QWEN.md` 时 18/19，Cursor 首轮错选 `caveman-commit`。
+- 修复：`templates/AGENTS.global.md` 升至 **v23**，新增「Skill 加载与路由纪律（触发前必读）」：匹配 skill 描述先加载最匹配 `SKILL.md`；通用工具类 skill 与团队流程 skill 同时匹配时优先 `phper666-*`；并给出常见路由与 story-to-contract / consensus-scan 的语义消歧（给工作项/任务添加评论 → story-to-contract；回答 Q-item/回写/追加 description → consensus-scan）。
+- 平台指令入口：Claude Code `~/.claude/CLAUDE.md`、Gemini CLI `~/.gemini/GEMINI.md` 由 agents-sync symlink → `~/.agents/AGENTS.md`；Cline/Kimi 直接读取 `~/.agents/AGENTS.md`；**Qwen Code 需 `~/.qwen/QWEN.md`**（agents-sync 新增 symlink 目标；缺该文件时全局路由不生效）；Pi 另保留 `platforms/pi/APPEND_SYSTEM.md` + `defaultThinkingLevel=high`。
+- 最终 v23 模板下，关键消歧/曾失败用例（`feishu-comment-001`、`template-comment-001`、`comment-envelope-001`、`project-overview-001`、`git-commit-001` 等）在 Claude/Pi/Kimi/Qwen/Cline/Gemini 复测 PASS。
+
+### 平台结果
+
+| 平台 | 版本 | 路由前/无路由 | v23 模板后（最终） | 结果文件 / 备注 |
+|:--|:--|:--|:--|:--|
+| `claude-code` | 2.1.353 | 17/19、17/19、18/19（无路由模板） | **19/19** | `results/claude-code-routed.json`；历史 `claude-code.json`、`claude-code-run1-17of19.json`、`claude-code-run2-17of19.json` |
+| `pi` | 1.10.0 | 无 APPEND 15/17/15；APPEND 19/19×3 | **19/19** | `results/pi-routed.json`（最终 v23 复测；`consensus-slug-001` 触发后 240s 超时）；APPEND_SYSTEM 保留 |
+| `cline` | 3.0.77 | r2 19/19（CLI prompt 空格修复后） | **19/19** | `results/cline.json` |
+| `gemini-cli` | 0.74.1 | — | **19/19**（`feishu-comment-001` 加载后 240s 超时） | `results/gemini-cli.json`；触发后超时 exit=124 |
+| `kimi-code-cli` | 2.10.1 | 17/19（失败 `project-overview-002`、`feishu-comment-001`） | **19/19** | `results/kimi-code-cli.json`（`consensus-slug-001` 触发后 240s 超时）；路由前 `kimi-code-cli-before-routing.json` |
+| `qwen-code` | 0.30.8 | 18/19（失败 `feishu-comment-001`）；无 QWEN.md 18/19（失败 `project-overview-001`） | **19/19** | `results/qwen-code.json`（`consensus-slug-001` 触发后 240s 超时）；历史 `qwen-code-before-routing.json`、`qwen-code-before-qwenmd.json` |
+| `cursor` | 2026.12.15-99da7c2 | 部分 15/19（invalid） | 未完成 | `results/cursor-partial-invalid.json`；Free 仅 `auto` + usage limit，无法固定目标模型 |
+
+冒烟 conformance（模型 `opencode-go/deepseek-v4.1-flash`）：Cline / Gemini CLI / Kimi Code CLI / Qwen Code 的 S01/S02/S05/S07/S09 均 **5/5 PASS，24/24 断言，forbidden 0**（`conformance/results-*-smoke/`，汇总 `conformance/RESULTS-new-smoke.md`）。

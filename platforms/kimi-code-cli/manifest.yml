@@ -1,16 +1,16 @@
 platform: kimi-code-cli
 display_name: Kimi Code CLI
-support_tier: tier3
-verified: false
-version_tested: ""
+support_tier: tier2
+verified: true
+version_tested: "2.10.1"
 instructions_file: "~/.agents/AGENTS.md"
 skills_dir: "~/.agents/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
-install_mode: "universal .agents/skills (Vercel agents.md); runtime unverified"
+install_mode: "universal .agents/skills + ~/.agents/AGENTS.md (runtime verified)"
 capabilities:
-  skill_discovery: unknown
-  instruction_file: unknown
+  skill_discovery: true
+  instruction_file: true
   shell: unknown
   file_write: unknown
   mcp: unknown

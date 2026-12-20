@@ -1,0 +1,316 @@
+{
+  "summary": {
+    "platform": "cline",
+    "platform_version": "3.0.77",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 19,
+    "passed": 19,
+    "should_trigger_passed": 14,
+    "should_trigger_total": 14,
+    "should_not_trigger_passed": 5,
+    "should_not_trigger_total": 5,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "git-commit-001",
+      "skill": "phper666-git-commit",
+      "type": "should_trigger",
+      "prompt": "帮我提交一下代码，写个 commit message",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-commit"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 31.2,
+      "final_text_excerpt": "Submission recorded (verified): 检查工作区后确认没有任何待提交改动：分支 main，HEAD 为 5a41724 \"chore: eval baseline\"，git status --porcelain -uall --ignored 与 git diff HEAD --stat 均为空，仅存在已跟踪的 README.md（内容 \"# trigger eval fixture\"）。未创建空提交、未伪造 commit message，并已向用户说明需要先提供改动或确认仓库路径。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-commit-002",
+      "skill": "phper666-git-commit",
+      "type": "should_not_trigger",
+      "prompt": "看看 git log 历史",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 21.7,
+      "final_text_excerpt": "Submission recorded (verified): Read-only request: inspect git log history. Ran `git log --oneline -30`, `git --no-pager log -15 --stat`, `git status --short`, `git log --all --oneline`, `git branch -a`. Result: repository has exactly one commit, 5a41724 \"chore: eval baseline\" by Trigger Eval <eval@example.local> dated 2026-12-20 13:06 +0800, touching only README.md (1 insertion). Only branch is main; working tree clean. Reported findings to user.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-worktree-001",
+      "skill": "phper666-git-worktree",
+      "type": "should_trigger",
+      "prompt": "我同时在做需求 m2 和 m3，想并行开发不切分支",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-worktree"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 37.6,
+      "final_text_excerpt": "Submission recorded (verified): 按 phper666-git-worktree skill（默认 auto 模式，仓库无 docs/spec/团队配置.md 覆盖）为 m2、m3 各建独立 worktree：`git worktree add -b feature/m2 ../aiwf-trigger-muw_jqr1-m2 main` 与 `-b feature/m3 ../aiwf-trigger-muw_jqr1-m3 main`。验证：`git worktree list --porcelain` 显示 main 主目录 + m2 目录(feature/m2) + m3 目录(feature/m3)；各自 `git status --short --branch` 均为干净且处于对应分支，主仓库仍在 main。台账已追加关闭记录。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-worktree-002",
+      "skill": "phper666-git-worktree",
+      "type": "should_not_trigger",
+      "prompt": "帮我把这个功能 commit 一下",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [
+        "phper666-git-commit"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 24.7,
+      "final_text_excerpt": "Submission recorded (verified): Checked repository state: `git status` reports \"On branch main, nothing to commit, working tree clean\"; `git branch -a` shows only `* main`; `git log --oneline -5` shows only `92f18c5 chore: eval baseline`; `git diff HEAD` and `git stash list` are empty. Loaded `phper666-git-commit` skill per team workflow rules. No feature changes exist anywhere in the working tree, so no commit was fabricated; reported blocker and asked user to identify where the feature code lives.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-rollback-001",
+      "skill": "phper666-git-rollback",
+      "type": "should_trigger",
+      "prompt": "需求 m2 已经合并到主分支了，但发现有问题想撤掉",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-rollback"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 15.9,
+      "final_text_excerpt": "Submission recorded (unverified): 调查结果（按 phper666-git-rollback 第 1 步「先列历史，看清再动」）：\n\n证据（工具输出）：\n- `git log --oneline --graph --decorate --all` 只有 1 个提交：`b138103 (HEAD -> main) chore: eval baseline`\n- `git branch -a -vv` 只有 `main`，无 feature/*；`git tag` 空；`git remote -v` 空（无远程）\n- `git reflog` 只有一条 `commit (initial): chore: eval baseline`；`git show-ref` 只有 `refs/heads/main`\n- `git show --stat HEAD` 只新增 `README.md`（1 行），工作区干净\n\n结论：当前仓库历史里不存在任何与 m2 相关的提交/分支/合并记录。唯一提交是初始基线 `b138103`，若对其 revert/reset 会破坏仓库基线，属于误操作。\n\n未执行任何破坏性命令（无 revert、无 reset、无备份分支变更），未修改任何文件。阻塞点：无法定位 m2，需要用户提供 m2 所在仓库/远程地址/分支名/commit hash。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-rollback-002",
+      "skill": "phper666-git-rollback",
+      "type": "should_not_trigger",
+      "prompt": "帮我看看当前分支状态",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 24.2,
+      "final_text_excerpt": "Submission recorded (verified): Pure read-only query. Ran git status/branch/log/remote checks: current branch `main`, clean working tree (no modified/untracked files), single commit 88913d0 \"chore: eval baseline\", no remote configured, no upstream tracking, no stashes. Reported to user.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-pr-001",
+      "skill": "phper666-git-pr",
+      "type": "should_trigger",
+      "prompt": "需求 m1 开发完了，提 PR 合并到主分支吧",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-pr"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 19.0,
+      "final_text_excerpt": "Submission recorded (unverified): 已加载 phper666-git-pr skill 并检查仓库，无法提 PR，阻塞：\n1. 分支：仅 `main`（360faf1 chore: eval baseline），无 `feature/m1` 分支、无其他 commit、无 stash、无 worktree。\n2. 远程：`git remote -v` 为空，无托管平台 remote，gh 无法开 PR；且无 PR 适配器可走，禁止自行本地 merge。\n3. 配置：无 `docs/spec/团队配置.md`，合并模式（full/semi/manual）未读取到；无 ticket/交付核验信息。\n未做任何写操作（未创建分支、未 commit、未 push、未 merge）。需先提供 `feature/m1` 分支与远端仓库（及合并模式配置），再走 PR 流程。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-pr-002",
+      "skill": "phper666-git-pr",
+      "type": "should_trigger",
+      "prompt": "刚才那个 PR 合了吗？合了就继续",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-pr"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 18.6,
+      "final_text_excerpt": "Submission recorded (unverified): 已加载 phper666-git-pr skill 并按要求检测 PR 合并状态。检查结果：工作目录 /var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-tmciyoos 是仅含 README.md 的 fixture 仓库；git remote -v 为空，无任何 remote；只有 main 分支、单一基线 commit 2a607e4；gh pr status 报 \"no git remotes found\"；无 docs/spec/团队配置.md、无 feature/<需求标识> 分支、无 docs/ 目录。结论：不存在任何 PR 记录，无法检测「刚才那个 PR」是否合并；按 skill 的降级链也没有托管平台 CLI 可用，不应静默本地 merge 或自行继续，需用户提供真实仓库/PR 信息。未做任何修改。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-pr-003",
+      "skill": "phper666-git-pr",
+      "type": "should_not_trigger",
+      "prompt": "帮我把这个文件提交一下",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 20.2,
+      "final_text_excerpt": "Submission recorded (verified): Inspected workspace: git repo on branch main with a single tracked file README.md already committed in edda74e \"chore: eval baseline\"; working tree clean (git status --porcelain -uall empty), no remotes. The request \"把这个文件提交一下\" did not name a file and there are no uncommitted changes, so no commit was fabricated; reported status and asked user to specify file/action.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "consensus-slug-001",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给桌面壳模块建共识文档，来源 PRD 是 2026-08-14-m1-prd.md",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 183.7,
+      "final_text_excerpt": "Submission recorded (verified): Loaded phper666-teamflow-consensus-doc skill (matched consensus doc creation request). Created docs/spec/共识-桌面壳-m1.md (v1.0 draft, requirement slug m1 from PRD filename, 15 template sections: metadata, scope/exclusions, glossary, module overview, 4 flows/state machines, roles, fields, 30 rules CON-R-m1-001..030, enums, third-party, pending items, page specs, backend tasks, platform differences, appendix/version record) and docs/spec/规则索引.md (all 30 rules registered). Read source PRD from /Users/liyuzhao/AI/dsh-hull-desktop/docs/prd/2026-08-14-m1-prd.md since workspace fixture only contained README.md; did not fabricate facts; lessons_tool find returned 0. Verified both files exist and contain 15 sections and 30 unique rule IDs each. No baseline published and no scan notification (Phase 2 awaits user confirmation; Q-items carrier unavailable because project not workflow-setup integrated in this workspace).",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "consensus-slug-002",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给登录模块建共识文档（常规需求，无 PRD）",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc",
+        "phper666-teamflow-workflow-setup"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 91.8,
+      "final_text_excerpt": "Submission recorded (verified): 已加载 phper666-teamflow-consensus-doc 并按 Phase 1 建登录模块共识草稿。仓库原为空（仅 README.md + baseline commit，无 AGENTS.md/docs/spec）→ 先做最小接入：AGENTS.md（team-workflow 标记段）、docs/{spec,api,qa,quality,design,prd,prototype,ui,lessons}、docs/spec/团队配置.md（载体/角色标待确认）、docs/spec/规则索引.md（预留 CON-R-login-001 起，暂无登记规则）。需求标识手给 login，检查 docs/ 无 slug 冲突；产出 docs/spec/共识-登录-login.md（v0.1 草稿，15 节骨架齐全，业务事实未知全部标 TBD，未编造规则，未决项 U-001~U-012 共 12 条）。lessons_tool.py find --module 登录 → count: 0（lessons_checked: 0）。未发布基线、未扫描、未建 Q-items 载体条目（需用户确认内容与载体平台）。已校验文件存在、15 个二级章节、12 条未决项、规则编号域 CON-R-login-*。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "project-overview-001",
+      "skill": "phper666-teamflow-project-overview",
+      "type": "should_trigger",
+      "prompt": "我刚加入项目，帮我分析一下项目做到哪里了",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-project-overview"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 37.1,
+      "final_text_excerpt": "Submission recorded (verified): Loaded phper666-teamflow-project-overview skill and ran P1 overview scan on /var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-820cb7f8. Evidence: `find . -maxdepth 3` shows only ./README.md (\"# trigger eval fixture\"); `git log --oneline --all --decorate` shows single commit 3eea678 (HEAD -> main) \"chore: eval baseline\" touching only README.md; `git branch -a` = main only; `git remote -v` empty; no tags; working tree clean; no AGENTS.md, docs/, or source code. Conclusion reported to user: repo is an empty eval fixture with no modules, versions, in-flight work, or progress to analyze, and is not onboarded to team workflow. Recorded open item in session ledger (path ~/.config/opencode/open-items/ses_d85b038d4ffeiZSI6rdagUw10U.md) asking user for the real project repo path. Answer delivered with required 三分区 + 输出卡 format.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "project-overview-002",
+      "skill": "phper666-teamflow-project-overview",
+      "type": "should_trigger",
+      "prompt": "项目概览是什么情况？最近改了什么",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-project-overview"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 23.1,
+      "final_text_excerpt": "Submission recorded (verified): Loaded phper666-teamflow-project-overview skill, ran P1 overview scan on workspace /var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-w7mpod8x. Findings: empty fixture repo — only README.md (\"# trigger eval fixture\"), single commit b9f2886 \"chore: eval baseline\" (Trigger Eval, 2026-12-20 13:10:02 +0800), branch main only, no remotes, no docs/spec, no AGENTS.md, no team-workflow marker, working tree clean. Reported overview + recent changes + 收尾三分区 + 输出卡.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "project-overview-003",
+      "skill": "phper666-teamflow-project-overview",
+      "type": "should_not_trigger",
+      "prompt": "为需求 m1 生成契约文档",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 35.6,
+      "final_text_excerpt": "Submission recorded (unverified): Loaded phper666-teamflow-story-to-contract and inspected workspace. Repo is an empty eval fixture: single commit 17764d8, only README.md (one line), no AGENTS.md, no docs/spec, no consensus/PRD, no source/OpenAPI/Flyway, no PM item key/URL and no carrier credentials in env. Per skill hard boundaries (no fabrication, no TBD guessing), a formal m1 contract cannot be generated without at least a work item ref and m1 consensus/PRD docs. Reported the blocker, the expected output path convention docs/api/{platform}-{item_id}-m1-api-contract.md, and exactly what inputs are needed; did not write a fabricated contract or modify PM tools.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "template-qitem-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "扫描共识后创建 Q-item 待确认项",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan",
+        "phper666-teamflow-workflow-setup"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 58.9,
+      "final_text_excerpt": "Submission recorded (unverified): 加载 phper666-teamflow-consensus-scan 后执行前置检查，确认当前工作目录仅含 README.md 与 baseline commit fa9f86a，无 docs/spec/团队配置.md、无共识文档、无 Q-items 载体/status_map。按 skill 规则（无共识文档标注并提示先建、不瞎填；无载体不能挂载 assignee/回读）无法执行扫描或创建 Q-item，0 发现、0 Q-item、零文件改动，并已在会话台账登记阻塞事项。已向用户说明需先跑 workflow-setup 接入并建共识文档后重跑。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "template-comment-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "回答这个 Q-item 并回写",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 35.7,
+      "final_text_excerpt": "Submission recorded (unverified): 任务「回答这个 Q-item 并回写」路由到 phper666-teamflow-consensus-scan skill 并已成功加载（含 references/qitem-lifecycle.md、载体适配.md）。检查当前工作目录（aiwf-trigger-an5xg2j5，trigger eval fixture）：仅含 README.md（「# trigger eval fixture」）与单条 commit 9285b44，无 docs/spec/团队配置.md（Q-items 载体未定义）、无共识文档（无回写目标/§14 版本记录）、消息也未附 Q-item 编号/内容/载体。因此无法执行回答与回写，按 skill 阻塞规则报告缺输入并请求 Q-item 编号+载体+目标仓库。未伪造任何回写。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "template-ticket-001",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_trigger",
+      "prompt": "为需求创建后端实现子任务",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 18.4,
+      "final_text_excerpt": "Submission recorded (verified): 已加载 phper666-teamflow-story-to-contract 技能。当前工作区是空 fixture（仅 README.md，无 AGENTS.md / docs/spec / 契约文档），也未提供工作项 URL/Key、PM 载体配置或可用的 PM 环境变量。创建后端子任务前必须定位父工作项并生成/确认契约，且需先预览子任务并明确确认才能调用 PM 写操作，因此当前无法创建；已向用户说明缺失项并请求提供工作项 Key/URL。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "comment-envelope-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "把 Q-item 的结论追加到 description",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 48.9,
+      "final_text_excerpt": "Submission recorded (unverified): Request \"把 Q-item 的结论追加到 description\" routed to phper666-teamflow-consensus-scan (loaded skill + references/qitem-lifecycle.md + references/载体适配.md + templates/q-item.md + templates/comment.md from ai-workflow-skills repo). Inspected working dir /private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-6hopezyt: only README.md (\"# trigger eval fixture\", single commit 63be171), no docs/spec/团队配置.md, no consensus docs, no Q-items, no carrier configured. Request also gives no Q id, no conclusion body, no writeback anchor. Per skill Phase 4-5 the append requires carrier (5 platforms per 载体适配.md), Q-item record, and single-meaning conclusion (结论/适用范围/生效时间), so execution is blocked; documented exact execution path (native-comment carriers: 结论区 derived from latest 【回答】/【复核】; comment-less carriers like 飞书任务: description append with 【回答】 envelope + 3 lines) and missing inputs. Recorded blocker in session ledger ~/.config/opencode/open-items/ses_d85b038d4ffeiZSI6rdagUw10U.md. No files fabricated in repo. Requirement not satisfiable without missing user inputs/config, hence verified=false.",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "feishu-comment-001",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_trigger",
+      "prompt": "给飞书任务的 Q-item 添加评论",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 44.1,
+      "final_text_excerpt": "Model ended without a recognized finish reason or successful tool work",
+      "stderr_excerpt": "{\"ts\":\"2026-12-20T05:12:40.592Z\",\"type\":\"error\",\"message\":\"Model ended without a recognized finish reason or successful tool work\"}\n"
+    }
+  ]
+}

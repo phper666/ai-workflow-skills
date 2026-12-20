@@ -34,8 +34,8 @@
 | 移出 core 的平台/载体资产 | 12 个文件、1167 行、46,662 bytes |
 | 其中 carrier 适配文件 | 10 个文件、1108 行、43,537 bytes |
 | 其中平台专属文件 | 2 个文件、59 行、3,125 bytes |
-| 平台适配文档 | 7 个文件、88 行 |
-| 平台 manifest | **27 个平台**、729 行、243 capability 键、162 fallback 键（6 项降级声明 ×27；已实测 4：opencode/dsh/pi/claude-code 均 Tier 2 候选；其余 23 默认 Tier 3 未实测） |
+| 平台适配文档 | 11 个文件（2026-12-20 新增 cline / gemini-cli / kimi-code-cli / qwen-code 文档） |
+| 平台 manifest | **27 个平台**、729 行、243 capability 键、162 fallback 键（6 项降级声明 ×27；已实测 8：opencode/dsh/pi/claude-code/cline/gemini-cli/kimi-code-cli/qwen-code 均 Tier 2 候选；其余 19 默认 Tier 3 未实测，Cursor 部分尝试被 Free 额度/模型约束阻断） |
 
 > 静态扫描排除 `metadata.source` URL 与仓库 clone URL 中的 `github.com`（它们是源码地址，不是平台行为引用）。
 
@@ -79,7 +79,7 @@
 **已验证收益（高）**
 
 1. **核心 skill 平台/载体解耦完成（按静态扫描）**：agent 平台引用 12 → 0，carrier/SCM 引用 91 → 0；13 个核心 skill 均无平台/载体词（排除源码 URL）。
-2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 基础安装只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **27 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径；新增 `pi` 本地实测），其中 opencode/dsh-harness/pi/claude-code 均为已实测 Tier 2 候选（Pi 另加平台专属 APPEND_SYSTEM 路由提示，调优后触发 eval 19/19×3 + 全量三套件 72/72 PASS；Claude Code 触发 17–18/19×3 + 71/72 PASS），其余 23 个明确标注 Tier 3 未验证。
+2. **新平台接入从“改代码”降为“加 manifest”**：mock-agent 实验基线直接 exit 2，D1 基础安装只需 1 个 manifest、0 行安装器代码改动即可安装 13 个 skill 并写指令文件；平台 registry 已扩到 **27 个平台**（Vercel agents.md 通用 `.agents/skills` 与显式路径；新增 `pi` 本地实测），其中 opencode/dsh-harness/pi/claude-code/cline/gemini-cli/kimi-code-cli/qwen-code 均为已实测 Tier 2 候选（Pi 另加平台专属 APPEND_SYSTEM 路由提示，调优后触发 eval 19/19×3 + 全量三套件 72/72 PASS；Claude Code 路由模板后触发 19/19 + 71/72 PASS；Cline/Kimi/Qwen 触发 19/19、Gemini 19/19（1 例加载后 240s 超时；Kimi/Qwen 各 1 例触发后超时），四平台冒烟 S01/S02/S05/S07/S09 均 5/5），其余 19 个明确标注 Tier 3 未验证（Cursor 为部分尝试但被 Free 额度/模型约束阻断）。
 3. **兼容性与流程基线达标**：旧 skill/template/carrier/openai 路径 18/18 可解析；三运行时 **68 tests 全过**；快照 47/47、live opencode/dsh 各 5 场景 47/47、完整触发 eval dsh 19/19 / opencode 18/19（单条复测 PASS）；Pi 路由提示调优后触发 eval 19/19×3、全量 conformance 主场景 12×3 36/36 + 子例 18/18 + 扩展 18/18（四平台主场景/扩展 verdict/硬断言一致，子例仅 Claude Code S11-gh401 r3 报告遗漏 1 失败）；Claude Code 触发 eval 17–18/19×3、conformance 主场景 36/36 + 子例 17/18 + 扩展 18/18；**M2 黄金场景 12×3×双平台 72/72 PASS（每平台 186/186 硬断言、forbidden 0）**、T4 降级确定性检查通过。
 4. **结构资产分离**：12 个文件、1167 行平台/载体资产移出 core，保留兼容 symlink；核心 skill 仍保留所有硬门禁与流程规则。
 
@@ -87,7 +87,7 @@
 
 - `metadata.source` 与仓库 clone URL 仍含 `github.com`（源码地址，不是平台行为引用）。
 - 触发 eval opencode 全量 18/19：`feishu-comment-001` 在一次并发运行中 exit 1/9.7s 无输出；单条复测 PASS（135.9s），疑似并发/环境 transient，不是稳定触发失败。
-- 未实测 Cursor 真实平台（CLI 2026.12.15 已安装，但 `cursor-agent status` 未登录/缺 Cursor 账号凭证）；其余 23 个 Tier 3 平台仅有 registry/manifest 安装映射，无 live 证据。
+- Cursor CLI `2026.12.15-99da7c2` 已安装并登录，但 Free 账号仅 `auto` 可用（无法固定 `deepseek-v4.1-flash`）且触发 eval 时命中 usage limit / `ActionRequiredError`，部分结果 15/19 为无效证据；其余 18 个 Tier 3 平台仅有 registry/manifest 安装映射，无 live 证据。
 - T4 为确定性全平台（27×6 fallback）+ live 映射（S03/S04/S08/S11 等）；2026-12-19 负责人拍板 A：安全敏感缺扫描工具不阻断本地流程，优先 fallback/等价工具，仍无则记录未验证风险；已同步更新验收标准 §5.4/§5.5、27 平台 manifest no_tools 文案、适配层/平台支持文档与 T4 测试断言；S08-security 覆盖等价 fallback 证据。
 - S06/S07/S08/S11 补充子例已补齐并双平台 3 次全过：S06-freeze（退回→修复→冻结+未冻结拒绝实现）、S07-regular（常规跳过方案）、S07-security（安全敏感强制扫描要求）、S08-nontrivial（分支/资金逻辑 TDD 证据）、S08-security（security_scan 主 provider 不可用走 fallback 等价扫描器并留 evidence）、S11-gh401（本地 bare 远端 + 隔离 gh 401 stub + revert + slug 改名 + 不静默 merge）；S11 为离线模拟远端/gh stub（真实 GitHub PR 在 dogfood 演练完成，PR #1 merged）。
 - 跨平台一致性（opencode vs dsh，扩展 6 场景 ×3）：verdict 与硬断言向量 **S13–S18 全部 3/3 一致**；语义签名 **S13–S18 全部 3/3 一致**（S18 已固定恰好 2 个子需求 S1/S2 并重跑）；文件集合 S13–S16/S18 均 3/3，S17 差异仅在各平台额外保存的 .workflow/evidence/tdd-*.log 过程日志；详见 conformance/RESULTS-consistency.md。\n- 旧场景跨平台语义快照（S01–S12 + 6 补充子例各 ×1 双平台，基线 ac5e362）：verdict/硬断言向量 18/18 一致；语义签名 15/18 完全一致，3 处差异均为允许的计数自由度（S04 Q-item/发现数 10 vs 9、S06 QA 用例数 17 vs 16、S06-freeze QA 用例数 7 vs 8），门禁/字段结论相同；文件路径差异仅 S02 可选 Q-001、S04 Q-010、S12 lesson 文件名措辞；详见 conformance/RESULTS-semantic-consistency.md。

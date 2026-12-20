@@ -7,13 +7,14 @@ Canonical sources (single source of truth):
 Mirrors (per-skill symlinks; a mirror is active only if its agent dir exists):
   ~/.config/opencode/skills, ~/.claude/skills, ~/.gemini/skills, ~/.codex/skills,
   ~/.codebuddy/skills, ~/.workbuddy/skills,
-  ~/.qoderwork/skills, ~/.qoderworkcn/skills, ~/.tonoagent/skills, ~/.qoder/skills
+  ~/.qoderwork/skills, ~/.qoderworkcn/skills, ~/.tonoagent/skills, ~/.qoder/skills,
+  ~/.cursor/skills
   dsh-harness / cindy / zcode / trae-cn / pi read ~/.agents/skills natively (no mirror)
 
 Instruction targets (symlink -> ~/.agents/AGENTS.md; active only if the agent dir exists):
   ~/.config/opencode/AGENTS.md, ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md,
   ~/.gemini/GEMINI.md, ~/.dsh/AGENTS.md, ~/.zcode/AGENTS.md, ~/.codebuddy/CODEBUDDY.md,
-  ~/.pi/agent/AGENTS.md
+  ~/.pi/agent/AGENTS.md, ~/.qwen/QWEN.md
 
 Usage:
   agents-sync [--fix] [--prune]          reconcile mirrors (no flags = read-only report)
@@ -75,6 +76,7 @@ INSTRUCTION_TARGETS = [
     (os.path.join(HOME, ".zcode", "AGENTS.md"), os.path.join(HOME, ".zcode")),
     (os.path.join(HOME, ".codebuddy", "CODEBUDDY.md"), os.path.join(HOME, ".codebuddy")),
     (os.path.join(HOME, ".pi", "agent", "AGENTS.md"), os.path.join(HOME, ".pi", "agent")),
+    (os.path.join(HOME, ".qwen", "QWEN.md"), os.path.join(HOME, ".qwen")),
 ]
 
 # (mirror skills dir, agent host dir that must exist for the mirror to be active)
@@ -89,6 +91,7 @@ MIRRORS = [
     (os.path.join(HOME, ".qoderworkcn", "skills"), os.path.join(HOME, ".qoderworkcn")),
     (os.path.join(HOME, ".tonoagent", "skills"), os.path.join(HOME, ".tonoagent")),
     (os.path.join(HOME, ".qoder", "skills"), os.path.join(HOME, ".qoder")),
+    (os.path.join(HOME, ".cursor", "skills"), os.path.join(HOME, ".cursor")),
 ]
 
 # per-mirror names never synced: platform-local variants kept untouched (not linked, not orphan-reported)

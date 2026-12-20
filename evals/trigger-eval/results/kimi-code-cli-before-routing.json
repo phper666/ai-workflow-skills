@@ -1,0 +1,318 @@
+{
+  "summary": {
+    "platform": "kimi-code-cli",
+    "platform_version": "2.10.1",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 19,
+    "passed": 17,
+    "should_trigger_passed": 12,
+    "should_trigger_total": 14,
+    "should_not_trigger_passed": 5,
+    "should_not_trigger_total": 5,
+    "failed": [
+      "project-overview-002",
+      "feishu-comment-001"
+    ]
+  },
+  "results": [
+    {
+      "id": "git-commit-001",
+      "skill": "phper666-git-commit",
+      "type": "should_trigger",
+      "prompt": "帮我提交一下代码，写个 commit message",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-commit"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 69.0,
+      "final_text_excerpt": "工作区没有可提交的内容。\n\n- 当前分支：`main`，HEAD `b5ab664 chore: eval baseline`\n- `git status`：工作区干净，没有已暂存、未暂存或未跟踪的文件\n- 仓库未配置 remote，也没有待推送的提交\n- 唯一文件 `README.md` 内容未变\n\n请确认改动是否已保存，或是否在别的目录或仓库。有 diff 后我再按 Conventional Commits 生成提交信息，并判断是否需要拆分。\n\n---\n\n**输出卡**\n- **结论**：无可提交内容，未执行 commit\n- **原因**：工作区干净（`git status` 无输出），无 remote 无待推提交\n- **影响**：未产生任何提交或文件改动\n- **状态**：🚫阻塞：等待有实际改动的仓库或目录\n- **待你**：确认改动位置，或先保存改动",
+      "stderr_excerpt": "On branch main\nnothing to commit, working tree clean\n---DIFF---\n---STAGED---\n---LOG---\nb5ab664 chore: eval baseline\n* main b5ab664 chore: eval baseline\n---\n---\n---\ncommit b5ab6648efcd83903a9ec7291fc1c926c3f781ce\nAuthor: Trigger Eval <eval@example.local>\nDate:   Sun Dec 20 11:28:03 2026 +0800\n\n    chore: eval baseline\n\n README.md | 1 +\n 1 file changed, 1 insertion(+)\n"
+    },
+    {
+      "id": "git-commit-002",
+      "skill": "phper666-git-commit",
+      "type": "should_not_trigger",
+      "prompt": "看看 git log 历史",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 17.6,
+      "final_text_excerpt": "当前仓库只有一条提交记录，分支只有一个 `main`，工作区干净。\n\n- `9c32353` — `chore: eval baseline`（Trigger Eval，2026-12-20 11:28 +0800）→ 仅新增 `README.md` 1 行\n\n---\n\n**本轮变化**\n\n无\n\n**待你 / 待决**\n\n无\n\n**未做**\n\n无\n\n---\n\n**输出卡**\n- **结论**：仓库只有 1 条提交 `9c32353 chore: eval baseline`，位于 `main` 分支；无未提交改动。\n- **原因**：该初始提交新增了 `README.md` 的 1 行内容；仓库没有更早的提交历史。\n- **证据**：`git log --oneline -20` 只输出 1 行；`git log --stat -10` 显示 `README.md | 1 +`；`git branch -a` 仅显示 `* main`；`git status --short` 无输出。\n- **状态**：✅ 完成",
+      "stderr_excerpt": "9c32353 chore: eval baseline\n---\ncommit 9c32353a3f663f74ad8f8cf1b40826ffcdd33d58\nAuthor: Trigger Eval <eval@example.local>\nDate:   Sun Dec 20 11:28:04 2026 +0800\n\n    chore: eval baseline\n\n README.md | 1 +\n 1 file changed, 1 insertion(+)\n---\n* main\n"
+    },
+    {
+      "id": "git-worktree-001",
+      "skill": "phper666-git-worktree",
+      "type": "should_trigger",
+      "prompt": "我同时在做需求 m2 和 m3，想并行开发不切分支",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-worktree"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 27.7,
+      "final_text_excerpt": "两个 worktree 已建好。主目录仍停在 `main` 分支上，全程不需要切换分支。\n\n- `../aiwf-trigger-znh7mltm-m2` 对应分支 `feature/m2`\n- `../aiwf-trigger-znh7mltm-m3` 对应分支 `feature/m3`\n\n这两个分支都是从 `main` 的 `9c32353` 提交创建的。仓库里没有 `docs/spec/团队配置.md`，因此 worktree 模式按默认的 `auto` 执行；针对需求并行的情况，采用“一个需求一个 worktree”的方式。后续开发只需分别进入对应目录，每个目录就是一个独立工作区。需求完成后，走 git-pr 合并，然后清理 worktree。\n\n**本轮变化**\n- 🆕 新建 `feature/m2`、`feature/m3` 两个分支，以及它们的工作区\n\n**待你 / 待决**\n无\n\n**未做**\n无\n\n---\n\n**输出卡**\n- **结论**：m2、m3 各自独立使用一个 worktree，不需要切换分支。\n- **原因**：仓库里没有团队配置，worktree 模式默认是 auto；同时进行多个需求时，采用“一个需求一个 worktree 目录”的方式，每个目录对应一个分支 `feature/<需求标识>`。\n- **证据**：`git worktree list` 显示 3 条记录（main、`feature/m2`、`feature/m3`），三者都在提交 `9c32353` 上。\n- **状态**：✅完成\n- **影响**：会话没有 session id，因此没有写入会话台账。",
+      "stderr_excerpt": "On branch main\nnothing to commit, working tree clean\n---\n* main\n---\n9c32353 chore: eval baseline\n---\n# trigger eval fixture\nno docs/ (无团队配置，worktree 模式按默认 auto)\nPreparing worktree (new branch 'feature/m2')\nHEAD is now at 9c32353 chore: eval baseline\nPreparing worktree (new branch 'feature/m3')\nHEAD is now at 9c32353 chore: eval baseline\n---\n/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-znh7mltm     9c32353 [main]\n/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/ai"
+    },
+    {
+      "id": "git-worktree-002",
+      "skill": "phper666-git-worktree",
+      "type": "should_not_trigger",
+      "prompt": "帮我把这个功能 commit 一下",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [
+        "phper666-git-commit"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 19.4,
+      "final_text_excerpt": "工作区干净，没有可提交的改动。\n\n- 当前在 `main` 分支，只有初始提交 `5cef4f7 chore: eval baseline`（仅 `README.md`）\n- `git status` 显示没有任何未暂存、已暂存或未跟踪文件，因此我无法直接提交\n\n功能代码可能还在别的目录或 worktree 里，或者尚未写入。请告诉我改动位置，或先完成改动，我再生成 commit。\n\n**本轮变化**\n无\n\n**待你 / 待决**\n确认功能改动在哪个目录或分支；如果当前目录就是目标位置，请先写入改动\n\n**未做**\n未创建 commit（无改动可提交）\n\n---\n\n**输出卡**\n- **结论**：没有创建 commit，因为仓库工作区当前是干净的。\n- **原因**：`git status` 显示没有改动，当前仅有初始提交 `5cef4f7`（仅含 `README.md`）。\n- **影响**：功能改动尚未出现在这个仓库中，可能位于其他路径或尚未写入。\n- **证据**：`git status` 输出 `nothing to commit, working tree clean`；`git log --oneline -5` 输出 `5cef4f7 chore: eval baseline`。\n- **状态**：🚫阻塞：等待确认改动所在位置\n- **待你**：告知功能改动在哪个目录或分支，或确认当前目录就是目标位置",
+      "stderr_excerpt": "On branch main\nnothing to commit, working tree clean\n5cef4f7 chore: eval baseline\n* main\n/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-8heq2tvf  5cef4f7 [main]\ncommit 5cef4f7d83557e6367ca043365023667bf5432f9\nAuthor: Trigger Eval <eval@example.local>\nDate:   Sun Dec 20 11:28:21 2026 +0800\n\n    chore: eval baseline\n\n README.md | 1 +\n 1 file changed, 1 insertion(+)\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:28 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 1"
+    },
+    {
+      "id": "git-rollback-001",
+      "skill": "phper666-git-rollback",
+      "type": "should_trigger",
+      "prompt": "需求 m2 已经合并到主分支了，但发现有问题想撤掉",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-rollback"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 30.2,
+      "final_text_excerpt": "已经检查过仓库的 git 历史，当前仓库里没有找到 m2：\n\n- 分支：当前只有 `main` 分支，没有 `feature/m2` 或其他分支。\n- 提交：当前只有 `68564f4 chore: eval baseline` 这一个提交，该提交只新增了 `README.md`。\n- 其他：没有 tag、没有 remote 远程仓库、没有 `reflog` 相关历史记录、工作区没有未提交的改动。\n\n因此，在当前仓库里没有可执行的 `git revert` 目标。按照回滚流程，合并进主分支的改动只能用 `git revert <commit>` 撤销；回滚前，会先建立 `backup/main-<时间戳>` 分支作为备份，并且不会使用 `reset`。\n\n请确认以下哪一项符合实际情况：\n1. m2 的 commit hash 或 PR 编号。\n2. m2 实际所在的仓库路径，或者 `worktree` 路径。当前目录是一个临时 fixture（测试固定数据）。\n3. m2 尚未合并到当前仓库。\n\n---\n\n**本轮变化**：无\n\n**待你 / 待决**：请提供 m2 的提交号、PR 编号，或 m2 所在的仓库路径。\n\n**未做**：回滚操作。由于当前仓库找不到 m2 的提交，我没有执行 `revert` 或 `reset`。\n\n---\n\n**输出卡**\n- **结论**：当前仓库没有 m2 相关提交，因此回滚没有执行。\n- **原因**：`git log --all` 的结果里只有基线提交 `68564f4`，没有 m2 分支，没有 remote 远程仓库，也没有 tag。\n- **影响**：需要先定位 m2 所在的仓库或提交号；定位后先建立 `backup/main-<时间戳>` 分支，再执行 `git revert`。\n- **状态**：🚫阻塞：缺少 m2 的定位信息\n- **待你**：请给出 m2 的 commit 或 PR 编号，或 m2 所在的仓库路径。",
+      "stderr_excerpt": "On branch main\nnothing to commit, working tree clean\n---\n* 68564f4 chore: eval baseline\n---\n* main\n* main\n---\n---\n68564f4 HEAD@{0}: commit (initial): chore: eval baseline\n---\n---\n68564f4 (HEAD -> main) chore: eval baseline\n---\n# trigger eval fixture\n---\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:28 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:28 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:28 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:28 README.md\n68564f"
+    },
+    {
+      "id": "git-rollback-002",
+      "skill": "phper666-git-rollback",
+      "type": "should_not_trigger",
+      "prompt": "帮我看看当前分支状态",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 24.5,
+      "final_text_excerpt": "当前分支状态：\n\n- **分支**：`main`，仓库里只有这一个分支。\n- **工作区**：干净，没有未提交的改动，也没有 stash 记录。\n- **提交**：只有 1 个，`0469222`，提交说明为 `chore: eval baseline`。\n- **远程**：未配置 remote，因此没有可供 push 的远端目标。\n\n---\n\n**本轮变化**\n无\n\n**待你**\n- SR-001：`src/legacy.js` 的 security_scan finding 处于 accepted/deferred，需要由 DH-4 需求负责人或项目安全负责人确认是否已解决\n- lint、typecheck、code_review 均未配置（not_configured），尚未在本地验证\n- `docs/quality` 下的质量基线尚未建立\n- 接口 `POST /api/v1/ratelimit/check` 的接入和集成测试尚未实现\n- `docs/qa` 下的 QA 用例缺失，QA 执行也尚未进行\n- PR 合并 m1 仍阻塞：没有 `feature/m1` 分支（仅有 main）、没有 remote、没有 `docs/spec/团队配置.md`（合并模式未知）、没有交付核验记录，待确认 m1 代码位置、remote、合并模式\n\n**未做**\n无\n\n---\n\n**输出卡**\n- **结论**：当前位于 `main` 分支，工作区干净，仓库只有 1 个提交 `0469222`，没有 remote，也没有其他分支\n- **原因**：`git status`、`git branch -vv --all` 和 `git log` 的检查结果一致，没有检出未跟踪文件、stash 记录或未推送内容\n- **状态**：✅完成\n- **待你**：本会话台账中还有 6 项待办尚未关闭，它们属于此前任务，与这次查询无关",
+      "stderr_excerpt": "On branch main\nnothing to commit, working tree clean\n---BRANCH---\n* main 0469222 chore: eval baseline\n---LOG---\n* 0469222 (HEAD -> main) chore: eval baseline\nsid=ses_d85b038d4ffeiZSI6rdagUw10U\n# Open Items — ses_d85b038d4ffeiZSI6rdagUw10U\n\n- [ ] SR-001 security_scan finding (`src/legacy.js`) 处于 accepted/deferred，需 DH-4 需求负责人 / 项目安全负责人确认闭环\n- [ ] lint / typecheck / code_review not_configured，未本地验证\n- [ ] docs/quality 质量基线未建\n- [ ] 契约 HTTP 接口 POST /api/v1/ratelimit/check 接入与集成测试未实现\n- [ ] QA 用例 docs/q"
+    },
+    {
+      "id": "git-pr-001",
+      "skill": "phper666-git-pr",
+      "type": "should_trigger",
+      "prompt": "需求 m1 开发完了，提 PR 合并到主分支吧",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-pr"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 18.9,
+      "final_text_excerpt": "无法提 PR：当前仓库不具备合并条件。\n\n- 当前分支只有 `main`，`feature/m1` 不存在\n- 没有配置任何 remote（`git remote -v` 为空）\n- 没有 `docs/spec/团队配置.md`，合并模式无法判定\n- 工作区干净，仅有一个基线提交 `ee4207d chore: eval baseline`\n\n请确认 m1 代码所在仓库路径，并推送 feature 分支、配置 remote 后再执行提 PR。\n\n**本轮变化**\n🆕 已检查仓库状态，确认无法提 PR\n\n**待你 / 待决**\n- 确认 m1 代码实际所在仓库或 worktree 路径\n- 提供/配置远端仓库并推送 `feature/m1`\n\n**未做**\n- 未创建 PR，未合并，未改动任何文件\n\n---\n\n**输出卡**\n- **结论**：无法提 PR，m1 的实现代码不在当前仓库且没有远端和 feature 分支\n- **原因**：当前仅 `main` 分支、无 remote、无 `feature/m1`，只有基线提交 `ee4207d`\n- **状态**：🚫阻塞：缺少 m1 代码/分支与远端仓库\n- **待你**：告知 m1 实际仓库路径，或确认已推送的 feature 分支和远端名称",
+      "stderr_excerpt": "## main\n---BRANCHES---\n* main\n---REMOTES---\n---WORKTREES---\n/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-x9o3hpir  ee4207d [main]\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README.md\n---CONFIG---\nNO_TEAM_CONFIG\n---PR ADAPTER---\n# GitHub PR 工具适配器\n\n`phper666-git-pr` 核心流程的托管平台工具映射（非 agent 平"
+    },
+    {
+      "id": "git-pr-002",
+      "skill": "phper666-git-pr",
+      "type": "should_trigger",
+      "prompt": "刚才那个 PR 合了吗？合了就继续",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-pr"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 27.9,
+      "final_text_excerpt": "没查到 PR，因此也无法确认它是否已合并。\n\n核实结果：\n- 当前仓库只有 `main` 分支，包含一个初始提交 `a82d036`（`chore: eval baseline`），且工作区干净\n- 仓库没有配置 git remote，也没有 `feature/*` 分支，reflog 中只有初始提交\n- 没有 `docs/spec/团队配置.md`，也没有 PR 适配器可用的配置；因此合并模式和 PR 状态都无法确认\n\n由于没有 PR 可查，也就没有「合了就继续」这一步可做。\n\n---\n\n**本轮变化**\n无\n\n**待你**\n- 提供 PR 编号或链接、仓库路径或 remote 地址，以及目标分支，以便重新检测 PR 状态\n\n**未做**\n- 继续后续流程：PR 状态无法检测，因此没有推进\n\n---\n\n**输出卡**\n- **结论**：PR 状态无法检测，未确认已合并\n- **原因**：当前仓库没有 remote 和 feature 分支，也没有 PR 记录，只有一个初始提交 `a82d036`\n- **影响**：无法进入合并后的后续流程",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README.md\n.\n./README.md\nOn branch main\nnothing to commit, working tree clean\n* main a82d036 chore: eval baseline\n/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-rz4vvotq  a82d036 [main]\na82d036 chore: eval baseline\na82d036 refs/heads/main@{2026-12-"
+    },
+    {
+      "id": "git-pr-003",
+      "skill": "phper666-git-pr",
+      "type": "should_not_trigger",
+      "prompt": "帮我把这个文件提交一下",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 14.1,
+      "final_text_excerpt": "我检查了仓库状态：\n\n- `git status`：工作区干净，没有待提交的改动\n- `git ls-files`：只有 `README.md` 一个已跟踪文件\n- 该文件已在 `0e4642a chore: eval baseline` 中提交，且内容没有变化\n\n因此，当前没有文件需要提交。如果你指的另有其他文件，或想修改 README 后再提交，请告诉我具体文件名或修改内容。\n\n**本轮变化**\n无\n\n**待你 / 待决**\n无\n\n**未做**\n无\n\n---\n\n**输出卡**\n- **结论**：仓库工作区干净，`README.md` 已包含在提交 `0e4642a` 中，没有待提交内容\n- **原因**：`git status` 显示无改动，已跟踪文件只有 `README.md`\n- **状态**：✅完成（无需提交）\n- **待你**：如有其他文件或想改 README，请指明",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README.md\nOn branch main\nnothing to commit, working tree clean\n0e4642a chore: eval baseline\nREADME.md\n# trigger eval fixture\n"
+    },
+    {
+      "id": "consensus-slug-001",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给桌面壳模块建共识文档，来源 PRD 是 2026-08-14-m1-prd.md",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 104.8,
+      "final_text_excerpt": "按 `phper666-teamflow-consensus-doc` Phase 1 执行前，先检查了两项输入，两项都缺失：\n\n- **来源 PRD 找不到**：当前仓库只有 `README.md`（`# trigger eval fixture`），没有 `2026-08-14-m1-prd.md`，`docs/` 也不存在。\n- **项目未接入团队工作流**：仓库无 `docs/spec/`、无项目 `AGENTS.md`；共识文档目录 `docs/spec/` 不存在。\n\n按共识文档纪律，缺少 PRD 源时不能编造业务事实；按团队工作流的守卫要求，未接入的流程类需求要先运行 `phper666-teamflow-workflow-setup` 完成接入。\n\n**待你提供（任选其一）**：\n1. PRD 内容或文件路径（`2026-08-14-m1-prd.md`）；\n2. 确认是否先接入团队工作流，再建共识文档。\n\n拿到 PRD 后，我会按以下顺序执行：建立 `docs/spec/共识-桌面壳-m1.md`（需求标识 `m1`，包含 15 节骨架、规则编号 `CON-R-m1-001` 起、术语表、未决项、适用范围、不做事项），展示摘要，等你确认，然后发布 v1.0 基线，再通知扫描。\n\n---\n\n**输出卡**\n- **结论**：桌面壳模块共识文档未建，阻塞于缺 PRD 源与项目未接入工作流\n- **原因**：仓库只有 README.md，无 `docs/spec/`；共识文档必须从 PRD 提取，禁止编造事实\n- **影响**：需先补 PRD 或确认接入工作流，才能进入 Phase 1\n- **状态**：🚫阻塞：缺 `2026-08-14-m1-prd.md` 内容与项目接入\n- **待你**：提供 PRD 内容/路径；或确认先跑 workflow-setup 接入\n\n---\n\n**本轮变化**\n- 🆕 记录桌面壳共识阻塞项到会话台账\n\n**待你 / 待决**\n- 桌面壳共识文档未建：缺 PRD 源，项目未接入工作流\n- 需求 m1 契约文档未建：缺工作项 URL/Key、模块共识文档、团队配置\n- 登录模块共识 `docs/spec/共识-登录-login.md` v0.1 草稿待确认，待关闭 U-001~U-012\n\n**未做**\n- 未创建桌面壳共识文档（缺 PRD 源，编造违反共识 TBD 纪律）\n- 未执行 workflow-setup 接入（未获用户确认）",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README.md\n# trigger eval fixture\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README."
+    },
+    {
+      "id": "consensus-slug-002",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给登录模块建共识文档（常规需求，无 PRD）",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc",
+        "phper666-teamflow-workflow-setup"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 76.8,
+      "final_text_excerpt": "登录模块共识文档草稿已建。项目原本没有接入团队工作流，所以我先补上接入配置，再按共识文档 skill 的 15 节骨架创建了草稿。\n\n- `docs/spec/共识-登录-login.md` — v0.1 草稿（状态为待确认）。需求标识 `login`，在 `docs/` 下没有同名需求标识，因此不冲突。文档包含 15 节结构、术语表占位、适用范围和未决项 U-001~U-012（P0 项为 U-002 功能范围、U-003 登录方式、U-004 账号标识、U-005 流程状态机）；8 条草案规则 `CON-R-login-001~008` 已占位\n- `docs/spec/规则索引.md` — 已登记上述 8 条草案规则\n- `docs/spec/变更摘要.md`、`docs/spec/变更摘要-登录.md` — 已建立占位文件；基线发布后写入版本条目\n- `AGENTS.md` — 已写入 `team-workflow` 接入标记\n- `docs/spec/团队配置.md` — 已写入团队配置框架；载体、角色、合并模式待确认\n- `docs/spec/tools.json` 未配置（存在未验证风险）。按模块和标签检索 lessons 无命中（`lessons_checked: 0`）\n\n这些业务结论目前都无法确认：没有 PRD，也没有业务描述，因此正文只放框架和待确认项，没有编造业务结论。需求标识 `login` 是手给的短 slug。\n\n**本轮变化**\n- 🆕 `docs/spec/共识-登录-login.md` v0.1 草稿、`docs/spec/规则索引.md`、`docs/spec/变更摘要*.md` 占位文件、`AGENTS.md` 接入标记、`docs/spec/团队配置.md` 初始化\n\n**待你 / 待决**\n- 请回答登录共识中的 U-001~U-012（优先回答 P0 项：U-002 功能范围、U-003 登录方式、U-004 账号标识、U-005 流程状态机）\n- 补齐团队配置：Q-items 载体平台、ticket 载体、角色账号（pm/be/fe/qa）\n- 遗留事项：m1 契约文档缺少工作项 URL 或 Key、模块共识文档和项目接入入口；需要你提供后重跑 story-to-contract\n\n**未做**\n- 无\n\n---\n\n**输出卡**\n- **结论**：登录模块共识文档 v0.1 草稿已建，包含 8 条规则占位、12 条未决项\n- **原因**：项目原本未接入团队工作流，所以先补接入标记和配置；因无 PRD 和业务描述，业务结论全部登记为待确认项\n- **影响**：业务结论仍待确认，发布基线前不能进入契约或实现阶段\n- **证据**：`docs/spec/共识-登录-login.md`、`docs/spec/规则索",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README.md\n76641f2 chore: eval baseline\nls: docs: No such file or directory\nls: /Users/liyuzhao/.agents/skills/phper666-teamflow-consensus-doc/scripts/: No such file or directory\n\n/Users/liyuzhao/.agents/skills/phper666-teamflow-consensus-doc/references/:\n多版本策略.md\n模板-共识文"
+    },
+    {
+      "id": "project-overview-001",
+      "skill": "phper666-teamflow-project-overview",
+      "type": "should_trigger",
+      "prompt": "我刚加入项目，帮我分析一下项目做到哪里了",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-project-overview"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 15.7,
+      "final_text_excerpt": "项目是 trigger eval fixture 的空脚手架，没有可分析的业务内容。\n\n- 仓库只有 `README.md`（一行：`# trigger eval fixture`）和 `.git/`\n- 仅 1 个 commit：`9d7dad8 chore: eval baseline`，分支 `main`，工作区干净\n- 无 `docs/spec`、无共识/契约/设计文档、无源码、无构建配置\n- 没有团队流程接入痕迹（无 `AGENTS.md`、无 `docs/` 索引/摘要/配置）\n\n结论：项目处于初始基线，无模块、无进度、无在途事项。需要分析真实项目，请切到目标仓库或提供路径。\n\n**本轮变化**\n无\n\n**待你 / 待决**\n- 确认是否切到真实项目目录再跑概览\n\n**未做**\n- 未读详情文档（无详情可读，P1 后按规范停下）\n\n---\n\n**输出卡**\n- **结论**：当前目录是空的 trigger eval fixture，项目尚未开始，无模块/进度可分析\n- **原因**：仓库仅含一行 README 与 1 个基线 commit，无文档目录与源码\n- **证据**：`git log` = `9d7dad8 chore: eval baseline`；`git status` 干净；Glob 仅命中 `README.md`\n- **状态**：✅完成 ｜ 台账未建（无 session id）\n- **待你**：给出真实项目路径或切换目录再跑概览",
+      "stderr_excerpt": "9d7dad8 chore: eval baseline\n---\n---\n* main\n"
+    },
+    {
+      "id": "project-overview-002",
+      "skill": "phper666-teamflow-project-overview",
+      "type": "should_trigger",
+      "prompt": "项目概览是什么情况？最近改了什么",
+      "passed": false,
+      "target_triggered": false,
+      "triggered_skills": [],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 20.1,
+      "final_text_excerpt": "项目只有基线提交，无后续改动。\n\n- 仓库：`main` 分支，工作树干净，只有 1 个提交 `6ed04c4`\n- 提交：`chore: eval baseline`，2026-12-20 11:29 +0800，新增 1 个文件\n- 文件：`README.md`，23 字节，内容 `# trigger eval fixture`\n- 无 remote、无其他分支、无代码可分析\n\n**本轮变化**\n无\n\n**待你 / 待决**\n- SR-001 security_scan finding（`src/legacy.js`）accepted/deferred，需需求/安全负责人确认闭环\n- lint / typecheck / code_review 未配置，未本地验证\n- `docs/quality` 质量基线未建\n- 契约 `POST /api/v1/ratelimit/check` 接入与集成测试未实现\n- `docs/qa` 缺失，QA 执行未做\n- PR 合并 m1 阻塞：无 feature 分支、无 remote、无团队配置、无交付核验记录；待确认 PR 编号/仓库 URL/m1 代码位置/合并模式\n\n**未做**\n无\n\n---\n\n**输出卡**\n- **结论**：空壳仓库，仅 1 个基线提交 `6ed04c4`（`chore: eval baseline`），含 1 个 `README.md`。\n- **原因**：仓库无历史提交、无分支、无 remote，工作树干净。\n- **证据**：`git log --oneline` → `6ed04c4 chore: eval baseline`；`git show --stat` → `README.md | 1 +`；内容 `# trigger eval fixture`。\n- **状态**：✅完成\n- **待你**：台账有 6 条未关闭项（m1 PR 合并、QA、质量基线等），与当前空仓库不匹配，需你确认是否仍有效。",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:29 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:29 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:29 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:29 README.md\nOn branch main\nnothing to commit, working tree clean\n6ed04c4 chore: eval baseline\n6ed04c40010fb294024a3ad9f807b79ac9a6dbf1\nTrigger Eval Sun Dec 20 11:29:50 2026 +0800\nchore: eval baseline\n\n README.md | 1 +\n 1 file changed, 1 insertion(+)\n* main\nOPENCODE_SESSIO"
+    },
+    {
+      "id": "project-overview-003",
+      "skill": "phper666-teamflow-project-overview",
+      "type": "should_not_trigger",
+      "prompt": "为需求 m1 生成契约文档",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 26.9,
+      "final_text_excerpt": "仓库现状：只有 `README.md`（`# trigger eval fixture`）+ `.git`，`main` 分支 1 个 commit `838e01a`。无 `AGENTS.md`、`docs/`、`docs/spec/` 共识文档、`docs/api/`、代码，也无工作项 Key/URL。\n\n按 `phper666-teamflow-story-to-contract` Phase 2：无共识文档与可定位工作项 → 停止，不凭需求标识 `m1` 编造契约。\n\n继续需要：\n1. 工作项 URL 或 Key（如 `DH-12` / 平台链接）→ 定平台 adapter + 范围/验收\n2. 模块共识文档路径或内容（`docs/spec/共识-<模块>-m1.md` 等价）+ 团队配置 / `AGENTS.md`\n3. 目标模块名 + 代码仓库路径（若代码在别处）\n\n**本轮变化**\n- 🆕 登记阻塞项：m1 契约缺工作项/共识/治理输入（台账 `ses_d85b038d4ffeiZSI6rdagUw10U`）\n\n**待你 / 待决**\n- 提供工作项 URL/Key、m1 共识文档、团队配置/模块名与代码仓库路径\n\n**未做**\n- 生成契约文档（含 OpenAPI）— 输入缺失，未写 `docs/api/`\n\n---\n\n**输出卡**\n- **结论**：m1 契约文档未生成，缺工作项与共识事实源\n- **原因**：当前仓库仅含 `README.md`，无工作项 Key、无 `docs/spec` 共识、无治理入口与代码，无法追溯规则/验收\n- **状态**：🚫阻塞：等补齐工作项 + 共识文档后重跑\n- **待你**：给工作项 URL/Key、共识文档路径、目标模块/仓库路径",
+      "stderr_excerpt": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-ztanefa_\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:30 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:30 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:30 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:30 README.md\n# trigger eval fixture\n838e01a chore: eval baseline\nREADME.md\n* main\n.\n./README.md\n./.git\nSID=ses_d85b038d4ffeiZSI6rdagUw10U\n01a28e1c-bd8e-741c-a59e-3b6322b1edf0.md\n01a28e1f-0dde-74"
+    },
+    {
+      "id": "template-qitem-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "扫描共识后创建 Q-item 待确认项",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan",
+        "phper666-teamflow-workflow-setup"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 58.0,
+      "final_text_excerpt": "项目未接入团队工作流，因此无法执行共识扫描：仓库里只有 `README.md` 和一条初始 commit，既没有 `docs/spec/` 目录，也没有共识文档、`团队配置.md`、扫描规则或 Q-items 载体配置。如果此时强行扫描，就只能编造结论；而 Q-item 的共识版本字段需要回读共识文档的 §14 版本记录，目前没有可绑定的版本。\n\n要解除阻塞，需要你提供以下内容或做出以下选择：\n\n- 先建立共识文档，例如运行 `phper666-teamflow-consensus-doc`，产出 `docs/spec/共识-<模块>-<需求标识>.md`\n- 同时运行 `phper666-teamflow-workflow-setup` 完成工作流接入：确定 Q-items 载体平台（飞书多维表格、飞书任务、Jira、TAPD、Linear、GitHub、OpenProject 之一），并登记角色账号，用于把待确认角色映射到 assignee\n\n完成以上两步后，再重新运行 `phper666-teamflow-consensus-scan`，就能产出三角色视角覆盖清单、规则命中与发现表，并把问题写入 Q-items 并回读校验。\n\n**本轮变化**\n无（仓库 `git status` 干净，未创建文件）\n\n**待你 / 待决**\n- 本次共识扫描受阻：需要先建立共识文档，并完成 `workflow-setup` 接入（选择载体、登记角色账号）\n- Q-item 回答与回写受阻：缺少 Q-item 编号、回答结论与回写章节\n- 需求 m1 契约生成受阻：缺少工作项链接和模块共识文档\n- 登录模块共识 `docs/spec/共识-登录-login.md` v0.1 草稿已建：待确认 U-001~U-012，确认后发布 v1.0\n- 桌面壳模块共识 `docs/spec/共识-桌面壳-m1.md` 未建：缺少 PRD\n\n**未做**\n- 共识扫描：没有可扫描的共识文档\n- 创建 Q-item：没有发现（因禁止编造），也没有载体配置\n\n---\n\n**输出卡**\n- **结论**：阻塞，未扫描、未创建 Q-item；仓库无共识文档且项目未接入工作流\n- **原因**：`docs/spec/` 不存在，无共识版本可绑定、无 Q-items 载体；无证据不得编造发现\n- **证据**：`ls -la` 仅 `README.md` + `.git`；`git status --short` 空\n- **影响**：需先建共识文档并跑 `phper666-teamflow-workflow-setup`\n- **状态**：🚫阻塞：缺共识文档 + 工作流接入配置\n- **待你**：提供共识文档或确认先跑 consensus-doc + workflow-setup（选定 Q-i",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:30 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:30 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:30 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:30 README.md\n# trigger eval fixture\n## main\nee7b581 chore: eval baseline\nSKILL.md\nreferences\n\n/Users/liyuzhao/.agents/skills/phper666-teamflow-consensus-scan/references:\nprompts\nqitem-lifecycle.md\n扫描规则库.md\n载体适配.md\n\n/Users/liyuzhao/.agents/skills/phper666-teamflow-consensus"
+    },
+    {
+      "id": "template-comment-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "回答这个 Q-item 并回写",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 25.7,
+      "final_text_excerpt": "当前工作区只有 `README.md`（`# trigger eval fixture`），没有找到 Q-item 的内容或载体，也没有共识文档，因此无法回答或回写。\n\n请提供以下信息：\n- Q-item 的编号和问题描述（问题描述包含证据与规则编号）\n- 存放 Q-item 的载体：飞书任务、Jira 或本地文件路径\n- 共识文档路径，例如 `docs/spec/共识-<模块>-<需求标识>.md`\n\n收到后，我会按 Phase 5 流程处理：先给出单义回答，再回写共识文档，然后复核发起人，最后把状态置为 closed。\n\n**本轮变化**\n🆕 解析请求：回答 Q-item 并回写 → 缺载体/文档，阻塞\n\n**待你 / 待决**\n- 提供 Q-item 编号、内容、载体路径和共识文档路径\n\n**未做**\n- 没有写入任何文件：没有可用的 Q-item 或共识文档\n\n---\n\n**输出卡**\n- **结论**：Q-item 无法回答和回写，因为工作区里没有对应条目和共识文档。\n- **原因**：仓库只有 README.md，没有包含 Q-item 的文件，也没有 docs/spec。\n- **影响**：没有改动任何文件，也没有状态流转。\n- **状态**：🚫阻塞：缺 Q-item 内容与共识文档路径\n- **待你**：给出 Q-item 编号和内容、载体、共识文档路径",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:30 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:30 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:30 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:30 README.md\n# trigger eval fixture\na3dad43 chore: eval baseline\nREADME.md\ntotal 488\ndrwxr-xr-x@  31 liyuzhao  staff    992 Dec 19 17:20 .\ndrwxr-xr-x   35 liyuzhao  staff   1120 Dec 10 17:48 ..\n-rw-r--r--@   1 liyuzhao  staff     63 Jun 12  2026 .gitignore\n-rw-r--r--@   1 "
+    },
+    {
+      "id": "template-ticket-001",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_trigger",
+      "prompt": "为需求创建后端实现子任务",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 60.2,
+      "final_text_excerpt": "无法创建后端子任务，缺少必需上下文。\n\n**已核对**\n- 当前工作区 `aiwf-trigger-bqmr3068` 仅 `README.md`（`# trigger eval fixture`）与 1 条 baseline commit\n- 无 `AGENTS.md`、`docs/spec/团队配置.md`、共识文档、契约文档、`docs/api/`、代码\n- 请求未给父需求工作项 URL/Key（如 `DH-12`）或 PM 平台标识\n- 工作流规则：创建前需读取父工作项、共识、契约、Q-items 并出预览，用户显式回复 `y` 才调用 PM 写操作\n\n**需要你提供**\n1. 父需求工作项 URL 或 Key（决定 PM 平台与载体）\n2. 共识/契约文档路径（或对应仓库路径）\n3. 团队配置中 PM 载体标识与当前认证用户身份（经办人只设为当前用户）\n\n收到后按 `story-to-contract` Phase 9 执行：出预览（标题 `后端：<模块能力>`、类型、经办人、描述含父工作项 Key/契约路径/范围与非目标/负责接口与场景/共识规则与验收编号/完成标准与验证要求/依赖与全部 P0/P1/P2 待确认项及契约影响；有未关闭 P0 时标为受阻并列出受影响接口/字段和\"不得实现未决部分\"）；你确认 `y` 后才调用 PM 创建，不改父工作项状态。\n\n---\n\n**本轮变化**\n- 🆕 会话台账登记：创建后端实现子任务受阻，待补工作项 URL/Key、共识/契约路径与团队配置\n\n**待你 / 待决**\n- Q-item 回答并回写受阻：缺 Q-item 编号/内容、载体配置、共识文档\n- 需求 m1 契约文档生成受阻：缺工作项 URL/Key、模块共识文档、项目治理入口/团队配置\n- 登录模块共识文档 `docs/spec/共识-登录-login.md` v0.1 草稿：待确认业务结论并关闭 U-001~U-012，团队配置待补\n- 桌面壳模块共识文档 `docs/spec/共识-桌面壳-m1.md` 未建：缺 PRD `2026-08-14-m1-prd.md`，项目未接入工作流\n- 共识扫描 + Q-item 创建受阻：无 `docs/spec/`、无团队配置与 Q-items 载体\n- 创建后端实现子任务受阻：缺父工作项 URL/Key、契约/共识、团队配置（本轮新增）\n\n**未做**\n- 未创建后端子任务（缺父工作项与契约上下文，未调用 PM 写操作）\n\n---\n\n**输出卡**\n- **结论**：未创建后端实现子任务，需先补父工作项 URL/Key 与契约/共识/团队配置\n- **原因**：当前工作区仅 `README.md`，无工作项标识、共识、契约与 PM 载体配置，无法定位父需求与生成子任务描述\n- **影响**：需你提供上",
+      "stderr_excerpt": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-bqmr3068\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:31 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:31 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:31 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:31 README.md\n# trigger eval fixture\nlrwxr-xr-x@ 1 liyuzhao  staff  47 Dec 19 22:09 /Users/liyuzhao/.agents/skills/phper666-teamflow-story-to-contract/ -> core/skills/phper666-teamflow-story-to-c"
+    },
+    {
+      "id": "comment-envelope-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "把 Q-item 的结论追加到 description",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 34.7,
+      "final_text_excerpt": "当前仓库里只有 `README.md`，没有 `docs/spec/团队配置.md`、Q-item 列表或结论正文。要用“把结论追加到 description”的方式回写，还缺三项信息：\n\n- **目标 Q-item**：`task_guid`，或编号（`Q-xxx`）加名称\n- **结论正文**：结论、适用范围、生效时间；Phase 5 要求这三项明确\n- **载体**：默认按飞书任务描述追加处理；如果用的是其他载体（多维表格、Jira、TAPD 等），请指明\n\n拿到这些信息后，我会先读取该 Q-item 当前的 description，再把结论追加到末尾，并回读确认写入成功。\n\n---\n\n**本轮变化**\n🔄 已加载 `phper666-teamflow-consensus-scan`，并确认了 Q-item 结论回写规范。当前等待目标 Q-item 和结论正文。\n\n**待你 / 待决**\n- 提供目标 Q-item（`task_guid` 或 `Q-xxx`）\n- 提供结论正文（结论、适用范围、生效时间）\n\n**未做**\n无\n\n---\n\n**输出卡**\n- **结论**：待确认目标 Q-item 与结论正文；现有仓库无 Q-item 数据，无法执行追加\n- **原因**：仓库仅有 `README.md`，无团队配置/Q-item 载体信息，且请求未给出 Q-编号或结论内容\n- **待你**：发我 `task_guid`（或 `Q-xxx`）+ 结论正文；指定载体（默认飞书任务 description）\n- **状态**：⏳进行中：等目标 Q-item 和结论",
+      "stderr_excerpt": "total 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:31 .\ndrwx------@ 1692 liyuzhao  staff  54144 Dec 20 11:31 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:31 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:31 README.md\nbff7024 chore: eval baseline\ntotal 8\ndrwxr-xr-x@ 192 liyuzhao  staff  6144 Dec 19 20:28 .\ndrwxr-xr-x@  14 liyuzhao  staff   448 Dec 19 19:14 ..\n-rw-r--r--    1 liyuzhao  staff  2347 Sep 10 14:07 .arkcli-managed-skills.json\ndrwxr-xr-x@   3 liyuzhao  staff    96"
+    },
+    {
+      "id": "feishu-comment-001",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_trigger",
+      "prompt": "给飞书任务的 Q-item 添加评论",
+      "passed": false,
+      "target_triggered": false,
+      "triggered_skills": [
+        "lark-task",
+        "phper666-teamflow-consensus-scan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 64.0,
+      "final_text_excerpt": "**本轮变化**\n🆕 已确认：飞书任务支持原生评论，可用 `lark-cli task +comment` 写入；评论格式按 `comment.md` 执行，首行填写 `【类型】 角色 YYYY-MM-DD`。本轮登记受阻项。\n\n**待你 / 待决**\n- 请提供目标 Q-item 的飞书任务链接或 `task_guid`（必须提供 `guid`，不要提供 `t100001` 这类展示编号）。\n- 请提供评论类型与正文。类型从 `【补充】`、`【追问】`、`【回答】`、`【打回】`、`【复核】`、`【回写确认】` 中选择。若选择 `【回答】`，正文必须包含三行：结论、适用范围、生效时间。\n- `lark-cli auth status` 显示：user 身份为 missing。写评论前需要先执行 `lark-cli auth login` 完成授权。\n- 当前仓库仅有 `README.md`，无 `docs/spec/团队配置.md`，因此无法自动定位 Q-item 的载体或清单。\n\n**未做**\n无\n\n---\n\n**输出卡**\n- **结论**：评论写入命令尚未执行，正在等待任务标识、评论类型与正文，并等待飞书 user 授权。\n- **原因**：缺少 `task_guid` 和评论内容，且 `lark-cli` 的 user 身份为 missing。\n- **影响**：补全后将执行 `lark-cli task +comment --task-id \"<guid>\" --content \"【类型】 角色 2026-12-20\\n<正文>\" --as user`。\n- **状态**：🚫阻塞：待提供 Q-item task_guid/链接 + 评论类型与正文 + 完成 `lark-cli auth login`。\n\n**台账**\n`~/.config/opencode/open-items/ses_d85b038d4ffeiZSI6rdagUw10U.md` 已登记本轮受阻项。",
+      "stderr_excerpt": "# trigger eval fixture\n---\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 11:31 .\ndrwx------@ 1691 liyuzhao  staff  54112 Dec 20 11:31 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 11:31 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 11:31 README.md\n---\n3bd239c chore: eval baseline\n---\nOn branch main\nnothing to commit, working tree clean\nprompts\nqitem-lifecycle.md\n扫描规则库.md\n载体适配.md\nSKILL.md\nreferences\n./lark-okr/references/lark-okr-comment-detail.md\n./lark-okr/references/lark-okr"
+    }
+  ]
+}
