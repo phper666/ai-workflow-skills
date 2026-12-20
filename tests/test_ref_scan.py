@@ -125,6 +125,82 @@ class RefScanTests(unittest.TestCase):
         text = Path(data["impact_files"][0]).read_text(encoding="utf-8")
         self.assertIn("未扫描到文档引用", text)
 
+    def test_refresh_impact_preserves_metadata_and_auto_assigns_owner(self) -> None:
+        team_config = self.tmp / "docs/spec/团队配置.md"
+        team_config.write_text(
+            "roles:\n"
+            "  pm: { name: local-user, account: local-user }\n"
+            "  be: { name: local-user, account: local-user }\n"
+            "  qa: { name: local-user, account: local-user }\n",
+            encoding="utf-8",
+        )
+        impact = self.tmp / "docs/spec/影响清单-CON-R-m1-001.md"
+        impact.write_text(
+            "# 影响清单（CON-R-m1-001 变更）\n\n"
+            "| 受影响产物 | 路径/行 | 类型 | 处理方式 | 责任人 | 状态 |\n"
+            "|:--|:--|:--|:--|:--|:--|\n"
+            "| `docs/api/jira-DH-1-m1-api-contract.md` | `docs/api/jira-DH-1-m1-api-contract.md:1` | api | 已同步 | alice | 已复核 |\n",
+            encoding="utf-8",
+        )
+        contract = self.tmp / "docs/api/jira-DH-1-m1-api-contract.md"
+        contract.write_text(
+            "# 契约\n\n新增前置说明行\n\n引用 CON-R-m1-001（创建订单）。\n再次引用 CON-R-m1-001。\n",
+            encoding="utf-8",
+        )
+        proc = self.run_scan(
+            "--repo",
+            str(self.tmp),
+            "--rule",
+            "CON-R-m1-001",
+            "--rule",
+            "CON-R-m1-002",
+            "--refresh-impact",
+            "--json",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(Path(data["impact_refreshed"][0]).resolve(), impact.resolve())
+        text = impact.read_text(encoding="utf-8")
+        self.assertIn("docs/api/jira-DH-1-m1-api-contract.md:5", text)
+        self.assertIn("| 已同步 | alice | 已复核 |", text)
+
+        new_impact = Path(data["impact_files"][0])
+        self.assertTrue(new_impact.is_file())
+        new_text = new_impact.read_text(encoding="utf-8")
+        self.assertIn("local-user", new_text)
+        self.assertIn("待复核", new_text)
+
+    def test_git_diff_discovers_changed_rules(self) -> None:
+        subprocess.run(["git", "-C", str(self.tmp), "init", "-q"], check=True)
+        subprocess.run(
+            ["git", "-C", str(self.tmp), "config", "user.email", "test@example.com"],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(self.tmp), "config", "user.name", "tester"],
+            check=True,
+        )
+        subprocess.run(["git", "-C", str(self.tmp), "add", "."], check=True)
+        subprocess.run(
+            ["git", "-C", str(self.tmp), "commit", "-qm", "init"], check=True
+        )
+        consensus = self.tmp / "docs/spec/共识-订单-m1.md"
+        consensus.write_text(
+            consensus.read_text(encoding="utf-8") + "\n| CON-R-m1-003 | 新增规则 |\n",
+            encoding="utf-8",
+        )
+        proc = self.run_scan("--repo", str(self.tmp), "--git-diff", "HEAD", "--json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["rules"], ["CON-R-m1-003"])
+        self.assertEqual(data["summary"]["CON-R-m1-003"]["total"], 1)
+
+        bad = self.run_scan(
+            "--repo", str(self.tmp), "--git-diff", "no-such-base", "--json"
+        )
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("error", json.loads(bad.stderr))
+
     def test_requires_rules_and_existing_repo(self) -> None:
         proc = self.run_scan("--repo", str(self.tmp))
         self.assertEqual(proc.returncode, 2)
