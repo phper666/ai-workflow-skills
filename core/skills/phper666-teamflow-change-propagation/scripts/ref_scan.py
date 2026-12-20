@@ -8,6 +8,8 @@
   python3 ref_scan.py scan --repo . --rule CON-R-m1-001 --json
   python3 ref_scan.py scan --repo . --rule CON-R-m1-001 --write-impact
   python3 ref_scan.py scan --repo . --rules-file changed-rules.txt --json
+  python3 ref_scan.py scan --repo . --git-diff main --write-impact
+  python3 ref_scan.py scan --repo . --rule CON-R-m1-001 --refresh-impact
 
 纪律：
 - 只扫描 docs/ 下的文本文件（默认 md/yaml/yml/json/jsonc/txt）；跳过 `影响清单-*.md` 自身；
@@ -21,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -170,7 +173,70 @@ def scan(repo: Path, rules: list[str], includes: list[str]) -> dict:
     }
 
 
-def render_impact(rule: str, rows: list[dict], today: str) -> str:
+def parse_team_roles(repo: Path, team_config: str) -> dict[str, str]:
+    path = Path(team_config)
+    if not path.is_absolute():
+        path = repo / path
+    if not path.is_file():
+        return {}
+    roles: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        match = re.match(r"^\s*(pm|be|fe|qa)\s*:\s*(.+)$", line, re.IGNORECASE)
+        if not match:
+            continue
+        role, body = match.group(1).lower(), match.group(2).strip()
+        name_match = re.search(r"name\s*:\s*([^,}]+)", body)
+        if name_match:
+            name = name_match.group(1).strip().strip("\"'")
+        else:
+            name = body.split(",", 1)[0].strip().strip("\"'")
+        if name:
+            roles[role] = name
+    return roles
+
+
+def owner_for_kinds(kinds: list[str], roles: dict[str, str]) -> str:
+    kind_set = set(kinds)
+    if kind_set & {"api", "design", "records"}:
+        role = "be"
+    elif "qa" in kind_set:
+        role = "qa"
+    else:
+        role = "pm"
+    return roles.get(role) or roles.get("pm") or "待指派"
+
+
+def parse_existing_impact(target: Path) -> dict[str, dict[str, str]]:
+    if not target.is_file():
+        return {}
+    meta: dict[str, dict[str, str]] = {}
+    for line in target.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 6:
+            continue
+        first = cells[0]
+        if not (first.startswith("`") and first.endswith("`")):
+            continue
+        path = first.strip("`")
+        meta[path] = {
+            "handling": cells[3],
+            "owner": cells[4],
+            "status": cells[5],
+        }
+    return meta
+
+
+def render_impact(
+    rule: str,
+    rows: list[dict],
+    today: str,
+    roles: dict[str, str] | None = None,
+    existing_meta: dict[str, dict[str, str]] | None = None,
+) -> str:
+    roles = roles or {}
+    existing_meta = existing_meta or {}
     lines = [
         f"# 影响清单（{rule} 变更）",
         "",
@@ -189,29 +255,64 @@ def render_impact(rule: str, rows: list[dict], today: str) -> str:
     for path in sorted(grouped):
         items = grouped[path]
         line_refs = ", ".join(str(item["line"]) for item in items)
-        kinds = ", ".join(sorted({item["kind"] for item in items}))
+        kinds = sorted({item["kind"] for item in items})
+        old = existing_meta.get(path, {})
+        handling = old.get("handling") or "待评估"
+        owner = old.get("owner") or owner_for_kinds(kinds, roles)
+        status = old.get("status") or "待复核"
         lines.append(
-            f"| `{path}` | `{path}:{line_refs}` | {kinds} | 待评估 | 待指派 | 待复核 |"
+            f"| `{path}` | `{path}:{line_refs}` | {', '.join(kinds)} | {handling} | {owner} | {status} |"
         )
     return "\n".join(lines) + "\n"
 
 
 def write_impacts(
-    result: dict, repo: Path, impact_dir: Path, force: bool
-) -> tuple[list[str], list[str]]:
+    result: dict,
+    repo: Path,
+    impact_dir: Path,
+    force: bool,
+    refresh: bool = False,
+    roles: dict[str, str] | None = None,
+) -> tuple[list[str], list[str], list[str]]:
     written: list[str] = []
     skipped: list[str] = []
+    refreshed: list[str] = []
     impact_dir.mkdir(parents=True, exist_ok=True)
     today = result["generated_at"]
     for rule in result["rules"]:
         rows = [r for r in result["references"] if r["rule"] == rule]
         target = impact_dir / f"影响清单-{safe_rule_name(rule)}.md"
+        if target.exists() and refresh:
+            existing_meta = parse_existing_impact(target)
+            target.write_text(
+                render_impact(rule, rows, today, roles, existing_meta), encoding="utf-8"
+            )
+            refreshed.append(str(target))
+            continue
         if target.exists() and not force:
             skipped.append(str(target))
             continue
-        target.write_text(render_impact(rule, rows, today), encoding="utf-8")
+        target.write_text(render_impact(rule, rows, today, roles), encoding="utf-8")
         written.append(str(target))
-    return written, skipped
+    return written, skipped, refreshed
+
+
+def discover_changed_rules(repo: Path, base: str) -> list[str]:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), "diff", "--unified=0", "--no-color", base, "--", "docs"],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or f"git diff failed for base {base}")
+    rules: set[str] = set()
+    for line in proc.stdout.splitlines():
+        if line.startswith(("+++", "---")):
+            continue
+        if not line.startswith(("+", "-")):
+            continue
+        rules.update(re.findall(r"CON-R-[A-Za-z0-9]+-\d{3}", line))
+    return sorted(rules)
 
 
 def render_text(result: dict) -> str:
@@ -237,24 +338,41 @@ def main(argv: list[str] | None = None) -> int:
     )
     scan_parser.add_argument("--rules-file", help="file with one rule id per line")
     scan_parser.add_argument(
+        "--git-diff",
+        nargs="?",
+        const="main",
+        default=None,
+        metavar="BASE",
+        help="从 git diff <BASE> -- docs 变更行自动提取 CON-R 规则（默认 BASE=main）",
+    )
+    scan_parser.add_argument(
         "--include",
         action="append",
         default=None,
         help="glob relative to repo (repeatable; default docs/**/*.{md,yaml,yml,json,jsonc,txt})",
     )
     scan_parser.add_argument("--json", action="store_true", help="emit JSON")
-    scan_parser.add_argument(
+    impact_group = scan_parser.add_mutually_exclusive_group()
+    impact_group.add_argument(
         "--write-impact",
         action="store_true",
         help="write docs/spec/影响清单-<rule>.md (existing files skipped unless --force)",
+    )
+    impact_group.add_argument(
+        "--refresh-impact",
+        action="store_true",
+        help="刷新已有影响清单的引用行号，保留处理方式/责任人/状态（缺失文件新建）",
     )
     scan_parser.add_argument(
         "--impact-dir",
         default="docs/spec",
         help="impact list directory relative to repo (default: docs/spec)",
     )
+    scan_parser.add_argument("--force", action="store_true", help="overwrite existing impact files")
     scan_parser.add_argument(
-        "--force", action="store_true", help="overwrite existing impact files"
+        "--team-config",
+        default="docs/spec/团队配置.md",
+        help="团队配置路径（自动读取角色映射填责任人；缺省时保持待指派）",
     )
     args = parser.parse_args(argv)
 
@@ -267,33 +385,52 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         rules = load_rules(args)
+        if args.git_diff is not None:
+            rules = sorted(set(rules) | set(discover_changed_rules(repo, args.git_diff)))
     except FileNotFoundError as exc:
+        print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    except RuntimeError as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     if not rules:
         print(
             json.dumps(
-                {"error": "at least one --rule or --rules-file is required"},
+                {"error": "at least one --rule, --rules-file, or changed rule from --git-diff is required"},
                 ensure_ascii=False,
             ),
             file=sys.stderr,
         )
         return 2
+
     includes = list(args.include) if args.include else list(DEFAULT_INCLUDES)
     result = scan(repo, rules, includes)
-    if args.write_impact:
+    if args.write_impact or args.refresh_impact:
         impact_dir = Path(args.impact_dir)
         if not impact_dir.is_absolute():
             impact_dir = repo / impact_dir
-        written, skipped = write_impacts(result, repo, impact_dir, args.force)
+        roles = parse_team_roles(repo, args.team_config)
+        written, skipped, refreshed = write_impacts(
+            result,
+            repo,
+            impact_dir,
+            args.force,
+            refresh=args.refresh_impact,
+            roles=roles,
+        )
         result["impact_files"] = written
+        result["impact_refreshed"] = refreshed
         result["existing_skipped"] = skipped
+        if roles:
+            result["team_roles"] = roles
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print(render_text(result))
         for path in result.get("impact_files", []):
             print(f"wrote: {path}")
+        for path in result.get("impact_refreshed", []):
+            print(f"refreshed: {path}")
         for path in result.get("existing_skipped", []):
             print(f"skip existing: {path} (use --force to overwrite)")
     return 0
