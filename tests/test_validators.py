@@ -150,6 +150,73 @@ class ValidatorTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("CONTRACT_FROZEN_ROW", {v["code"] for v in data["violations"]})
 
+    def test_contract_library_positive_and_negative(self) -> None:
+        sections = [
+            "契约信息",
+            "需求与共识追踪",
+            "范围与非目标",
+            "业务流程与状态",
+            "接口清单",
+            "Schema 与枚举",
+            "接口详情",
+            "联调与测试场景",
+            "开放问题",
+            "协调事项",
+            "完成记录",
+            "决策与踩坑",
+            "变更记录",
+            "自检记录",
+        ]
+        parts = ["# 优惠券报价契约"]
+        for sec in sections:
+            parts.append(f"## {sec}")
+            if sec == "契约信息":
+                parts.extend(
+                    ["- 契约状态：已冻结", "- 接口形态：library（本地 ESM 纯函数）"]
+                )
+            elif sec == "接口清单":
+                parts.extend(
+                    [
+                        "| # | 状态 | 接口标识 | 入口/导出 | 用途 | 权限 | 幂等 |",
+                        "|:--|:--|:--|:--|:--|:--|:--|",
+                        "| 1 | 已冻结 | quoteOrder | src/coupon-engine.js#quoteOrder | 报价 | 无 | 纯函数 |",
+                    ]
+                )
+        md = self.write("library-contract.md", "\n".join(parts) + "\n")
+        code, data = self.run_validator("validate-contract.sh", str(md))
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data["ok"])
+
+        bad_row = self.write(
+            "library-unfrozen.md",
+            md.read_text(encoding="utf-8").replace(
+                "| 1 | 已冻结 | quoteOrder |", "| 1 | 受阻(Q-001) | quoteOrder |"
+            ),
+        )
+        code, data = self.run_validator("validate-contract.sh", str(bad_row))
+        self.assertNotEqual(code, 0)
+        self.assertIn("CONTRACT_FROZEN_ROW", {v["code"] for v in data["violations"]})
+
+        bad_entry = self.write(
+            "library-bad-entry.md",
+            md.read_text(encoding="utf-8").replace(
+                "| src/coupon-engine.js#quoteOrder |", "|  |"
+            ),
+        )
+        code, data = self.run_validator("validate-contract.sh", str(bad_entry))
+        self.assertNotEqual(code, 0)
+        self.assertIn("CONTRACT_ENTRY", {v["code"] for v in data["violations"]})
+
+        bad_kind = self.write(
+            "library-bad-kind.md",
+            md.read_text(encoding="utf-8").replace(
+                "- 接口形态：library（本地 ESM 纯函数）", "- 接口形态：grpc"
+            ),
+        )
+        code, data = self.run_validator("validate-contract.sh", str(bad_kind))
+        self.assertNotEqual(code, 0)
+        self.assertIn("CONTRACT_KIND", {v["code"] for v in data["violations"]})
+
     def design_doc(self) -> str:
         return (
             "# 订单技术方案\n"

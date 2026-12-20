@@ -29,9 +29,10 @@
 
 - Jira Story：[{ISSUE_KEY} {标题}]({ISSUE_URL})
 - 契约状态：草案 / 待评审 / 已冻结
+- 接口形态：http / library / cli（缺省 http；HTTP 走 OpenAPI CONS-02；library/cli 可省略 OpenAPI）
 - 适用版本：{版本或迭代}
 - 最后更新：{YYYY-MM-DD HH:mm}
-- OpenAPI：{路径或链接；无则写 TBD + 问题编号}
+- OpenAPI：{HTTP 契约填路径或链接；library/cli 写 不适用 或填 schema 路径}
 
 ## 需求与共识追踪
 
@@ -64,11 +65,19 @@
 
 ## 接口清单
 
-> 本表为导航摘要，行与 OpenAPI paths 一一对应（含完整路径前缀），字段细节不在此重复。"状态"列取值：已冻结 / 受阻(Q-xxx)；已冻结 = 全部行已冻结。
+> 本表为导航摘要，字段细节不在此重复。"状态"列取值：已冻结 / 受阻(Q-xxx)；已冻结 = 全部行已冻结。
+> HTTP 契约（`接口形态：http`）：行与 OpenAPI paths 一一对应（含完整路径前缀），用方法 + 路径两列。
+> library / cli 契约（`接口形态：library` 或 `cli`）：无需方法/路径，OpenAPI 可省略；接口标识唯一，入口/导出填模块或 `file#export` / 命令名。
 
+```markdown
 | # | 状态 | 方法 | 路径 | 用途 | 权限 | 幂等 |
 |---|---|---|---|---|---|---|
 | 1 | 已冻结 | POST | /api/v1/connections | 创建连接 | connection:write | 见详情 |
+
+| # | 状态 | 接口标识 | 入口/导出 | 用途 | 权限 | 幂等 |
+|---|---|---|---|---|---|---|
+| 1 | 已冻结 | quoteOrder | src/coupon-engine.js#quoteOrder | 优惠券报价 | 无 | 纯函数 |
+```
 
 ## Schema 与枚举
 
@@ -95,7 +104,7 @@
 
 ### 1. {接口名称}
 
-`POST /api/v1/connections`
+`POST /api/v1/connections`（或 library/cli 接口标识，如 `quoteOrder`）
 
 #### 用途与依据
 
