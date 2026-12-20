@@ -37,6 +37,10 @@ push/提 PR 前最小检查，不 push 后等 CI 兜底：
 - 兜底：适配器不可用按降级链 → 本地启发式 `git branch --merged origin/main`（feature 在列表 = 已合并，非权威）。
 ## 合并 gate（需求标识唯一性，合并前强制）
 主分支是唯一事实源：检测 PR 新增文档名 vs 主分支已有 slug；冲突自动改名 `m1`→`m1b` 并同步所有引用（文档名、规则编号、契约/设计/记录文件名）后再合并。
+```bash
+python3 <ai-workflow-skills>/scripts/pr-slug-gate.py --repo . --base origin/main --head feature/<需求标识>
+# 冲突时返回 exit 1 + suggestion；按 suggestion 改名并同步引用后重跑
+```
 > 检测在**合并时**而非生成前：生成前有竞态窗口，合并时主分支无竞态。
 ## 规范
 - 分支模型：PR head 必须是 `feature/<需求标识>`；需求不做则保留分支不合并；合并后按团队约定标记完成（变更摘要/影响清单/载体状态），必要时走 `phper666-teamflow-change-propagation`。
