@@ -3,6 +3,9 @@
     {
       "platform": "claude-code",
       "model": "opencode-go/deepseek-v4.1-flash",
+      "skills_commits": [
+        "a0b7bb7"
+      ],
       "total_runs": 36,
       "passed_runs": 36,
       "assertions_passed": 186,
@@ -207,6 +210,9 @@
     {
       "platform": "dsh",
       "model": "opencode-go/deepseek-v4.1-flash",
+      "skills_commits": [
+        "7819885"
+      ],
       "total_runs": 36,
       "passed_runs": 36,
       "assertions_passed": 186,
@@ -411,6 +417,9 @@
     {
       "platform": "opencode",
       "model": "opencode-go/deepseek-v4.1-flash",
+      "skills_commits": [
+        "a0b7bb7"
+      ],
       "total_runs": 36,
       "passed_runs": 36,
       "assertions_passed": 186,
@@ -615,6 +624,9 @@
     {
       "platform": "pi",
       "model": "opencode-go/dsv4.1flash-1214",
+      "skills_commits": [
+        "a0b7bb7"
+      ],
       "total_runs": 36,
       "passed_runs": 36,
       "assertions_passed": 186,

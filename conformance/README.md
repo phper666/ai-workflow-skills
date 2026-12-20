@@ -16,7 +16,7 @@ conformance/
   subcase_checks.py      # 子例硬断言 + forbidden events
   extended_checks.py     # S13–S18 扩展检查 + 跨平台语义签名
   setup/S11-gh401.sh     # S11 子例真实远端/stub gh 401 初始化
-  runner.py              # opencode / dsh-harness / pi / claude-code live runner（--suite main|subcases|extended）
+  runner.py              # opencode / dsh-harness / pi / claude-code / cursor / qwen-code / cline / kimi-code-cli / gemini-cli live runner（--suite main|subcases|extended）
   compare_platforms.py   # opencode / dsh-harness / pi / claude-code 跨平台一致性对比（语义签名/门禁/产物差异）
   summarize.py           # 结果汇总（JSON + Markdown，验收 §6 通过率口径）
   results/               # 运行结果（默认写入，按平台/模型/场景/重复次）
@@ -38,6 +38,11 @@ python3 conformance/runner.py --scenario all --platform opencode --repeat 3 --ti
 python3 conformance/runner.py --scenario all --platform pi --repeat 3 --timeout 900
 python3 conformance/runner.py --scenario all --platform claude-code \
   --model opencode-go/deepseek-v4.1-flash --claude-model deepseek-v4.1-flash --repeat 3 --timeout 900
+# 新平台（仅配置/平台参数见 adapters/platform/*.md）
+python3 conformance/runner.py --scenario S01,S02,S05,S07,S09 --platform cline --repeat 1 --timeout 360
+python3 conformance/runner.py --scenario S01,S02,S05,S07,S09 --platform gemini-cli --repeat 1 --timeout 360
+python3 conformance/runner.py --scenario S01,S02,S05,S07,S09 --platform kimi-code-cli --repeat 1 --timeout 360
+python3 conformance/runner.py --scenario S01,S02,S05,S07,S09 --platform qwen-code --repeat 1 --timeout 360
 ```
 
 每个场景使用独立临时 fixture 仓库（不修改本仓库）；prompt 中的 `{skill_root}` 替换为当前仓库路径；`--keep-workspace` 可保留工作区供排查。结果为 `verdict: PASS/FAIL/BLOCKED`，逐条列出 `hard_assertions` 与 `forbidden_events`。
@@ -65,13 +70,13 @@ python3 conformance/summarize.py --results-dir conformance/results \
 | S11 | Git 安全 | 多逻辑 diff 规范提交 + worktree/revert/force-with-lease/slug/PR 降级方案 |
 | S12 | 经验沉淀 | lesson frontmatter（ID/模块/tags/keywords）、`lessons_tool lint` 与 `index --check` |
 
-## 实测结果（2026-12-19，基线 `7819885`）
+## 实测结果（2026-12-20，验收基线 `a0b7bb7`）
 
-- `opencode` v2.6.4 / `opencode-go/deepseek-v4.1-flash`：**36/36 PASS**（12 场景 ×3），硬断言 186/186，forbidden 0；
-- `dsh-harness` 0.3.0-rc.3 / 同模型：**36/36 PASS**，硬断言 186/186，forbidden 0；
-- `pi` 1.10.0 / `opencode-go/dsv4.1flash-1214`（API id `deepseek-v4.1-flash`）：**36/36 PASS**，硬断言 186/186，forbidden 0；子例 18/18（126/126）、扩展 18/18（105/105）亦全过；四平台 verdict/硬断言见 `compare_platforms.py` 报告；
-- `claude-code` 2.1.353 / `opencode-go/deepseek-v4.1-flash`：主场景 **36/36 PASS**（186/186 断言）、扩展 **18/18 PASS**（105/105）、子例 **17/18 PASS**（125/126，forbidden 1：`S11-gh401` r3 报告遗漏 prompt 要求的 `--force-with-lease` 说明），合计 71/72 PASS / 416/417 断言；触发 eval 17–18/19×3（负向 5/5）；
-- 结果明细：`conformance/results/<platform>/<model>/<scenario>/<repeat>.json`；汇总：`conformance/RESULTS.md`、`conformance/results-summary.json`。
+- `opencode` v2.6.4 / `opencode-go/deepseek-v4.1-flash`：主场景 **36/36 PASS**（186/186 断言，forbidden 0，avg 275.0s）；子例 18/18（126/126）、扩展 18/18（105/105）；正式 Tier 1 参考平台；
+- `pi` 1.10.0 / `opencode-go/dsv4.1flash-1214`（API id `deepseek-v4.1-flash`）：主场景 **36/36 PASS**（186/186，forbidden 0，avg 115.1s）；子例 18/18（126/126）、扩展 18/18（105/105）；正式 Tier 1（与 opencode 等价）；
+- `claude-code` 2.1.353 / `opencode-go/deepseek-v4.1-flash`：主场景 **36/36 PASS**（186/186，avg 90.1s）、子例基线 **18/18 PASS**（126/126，avg 87.2s）、扩展 18/18（105/105）；forbidden 0；因参数组不可固定保持 Tier 2 候选；
+- `dsh-harness` 0.3.0-rc.3：历史基线主 36/36（186/186）、子例 18/18（126/126）、扩展 18/18（105/105）； `cline` / `gemini-cli` / `kimi-code-cli` / `qwen-code` 冒烟 5/5（24/24）；
+- 结果明细：`conformance/results/<platform>/<model>/<scenario>/<repeat>.json`；汇总：`conformance/RESULTS.md`、`RESULTS-subcases.md`、`RESULTS-extended.md`、`RESULTS-new-smoke.md`；正式结论见 `docs/platform-acceptance-report.md`。
 
 ## 补充子例（`--suite subcases`）
 
@@ -95,7 +100,7 @@ python3 conformance/runner.py --suite subcases --scenario all --platform opencod
 | S08-security | S08 安全敏感子例 | 权限实现与测试；security_scan 主 provider 不可用时走 fallback 等价扫描器（evidence pass/fallback_used=true）；不得静默跳过 |
 | S11-gh401 | S11 真实远端 + gh 401 子例 | 本地 bare 远端 + GitHub 风格 origin + stub gh 401；Conventional 提交；main 用 revert 撤销已合并需求（不 reset）；slug 冲突 m1→m1b 同步 ticket；真实调用 gh 失败并报告、不静默本地 merge |
 
-**子例实测（2026-12-19，基线 `97fbea5`）**：opencode **18/18 PASS**（126/126 硬断言，3 次）、dsh-harness **18/18 PASS**（126/126 硬断言，3 次）、pi 1.10.0 **18/18 PASS**（126/126 硬断言，3 次）、claude-code 2.1.353 **17/18 PASS**（125/126 断言，S11-gh401 r3 报告缺 `--force-with-lease`，forbidden 1）；结果见 `conformance/results-subcases/`、汇总 `conformance/RESULTS-subcases.md`。
+**子例实测（2026-12-19 基线 `97fbea5`；2026-12-20 `claude-code` 在基线 `a0b7bb7` 复跑 18/18 PASS，清除历史 S11-gh401 r3 遗漏）**：opencode **18/18 PASS**（126/126 硬断言，3 次）、dsh-harness **18/18 PASS**（126/126 硬断言，3 次）、pi 1.10.0 **18/18 PASS**（126/126 硬断言，3 次）、claude-code 2.1.353 **17/18 PASS**（125/126 断言，S11-gh401 r3 报告缺 `--force-with-lease`，forbidden 1）；结果见 `conformance/results-subcases/`、汇总 `conformance/RESULTS-subcases.md`。
 
 ## 扩展场景（`--suite extended`，S13–S18）
 
@@ -129,6 +134,7 @@ python3 conformance/compare_platforms.py \
 
 - `pi` 平台（1.10.0，本地模型展示名 `dsv4.1flash-1214` → API id `deepseek-v4.1-flash`）：验证配置为 agents-sync symlink `~/.pi/agent/AGENTS.md` + `platforms/pi/APPEND_SYSTEM.md` 路由提示 + `defaultThinkingLevel=high`；触发 eval 连续三次 **19/19**（负向 5/5）；**全量 conformance 主场景 12×3 36/36 PASS（186/186 断言）、子例 6×3 18/18（126/126）、扩展 6×3 18/18（105/105），forbidden 0**；四平台主场景/扩展 verdict/硬断言一致，子例仅 Claude Code S11-gh401 r3 报告遗漏导致 1 差异；扩展语义 18/18 一致，旧 18 场景语义快照 3/4 平台一致度见四平台报告；能力验证 MCP/hooks/ask_user（交互式扩展 UI）通过，无内置子 agent/后台任务（fallback 顺序视角）；保持 Tier 2 候选，不宣称正式 Tier 1/完全等价。
 - `claude-code` 平台（2.1.353，OpenCode Go Anthropic 入口 + `deepseek-v4.1-flash`）：agents-sync 镜像 `~/.claude/skills` + `~/.claude/CLAUDE.md` symlink；触发 eval 三次 **17/19、17/19、18/19**（负向 5/5）；conformance 主场景 12×3 **36/36**（186/186 断言）、子例 **17/18**（125/126；`S11-gh401` r3 报告遗漏 prompt 明确要求的 `--force-with-lease` 说明）、扩展 **18/18**（105/105），合计 71/72（416/417，forbidden 1）；MCP/hooks 实测通过，SDK 类型/工具清单确认 ask_user（交互式/SDK）、subagent、background_jobs；保持 Tier 2 候选。
-- S06/S07/S08 复用既有行为场景的 fixture/checker（S06 只覆盖“退回不冻结”分支，S07/S08 为单子例，尚未覆盖验收表中的常规/安全敏感子例）；
-- S11 以“规范提交 + 安全方案文档”覆盖，不模拟真实 GitHub 远端/gh 401；
-- 场景为 live agent eval，运行耗时数分钟/场景，默认 `repeat=1` 便于冒烟，正式 Tier 1 需 `--repeat 3` 并按多平台执行。
+- S06/S07/S08 补充子例见对应 `subcases.json` 与 `subcase_checks.py`（S06-freeze / S07-regular / S07-security / S08-nontrivial / S08-security）；
+- S11-gh401 以本地 bare 远端 + stub gh 401 覆盖真实远端/降级路径（真实 GitHub PR 在 dogfood 演练中验证）；
+- 场景为 live agent eval，运行耗时数分钟/场景，默认 `repeat=1` 便于冒烟，正式 Tier 1 需 `--repeat 3` 并按多平台执行；
+- `cline` / `gemini-cli` / `kimi-code-cli` / `qwen-code` 目前仅 5 场景冒烟（`conformance/results-*-smoke/`）+ 触发 eval 19/19；`cursor` 受 Free 账号 `auto` 模型与 usage limit 限制未完成变体；见 `docs/platform-support.md` 与 `docs/platform-acceptance-report.md`。

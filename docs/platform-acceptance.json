@@ -1,0 +1,48 @@
+{
+  "baseline": "a0b7bb7",
+  "date": "2026-12-20",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "platforms": {
+    "opencode": {
+      "claimed_tier": "tier1",
+      "trigger": "evals/trigger-eval/results/opencode-baseline.json",
+      "main": "conformance/results-summary.json",
+      "subcases": "conformance/results-subcases-summary.json",
+      "extended": "conformance/results-extended-summary.json"
+    },
+    "pi": {
+      "claimed_tier": "tier1",
+      "trigger": "evals/trigger-eval/results/pi-routed.json",
+      "main": "conformance/results-summary.json",
+      "subcases": "conformance/results-subcases-summary.json",
+      "extended": "conformance/results-extended-summary.json"
+    },
+    "claude-code": {
+      "claimed_tier": "tier2",
+      "trigger": "evals/trigger-eval/results/claude-code-routed.json"
+    },
+    "dsh-harness": {
+      "claimed_tier": "tier2",
+      "trigger": "evals/trigger-eval/results/dsh.json"
+    },
+    "cline": {
+      "claimed_tier": "tier2",
+      "trigger": "evals/trigger-eval/results/cline.json"
+    },
+    "gemini-cli": {
+      "claimed_tier": "tier2",
+      "trigger": "evals/trigger-eval/results/gemini-cli.json"
+    },
+    "kimi-code-cli": {
+      "claimed_tier": "tier2",
+      "trigger": "evals/trigger-eval/results/kimi-code-cli.json"
+    },
+    "qwen-code": {
+      "claimed_tier": "tier2",
+      "trigger": "evals/trigger-eval/results/qwen-code.json"
+    },
+    "cursor": {
+      "claimed_tier": "tier3"
+    }
+  }
+}

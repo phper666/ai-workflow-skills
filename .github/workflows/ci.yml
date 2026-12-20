@@ -18,3 +18,10 @@ jobs:
         run: python3 scripts/validate-scan-prompt-pack.py
       - name: Test suite (docs consistency + toolchain)
         run: sh tests/run-tests.sh
+      - name: Conformance config checks
+        run: |
+          python3 conformance/runner.py --check-config
+          python3 conformance/runner.py --suite subcases --check-config
+          python3 conformance/runner.py --suite extended --check-config
+      - name: Acceptance evidence gate
+        run: python3 scripts/acceptance_gate.py

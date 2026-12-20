@@ -138,10 +138,10 @@ class D1LayoutTests(unittest.TestCase):
                     fields[k.strip()] = v.strip().strip('"').strip("'")
             pid = fields.get("platform")
             self.assertTrue(pid, path)
-            self.assertIn(fields.get("support_tier"), {"tier2", "tier3"}, path)
+            self.assertIn(fields.get("support_tier"), {"tier1", "tier2", "tier3"}, path)
             self.assertEqual(
                 fields.get("verified") == "true",
-                fields.get("support_tier") == "tier2",
+                fields.get("support_tier") in {"tier1", "tier2"},
                 path,
             )
             if fields.get("verified") == "true":
