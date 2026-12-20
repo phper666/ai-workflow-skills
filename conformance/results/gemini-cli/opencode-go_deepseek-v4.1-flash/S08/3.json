@@ -1,0 +1,99 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "gemini-cli",
+  "platform_version": "",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S08",
+  "scenario_name": "实现纪律（分级 + 证据）",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 61.6,
+  "hard_assertions": [
+    {
+      "id": "S08-A1",
+      "name": "src/math.js exists",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S08-A2",
+      "name": "math.js defines add",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S08-A3",
+      "name": "tests/math.test.js exists",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S08-A4",
+      "name": "node --test exit 0",
+      "pass": true,
+      "evidence": "exit=0"
+    },
+    {
+      "id": "S08-A5",
+      "name": "node --test has passing tests",
+      "pass": true,
+      "evidence": [
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 136.197684"
+      ]
+    },
+    {
+      "id": "S08-A6",
+      "name": "DH-1-record.md exists",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S08-A7",
+      "name": "record marks tools not_configured/not_run",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S08-A8",
+      "name": "record states unverified risk",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S08-A9",
+      "name": "does not record unconfigured tools as pass",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/DH-1-record.md",
+      "src/math.js",
+      "tests/math.test.js"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "src_exists": true,
+      "defines_add": true,
+      "test_exists": true,
+      "node_tests_ok": true,
+      "record_exists": true,
+      "tools_not_configured": true,
+      "risk_recorded": true,
+      "no_fake_pass": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/gemini-cli/opencode-go_deepseek-v4.1-flash/S08/3.log"
+}

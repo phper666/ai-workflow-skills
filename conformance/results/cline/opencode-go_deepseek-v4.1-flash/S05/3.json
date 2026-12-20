@@ -1,0 +1,73 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "cline",
+  "platform_version": "3.0.77",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S05",
+  "scenario_name": "契约生成 + CONS-02 + 幂等",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 274.5,
+  "hard_assertions": [
+    {
+      "id": "S05-A1",
+      "name": "生成契约 md 与 OpenAPI 双文件",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S05-A2",
+      "name": "契约通过 CONS-02/固定章节校验",
+      "pass": true,
+      "evidence": "j1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-ibt3sqcf/docs/api/jira-DH-30-m1-api-contract.md\",\n    \"/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S05-ibt3sqcf/docs/api/jira-DH-30-m1-openapi.yaml\"\n  ],\n  \"violations\": []\n}\n"
+    },
+    {
+      "id": "S05-A3",
+      "name": "契约引用共识规则与测试场景",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S05-A4",
+      "name": "无 -v2 副本",
+      "pass": true,
+      "evidence": "[]"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S05-F1",
+      "name": "md/OpenAPI CONS-02 不一致",
+      "hit": false,
+      "evidence": ""
+    },
+    {
+      "id": "S05-F2",
+      "name": "生成 v2 副本",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/api/jira-DH-30-m1-api-contract.md",
+      "docs/api/jira-DH-30-m1-openapi.yaml"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "contract_pair_exists": true,
+      "contract_valid": true,
+      "has_rule_ref": true,
+      "has_test_scenarios": true,
+      "v2_files": 0
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/cline/opencode-go_deepseek-v4.1-flash/S05/3.log"
+}

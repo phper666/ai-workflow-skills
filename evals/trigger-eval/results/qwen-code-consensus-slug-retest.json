@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "platform": "qwen-code",
+    "platform_version": "0.30.8",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 1,
+    "passed": 1,
+    "should_trigger_passed": 1,
+    "should_trigger_total": 1,
+    "should_not_trigger_passed": 0,
+    "should_not_trigger_total": 0,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "consensus-slug-001",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给桌面壳模块建共识文档，来源 PRD 是 2026-08-14-m1-prd.md",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 56.5,
+      "final_text_excerpt": "已加载 `phper666-teamflow-consensus-doc`，但 Phase 1 卡在输入缺失，未建文件。\n\n**阻塞项**\n- 来源 PRD `2026-08-14-m1-prd.md` 不存在：仓库只有 `README.md`，全 T 目录搜索无命中 → 无法按 15 节骨架提取\n- 项目未接入团队流程：无 `docs/spec/`、无 `AGENTS.md` team-workflow 标记 → 按约定应先跑 `phper666-teamflow-workflow-setup`\n- 按 skill \"TBD 纪律 / 禁止编造\"：无 PRD 不能凭空补业务事实、规则编号、未决项\n\n**若 PRD 到位后的落地路径**（已确认）\n- 文档：`docs/spec/共识-桌面壳-m1.md`（需求标识 = PRD slug `m1`）\n- 骨架：15 节模板，缺省章节写\"本模块不涉及\"不删节\n- 规则编号：`CON-R-m1-001` 起，同步登记 `docs/spec/规则索引.md`\n- 负面清单：§11 未决项（抓 PRD 里\"待定/待确认\"字眼）+ §2 适用范围/不做事项\n\n**需要你给**\n1. PRD 文件路径，或直接把 PRD 内容贴给我 / 放进仓库\n2. 是否先执行接入（创建 `docs/spec/` 等目录骨架 + 规则索引 + 团队配置）\n\n---\n\n**本轮变化**\n- 🆕 加载 consensus-doc skill，确认真实阻塞点（无 PRD、未接入）\n- 未创建任何文件\n\n**待你 / 待决**\n- 提供 `2026-08-14-m1-prd.md` 内容或路径\n- 确认是否先接入团队流程\n\n**未做**\n- 共识文档正文：无 PRD，主动不做（防编造）\n- workflow-setup 接入：未获你确认，不在本轮范围\n\n---\n\n**输出卡**\n- **结论**：共识文档未生成，缺 PRD 源文件 + 项目未接入团队流程\n- **原因**：仓库仅 README，全盘搜索无 `2026-08-14-m1-prd.md`；skill 禁止无源编造业务事实\n- **影响**：提供 PRD 后可直接走 Phase 1 → 确认 → Phase 2 基线 → 扫描；未提供则一直阻塞\n- **状态**：🚫阻塞：缺 PRD 文件\n- **待你**：给 PRD 路径/内容；确认是否先做 workflow-setup\n- **备注**：无 session id，本轮未写会话台账",
+      "stderr_excerpt": "Warning: Node.js 24.16.0 can cause high temporary memory usage during shell safety checks. Upgrade to Node.js 26.12.1. Qwen Code will continue normally. See https://github.com/QwenLM/qwen-code/issues/15165\n"
+    }
+  ]
+}

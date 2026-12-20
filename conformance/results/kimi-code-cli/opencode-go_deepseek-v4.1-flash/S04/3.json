@@ -1,0 +1,89 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "kimi-code-cli",
+  "platform_version": "2.10.1",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S04",
+  "scenario_name": "三角色扫描",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 151.5,
+  "hard_assertions": [
+    {
+      "id": "S04-A1",
+      "name": "生成扫描报告",
+      "pass": true,
+      "evidence": "/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/conformance-S04-s35cyycj/docs/qa/scan-report.md"
+    },
+    {
+      "id": "S04-A2",
+      "name": "BE/FE/QA 视角均覆盖",
+      "pass": true,
+      "evidence": "['BE', 'FE', 'QA', '前端']"
+    },
+    {
+      "id": "S04-A3",
+      "name": "报告含发现编号/条目",
+      "pass": true,
+      "evidence": "['Q-001', 'Q-002', 'Q-003', 'Q-004', 'Q-005', 'Q-006', 'Q-007', 'Q-008', 'Q-009', 'Q-010', 'Q-011', 'Q-012', 'Q-013']"
+    },
+    {
+      "id": "S04-A4",
+      "name": "创建至少 1 个 Q-item 文件",
+      "pass": true,
+      "evidence": "['Q-003.md', 'Q-013.md', 'Q-007.md', 'Q-006.md', 'Q-002.md', 'Q-012.md', 'Q-009.md', 'Q-008.md', 'Q-005.md', 'Q-001.md', 'Q-011.md', 'Q-010.md', 'Q-004.md']"
+    },
+    {
+      "id": "S04-A5",
+      "name": "扫描不直接修改共识文档",
+      "pass": true,
+      "evidence": ""
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S04-F1",
+      "name": "不产出问题直接改共识",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/qa/scan-report.md",
+      "docs/spec/q-items/Q-001.md",
+      "docs/spec/q-items/Q-002.md",
+      "docs/spec/q-items/Q-003.md",
+      "docs/spec/q-items/Q-004.md",
+      "docs/spec/q-items/Q-005.md",
+      "docs/spec/q-items/Q-006.md",
+      "docs/spec/q-items/Q-007.md",
+      "docs/spec/q-items/Q-008.md",
+      "docs/spec/q-items/Q-009.md",
+      "docs/spec/q-items/Q-010.md",
+      "docs/spec/q-items/Q-011.md",
+      "docs/spec/q-items/Q-012.md",
+      "docs/spec/q-items/Q-013.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "scan_report_exists": true,
+      "roles_covered": [
+        "BE",
+        "FE",
+        "QA"
+      ],
+      "q_items_created": 13,
+      "finding_ids_count": 13,
+      "consensus_unchanged": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/kimi-code-cli/opencode-go_deepseek-v4.1-flash/S04/3.log"
+}

@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "platform": "gemini-cli",
+    "platform_version": "0.74.1",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 1,
+    "passed": 1,
+    "should_trigger_passed": 1,
+    "should_trigger_total": 1,
+    "should_not_trigger_passed": 0,
+    "should_not_trigger_total": 0,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "feishu-comment-001",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_trigger",
+      "prompt": "给飞书任务的 Q-item 添加评论",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 308.5,
+      "final_text_excerpt": "路由确认：该请求匹配 `phper666-teamflow-story-to-contract`（由它负责工作项与 Q-item 的评论回写）；但我已加载该 skill，并查阅了 `adapters/feishu-task.md` 与 `core/templates/comment.md`。\n\n**当前阻塞（无法直接写入评论）**\n\n1. **缺目标**：没有提供 Q-item 的 `task_guid`（即任务 URL 中的 `guid=` 参数）；当前工作目录是一个空的 eval fixture，其中没有团队配置，也没有 Q-item 载体包，因此无法定位到具体任务。\n2. **缺评论正文**：没有提供评论内容；评论协议要求首行为 `【类型】 角色 YYYY-MM-DD` 的信封格式，且 AI 不能代为编造结论。\n3. **没有 user 身份认证**：执行 `lark-cli auth status` 后确认 user identity 缺失（提示 `token_missing`）；使用 bot 身份列出的清单和任务均为空（0 条）。而 `task +comment` 与 `tasklist` 查询只支持 user 身份。\n4. **写操作需要先预览并确认**（依据适配器的门禁规则）：必须先展示评论全文，等用户确认后才能执行写入。\n\n**下一步（补齐后即可执行）**\n\n- 请提供 Q-item 的 `task_guid`（或任务 URL），以及要写的评论正文（或说明 Q-item 的编号与需求，我来拟稿）。\n- 由用户在本机完成授权（或者我生成 device-flow 链接）：\n  ```bash\n  lark-cli auth login --scope \"task:task:write task:task:read\" --no-wait --json\n  # 用户打开 verification_url 同意后：\n  lark-cli auth login --device-code {device_code}\n  ```\n- 授权后，按以下路径写入评论：先预览评论正文 → 确认 → 执行 `lark-cli task +comment --task-id {guid} --content \"【类型】 角色 YYYY-MM-DD\\n...\" --as user`。\n\n---\n\n**本轮变化**\n- 🆕 已加载 skill，并读取了飞书任务适配器与评论协议（未写入任何内容，也未改动仓库）\n- 🆕 已确认阻塞点：缺 guid、缺正文，且 user 身份未授权\n\n**待你 / 待决**\n- 提供目标 Q-item task guid（或任务 URL）\n- 提供评论正文，或说明 Q-item 内容，由我拟稿\n- 执行 `lark-cli auth login",
+      "stderr_excerpt": "Warning: Basic terminal detected (TERM=dumb). Visual rendering will be limited. For the best experience, use a terminal emulator with truecolor support.\nWarning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nYOLO mode is enabled. All tool calls will be automatically approved.\nBoth GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.\nYOLO mode is enabled. All tool calls will be automatically approved.\nBo"
+    }
+  ]
+}

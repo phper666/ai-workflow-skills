@@ -18,7 +18,7 @@
   `stream-json` 事件：`type=tool_use`（`tool_name=activate_skill`，`parameters.name=<skill>`）判定 skill 加载；`message`/`result` 取最终文本。
 - 实测（2026-12-20，gemini 0.74.1 / model `deepseek-v4.1-flash`）：
   - 模型连通：`只回复 OK` → `OK`；
-  - 触发 eval：**19/19**（should_trigger 14/14，should_not_trigger 5/5，`results/gemini-cli.json`），但 `feishu-comment-001` 在加载目标 skill 后触发 240s 超时（exit=124），执行可靠性有风险；
-  - conformance：冒烟 S01/S02/S05/S07/S09 **5/5 PASS**（24/24 断言，forbidden 0；`results-gemini-cli-smoke/`；总耗时 62.5–343.8s，S02 接近 360s 超时阈值）；
+  - 触发 eval：**19/19**（should_trigger 14/14，should_not_trigger 5/5，`results/gemini-cli.json`），但 `feishu-comment-001` 在加载目标 skill 后触发 240s 超时（exit=124）；低并发复测 **exit=0 / 308.5s**（`results/gemini-cli-feishu-retest.json`），执行慢风险保留；
+  - conformance：基线 `a0b7bb7` 正式主场景 12×3 **36/36 PASS**（186/186 断言，forbidden 0，avg 206.6s；S05 单次 783.2s 较慢）；历史冒烟 **5/5**（24/24，`results-gemini-cli-smoke/`）；
   - 能力：`skill_discovery: true`、`instruction_file: true`；`shell/file_write` 由 S01 通过间接验证；`mcp/ask_user/subagent/hooks/background_jobs` 未测（manifest 保持 `unknown`）。
   - 结论：OpenCode Go `deepseek-v4.1-flash` 可通过 Gemini API 兼容入口使用；头部依赖环境变量，Tier 判定见 `docs/platform-support.md`。

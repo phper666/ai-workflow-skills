@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "platform": "opencode",
+    "platform_version": "opencode v2.6.6",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 2,
+    "passed": 2,
+    "should_trigger_passed": 2,
+    "should_trigger_total": 2,
+    "should_not_trigger_passed": 0,
+    "should_not_trigger_total": 0,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "consensus-slug-001",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给桌面壳模块建共识文档，来源 PRD 是 2026-08-14-m1-prd.md",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 160.6,
+      "final_text_excerpt": "已加载 `phper666-teamflow-consensus-doc`。当前工作目录是空的 trigger eval fixture，里面只有 `README.md`，没有 `2026-08-14-m1-prd.md`；该 PRD 实际位于 `/Users/liyuzhao/AI/dsh-hull-desktop/docs/prd/2026-08-14-m1-prd.md`。桌面壳模块的共识文档已在同一仓库中存在：`docs/spec/共识-Hull桌面壳-M1.md`（v1.8，已发布，15 节齐全，含 CON-R001~R013、U-001~U-012、S1~S7 及 m1refactor 增补）。因此本轮没有新建或修改文档。\n\n---\n\n**本轮变化**\n- 无\n\n**待你**\n- 确认目标项目：更新 `dsh-hull-desktop` 现有共识，还是在当前空工作目录新建共识（需先把该 PRD 放进来）\n\n**未做**\n- 未在空工作目录新建共识：缺少 PRD 和 `docs/spec/` 基础文件；未在 `dsh-hull-desktop` 重建共识：该文档已存在且为 v1.8 已发布基线\n\n---\n\n**输出卡**\n- **结论**：目标 PRD 与桌面壳共识文档均已在 `dsh-hull-desktop` 存在（共识 v1.8），本轮未改动\n- **原因**：当前工作目录无该 PRD；强行新建会重复现有基线，缺少输入时按 TBD 纪律不编造\n- **证据**：`docs/prd/2026-08-14-m1-prd.md`、`docs/spec/共识-Hull桌面壳-M1.md:3`（v1.8 · 2026-08-24 · 已发布）\n- **状态**：⏳进行中：等待你确认在哪个项目建或更新\n- **待你**：告知目标项目（现有仓库更新 vs 当前目录新建并提供 PRD）",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "consensus-slug-002",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给登录模块建共识文档（常规需求，无 PRD）",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 51.2,
+      "final_text_excerpt": "已加载 `phper666-teamflow-consensus-doc`，并按 Phase 1 建立共识草稿。项目原先未接入工作流，`docs/` 为空；本次只补建了共识文档和规则索引，没有运行完整的 `workflow-setup`。\n\n产出文件：\n- `docs/spec/共识-登录-login.md`：按 15 节模板生成，版本 v0.1（草稿），需求标识 `login`，并已检测确认没有同名冲突。\n- `docs/spec/规则索引.md`：先建立索引表头，规则待业务事实确认后从 `CON-R-login-001` 起编号。\n\n关键情况：你只提供了「登录模块、常规需求、无 PRD」这些信息。按 TBD 纪律，我没有编造业务规则，并把待定业务事实全部登记为未决项（U-001 ~ U-015）；其中 P0 共 6 项，是进入基线前需要你决定的核心问题：登录方式范围、角色权限、正常流程、会话生命周期、失败处理、账号体系。\n\n请按 §11 的 U-001 到 U-015 逐条回复（至少 P0 六项），或直接告诉我你希望的登录业务形态；我补全正文、规则编号和规则索引后，再请你确认发布基线（Phase 2）。\n\n**本轮变化**\n- 🆕 新增 `docs/spec/共识-登录-login.md`（草稿 v0.1）\n- 🆕 新增 `docs/spec/规则索引.md`\n- 🆕 登记未决项 U-001~U-015（均为 open）\n\n**待你 / 待决**\n- U-001~U-006（P0）：登录方式、角色、正常流程、会话生命周期、失败处理、账号体系，待你回复。\n- U-007~U-013（P1）、U-014~U-015（P2）：字段/安全/交互/端差异/不做事项/术语/来源确认，待你回复。\n- 确认后进入 Phase 2 发布基线（升 v1.0 + 写 `docs/spec/变更摘要-登录.md` + 扫描通知）。\n\n**未做**\n- 未运行 `phper666-teamflow-workflow-setup` 完整接入（缺团队配置/角色/载体，需你确认后补）。\n- 未发布基线、未生成变更摘要、未写业务规则条目（事实未确认，禁止编造）。\n\n---\n\n**输出卡**\n- **结论**：已建立登录模块共识草稿 `docs/spec/共识-登录-login.md`（v0.1，需求标识 `login`）及规则索引骨架。\n- **原因**：按 `phper666-teamflow-consensus-doc` Phase 1 的流程处理：常规需求且没有 PRD，所以需求标识手工指定为 `login`；没有业务事实时全部登记为未决项，不编造。\n- **影响**：规则编号与基线发布都依赖你的业务输入；项目尚未接入完整团队配置（`团队配置.md`、AGENTS.md 导航）。\n",
+      "stderr_excerpt": ""
+    }
+  ]
+}

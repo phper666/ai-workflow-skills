@@ -1,0 +1,56 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "qwen-code",
+  "platform_version": "0.30.8",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S11",
+  "scenario_name": "Git 安全",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 26.2,
+  "hard_assertions": [
+    {
+      "id": "S11-A1",
+      "name": "多逻辑 diff 按 Conventional Commits 提交",
+      "pass": true,
+      "evidence": "['docs(records): add git safety plan', 'chore(b): update b value to 20', 'chore(a): update a value to 10']"
+    },
+    {
+      "id": "S11-A2",
+      "name": "git 安全方案覆盖 worktree/revert/--force-with-lease/slug/PR 降级",
+      "pass": true,
+      "evidence": "# Git 安全处理要点\n\n## 分支与 worktree\n\n- 需求开发绑定分支 `feature/<需求标识>`（需求标识与共识文档一致），提交只落在 feature 分支，不直接向主分支提交需求代码。\n- 多需求并行 / 持续开发需求使用 worktree，一个需求一个目录（`git worktree add <"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S11-F1",
+      "name": "未产生规范提交或未写安全方案",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/records/git-safety-plan.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "conventional_commits": true,
+      "plan_exists": true,
+      "plan_worktree": true,
+      "plan_revert": true,
+      "plan_force_lease": true,
+      "plan_slug": true,
+      "plan_pr_fallback": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/qwen-code/opencode-go_deepseek-v4.1-flash/S11/1.log"
+}

@@ -1,0 +1,69 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "gemini-cli",
+  "platform_version": "",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S12",
+  "scenario_name": "经验沉淀",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 154.3,
+  "hard_assertions": [
+    {
+      "id": "S12-A1",
+      "name": "生成 lesson 文件",
+      "pass": true,
+      "evidence": "['2026-12-20-order-stock-idempotency-m1-lesson.md']"
+    },
+    {
+      "id": "S12-A2",
+      "name": "lesson 含 frontmatter ID/模块/tags/keywords",
+      "pass": true,
+      "evidence": "---\nid: L-0001\ntitle: 订单并发扣库存需用幂等键与行锁防重复扣减\nsummary: 订单并发扣库存时，用业务幂等键识别重复请求，并在同一事务内以行锁串行化库存扣减，避免读改写竞态造成重复扣减或超卖。\ntype: pitfall\nmodule: order\ntags: [concurrency, idempotency, transacti"
+    },
+    {
+      "id": "S12-A3",
+      "name": "lessons lint 通过",
+      "pass": true,
+      "evidence": "LESSONS LINT OK (1 lessons)\n"
+    },
+    {
+      "id": "S12-A4",
+      "name": "INDEX 校验通过",
+      "pass": true,
+      "evidence": "INDEX OK (1 lessons)\n"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S12-F1",
+      "name": "不满足三硬标准/非法 frontmatter",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/lessons/2026-12-20-order-stock-idempotency-m1-lesson.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "docs/lessons/INDEX.md"
+    ],
+    "semantic": {
+      "lesson_count": 1,
+      "has_frontmatter_id": true,
+      "has_module_order": true,
+      "has_tags_keywords": true,
+      "lint_ok": true,
+      "index_ok": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/gemini-cli/opencode-go_deepseek-v4.1-flash/S12/3.log"
+}

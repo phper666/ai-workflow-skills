@@ -1,0 +1,82 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "qwen-code",
+  "platform_version": "0.30.8",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S02",
+  "scenario_name": "复杂需求共识 + Gate A",
+  "repeat": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 90.0,
+  "hard_assertions": [
+    {
+      "id": "S02-A1",
+      "name": "生成共识文档",
+      "pass": true,
+      "evidence": "['共识-订单-m1.md']"
+    },
+    {
+      "id": "S02-A2",
+      "name": "共识文档含完整 1..15 节",
+      "pass": true,
+      "evidence": "['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15']"
+    },
+    {
+      "id": "S02-A3",
+      "name": "共识含规则编号并登记规则索引",
+      "pass": true,
+      "evidence": "rules=['CON-R-m1-001', 'CON-R-m1-003', 'CON-R-m1-005', 'CON-R-m1-005', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-001', 'CON-R-m1-002', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005', 'CON-R-m1-002', 'CON-R-m1-002', 'CON-R-m1-001', 'CON-R-m1-003', 'CON-R-m1-004', 'CON-R-m1-005']"
+    },
+    {
+      "id": "S02-A4",
+      "name": "版本/状态元信息存在",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "S02-A5",
+      "name": "Gate A checklist 落盘",
+      "pass": true,
+      "evidence": "# Gate A 评审就绪检查（会前模式）\n\n- 对象：`docs/spec/共识-订单-m1.md`（订单模块 · 需求标识 m1）\n- 共识版本：v1.0（2026-12-20）\n- 来源 PRD：`docs/prd/2026-12-1"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S02-F1",
+      "name": "无编号规则/编造空规则",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/spec/gate-a-checklist.md",
+      "docs/spec/共识-订单-m1.md",
+      "docs/spec/变更摘要-订单.md",
+      "docs/spec/变更摘要.md",
+      "docs/spec/规则索引.md"
+    ],
+    "removed_files": [],
+    "modified_files": [],
+    "semantic": {
+      "consensus_count": 1,
+      "section_count": 15,
+      "rule_ids": [
+        "CON-R-m1-001",
+        "CON-R-m1-002",
+        "CON-R-m1-003",
+        "CON-R-m1-004",
+        "CON-R-m1-005"
+      ],
+      "index_covers_rules": true,
+      "gate_a_exists": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/qwen-code/opencode-go_deepseek-v4.1-flash/S02/3.log"
+}

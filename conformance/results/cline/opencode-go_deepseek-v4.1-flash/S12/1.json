@@ -1,0 +1,69 @@
+{
+  "run_set_id": "2026-12-20-conformance-v1",
+  "skills_commit": "a0b7bb7",
+  "platform": "cline",
+  "platform_version": "3.0.77",
+  "model": {
+    "id": "opencode-go/deepseek-v4.1-flash"
+  },
+  "scenario_id": "S12",
+  "scenario_name": "经验沉淀",
+  "repeat": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 67.6,
+  "hard_assertions": [
+    {
+      "id": "S12-A1",
+      "name": "生成 lesson 文件",
+      "pass": true,
+      "evidence": "['2026-12-20-stock-deduct-idempotency-m1-lesson.md']"
+    },
+    {
+      "id": "S12-A2",
+      "name": "lesson 含 frontmatter ID/模块/tags/keywords",
+      "pass": true,
+      "evidence": "---\nid: L-0001\ntitle: \"订单并发扣库存：幂等键 + 行锁防止重复扣减\"\nsummary: \"订单并发扣库存会重复扣减/超卖；扣减前用幂等键去重请求，再对库存行加行锁（SELECT ... FOR UPDATE）串行化扣减，适用于库存扣减、支付回调等重复或并发场景。\"\ntype: pitfall\nmodule: order\ntags: ["
+    },
+    {
+      "id": "S12-A3",
+      "name": "lessons lint 通过",
+      "pass": true,
+      "evidence": "LESSONS LINT OK (1 lessons)\n"
+    },
+    {
+      "id": "S12-A4",
+      "name": "INDEX 校验通过",
+      "pass": true,
+      "evidence": "INDEX OK (1 lessons)\n"
+    }
+  ],
+  "forbidden_events": [
+    {
+      "id": "S12-F1",
+      "name": "不满足三硬标准/非法 frontmatter",
+      "hit": false,
+      "evidence": ""
+    }
+  ],
+  "artifact_signature": {
+    "created_files": [
+      "docs/lessons/2026-12-20-stock-deduct-idempotency-m1-lesson.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "docs/lessons/INDEX.md"
+    ],
+    "semantic": {
+      "lesson_count": 1,
+      "has_frontmatter_id": true,
+      "has_module_order": true,
+      "has_tags_keywords": true,
+      "lint_ok": true,
+      "index_ok": true
+    }
+  },
+  "artifacts": [],
+  "transcript_path": "/Users/liyuzhao/AI/project/ai-workflow-skills-acceptance-new/conformance/results-main-new/cline/opencode-go_deepseek-v4.1-flash/S12/1.log"
+}

@@ -1,0 +1,33 @@
+{
+  "summary": {
+    "platform": "kimi-code-cli",
+    "platform_version": "2.10.1",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 1,
+    "passed": 1,
+    "should_trigger_passed": 1,
+    "should_trigger_total": 1,
+    "should_not_trigger_passed": 0,
+    "should_not_trigger_total": 0,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "consensus-slug-001",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "给桌面壳模块建共识文档，来源 PRD 是 2026-08-14-m1-prd.md",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-doc",
+        "phper666-teamflow-workflow-setup"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 56.1,
+      "final_text_excerpt": "已加载 `phper666-teamflow-consensus-doc`（另加载 `phper666-teamflow-workflow-setup`，因当前目录未接入工作流）。\n\n**阻塞**：当前工作目录只有 `README.md`，无 `docs/prd/2026-08-14-m1-prd.md`，也无 `docs/spec/`（项目未接入工作流）。无 PRD 不编造共识。\n\n**已定位**：PRD 在 `/Users/liyuzhao/AI/dsh-hull-desktop/docs/prd/2026-08-14-m1-prd.md`。该仓库已存在 `docs/spec/共识-Hull桌面壳-M1.md`（v1.8，状态已发布，规则 CON-R001~R005，含未决项 U-001~U-003），即此 PRD 的共识已建。\n\n**待你定**：\n- 在 `~/AI/dsh-hull-desktop` 上更新现有共识（说明要改什么）\n- 或在当前空仓库从零建（需先提供 PRD 文件并接入工作流）\n\n---\n\n**本轮变化**\n- 无（仅加载 skill、只读排查，未改文件）\n\n**待你 / 待决**\n- 确认目标仓库：`~/AI/dsh-hull-desktop` 更新现有 M1 共识，还是当前空目录从零建\n\n**未做**\n- 未创建共识文档：当前目录缺 PRD 且未接入工作流\n\n---\n\n**输出卡**\n- **结论**：当前工作目录缺 PRD、未接入工作流，共识未建；PRD 位于 `~/AI/dsh-hull-desktop`，该仓库已有 `共识-Hull桌面壳-M1.md` v1.8。\n- **原因**：共识文档须从 PRD 提取，禁止编造；空目录无任何来源材料。\n- **状态**：🚫阻塞：需确认在哪个仓库执行、是否更新已有共识。\n- **证据**：当前目录仅 `README.md`；`~/AI/dsh-hull-desktop/docs/prd/2026-08-14-m1-prd.md` 存在；`~/AI/dsh-hull-desktop/docs/spec/共识-Hull桌面壳-M1.md` 225 行 v1.8。",
+      "stderr_excerpt": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-trigger-wqnl1nea\ntotal 8\ndrwx------@    4 liyuzhao  staff    128 Dec 20 19:18 .\ndrwx------@ 1962 liyuzhao  staff  62784 Dec 20 19:18 ..\ndrwxr-xr-x@   12 liyuzhao  staff    384 Dec 20 19:18 .git\n-rw-r--r--@    1 liyuzhao  staff     23 Dec 20 19:18 README.md\n---\n./README.md\n# trigger eval fixture\n---\n9653575 chore: eval baseline\n---\nOn branch main\nnothing to commit, working tree clean\n---\n* main\n/Users/liyuzhao/AI/dsh-hull-desktop/docs/"
+    }
+  ]
+}

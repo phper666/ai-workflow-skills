@@ -93,3 +93,10 @@
 | `cursor` | 2026.12.15-99da7c2 | 部分 15/19（invalid） | 未完成 | `results/cursor-partial-invalid.json`；Free 仅 `auto` + usage limit，无法固定目标模型 |
 
 冒烟 conformance（模型 `opencode-go/deepseek-v4.1-flash`）：Cline / Gemini CLI / Kimi Code CLI / Qwen Code 的 S01/S02/S05/S07/S09 均 **5/5 PASS，24/24 断言，forbidden 0**（`conformance/results-*-smoke/`，汇总 `conformance/RESULTS-new-smoke.md`）。
+
+### 触发超时/非零复测（2026-12-20，低并发）
+
+- `opencode`：`consensus-slug-001`/`consensus-slug-002` 240s 超时 → 600s 低并发复测 **exit=0**（160.6s / 51.2s，`results/opencode-consensus-slug-retest.json`）。
+- `gemini-cli`：`feishu-comment-001` 240s 超时 → 复测 **exit=0**（308.5s，`results/gemini-cli-feishu-retest.json`）。
+- `kimi-code-cli` / `qwen-code`：`consensus-slug-001` 240s 超时 → 复测 **exit=0**（56.1s / 56.5s，各自 `*-consensus-slug-retest.json`）。
+- `cline`：`feishu-comment-001` exit=1 → 复测 **exit=0**（86.3s，`results/cline-feishu-retest.json`）。

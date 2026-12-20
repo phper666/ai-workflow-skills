@@ -75,7 +75,7 @@ python3 conformance/summarize.py --results-dir conformance/results \
 - `opencode` v2.6.4 / `opencode-go/deepseek-v4.1-flash`：主场景 **36/36 PASS**（186/186 断言，forbidden 0，avg 275.0s）；子例 18/18（126/126）、扩展 18/18（105/105）；正式 Tier 1 参考平台；
 - `pi` 1.10.0 / `opencode-go/dsv4.1flash-1214`（API id `deepseek-v4.1-flash`）：主场景 **36/36 PASS**（186/186，forbidden 0，avg 115.1s）；子例 18/18（126/126）、扩展 18/18（105/105）；正式 Tier 1（与 opencode 等价）；
 - `claude-code` 2.1.353 / `opencode-go/deepseek-v4.1-flash`：主场景 **36/36 PASS**（186/186，avg 90.1s）、子例基线 **18/18 PASS**（126/126，avg 87.2s）、扩展 18/18（105/105）；forbidden 0；因参数组不可固定保持 Tier 2 候选；
-- `dsh-harness` 0.3.0-rc.3：历史基线主 36/36（186/186）、子例 18/18（126/126）、扩展 18/18（105/105）； `cline` / `gemini-cli` / `kimi-code-cli` / `qwen-code` 冒烟 5/5（24/24）；
+- `dsh-harness` 0.3.0-rc.3：历史基线主 36/36（186/186）、子例 18/18（126/126）、扩展 18/18（105/105）；`cline` 36/36（avg 108.2s）、`gemini-cli` 36/36（avg 206.6s）、`kimi-code-cli` 36/36（avg 66.0s）、`qwen-code` 36/36（avg 87.4s），均 186/186 硬断言、forbidden 0（基线 `a0b7bb7`）；历史冒烟 5/5 保留；
 - 结果明细：`conformance/results/<platform>/<model>/<scenario>/<repeat>.json`；汇总：`conformance/RESULTS.md`、`RESULTS-subcases.md`、`RESULTS-extended.md`、`RESULTS-new-smoke.md`；正式结论见 `docs/platform-acceptance-report.md`。
 
 ## 补充子例（`--suite subcases`）
