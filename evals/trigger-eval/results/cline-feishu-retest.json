@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "platform": "cline",
+    "platform_version": "3.0.77",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 1,
+    "passed": 1,
+    "should_trigger_passed": 1,
+    "should_trigger_total": 1,
+    "should_not_trigger_passed": 0,
+    "should_not_trigger_total": 0,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "feishu-comment-001",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_trigger",
+      "prompt": "给飞书任务的 Q-item 添加评论",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-story-to-contract"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 86.3,
+      "final_text_excerpt": "Submission recorded (verified): 已按路由规则加载 phper666-teamflow-story-to-contract skill，读取飞书任务载体适配器（adapters/carrier/feishu-task.md）和评论协议（core/templates/comment.md），并实测 lark-cli 可用（/usr/local/bin/lark-cli，task +comment 支持 --task-id/--content/--as/--dry-run）。结论：给飞书任务 Q-item 加评论的命令为 `lark-cli task +comment --task-id {task_guid} --content \"【类型】 角色 YYYY-MM-DD\\n...\" --as user`，首行须用 Q-item 注册表信封类型（【补充】【追问】【回答】【打回】【复核】【回写确认】），且必须先预览、用户确认后才写。当前阻塞：工作目录仅有 README.md（eval fixture），无团队配置/任务信息，缺目标 Q-item 的 task_guid 或 applink URL 与评论正文，因此未执行任何写操作。已向用户请求这两项输入。",
+      "stderr_excerpt": ""
+    }
+  ]
+}

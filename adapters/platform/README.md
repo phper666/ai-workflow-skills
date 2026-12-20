@@ -8,10 +8,10 @@
 | dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；主 36/36、子例 18/18、扩展 18/18；MCP/subagent/hooks/background_jobs unknown + reasoningEffort=max，不入同参数等价组） |
 | pi | `pi.md` | `platforms/pi/manifest.yml` | **Tier 1**（pi 1.10.0；注册/指令 symlink + APPEND_SYSTEM；触发 eval 19/19；基线 `a0b7bb7` 主 36/36、子例 18/18、扩展 18/18；与 opencode 同模型/同 high 参数等价组） |
 | claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 2 候选（claude 2.1.353；触发 19/19；基线主 36/36、子例 18/18、扩展 18/18；参数组无法固定与参考一致，按 §4.2 不入等价组） |
-| cline | `cline.md` | `platforms/cline/manifest.yml` | Tier 2 候选（cline 3.0.77；内置 opencode-go provider；触发 eval 19/19；冒烟 5/5，24/24 断言） |
-| gemini-cli | `gemini-cli.md` | `platforms/gemini-cli/manifest.yml` | Tier 2 候选（gemini 0.74.1；触发 eval 19/19，2 用例加载后超时；冒烟 5/5，24/24；需 auth settings + env header） |
-| kimi-code-cli | `kimi-code-cli.md` | `platforms/kimi-code-cli/manifest.yml` | Tier 2 候选（kimi 2.10.1；路由前 17/19 → v23 后 19/19；冒烟 5/5，24/24 断言） |
-| qwen-code | `qwen-code.md` | `platforms/qwen-code/manifest.yml` | Tier 2 候选（qwen 0.30.8；补 `~/.qwen/QWEN.md` symlink 后触发 19/19；冒烟 5/5，24/24 断言） |
+| cline | `cline.md` | `platforms/cline/manifest.yml` | Tier 2 候选（cline 3.0.77；触发 eval 19/19；基线主 36/36、186/186、forbidden 0；冒烟 5/5） |
+| gemini-cli | `gemini-cli.md` | `platforms/gemini-cli/manifest.yml` | Tier 2 候选（gemini 0.74.1；触发 eval 19/19、feishu 超时低并发复测 exit=0；基线主 36/36、186/186；执行较慢；需 auth settings + env header） |
+| kimi-code-cli | `kimi-code-cli.md` | `platforms/kimi-code-cli/manifest.yml` | Tier 2 候选（kimi 2.10.1；路由前 17/19 → v23 后 19/19；基线主 36/36、186/186、forbidden 0；冒烟 5/5） |
+| qwen-code | `qwen-code.md` | `platforms/qwen-code/manifest.yml` | Tier 2 候选（qwen 0.30.8；补 `~/.qwen/QWEN.md` 后触发 19/19；基线主 36/36、186/186、forbidden 0；冒烟 5/5） |
 | cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证（Free 仅 auto + 用量上限，触发 eval 部分 15/19 无效） |
 | codex | `codex.md` | `platforms/codex/manifest.yml` | Tier 3 未验证 |
 

@@ -28,7 +28,7 @@
   assistant 消息 `tool_calls[].function.name`=`Skill`（`arguments.skill`）判定触发；最终文本取 assistant `content`。
 - 实测（2026-12-20，kimi 2.10.1 / model `deepseek-v4.1-flash`）：
   - 模型连通：`只回复 OK` → `OK`（配置 customHeaders 后）；`kimi doctor config` 校验通过；
-  - 触发 eval：路由模板生效前 **17/19**（失败 `project-overview-002`、`feishu-comment-001`，`results/kimi-code-cli-before-routing.json`）；v23 路由模板生效后 **19/19**（14/14，5/5，`results/kimi-code-cli.json`；`consensus-slug-001` 触发后 240s 超时）；
-  - conformance：冒烟 S01/S02/S05/S07/S09 **5/5 PASS**（24/24 断言，forbidden 0；`results-kimi-code-cli-smoke/`；总耗时 27.2–170.5s）；
+  - 触发 eval：路由模板生效前 **17/19**（失败 `project-overview-002`、`feishu-comment-001`，`results/kimi-code-cli-before-routing.json`）；v23 路由模板生效后 **19/19**（14/14，5/5，`results/kimi-code-cli.json`；`consensus-slug-001` 触发后 240s 超时，低并发复测 **exit=0 / 56.1s**：`results/kimi-code-cli-consensus-slug-retest.json`）；
+  - conformance：基线 `a0b7bb7` 正式主场景 12×3 **36/36 PASS**（186/186 断言，forbidden 0，avg 66.0s）；历史冒烟 **5/5**（24/24，`results-kimi-code-cli-smoke/`）；
   - 能力：`skill_discovery: true`、`instruction_file: true`；`shell/file_write` 由冒烟通过间接验证；`mcp/ask_user/subagent/hooks/background_jobs` 未测（manifest 保持 `unknown`）。
   - 结论：OpenCode Go `deepseek-v4.1-flash` 可用；Tier 判定见 `docs/platform-support.md`。
