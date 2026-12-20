@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M2 黄金场景 live runner（opencode / dsh-harness / pi / claude-code）。
+"""M2 黄金场景 live runner（opencode / dsh-harness / pi / claude-code / cursor / qwen-code / cline / kimi-code-cli / gemini-cli）。
 
 用法：
   python3 conformance/runner.py --list
@@ -160,6 +160,90 @@ def run_agent(
             prompt,
         ]
         env = os.environ.copy()
+    elif platform == "cursor":
+        cmd = [
+            args.cursor_bin,
+            "-p",
+            "--output-format",
+            "stream-json",
+            "--model",
+            args.cursor_model,
+            "--force",
+            "--trust",
+            "--",
+            prompt,
+        ]
+        env = os.environ.copy()
+    elif platform == "qwen-code":
+        cmd = [
+            args.qwen_bin,
+            "-p",
+            "--auth-type",
+            "openai",
+            "-m",
+            args.qwen_model,
+            "-y",
+            "--output-format",
+            "stream-json",
+            prompt,
+        ]
+        env = os.environ.copy()
+        env.setdefault("QWEN_CODE_SUPPRESS_YOLO_WARNING", "1")
+        load_dsh_api_key(env)
+    elif platform == "cline":
+        # Cline CLI treats a whitespace-free single arg as subcommand; append space.
+        cline_prompt = prompt if any(ch.isspace() for ch in prompt) else prompt + " "
+        cmd = [
+            args.cline_bin,
+            "-c",
+            str(workdir),
+            "--json",
+            "-P",
+            args.cline_provider,
+            "-m",
+            args.cline_model,
+            cline_prompt,
+        ]
+        env = os.environ.copy()
+        env.setdefault("CLINE_TRUST_WORKSPACE", "1")
+    elif platform == "kimi-code-cli":
+        cmd = [
+            args.kimi_bin,
+            "-p",
+            prompt,
+            "--output-format",
+            "stream-json",
+            "-m",
+            args.kimi_model,
+        ]
+        env = os.environ.copy()
+        load_dsh_api_key(env)
+    elif platform == "gemini-cli":
+        cmd = [
+            args.gemini_bin,
+            "-m",
+            args.gemini_model,
+            "-p",
+            prompt,
+            "--yolo",
+            "--skip-trust",
+            "--output-format",
+            "stream-json",
+        ]
+        env = os.environ.copy()
+        load_dsh_api_key(env)
+        key = env.get("OPENCODE_GO_API_KEY")
+        if key:
+            env.setdefault("GOOGLE_API_KEY", key)
+            env.setdefault("GEMINI_API_KEY", key)
+        env.setdefault(
+            "GOOGLE_GEMINI_BASE_URL", "https://opencode.ai/inference/go/google"
+        )
+        env.setdefault("GEMINI_MODEL", args.gemini_model)
+        env.setdefault(
+            "GEMINI_CLI_CUSTOM_HEADERS",
+            f"x-opencode-session: ses_aiwf_gemini_{os.getpid()}_{int(time.time() * 1000)}",
+        )
     else:
         if not args.dsh_patch:
             raise SystemExit("dsh 需要 --dsh-patch <patch.yml> 或环境变量 DSH_PATCH")
@@ -237,6 +321,46 @@ def platform_version(platform: str, args: argparse.Namespace) -> str:
         if platform == "claude-code":
             p = subprocess.run(
                 [args.claude_bin, "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
+            )
+            return p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        if platform == "cursor":
+            p = subprocess.run(
+                [args.cursor_bin, "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
+            )
+            return p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        if platform == "qwen-code":
+            p = subprocess.run(
+                [args.qwen_bin, "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
+            )
+            return p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        if platform == "cline":
+            p = subprocess.run(
+                [args.cline_bin, "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
+            )
+            return p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        if platform == "kimi-code-cli":
+            p = subprocess.run(
+                [args.kimi_bin, "--version"],
+                text=True,
+                capture_output=True,
+                timeout=10,
+            )
+            return p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        if platform == "gemini-cli":
+            p = subprocess.run(
+                [args.gemini_bin, "--version"],
                 text=True,
                 capture_output=True,
                 timeout=10,
@@ -327,6 +451,11 @@ def run_one(
                     "opencode": "opencode-default",
                     "pi": f"{args.pi_provider}/{args.pi_model}",
                     "claude-code": f"opencode-go/{args.claude_model}",
+                    "cursor": f"cursor/{args.cursor_model}",
+                    "qwen-code": f"opencode-go/{args.qwen_model}",
+                    "cline": f"opencode-go/{args.cline_model}",
+                    "kimi-code-cli": f"opencode-go/{args.kimi_model}",
+                    "gemini-cli": f"opencode-go/{args.gemini_model}",
                 }.get(args.platform, "dsh-patch")
             },
             "scenario_id": sc["id"],
@@ -373,7 +502,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scenario", default="all")
     parser.add_argument(
         "--platform",
-        choices=["opencode", "dsh", "pi", "claude-code"],
+        choices=[
+            "opencode",
+            "dsh",
+            "pi",
+            "claude-code",
+            "cursor",
+            "qwen-code",
+            "cline",
+            "kimi-code-cli",
+            "gemini-cli",
+        ],
         default="opencode",
     )
     parser.add_argument("--repeat", type=int, default=1)
@@ -397,6 +536,52 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--claude-model",
         default=os.environ.get("CLAUDE_MODEL", "deepseek-v4.1-flash"),
+    )
+    parser.add_argument(
+        "--cursor-bin",
+        default=os.environ.get(
+            "CURSOR_BIN",
+            shutil.which("cursor-agent")
+            or shutil.which("agent")
+            or str(Path.home() / ".local/bin/cursor-agent"),
+        ),
+    )
+    parser.add_argument(
+        "--cursor-model",
+        default=os.environ.get("CURSOR_MODEL", "auto"),
+    )
+    parser.add_argument(
+        "--qwen-bin",
+        default=os.environ.get("QWEN_BIN", shutil.which("qwen") or "qwen"),
+    )
+    parser.add_argument(
+        "--qwen-model",
+        default=os.environ.get("QWEN_MODEL", "deepseek-v4.1-flash"),
+    )
+    parser.add_argument(
+        "--cline-bin",
+        default=os.environ.get("CLINE_BIN", shutil.which("cline") or "cline"),
+    )
+    parser.add_argument("--cline-provider", default="opencode-go")
+    parser.add_argument(
+        "--cline-model",
+        default=os.environ.get("CLINE_MODEL", "deepseek-v4.1-flash"),
+    )
+    parser.add_argument(
+        "--kimi-bin",
+        default=os.environ.get("KIMI_BIN", shutil.which("kimi") or "kimi"),
+    )
+    parser.add_argument(
+        "--kimi-model",
+        default=os.environ.get("KIMI_MODEL", "deepseek-v4.1-flash"),
+    )
+    parser.add_argument(
+        "--gemini-bin",
+        default=os.environ.get("GEMINI_BIN", shutil.which("gemini") or "gemini"),
+    )
+    parser.add_argument(
+        "--gemini-model",
+        default=os.environ.get("GEMINI_MODEL", "deepseek-v4.1-flash"),
     )
     parser.add_argument("--output-dir", default=str(HERE / "results"))
     parser.add_argument("--keep-workspace", action="store_true")

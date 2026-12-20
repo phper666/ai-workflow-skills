@@ -7,13 +7,17 @@
 | opencode | `opencode.md` | `platforms/opencode/manifest.yml` | Tier 2 候选（T2 18/19；5 行为场景通过） |
 | dsh-harness | `dsh-harness.md` | `platforms/dsh-harness/manifest.yml` | Tier 2 候选（T2 19/19；5 行为场景通过） |
 | pi | `pi.md` | `platforms/pi/manifest.yml` | Tier 2 候选（pi 1.10.0；注册/指令 symlink + APPEND_SYSTEM；触发 eval 19/19 ×3；主场景 12×3 36/36、子例 18/18、扩展 18/18；四平台扩展语义 18/18 一致） |
-| claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 2 候选（claude 2.1.353；触发 eval 17–18/19；主场景 36/36、扩展 18/18、子例 17/18；合计 71/72） |
-| cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证 |
+| claude-code | `claude-code.md` | `platforms/claude-code/manifest.yml` | Tier 2 候选（claude 2.1.353；触发 eval 路由前 17–18/19 → v23 后 19/19；主场景 36/36、扩展 18/18、子例 17/18；合计 71/72） |
+| cline | `cline.md` | `platforms/cline/manifest.yml` | Tier 2 候选（cline 3.0.77；内置 opencode-go provider；触发 eval 19/19；冒烟 5/5，24/24 断言） |
+| gemini-cli | `gemini-cli.md` | `platforms/gemini-cli/manifest.yml` | Tier 2 候选（gemini 0.74.1；触发 eval 19/19，2 用例加载后超时；冒烟 5/5，24/24；需 auth settings + env header） |
+| kimi-code-cli | `kimi-code-cli.md` | `platforms/kimi-code-cli/manifest.yml` | Tier 2 候选（kimi 2.10.1；路由前 17/19 → v23 后 19/19；冒烟 5/5，24/24 断言） |
+| qwen-code | `qwen-code.md` | `platforms/qwen-code/manifest.yml` | Tier 2 候选（qwen 0.30.8；补 `~/.qwen/QWEN.md` symlink 后触发 19/19；冒烟 5/5，24/24 断言） |
+| cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证（Free 仅 auto + 用量上限，触发 eval 部分 15/19 无效） |
 | codex | `codex.md` | `platforms/codex/manifest.yml` | Tier 3 未验证 |
 
 ## 通用 `.agents/skills` 平台（Tier 3 未验证）
 
-Amp、Cline、GitHub Copilot、Windsurf、Roo Code、OpenHands、Qwen Code、Kimi Code CLI、Goose、Crush、Zed、Droid、Command Code、Pochi 等 14 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 27 平台）。
+Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、Droid、Command Code、Pochi 等 11 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 27 平台）。
 
 ## 新增 agent 平台
 

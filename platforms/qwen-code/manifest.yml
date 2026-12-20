@@ -1,16 +1,16 @@
 platform: qwen-code
 display_name: Qwen Code
-support_tier: tier3
-verified: false
-version_tested: ""
-instructions_file: "~/.agents/AGENTS.md"
+support_tier: tier2
+verified: true
+version_tested: "0.30.8"
+instructions_file: "~/.qwen/QWEN.md"
 skills_dir: "~/.agents/skills"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
-install_mode: "universal .agents/skills (Vercel agents.md); runtime unverified"
+install_mode: "universal .agents/skills + ~/.qwen/QWEN.md symlink (runtime verified)"
 capabilities:
-  skill_discovery: unknown
-  instruction_file: unknown
+  skill_discovery: true
+  instruction_file: true
   shell: unknown
   file_write: unknown
   mcp: unknown
