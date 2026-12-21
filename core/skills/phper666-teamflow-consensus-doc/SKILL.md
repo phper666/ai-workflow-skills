@@ -93,7 +93,7 @@ description: 团队 AI 研发工作流中 PM 侧的共识文档生命周期管�
 
 **产出**：模块子需求清单（绑定共识版本+规则编号，ticket 已落载体），满足 Gate B（需求就绪）。
 
-> **下游衔接**：子需求进入契约阶段（phper666-teamflow-story-to-contract）→ 契约复核通过（冻结）后，复杂/高风险子需求须先按 `phper666-teamflow-tech-design` 产出技术方案（docs/design/）再实现；常规/简单直接实现。技术方案绑定共识版本 + 规则编号。
+> **下游衔接**：子需求进入契约阶段（phper666-teamflow-story-to-contract）→ 契约复核通过（冻结）后，所有产品需求须按 `phper666-teamflow-tech-design` 产出 `docs/design/` Design Review 文档（复杂/高风险完整版并建议开会；常规/小需求精简版，不强制开会，团队决定）再实现。技术方案绑定共识版本 + 规则编号。
 
 ## 纪律
 
