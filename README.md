@@ -12,9 +12,25 @@
 2. 项目里对 AI 说："给这个项目接入研发工作流"
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求（也可以对 AI 说"带我跑一遍快速上手"）
 
-> **运行前置**：工作流确定性脚本统一使用 **Python 3（建议 3.10+，仅标准库、无第三方依赖）**；Node.js / Bun 只在项目自身需要时安装，不是工作流前置。无 Python 的电脑建议在 CI/统一检查机执行脚本。
+> **运行前置**：工作流确定性脚本统一使用 **Python 3（建议 3.10+，仅标准库、无第三方依赖）**。Node.js / Bun 只在项目自身需要时安装，不是工作流前置；统一用 Python 3 后，使用 workflow 不需要安装 Node/Bun。
 >
-> **流程图与流程文档**：[团队原有流程 vs AI 嵌入流程总览](docs/process/README.md)（含需求开发、BUG 修复、多项目共享文档仓目录建议）。
+> 检查/安装：先跑 `bash scripts/ensure-python.sh --check`；缺失/版本过低会输出明确 JSON 提示和安装命令。用户同意后可用 `bash scripts/ensure-python.sh --install` 让脚本按系统包管理器安装，或用户自行安装（https://www.python.org/downloads/）；`validate-*.sh` 已内置前置检查，`workflow-check.py` 等其他 Python 脚本请先确保 Python 可用。
+>
+> **流程图与流程文档**：[团队原有流程 vs AI 嵌入流程总览](docs/process/README.md)（含需求开发、BUG 修复、多项目共享文档仓目录建议、Design-first/Contract-first 对照、命名冲突审计、待实现计划）。
+
+## 契约复核怎么用（不需要手动复制 prompt）
+
+`phper666-teamflow-story-to-contract` skill 会自动加载 `contract-review-sop.md` 的角色 prompt；使用者只需用自然语言触发，不必知道 prompt 内容：
+
+| 场景 | 你可以对 AI 说 | AI 按 SOP 会做什么 |
+|:--|:--|:--|
+| 完整标准复核 | `按契约复核 SOP 复核 docs/api/xxx-api-contract.md` | 自动执行 BE 作者自检 + FE 复核 + QA 复核（复杂/风险项再独立 BE/架构师复核），输出 finding 表、verdict、修复建议 |
+| FE 视角复核 | `以 FE 角色复核这个契约` / `FE 复核契约` | 只查联调可用性（字段/示例/错误码/分页/时间/权限/状态/兼容），输出 FE findings 表与 `PASS/REJECT` |
+| QA 视角复核 | `以 QA 角色复核这个契约` / `QA 复核契约` | 只查可测试性（AC/规则覆盖、成功/失败/边界/权限/冲突/依赖失败、QA 用例矩阵），输出 findings 与 `PASS/REJECT` |
+| 独立 BE/架构师复核 | `请独立 BE/架构师复核这个契约` | 按四眼原则查接口边界、兼容性、数据/事务/并发/安全/性能，输出 findings 与 `PASS/NEEDS_FIX` |
+| 第二轮验证 | `按契约复核 SOP 做第 2 轮复核` | 只复核旧 blocker/major 是否关闭、修复 diff 是否引入新问题；两轮仍有 blocker → 停止报告 |
+
+> 只有在**未接入 skill 的普通聊天**里，才需要把 `contract-review-sop.md` 里对应角色的 Prompt 模板贴给 AI；正常使用只需说上面示例句。
 
 ## 包含的 Skills
 

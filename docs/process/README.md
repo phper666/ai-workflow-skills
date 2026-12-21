@@ -11,7 +11,12 @@
 - [团队原有：BUG 修复流程](original/BUG修复流程.md)
 - [AI 嵌入：需求开发流程](ai-embedded/需求开发流程.md)
 - [AI 嵌入：BUG 修复流程](ai-embedded/BUG修复流程.md)
+- [Design-first 与 Contract-first 使用场景与流程图](ai-embedded/Design-first与Contract-first.md)
 - [多项目共享文档仓目录建议](ai-embedded/多项目文档仓目录建议.md)
+- [命名与 ID 冲突审计](ai-embedded/命名与ID冲突审计.md)
+- [流程自动化待实现计划](待实现计划.md)
+- [契约复核 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md)
+- [AI 工单拆解 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/ticket-ai-sop.md)
 
 ## 运行时前置（统一一种）
 
@@ -19,9 +24,12 @@
   `scripts/validate/*.sh`、`scripts/workflow-check.py`、`scripts/validate-workflow-consistency.py`、`ref_scan.py`、`qitem_local.py`、`workflow-metrics.py`、`pr-slug-gate.py` 等。
 - **Node.js / Bun 不是本工作流的前置条件**：仅在项目本身的测试/构建/toolchain 需要时安装（`phper666-teamflow-implement-discipline/scripts/toolchain` 可按项目选择 node/bun/python）。
 - 开发机没有 Python 时：
-  1. 推荐把确定性校验放到 **CI / 统一检查机**（文档仓 CI 跑 `workflow-check.py`，代码仓 CI 跑项目测试和 PR review 脚本）；
-  2. 本地 AI 仍可编辑文档/代码，但未经 Python 校验的结果按“未验证”记录；
-  3. 不建议同时维护 Python 与 Node 两套校验实现——需要无 Python 体验时，一次性把脚本迁移到 Node/Bun 并删除 Python 版，避免行为漂移。
+  1. **先检查**：`bash scripts/ensure-python.sh --check`；缺失/版本低会输出 JSON 提示与安装命令；
+  2. **安装**：用户同意后可 `bash scripts/ensure-python.sh --install` 按系统包管理器安装，或按提示自行安装 Python 3.10+；不允许 AI 未询问就安装；
+  3. 也可把确定性校验放到 **CI / 统一检查机**（文档仓 CI 跑 `workflow-check.py`，代码仓 CI 跑项目测试和 PR review 脚本）；
+  4. 本地 AI 仍可编辑文档/代码，但未经 Python 校验的结果按“未验证”记录；
+  5. 不建议同时维护 Python 与 Node 两套校验实现——需要无 Python 体验时，一次性把脚本迁移到 Node/Bun 并删除 Python 版，避免行为漂移。
+- Node.js / Bun 仅在代码项目自身是 JS/TS 或测试/构建需要时安装；使用本 workflow 本身**不需要 Node/Bun**。
 
 ## 流程文档约定
 
