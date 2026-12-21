@@ -263,12 +263,14 @@ class ValidatorTests(unittest.TestCase):
             "- 参考 lessons：lessons_checked: 0\n"
             "## 1. 背景与目标\n- 目标\n"
             "## 2. 现状与问题\n- 现状\n"
-            "## 3. 方案设计\n### 3.1 总体方案\n- 方案\n"
-            "### 3.2 接口与数据模型\n- 接口\n"
-            "### 3.3 关键流程与边界\n- 状态/异常\n"
-            "### 3.4 权限、安全、兼容性\n- 无鉴权\n"
-            "### 3.5 回滚方案\n- 回退代码\n"
-            "### 3.6 工程约束与基线\n- git/脚手架/测试框架\n"
+            "## 3. 方案设计\n### 3.1 总体方案与流程图\n- 方案 + Mermaid 图\n"
+            "### 3.2 数据库表字段设计\n- 不适用（纯内存计算）\n"
+            "### 3.3 API 接口与数据结构\n- library 接口 quoteOrder\n"
+            "### 3.4 关键流程与边界\n- 状态/异常\n"
+            "### 3.5 依赖服务与上下游\n- 不适用\n"
+            "### 3.6 权限、安全、兼容性\n- 无鉴权\n"
+            "### 3.7 回滚方案\n- 回退代码\n"
+            "### 3.8 工程约束与基线\n- git/脚手架/测试框架\n"
             "## 4. 备选方案与取舍\n- A vs B\n"
             "## 5. 测试与验收重点\n- 单测\n"
             "## 6. 风险与未决问题\n- 风险\n"
@@ -288,6 +290,14 @@ class ValidatorTests(unittest.TestCase):
             ),
         )
         code, data = self.run_validator("validate-design.sh", str(bad))
+        self.assertNotEqual(code, 0)
+        self.assertIn("DESIGN_SECTION", {v["code"] for v in data["violations"]})
+
+        missing_db = self.write(
+            "T-003-coupon-m1-design.md",
+            template_doc.replace("### 3.2 数据库表字段设计", "### 3.2 表结构"),
+        )
+        code, data = self.run_validator("validate-design.sh", str(missing_db))
         self.assertNotEqual(code, 0)
         self.assertIn("DESIGN_SECTION", {v["code"] for v in data["violations"]})
 
