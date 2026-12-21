@@ -8,9 +8,17 @@
 
 1. 工单平台已写入 `docs/spec/团队配置.md`，且平台 adapter 实现 `readItem` / `createItem` / `listItems` / `addComment`（见 `adapters/carrier/interface.md`）；自研平台需补 adapter；
 2. 认证环境变量/凭据由人来配置，不写入仓库、不输出到日志；
-3. **默认需要预览/确认**（产品 ticket 由产品确认，子任务由产品/技术负责人/各角色负责人确认）；仅在团队配置显式授权全自动时可自动创建；
-4. **禁止自动关闭父 ticket/子任务**；禁止猜测负责人、优先级、标签、项目字段——必须来自团队配置/用户确认；负责人未确定可先留空并标注；
-5. 创建前必须先查已有父/子 ticket 防重复；创建后必须回读校验。
+3. **当前实现状态（诚实说明）**：`docs/spec/团队配置.md` **尚未定义工单自动创建配置字段**，现有 `story-to-contract` 只对后端子任务做“预览 → 用户确认 → 创建 → 回读”，产品 ticket/FE/QA 子任务自动创建尚未实现。即本 SOP 的“默认预览确认”是当前唯一行为，不能通过配置直接变成全自动；
+4. 若要支持可配置策略，建议后续在 `docs/spec/团队配置.md` 增加：
+   ```yaml
+   ticket_automation:
+     product_ticket: confirm   # confirm（默认） | auto（显式授权）
+     subtasks: confirm         # confirm（默认） | auto（显式授权）
+     close_ticket: never       # 固定 never，禁止自动关闭/改 Done
+   ```
+   未配置/读取失败一律回退 `confirm`；`auto` 仅项目级显式配置且用户书面授权后生效；任何模式都禁止自动关闭父 ticket/子任务；
+5. **禁止猜测负责人、优先级、标签、项目字段**——必须来自团队配置/用户确认；负责人未确定可先留空并标注；
+6. 创建前必须先查已有父/子 ticket 防重复；创建后必须回读校验；写操作失败不盲重试。
 
 ## 1. 输入
 
