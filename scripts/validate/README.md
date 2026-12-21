@@ -1,6 +1,6 @@
 # D3 确定性校验器
 
-非 LLM、跨平台（bash + Python 3 标准库）。成功 `exit 0` + JSON summary；失败 `exit != 0` + JSON violations（含 code/message/location）。
+非 LLM、跨平台（bash + Python 3.10+ 标准库）。成功 `exit 0` + JSON summary；失败 `exit != 0` + JSON violations（含 code/message/location）。
 
 | 校验器 | 用法 | 检查要点 |
 |:--|:--|:--|
@@ -10,6 +10,8 @@
 | `validate-record.sh` | `<file>` | 实现记录 + 核验记录两节、判级结论、测试/验证结果、工具状态、未验证风险、lessons 记录 |
 | `validate-change.sh` | `<file>` | L1 索引表或 L2 模块摘要（版本行 + CON-R 驱动条目） |
 | `validate-scope.sh` | `<event.json>` | 范围收缩事件字段完整；敏感范围收缩必须 `confirmed: true` |
+
+> 兼容说明：规则编号支持带连字符 slug（如 `CON-R-coupon-m1-001`，旧 `CON-R-m1-001` 兼容）；QA 用例文件名推荐 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）；本地 Q/T ID 支持项目/业务前缀（`Q-cxg-001`/`T-internal-001`，旧纯数字兼容）。
 
 ## 契约接口形态（`接口形态：` 行）
 
@@ -21,11 +23,16 @@
 
 | 脚本 | 用途 |
 |:--|:--|
-| `scripts/workflow-check.py` | 一键发现并运行共识/契约/设计/记录/变更校验 + 跨产物一致性 + lessons lint + 项目测试 + `git diff --check`，输出统一 JSON 证据（`--evidence` 可落盘） |
-| `scripts/validate-workflow-consistency.py` | 跨产物一致性：规则索引覆盖/版本、最新变更摘要版本、契约/QA 共识版本引用、Q-item 状态与评论双证、影响清单无待复核/待指派、需求包完整性（共识+契约+QA 验收+Design Review） |
-| `scripts/workflow-metrics.py` | 轻量度量：规则/Q-item/QA 用例/文档/源码/测试行数与比例（可合并 workflow-check 证据摘要） |
+| `scripts/workflow-check.py` | 一键发现并运行共识/契约/设计/记录/变更校验 + 跨产物一致性 + lessons lint + 项目测试 + `git diff --check`，输出统一 JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
+| `scripts/validate-workflow-consistency.py` | 跨产物一致性：规则索引覆盖/版本、最新变更摘要版本、契约/QA 共识版本引用、Q-item 状态与评论双证、影响清单无待复核/待指派、需求包完整性（共识+契约+QA 验收+Design Review）；支持 `--scope <business>` |
+| `scripts/workflow-metrics.py` | 轻量度量：规则/Q-item/QA 用例/文档/源码/测试行数与比例（可合并 workflow-check 证据摘要；支持 `--scope <business>`） |
 | `scripts/pr-slug-gate.py` | PR 合并 gate：检查新增共识文档的需求标识是否与 base 已有 slug 冲突，冲突时建议 `<slug>b` |
-| `phper666-teamflow-consensus-scan/scripts/qitem_local.py` | local-file 载体 Q-item CLI: `create/create-batch/answer/review/close/list/check`（字段+评论+状态原子更新） |
+| `scripts/workflow_config.py` | 方案 A 业务解析/团队配置校验：`resolve`（`--business`/`--ticket-key`）、`validate`（workflow.config.json + 各业务 `docs/spec/团队配置.md`） |
+| `scripts/ticket_ai.py` | AI 工单拆解 `plan`/`apply`：local-file 内置落盘 + 外部载体 `--adapter-command`（listItems 去重、createItem、readItem 回读；策略 `ticket_automation`）；无 adapter 拒绝写平台 |
+| `scripts/workflow-index.py` | 自动生成/校验 `_index/requirements.json` + `_index/README.md`（`build`/`check`，支持 `--scope <business>`） |
+| `scripts/run-python.sh` + `*.sh` wrappers | 统一 Python 3.10+ 前置检查（缺失/过旧/异常 exit 2 + JSON）；`workflow-check.sh`、`validate-workflow-consistency.sh`、`workflow-metrics.sh`、`pr-slug-gate.sh`、`workflow-index.sh`、`ticket-ai.sh`、`workflow-config.sh` |
+| `phper666-teamflow-consensus-scan/scripts/qitem_local.py` | local-file 载体 Q-item CLI: `create/create-batch/answer/review/close/list/check`（字段+评论+状态原子更新；`--id-prefix` / `--business` 业务前缀 `Q-<business>-NNN`） |
+| `phper666-teamflow-bugfix/scripts/patch_version.py` | staging bugfix `patch.x` 版本计算/可选本地 tag（`next --base v1.2.3 [--style dash|plus] [--create-tag --confirm]`；不 push/不发版） |
 
 ## scope event JSON 约定
 

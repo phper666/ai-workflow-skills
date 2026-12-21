@@ -15,9 +15,12 @@
 | 前端 | `phper666-teamflow-consensus-scan`（FE 视角）+ `phper666-teamflow-story-to-contract`（复核） | 每基线 + 每契约 |
 | QA | `phper666-teamflow-consensus-scan`（QA 视角）+ `phper666-teamflow-story-to-contract`（复核/核验） | 每基线 + 每契约 + 交付前 |
 | AI/责任人 | `phper666-teamflow-change-propagation` | 共识规则变更时 |
-| 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` | 提交 / 多需求并行 / 回滚时 |
+| 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` | 提交 / 多需求并行 / 回滚 / 提 PR 合并时 |
+| 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | staging/预发 bug 修复、patch.x 版本 |
 
 **流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付核验 → 变更传播 → 沉淀
+
+> **独立支线**：staging BUG 修复走 `phper666-teamflow-bugfix`（不强制四件套；规则/契约问题回变更传播）。
 
 > **扫描统一产出（Prompt Pack v1）**：默认 fast（单人三角色）或 deep（BE/FE/QA 独立 session + 独立裁决）。扫描前加载 `consensus-scan/references/prompts/wrapper.md` + 当前角色 `role-{be|fe|qa}.md` 与规则库；强制覆盖清单（covered / N/A / not_covered）+ 证据/测试场景/置信度；无证据不得标 BLOCKER，未标优先级按 P0 保守处理；merge 语义去重，adjudicate 独立复核并输出需人工分诊清单。
 
@@ -29,7 +32,7 @@
 
 > "给这个项目接入研发工作流"
 
-agent 做：检测 PM 平台（Jira/TAPD/飞书任务/GitHub Issues/Linear/OpenProject）→ 落地 3 份模板（共识 15 节 / 契约 12+ 节 / 变更摘要）→ 建规则索引 `CON-R-{需求标识}-001` 起（存量 `CON-R001` 历史编号不重排）→ 初始化 Q-items 载体（默认飞书多维表格，可配 Jira）→ **角色账号登记**（张三=BE、李四=FE…，让问题自动挂载到人）→ 写 AGENTS.md 导航。
+agent 做：检测 PM 平台（Jira/TAPD/飞书任务/GitHub Issues/Linear/OpenProject）→ 落地 3 份模板（共识 15 节 / 契约 12+ 节 / 变更摘要）→（BE/FE 独立代码仓）Phase 0.9 复制开发规范到 `docs/development/` 并在仓根 `AGENTS.md` 链接→ 建规则索引 `CON-R-{需求标识}-001` 起（存量 `CON-R001` 历史编号不重排）→ 初始化 Q-items 载体（默认飞书多维表格，可配 Jira）→ **角色账号登记**（张三=BE、李四=FE…，让问题自动挂载到人）→ 写 AGENTS.md 导航。
 
 **存量项目**："接入工作流，我们已有存量文档" → 存量标"未纳入"，从下一个新需求开始走；已有规则从可识别处开始登记编号。
 
@@ -229,7 +232,7 @@ agent：定点读变更摘要（grep/ctx_search 按规则号定位 `变更摘要
 
 ## 7. 全员 — git 工具规范
 
-**触发词**：`commit` / `提交` / `多需求并行` / `切换需求` / `回滚` / `撤销`。git 三件套所有角色用，与需求标识机制强绑定（分支 = `feature/<需求标识>`）。
+**触发词**：`commit` / `提交` / `多需求并行` / `切换需求` / `回滚` / `撤销` / `提 PR` / `合并需求`。git 工具四件套（commit/worktree/rollback/pr）所有角色用，与需求标识机制强绑定（分支 = `feature/<需求标识>`）。
 
 ### 7.1 commit（`phper666-git-commit`）
 
@@ -248,6 +251,18 @@ agent：一个需求一个 worktree（`git worktree add <path> feature/<需求�
 > "回滚" / "撤掉这个需求"
 
 agent 固定三步：**先列历史看清**（status/log/branch/merge 图）→ **双重确认**（复述将执行什么/影响什么/可恢复性，得确认再动）→ **自动备份**（`backup/<原分支>-<时间戳>`）。**合并到主分支的改动 = 只 revert 不 reset**；`reset --hard` 仅限本地未推送分支。
+
+### 7.4 PR 合并（`phper666-git-pr`）
+
+> "提 PR" / "合并需求" / "合并代码到主分支"
+
+agent：按 `docs/spec/团队配置.md` 合并模式（需求级覆盖 > 项目级默认 > 问用户）：full = AI 提 PR + 合并 gate（slug 冲突检测）→ AI merge + 清理分支；semi = AI 提 PR → 等人工 approve → merge → 检测合并；manual = AI 提 PR → 人工 merge → 检测合并。合并前需求标识唯一性冲突自动改名（`m1→m1b`）并同步引用。
+
+### 7.5 staging BUG 修复（`phper666-teamflow-bugfix`，独立支线）
+
+> "修 staging bug" / "staging 验证失败" / "patch 发版"
+
+agent：按 bug ticket 从 staging 对应 tag 拉 `fix/<ticket-key>` → 复现证据 → TDD 修复 + 回归 → PR CI/自动 review → `patch_version.py` 计算 `patch.x`（`--confirm` 才打本地 tag，不 push/不发版）→ 人工发 staging → 产品/QA 验证通过后人工关单。规则/契约错误回 Q-item/变更传播，不用 patch 绕过契约；不强制四件套。
 
 ---
 
@@ -348,5 +363,6 @@ Day 12 BE:   "更新 DH-12 完成记录"                → 决策与踩坑沉�
 
 ---
 
-*手册版本：v2.2 · 日期：2026-12-17 · 扫描统一产出同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate）*
+*手册版本：v2.3 · 日期：2026-12-22 · 补 phper666-teamflow-bugfix + git 工具四件套（含 git-pr）+ workflow-setup Phase 0.9 代码仓开发规范 + 方案 A 多业务文档仓*
+*历史：v2.2（2026-12-17）：扫描统一产出同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate）*
 *历史：v2.1（2026-08-22）：新增「全员 — git 工具规范」节（git commit/worktree/rollback 三件套）· 需求标识/规则编号同步最新（CON-R-{需求标识}-{序号} 编号域）*
