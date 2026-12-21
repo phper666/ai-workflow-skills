@@ -195,7 +195,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 ## 9. `phper666-teamflow-tech-design` — Design Review 技术方案（全量产出 · 深度分级）
 
-**定位**：契约冻结后、实现前，把共识（what）和契约（what-between）之间的 how 落成一份可评审、可追溯、可对照、可传播的 Design Review 文档。**角色中立，不绑定任何平台特定角色。**
+**定位**：PRD/共识后、实现前，把共识（what）和接口/数据设计之间的 how 落成一份可评审、可追溯、可对照、可传播的 Design Review 文档。默认 **Design-first**：技术评审通过/文档 frozen 后再收敛冻结契约（Contract-first 可选：外部接口固定时契约先冻结再产出实现设计）；开发前 Design Review 文档与契约均须 frozen。**角色中立，不绑定任何平台特定角色。**
 
 **产出规则**：所有产品需求（含小需求/单模块/复用现有模式）都必须产出 `docs/design/<id>-<module>-{prd_slug}-design.md` 一份 Design Review 文档；不按需求大小跳过。
 - 复杂/高风险（状态机、安全/资金/数据、多模块、greenfield、外部系统集成）→ 完整版 + 建议召开 design review 会议（团队决定是否开会）
