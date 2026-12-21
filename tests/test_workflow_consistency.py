@@ -50,6 +50,13 @@ class WorkflowConsistencyTests(unittest.TestCase):
             "# QA\n| 共识文档 + 版本 | `docs/spec/共识-订单-m1.md @ v1.2` |\n",
         )
         self.write(
+            "docs/design/DH-1-order-m1-design.md",
+            "# 订单 Design Review 文档\n"
+            "- 关联：docs/spec/共识-订单-m1.md；规则 CON-R-m1-001\n"
+            "- 文档状态：frozen\n- 评审方式：团队决定不开会\n"
+            "- 参考 lessons：lessons_checked: 0\n",
+        )
+        self.write(
             "docs/spec/q-items/Q-001.md",
             "# [Q-001][订单][m1][BE] 问题\n\n"
             "- 编号：Q-001\n- 问题：? \n- 优先级：P0\n- 待确认角色：PM\n"
@@ -88,6 +95,16 @@ class WorkflowConsistencyTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertEqual(data["consensus_checked"], 1)
         self.assertTrue(all(check["pass"] for check in data["checks"]))
+
+    def test_missing_package_document_reported(self) -> None:
+        (self.tmp / "docs/qa/DH-1-test-cases.md").unlink()
+        code, data = self.run_check()
+        self.assertEqual(code, 1)
+        by_id = {c["id"]: c for c in data["checks"]}
+        self.assertFalse(by_id["WF-6"]["pass"])
+        self.assertTrue(
+            any("缺少QA 验收文档" in v for v in by_id["WF-6"]["violations"])
+        )
 
     def test_mismatches_are_reported(self) -> None:
         self.write(
