@@ -4,7 +4,7 @@
 从现有产物统计：共识/规则/Q-item 分布、契约/设计/记录/QA 用例/影响清单/lesson、
 文档行数 vs 源码/测试行数，以及可选的 workflow-check 证据摘要。
 
-用法：python3 scripts/workflow-metrics.py [--repo .] [--code-dir src] [--test-dir tests]
+用法：python3 scripts/workflow-metrics.py [--repo .] [--scope <business>] [--code-dir src] [--test-dir tests]
 退出码：0 成功；2 参数/环境错误。
 """
 
@@ -16,8 +16,10 @@ import json
 import re
 from pathlib import Path
 
-RULE_RE = re.compile(r"CON-R-[A-Za-z0-9]+-\d{3}")
-TC_RE = re.compile(r"\bTC-[A-Za-z0-9]+-\d+\b")
+from workflow_config import ConfigError, resolve_scope
+
+RULE_RE = re.compile(r"CON-R-[A-Za-z0-9][A-Za-z0-9_-]*-\d{3}")
+TC_RE = re.compile(r"\bTC-[A-Za-z0-9][A-Za-z0-9_-]*-\d+\b")
 STATUS_RE = re.compile(r"^- 状态：\s*(.+)$", re.M)
 
 
@@ -128,29 +130,37 @@ def collect(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--scope", help="方案 A 多业务文档仓的业务标识/别名")
     parser.add_argument("--code-dir", default="src")
     parser.add_argument("--test-dir", default="tests")
     parser.add_argument(
         "--check-evidence", help="可选：workflow-check 输出的 JSON 证据路径"
     )
     args = parser.parse_args(argv)
-    repo = Path(args.repo).resolve()
-    if not repo.is_dir():
+    base_repo = Path(args.repo).resolve()
+    if not base_repo.is_dir():
         print(
             json.dumps(
-                {"ok": False, "error": f"repo not found: {repo}"},
+                {"ok": False, "error": f"repo not found: {base_repo}"},
                 ensure_ascii=False,
                 indent=2,
             )
         )
         return 2
-    print(
-        json.dumps(
-            collect(repo, args.code_dir, args.test_dir, args.check_evidence),
-            ensure_ascii=False,
-            indent=2,
+    try:
+        repo, business = resolve_scope(base_repo, args.scope)
+    except ConfigError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": exc.code, "message": exc.message},
+                ensure_ascii=False,
+                indent=2,
+            )
         )
-    )
+        return 2
+    result = collect(repo, args.code_dir, args.test_dir, args.check_evidence)
+    result["business"] = business.get("business_id")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 

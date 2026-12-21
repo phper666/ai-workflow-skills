@@ -20,6 +20,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from workflow_config import ConfigError, resolve_scope
+
 TOOL_REPO = Path(__file__).resolve().parents[1]
 VALIDATOR_DIR = Path(__file__).resolve().parent / "validate"
 LESSONS_TOOL = (
@@ -82,6 +84,7 @@ def build_checks(
     skip_tests: bool,
     skip_git: bool,
     test_cmd: str | None,
+    git_repo: Path | None = None,
 ) -> list[dict]:
     checks: list[dict] = []
 
@@ -255,9 +258,10 @@ def build_checks(
                             }
                         )
 
-    if not skip_git and (repo / ".git").exists() and shutil.which("git"):
+    git_root = git_repo or repo
+    if not skip_git and (git_root / ".git").exists() and shutil.which("git"):
         argv = ["git", "diff", "--check"]
-        code, stdout, stderr = run_command(argv, repo, timeout=60)
+        code, stdout, stderr = run_command(argv, git_root, timeout=60)
         checks.append(
             {
                 "name": "git:diff-check",
@@ -288,17 +292,29 @@ def build_report(repo: Path, checks: list[dict]) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--scope", help="方案 A 多业务文档仓的业务标识/别名")
     parser.add_argument("--evidence", help="输出证据 JSON 路径（相对 repo 或绝对路径）")
     parser.add_argument("--skip-tests", action="store_true")
     parser.add_argument("--skip-git", action="store_true")
     parser.add_argument("--test-cmd", help="自定义项目测试命令（经 sh -c 执行）")
     args = parser.parse_args(argv)
 
-    repo = Path(args.repo).resolve()
-    if not repo.is_dir():
+    base_repo = Path(args.repo).resolve()
+    if not base_repo.is_dir():
         print(
             json.dumps(
-                {"ok": False, "error": f"repo not found: {repo}"},
+                {"ok": False, "error": f"repo not found: {base_repo}"},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+    try:
+        repo, business = resolve_scope(base_repo, args.scope)
+    except ConfigError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": exc.code, "message": exc.message},
                 ensure_ascii=False,
                 indent=2,
             )
@@ -310,13 +326,16 @@ def main(argv: list[str] | None = None) -> int:
         skip_tests=args.skip_tests,
         skip_git=args.skip_git,
         test_cmd=args.test_cmd,
+        git_repo=base_repo if repo != base_repo else None,
     )
     report = build_report(repo, checks)
+    report["base_repo"] = str(base_repo)
+    report["scope"] = args.scope or business.get("business_id")
 
     if args.evidence:
         evidence_path = Path(args.evidence)
         if not evidence_path.is_absolute():
-            evidence_path = repo / evidence_path
+            evidence_path = base_repo / evidence_path
         evidence_path.parent.mkdir(parents=True, exist_ok=True)
         evidence_path.write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n",

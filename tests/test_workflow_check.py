@@ -167,6 +167,52 @@ class WorkflowCheckTests(unittest.TestCase):
         self.assertTrue(evidence.is_file())
         self.assertEqual(json.loads(evidence.read_text(encoding="utf-8")), data)
 
+    def test_scope_resolves_business_docs_directory(self) -> None:
+        repo = self.tmp / "docs-repo"
+        shutil.copytree(self.tmp / "docs", repo / "cxg" / "docs")
+        (repo / "cxg" / "docs" / "spec" / "团队配置.md").write_text(
+            "# 团队配置\n\n## 项目载体\n"
+            "- platform: local-file\n"
+            "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
+            "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n",
+            encoding="utf-8",
+        )
+        (repo / "workflow.config.json").write_text(
+            json.dumps(
+                {
+                    "businesses": {
+                        "cxg": {
+                            "display_name": "CXG",
+                            "docs_root": "cxg",
+                            "aliases": ["CXG"],
+                        }
+                    }
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--repo",
+                str(repo),
+                "--scope",
+                "cxg",
+                "--skip-git",
+                "--skip-tests",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["scope"], "cxg")
+        self.assertEqual(Path(data["repo"]).resolve(), (repo / "cxg").resolve())
+        self.assertIn("consensus:docs/spec/共识-订单-m1.md", {c["name"] for c in data["checks"]})
+
     def test_failure_reports_violations_and_empty_repo_fails(self) -> None:
         consensus = self.tmp / "docs/spec/共识-订单-m1.md"
         consensus.write_text("# bad consensus\n", encoding="utf-8")

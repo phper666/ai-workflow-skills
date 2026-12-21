@@ -93,5 +93,75 @@ class WorkflowMetricsTests(unittest.TestCase):
         self.assertTrue(Path(evidence).is_file())
 
 
+    def test_metrics_with_business_scope_and_hyphenated_ids(self) -> None:
+        team = (
+            "# 团队配置\n- platform: local-file\n"
+            "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
+            "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n"
+        )
+        self.write(
+            "multi/workflow.config.json",
+            json.dumps(
+                {
+                    "businesses": {
+                        "cxg": {"display_name": "CXG", "docs_root": "cxg", "aliases": ["CXG"]},
+                        "saas-mall": {"display_name": "SaaS", "docs_root": "saas-mall"},
+                    }
+                },
+                ensure_ascii=False,
+            ),
+        )
+        self.write("multi/cxg/docs/spec/团队配置.md", team)
+        self.write("multi/saas-mall/docs/spec/团队配置.md", team)
+        self.write(
+            "multi/cxg/docs/spec/共识-订单-coupon-m1.md",
+            "# 共识\n| CON-R-coupon-m1-001 | a |\n| CON-R-coupon-m1-002 | b |\n",
+        )
+        self.write(
+            "multi/cxg/docs/spec/q-items/Q-cxg-001.md",
+            "# Q-cxg-001\n- 状态：closed\n",
+        )
+        self.write(
+            "multi/cxg/docs/qa/T-001-coupon-m1-test-cases.md",
+            "| TC-coupon-m1-001 | a |\n| TC-coupon-m1-002 | b |\n",
+        )
+        self.write(
+            "multi/saas-mall/docs/spec/共识-支付-pay-m1.md",
+            "# 共识\n| CON-R-pay-m1-001 | a |\n",
+        )
+        self.write(
+            "multi/saas-mall/docs/spec/q-items/Q-saas-001.md",
+            "# Q-saas-001\n- 状态：open\n",
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--repo",
+                str(self.tmp / "multi"),
+                "--scope",
+                "CXG",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["business"], "cxg")
+        self.assertEqual(data["metrics"]["rules"], 2)
+        self.assertEqual(data["metrics"]["consensus_docs"], 1)
+        self.assertEqual(data["metrics"]["q_items"]["total"], 1)
+        self.assertEqual(data["metrics"]["q_items"]["closed"], 1)
+        self.assertEqual(data["metrics"]["qa_cases"], 2)
+
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--repo", str(self.tmp / "multi"), "--scope", "nope"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(json.loads(proc.stdout)["error"], "UNKNOWN_BUSINESS")
+
+
 if __name__ == "__main__":
     unittest.main()

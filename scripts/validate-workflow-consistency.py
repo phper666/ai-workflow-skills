@@ -19,7 +19,9 @@ import json
 import re
 from pathlib import Path
 
-RULE_ID_RE = re.compile(r"CON-R-[A-Za-z0-9]+-\d{3}")
+from workflow_config import ConfigError, resolve_scope
+
+RULE_ID_RE = re.compile(r"CON-R-[A-Za-z0-9][A-Za-z0-9_-]*-\d{3}")
 VERSION_RE = re.compile(r"\bv?(\d+\.\d+)\b")
 
 
@@ -33,8 +35,11 @@ def parse_consensus(path: Path) -> dict:
     version = version_match.group(1) if version_match else ""
     sec8 = re.search(r"(?ms)^##\s+8\.\s*[^\n]*\n(.*?)(?=^##\s+\d+\.|\Z)", text)
     section_text = sec8.group(1) if sec8 else ""
-    rules = re.findall(r"(?m)^\|\s*`?(CON-R-[A-Za-z0-9]+-\d{3})`?\s*\|", section_text)
-    name_match = re.match(r"^共识-(.+)-([^-]+)\.md$", path.name)
+    rules = re.findall(
+        r"(?m)^\|\s*`?(CON-R-[A-Za-z0-9][A-Za-z0-9_-]*-\d{3})`?\s*\|",
+        section_text,
+    )
+    name_match = re.match(r"^共识-([^-]+)-(.+)\.md$", path.name)
     module = name_match.group(1) if name_match else ""
     req = name_match.group(2) if name_match else ""
     return {
@@ -231,9 +236,23 @@ def run_checks(repo: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--scope", help="方案 A 多业务文档仓的业务标识/别名")
     args = parser.parse_args(argv)
-    repo = Path(args.repo).resolve()
+    base_repo = Path(args.repo).resolve()
+    try:
+        repo, business = resolve_scope(base_repo, args.scope)
+    except ConfigError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": exc.code, "message": exc.message},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
     result = run_checks(repo)
+    result["base_repo"] = str(base_repo)
+    result["scope"] = args.scope or business.get("business_id")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["ok"] else 1
 

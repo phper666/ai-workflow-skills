@@ -301,6 +301,21 @@ class ValidatorTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("DESIGN_SECTION", {v["code"] for v in data["violations"]})
 
+    def test_consensus_accepts_hyphenated_slug_rule_ids(self) -> None:
+        doc = self.consensus_doc().replace("CON-R-m1-001", "CON-R-coupon-m1-001")
+        path = self.write("共识-订单-m1.md", doc)
+        code, data = self.run_validator("validate-consensus.sh", str(path))
+        self.assertEqual(code, 0, data)
+        bad = self.write(
+            "bad-rule.md",
+            self.consensus_doc().replace("CON-R-m1-001", "CON-R--001"),
+        )
+        code, data = self.run_validator("validate-consensus.sh", str(bad))
+        self.assertNotEqual(code, 0)
+        self.assertIn(
+            "CONSENSUS_RULE_FORMAT", {v["code"] for v in data["violations"]}
+        )
+
     def test_record_positive_and_negative(self) -> None:
         good = self.write(
             "DH-1-record.md",
