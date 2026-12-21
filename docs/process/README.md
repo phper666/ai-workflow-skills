@@ -14,14 +14,15 @@
 - [Design-first 与 Contract-first 使用场景与流程图](ai-embedded/Design-first与Contract-first.md)
 - [多项目共享文档仓目录建议](ai-embedded/多项目文档仓目录建议.md)
 - [命名与 ID 冲突审计](ai-embedded/命名与ID冲突审计.md)
-- [流程自动化待实现计划](待实现计划.md)
+- [流程自动化实现计划（已实现并验收）](待实现计划.md)
 - [契约复核 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md)
 - [AI 工单拆解 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/ticket-ai-sop.md)
 
 ## 运行时前置（统一一种）
 
-- **工作流确定性脚本统一使用 Python 3（建议 3.10+，只用标准库，无第三方依赖）**：
-  `scripts/validate/*.sh`、`scripts/workflow-check.py`、`scripts/validate-workflow-consistency.py`、`ref_scan.py`、`qitem_local.py`、`workflow-metrics.py`、`pr-slug-gate.py` 等。
+- **工作流确定性脚本统一使用 Python 3.10+（只用标准库，无第三方依赖）**：
+  `scripts/validate/*.sh`、`scripts/workflow-check.sh`、`scripts/validate-workflow-consistency.sh`、`scripts/workflow-metrics.sh`、`scripts/pr-slug-gate.sh`、`scripts/workflow-index.sh`、`scripts/ticket-ai.sh`、`scripts/workflow-config.sh`、`ref_scan.py`、`qitem_local.py` 等；脚本 wrapper 统一经 `scripts/run-python.sh` 做 Python 3.10+ 前置检查（不可用 exit 2 + JSON）。
+- 方案 A 多业务文档仓：校验脚本加 `--scope <business>`；q-item local-file 用 `qitem_local.py --business <business>`；外部工单平台用 `ticket_ai.py --adapter-command`（不提供 adapter 时拒绝写平台）。
 - **Node.js / Bun 不是本工作流的前置条件**：仅在项目本身的测试/构建/toolchain 需要时安装（`phper666-teamflow-implement-discipline/scripts/toolchain` 可按项目选择 node/bun/python）。
 - 开发机没有 Python 时：
   1. **先检查**：`bash scripts/ensure-python.sh --check`；缺失/版本低会输出 JSON 提示与安装命令；

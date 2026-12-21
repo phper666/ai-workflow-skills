@@ -14,10 +14,12 @@
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
 | worktree 模式 | 分支开发怎么建工作区 | ✅ 3 模式 | git-worktree |
 | 工具检查配置（可选） | `docs/spec/tools.json`：可只配部分能力或完全不配；不阻断流程；模板 `templates/tools.json` | — | implement-discipline / workflow-setup |
+| `ticket_automation`（可选） | 产品 ticket/子任务自动创建确认策略：`product_ticket` / `subtasks` = `confirm`（默认）或 `auto`（显式授权）；`close_ticket` 固定 `never`（不自动关单/改父状态） | 2 值（close 固定） | ticket_ai / story-to-contract |
+| 多业务文档仓（方案 A，可选） | 文档仓根 `workflow.config.json`（`businesses` → docs_root/aliases/code_repos 等路由元信息）+ 各业务 `<docs_root>/docs/spec/团队配置.md` 唯一载体源；校验脚本用 `--scope <business>` | — | workflow_config / 各校验脚本 |
 
 ## 工具检查配置（docs/spec/tools.json，可选、不阻断流程）
 
-**定位：可选质量检查，不是流程门禁。** 未配置、没安装工具、没有 node/bun/python3 都不影响接入/实现/交付核验/PR 流程；只在记录里如实写“未配置 / 未运行（未验证风险）”，**不得伪造 pass**。客户若想硬拦截，可以在自己的 CI / 提交后钩子调用 `scripts/toolchain` 的退出码；本流程不接入、不修改客户 CI（外部 CI 只需备注）。
+**定位：可选质量检查，不是流程门禁。** 未配置、没安装工具、没有 node/bun/python3 都不影响工具检查环节；只在记录里如实写“未配置 / 未运行（未验证风险）”，**不得伪造 pass**。工作流确定性脚本本身统一要求 **Python 3.10+**（见 README 运行前置；Node/Bun 不是 workflow 前置）。客户若想硬拦截，可以在自己的 CI / 提交后钩子调用 `scripts/toolchain` 的退出码；本流程不接入、不修改客户 CI（外部 CI 只需备注）。
 
 - 配置由 `workflow-setup` Phase 1.5 **可选**生成/更新（补装/补配置重跑本阶段即可）；用户选择：
   - 使用推荐默认配置（eslint/tsc/ocr/semgrep；先检测项目已有工具/脚本复用；缺失再问是否安装，安装需用户确认；不自动安装）
@@ -40,6 +42,28 @@
 - 改工具/扩展：新增/修改 provider → 改 `docs/spec/tools.json` → validate/preflight（仅已配置项）；不改 skill 代码。
 - 质量知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）；经验 `docs/lessons/` 可升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 - QA 验收用例：`docs/qa/<id>-<slug>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿、交付核验执行。
+
+## 工单自动创建策略（ticket_automation，可选）
+
+在业务 `docs/spec/团队配置.md` 的「工单自动创建」段写：
+
+```yaml
+## 工单自动创建
+- product_ticket: confirm   # confirm（默认） | auto（显式授权）
+- subtasks: confirm         # confirm（默认） | auto（显式授权）
+- close_ticket: never       # 固定 never：禁止自动关闭 ticket / 改父状态
+```
+
+- 缺省/读取失败回退 `confirm/confirm/never`；`auto` 仅在项目级显式配置且用户授权后生效；任何策略都不自动关单、不猜负责人/优先级；
+- `ticket_ai.py plan|apply` 按该策略执行；预览输出 `business / site / project_key / ticket / q_item`；local-file 直接落盘，外部载体需 `--adapter-command`（`listItems` 去重复用、`createItem`、`readItem` 回读校验）；
+- 载体附加字段可写在 `ticket 载体` / `q-item 载体`（如 `{ idType: project_key, id: "CXG", site: "cxg.atlassian.net" }`）；q-item local-file 由 `qitem_local.py --business <id|alias>` 解析。
+
+## 多业务文档仓（方案 A，可选）
+
+- 文档仓根 `workflow.config.json` 登记 `businesses`（`display_name / docs_root / aliases / owners / code_repos`）；只做路由元信息，不复制载体配置；
+- 每个业务 `<docs_root>/docs/spec/团队配置.md` 是唯一载体事实源（平台/载体标识/角色/状态映射/模式/`ticket_automation` 均在此）；
+- 解析与校验：`scripts/workflow_config.py resolve --repo <docs-repo> --business <id|alias>`（或 `--ticket-key CXG-123`）、`validate`；校验脚本加 `--scope <business>`；未知/歧义/跨业务前缀不一致直接拒绝，禁止全局默认项目；
+- 目录结构与示例见 [多项目共享文档仓目录建议](process/ai-embedded/多项目文档仓目录建议.md)。
 
 ## 有模式的配置
 
@@ -100,3 +124,7 @@ review-auto 交互：方案 draft → AI 问用户 [A]通过 [B]要改 [C]跳过
 ## 评审指南
 
 （从 tech-design 的「评审指南」节引用，见 phper666-teamflow-tech-design/SKILL.md）
+
+---
+
+*文档更新：2026-12-22 · 补 `ticket_automation`、方案 A 多业务文档仓；与 `workflow-setup` Phase 0.9（代码仓开发规范落地）衔接输入说明：代码仓规范放各自 BE/FE 仓 `docs/development/`，不放共享 docs 仓。*

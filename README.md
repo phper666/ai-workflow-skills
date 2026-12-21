@@ -12,11 +12,11 @@
 2. 项目里对 AI 说："给这个项目接入研发工作流"
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求（也可以对 AI 说"带我跑一遍快速上手"）
 
-> **运行前置**：工作流确定性脚本统一使用 **Python 3（建议 3.10+，仅标准库、无第三方依赖）**。Node.js / Bun 只在项目自身需要时安装，不是工作流前置；统一用 Python 3 后，使用 workflow 不需要安装 Node/Bun。
+> **运行前置**：工作流确定性脚本统一使用 **Python 3.10+（仅标准库、无第三方依赖）**。Node.js / Bun 只在项目自身需要时安装，不是工作流前置；统一用 Python 3 后，使用 workflow 不需要安装 Node/Bun。
 >
 > 检查/安装：先跑 `bash scripts/ensure-python.sh --check`；缺失/版本过低会输出明确 JSON 提示和安装命令。用户同意后可用 `bash scripts/ensure-python.sh --install` 让脚本按系统包管理器安装，或用户自行安装（https://www.python.org/downloads/）。`validate-*.sh` 与其他工作流脚本均已提供 shell wrapper（`workflow-check.sh` / `validate-workflow-consistency.sh` / `workflow-metrics.sh` / `pr-slug-gate.sh` / `workflow-index.sh` / `ticket-ai.sh` / `workflow-config.sh`），内部统一走 `scripts/run-python.sh` 做 Python 3.10+ 前置检查（不可用 exit 2 + JSON）；也可直接 `bash scripts/run-python.sh scripts/<script>.py ...`。
 >
-> **流程图与流程文档**：[团队原有流程 vs AI 嵌入流程总览](docs/process/README.md)（含需求开发、BUG 修复、多项目共享文档仓目录建议、Design-first/Contract-first 对照、命名冲突审计、待实现计划）。
+> **流程图与流程文档**：[团队原有流程 vs AI 嵌入流程总览](docs/process/README.md)（含需求开发、BUG 修复、多项目共享文档仓目录建议、Design-first/Contract-first 对照、命名冲突审计、流程自动化实现计划（已验收））。
 
 ## 契约复核怎么用（不需要手动复制 prompt）
 
@@ -125,10 +125,10 @@ bash install.sh --platform opencode --uninstall
 
 ## 项目接入工作流（安装后）
 
-1. 项目负责人跑 `phper666-teamflow-workflow-setup`：`"给这个项目接入研发工作流"`
+1. 项目负责人跑 `phper666-teamflow-workflow-setup`：`"给这个项目接入研发工作流"`（含 **Phase 0.9**：BE/FE 各自代码仓落地 `docs/development/{backend,frontend}-development-conventions.md` + 仓根 `AGENTS.md` 链接；接入时一次，不是每个需求重复）
 2. 团队按角色使用对应 skill（见上表触发示例）；AI agent 的 skills 搭配建议见 [docs/团队AI研发工作流-AI agent 配置建议.md](docs/团队AI研发工作流-AI agent 配置建议.md)（参考，非强制）
-3. 接入后 `docs/spec/团队配置.md` 的可配置项/模式/修改方法见 [配置说明](docs/团队AI研发工作流-配置说明.md)（评审机制 self-check/review/review-auto/gate 四模式、合并模式 full/semi/manual 等）
-4. 项目侧产物：`docs/spec/`（共识、规则索引、团队配置、变更摘要、变更摘要-<模块>.md、影响清单）、`docs/api/`（契约）、`docs/design/`（技术方案）、`docs/prd/`（需求）、`docs/prototype/`（原型）、`docs/records/`（实现/核验记录）、`docs/lessons/`（经验）
+3. 接入后 `docs/spec/团队配置.md` 的可配置项/模式/修改方法见 [配置说明](docs/团队AI研发工作流-配置说明.md)（评审机制 self-check/review/review-auto/gate 四模式、合并模式 full/semi/manual、可选 `ticket_automation` 工单自动创建策略等）
+4. 项目侧产物：`docs/spec/`（共识、规则索引、团队配置、变更摘要、变更摘要-<模块>.md、影响清单）、`docs/api/`（契约）、`docs/design/`（技术方案）、`docs/prd/`（需求）、`docs/prototype/`（原型）、`docs/records/`（实现/核验记录）、`docs/lessons/`（经验）；多业务共享文档仓（方案 A）：仓根 `workflow.config.json`（业务路由/元信息）+ 各业务 `docs_root/docs/spec/团队配置.md` 唯一载体源，脚本用 `--scope <business>`
 
 ### 产物目录说明
 
@@ -157,10 +157,10 @@ bash install.sh --platform opencode --uninstall
 - **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
 - **适配器**：`phper666-teamflow-story-to-contract/adapters/` 按 6 个 PM 载体映射（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，清单见 `adapters/README.md`），换平台只改映射，不动 skill 主体
 - **确定性校验器**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh`（非 LLM，JSON 报告；约定见 `scripts/validate/README.md`）；T0 文档一致性 `scripts/validate-docs-consistency.py` + CI（`.github/workflows/ci.yml`）
-- **工作流辅助脚本**（确定性，stdlib）：`scripts/workflow-check.py`（一键校验+证据 JSON，含跨产物一致性/测试/lessons lint/git diff check）、`scripts/validate-workflow-consistency.py`（规则索引/变更摘要版本/Q-item 双证/影响清单待复核）、`scripts/workflow-metrics.py`（轻量度量）、`scripts/pr-slug-gate.py`（PR slug 合并 gate）；local-file Q-item CLI：`phper666-teamflow-consensus-scan/scripts/qitem_local.py`；详见 `scripts/validate/README.md`
+- **工作流辅助脚本**（确定性，stdlib）：`scripts/workflow-check.py`（一键校验+证据 JSON，含跨产物一致性/测试/lessons lint/git diff check）、`scripts/validate-workflow-consistency.py`（规则索引/变更摘要版本/Q-item 双证/影响清单待复核）、`scripts/workflow-metrics.py`（轻量度量）、`scripts/pr-slug-gate.py`（PR slug 合并 gate）——均支持方案 A `--scope <business>`；`scripts/workflow_config.py`（业务解析/团队配置校验）、`scripts/ticket_ai.py`（产品 ticket + BE/FE/QA 子任务 plan/apply，local-file 或 `--adapter-command`）、`scripts/workflow-index.py`（`_index/` 生成/漂移校验）；local-file Q-item CLI：`phper666-teamflow-consensus-scan/scripts/qitem_local.py`（`--id-prefix`/`--business` 业务前缀）；shell wrapper 统一经 `scripts/run-python.sh` 做 Python 3.10+ 前置检查；详见 `scripts/validate/README.md`
 - **载体模板**（Q-item/Ticket/评论）：见 `templates/q-item.md`、`templates/ticket.md`、`templates/comment.md`——统一跨载体信息结构（Summary 正则 + 字段 + 评论信封【】协议），AI 可统一解析
 - **可选工具检查扩展**：配置模板 `templates/tools.json`（可只配部分/不配）、能力合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`、默认/自定义 provider + 安装提示 `references/tool-providers.md`、校验/执行器 `phper666-teamflow-implement-discipline/scripts/toolchain`（分发器：node → bun → python3 任一即可；`toolchain.mjs` / `toolchain.py` 零第三方依赖）；**未配置/未安装/无 runtime 不阻断流程，只在记录里写未验证风险；客户 CI/hook 可自行使用退出码做硬门禁**；真实集成测试：`sh tests/run-tests.sh`
-- **质量知识库 / QA 模板**：`templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`、`phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）
+- **质量知识库 / 开发规范 / QA 模板**：`templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`、`templates/后端开发规范模板.md`、`templates/前端开发规范模板.md`（放各自 BE/FE 代码仓 `docs/development/`，**不复制进 docs 仓**；接入时 workflow-setup Phase 0.9 落地）、`phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）
 - **上游跟踪**：方法论吸收点见「与 Matt Pocock 流水线的关系」映射表；上游 release 时人工评估同步，无自动更新链路
 - **配套文档**（`docs/`）：
   - `docs/ai-team-workflow.html` — 流程可视化（浏览器打开）

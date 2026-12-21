@@ -2,8 +2,8 @@
 
 ```text
 core/
-  skills/     # 13 个 phper666 skill（流程规则、references、脚本）
-  templates/  # 平台无关模板（AGENTS.global / UI / q-item / ticket / comment / tools / 质量模板）
+  skills/     # 14 个 phper666 skill（流程规则、references、脚本）
+  templates/  # 平台无关模板（AGENTS.global / UI / q-item / ticket / comment / tools / 质量模板 / BE-FE 开发规范模板）
 ```
 
 - 核心流程规则与门禁只放在这里；新增平台不应修改 core skill。

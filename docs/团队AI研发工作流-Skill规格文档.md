@@ -1,7 +1,7 @@
 # 团队 AI 研发工作流 — Skill 规格文档
 
 > 配套：`ai-team-workflow.html`（流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）
-> 定位：把 15 环节流程沉淀为 9 个 teamflow skill（1 接入 + 7 运行时 + 1 项目概览）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）+ UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
+> 定位：把 15 环节流程沉淀为 10 个 teamflow skill（1 接入 + 8 运行时 + 1 项目概览）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）= 14 skill+ UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
 > 设计原则：每角色最多碰 2 个 teamflow skill，git 四件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 15 环节。
 
 ---
@@ -22,6 +22,8 @@
 | 10 | `phper666-git-worktree` | 全员 | 多需求并行 | — | "worktree" / "多需求并行" / "切换需求" |
 | 11 | `phper666-git-rollback` | 全员 | 回滚/撤销时 | — | "回滚" / "撤销" / "撤掉这个需求" |
 | 12 | `phper666-git-pr` | 全员 | 合并需求到主分支 | — | "提 PR" / "合并需求" / "合并代码到主分支" |
+| 13 | `phper666-teamflow-project-overview` | 全体 | 项目现状/进度定位 | — | "分析项目" / "项目做到哪" |
+| 14 | `phper666-teamflow-bugfix` | BE·FE·QA | staging/预发 BUG 修复（独立支线） | fix 分支/PR + patch tag | "修 staging bug" / "patch 发版" |
 
 **配套资产**：`docs/ui/UI规范.md`（项目级视觉规范）+ `evals/`（验证基线）——见 §12、§13。
 
@@ -56,9 +58,10 @@
 4. **Q-items 载体配置**：按检测结果初始化（Jira q-item 子任务方案 / 飞书多维表格表结构），写载体地址到项目配置
 5. **角色账号登记（推荐）**：登记角色→账号映射（张三=BE、李四=FE、王五=QA、赵六=PM），写入项目配置。作用：Q-items 创建时自动挂载到具体人（Jira 经办人 / 飞书表负责人字段）；变更传播影响清单自动指派责任人。未登记时影响项标"无负责人"由 PM 指派
 6. **导航落地**：写/更新 `AGENTS.md` 的流程入口段（5 个触发短语 + 文档地图）
-7. **存量模式（--existing）**：已有项目不重写存量文档；存量文档标注"未纳入流程"，从下一个新需求开始走；已有规则从可识别处开始登记编号
+7. **代码仓开发规范落地（Phase 0.9）**：BE/FE 各自代码仓复制对应开发规范到 `docs/development/`，仓根 `AGENTS.md` 增加链接（仓库列表取方案 A `code_repos` 或询问用户）；规范**不复制进共享 docs 仓**；接入时一次，不是每个需求重复
+8. **存量模式（--existing）**：已有项目不重写存量文档；存量文档标注"未纳入流程"，从下一个新需求开始走；已有规则从可识别处开始登记编号
 
-**产物**：目录结构 + 模板 + 规则索引 + Q-items 配置 + AGENTS.md 导航。
+**产物**：目录结构 + 模板 + 规则索引 + Q-items 配置 + AGENTS.md 导航 +（BE/FE 代码仓）开发规范。
 
 ---
 
@@ -319,6 +322,27 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 ---
 
+### 12.5 `phper666-teamflow-project-overview` — 项目概览
+
+**触发短语**：`分析项目` / `项目概览` / `项目做到哪` / `看到哪里了`
+
+**定位**：先概览后详情，读索引/摘要/状态类小文件定位项目当前进度，不全量扫文档导致上下文爆炸；适合新人/新 AI 接手或回到旧项目。
+
+**产物**：项目当前状态摘要 + 关键文档/需求定位 + 下一步建议（只读，不改文档）。
+
+### 12.6 `phper666-teamflow-bugfix` — staging BUG 修复（独立支线）
+
+**触发短语**：`修 staging bug` / `staging 验证失败` / `bugfix` / `patch.x` / `patch 发版`
+
+**定位**：产品/QA 在 staging/预发发现实现 bug 时的独立轻量流程，不强制共识/契约/Design 四件套；若发现规则/契约错误则回 Q-item/变更传播更新四件套后再修。
+
+**流程**：
+1. 从 staging 对应 tag 拉 `fix/<ticket-key>` 分支；复现并记录证据；
+2. 失败测试/TDD 修复 + 回归；提交 PR 走 CI 自动 review + 人工 review；
+3. `scripts/patch_version.py next --base <staging-tag> [--style dash|plus]` 计算下一个 `patch.x`（`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
+4. 人工发版 staging → 产品/QA 验证通过后人工关单；不自动关单/改父状态/猜负责人。
+5. 产物：修复记录可写 `docs/records/<ticket>-bugfix-record.md`；可复用经验按 lesson-deposit 沉淀。
+
 ## 13. UI 规范（`docs/ui/UI规范.md`）
 
 **定位**：项目级视觉规范，跨需求共享。复杂 UI 原型后提取/更新，前端实现必读做视觉基准，交付核验对照。
@@ -348,7 +372,8 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 ---
 
-*规格版本：v1.6 · 日期：2026-12-17 · 同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*
+*规格版本：v1.7 · 日期：2026-12-22 · 同步方案 A 多业务文档仓、ticket_ai 工单拆解、workflow-index 索引、workflow-setup Phase 0.9 代码仓开发规范、phper666-teamflow-bugfix（14 skill 计数）*
+*历史：v1.6（2026-12-17）：同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*
 *历史：v1.5（2026-08-22）：新增 git PR 合并模式（phper666-git-pr：full/semi/manual 三模式 + 检测合并 + 合并 gate + 团队配置合并模式两级表）· git 三件套 → 四件套*
 *历史：v1.4（2026-08-22）：新增 git 工具三件套（phper666-git-commit/worktree/rollback）、UI 规范（docs/ui/UI规范.md）、验证基线（evals/）章节 · 需求标识机制同步最新（共识-{模块}-{需求标识}.md + CON-R-{需求标识} 编号域）*
 *历史：v1.3（2026-08-16）：决策记录：4+1 边界确认 · 步骤 10 归入契约核验 · Q-items 多平台适配 · 扫描双模式（结果一致）· 新增 phper666-teamflow-tech-design/phper666-teamflow-lesson-deposit/phper666-teamflow-implement-discipline 环节 · 交付核验三层（设计/契约/PRD）· 变更摘要升级（版本分组+取代链）· 15 环节流程（需求探索前置 + 实现纪律）· 判级矩阵（复杂/常规/安全敏感）· 工程基线三问 · 术语表章节 · 多 agent 共识评审（吸收 2.5 项）· 实现前置 Gate（判级+方案冻结+工程基线三问+核验回查，缺一不进实现）· 方案状态机（draft→frozen+评审留痕，重大偏离回 draft）· 契约防漂移（单一事实源/三态锁定/CONS-02/同生同步）· docs/records/ 实现留痕*
