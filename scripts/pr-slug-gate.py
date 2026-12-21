@@ -17,8 +17,10 @@ import re
 import subprocess
 from pathlib import Path
 
+from workflow_config import ConfigError, resolve_scope
+
 SLUG_PATTERNS = [
-    re.compile(r"^共识-(.+)-([^-]+)\.md$"),
+    re.compile(r"^共识-([^-]+)-(.+)\.md$"),
     re.compile(r"^(.+)-([^-]+)-api-contract\.md$"),
     re.compile(r"^(.+)-([^-]+)-design\.md$"),
     re.compile(r"^(.+)-([^-]+)-record\.md$"),
@@ -47,8 +49,8 @@ def is_consensus(path: str) -> bool:
     return Path(path).name.startswith("共识-")
 
 
-def run_gate(repo: Path, base: str, head: str) -> dict:
-    base_tree = git(repo, "ls-tree", "-r", "--name-only", base, "--", "docs")
+def run_gate(repo: Path, base: str, head: str, docs_prefix: str = "docs") -> dict:
+    base_tree = git(repo, "ls-tree", "-r", "--name-only", base, "--", docs_prefix)
     if base_tree.returncode != 0:
         raise RuntimeError(base_tree.stderr.strip() or f"invalid base ref: {base}")
     base_docs = [line for line in base_tree.stdout.splitlines() if line.strip()]
@@ -68,7 +70,7 @@ def run_gate(repo: Path, base: str, head: str) -> dict:
         "--diff-filter=AR",
         f"{base}...{head}",
         "--",
-        "docs",
+        docs_prefix,
     )
     if diff.returncode != 0:
         raise RuntimeError(diff.stderr.strip() or f"invalid head ref: {head}")
@@ -108,6 +110,7 @@ def run_gate(repo: Path, base: str, head: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--scope", help="方案 A 多业务文档仓的业务标识/别名")
     parser.add_argument("--base", default="main")
     parser.add_argument("--head", default="HEAD")
     args = parser.parse_args(argv)
@@ -122,7 +125,23 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
     try:
-        result = run_gate(repo, args.base, args.head)
+        if args.scope or (repo / "workflow.config.json").is_file():
+            docs_root, _ = resolve_scope(repo, args.scope)
+            rel = docs_root.relative_to(repo).as_posix()
+            docs_prefix = "docs" if rel == "." else f"{rel}/docs"
+        else:
+            docs_prefix = "docs"
+        result = run_gate(repo, args.base, args.head, docs_prefix)
+        result["docs_prefix"] = docs_prefix
+    except ConfigError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": exc.code, "message": exc.message},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
     except RuntimeError as exc:
         print(
             json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2)

@@ -142,5 +142,49 @@ class WorkflowConsistencyTests(unittest.TestCase):
         self.assertFalse(by_id["WF-5"]["pass"])
 
 
+    def test_scope_resolves_business_docs_and_alias(self) -> None:
+        multi = self.tmp / "multi"
+        shutil.copytree(self.tmp / "docs", multi / "cxg/docs")
+        team = (
+            "# 团队配置\n- platform: local-file\n"
+            "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
+            "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n"
+        )
+        (multi / "cxg/docs/spec/团队配置.md").write_text(team, encoding="utf-8")
+        (multi / "saas-mall/docs/spec").mkdir(parents=True)
+        (multi / "saas-mall/docs/spec/团队配置.md").write_text(team, encoding="utf-8")
+        (multi / "workflow.config.json").write_text(
+            json.dumps(
+                {
+                    "businesses": {
+                        "cxg": {"display_name": "CXG", "docs_root": "cxg", "aliases": ["CXG"]},
+                        "saas-mall": {"display_name": "SaaS 商城", "docs_root": "saas-mall"},
+                    }
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--repo", str(multi), "--scope", "CXG"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["scope"], "CXG")
+        self.assertEqual(data["consensus_checked"], 1)
+        self.assertEqual(Path(data["repo"]).resolve(), (multi / "cxg").resolve())
+
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--repo", str(multi)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(json.loads(proc.stdout)["error"], "BUSINESS_REQUIRED")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -81,7 +81,7 @@ def validate_consensus(path: Path) -> list[dict]:
         )
     seen: set[str] = set()
     for rid in rule_rows:
-        if not re.fullmatch(r"CON-R-[A-Za-z0-9]+-\d{3}", rid):
+        if not re.fullmatch(r"CON-R-[A-Za-z0-9][A-Za-z0-9_-]*-\d{3}", rid):
             out.append(
                 violation(
                     "CONSENSUS_RULE_FORMAT",

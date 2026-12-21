@@ -76,6 +76,57 @@ class PrSlugGateTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         self.assertTrue(data["ok"])
 
+    def test_scope_filters_business_docs_paths(self) -> None:
+        # replace repo with multi-business docs repo
+        shutil.rmtree(self.tmp)
+        self.tmp.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.com")
+        self.git("config", "user.name", "tester")
+        self.write(
+            "workflow.config.json",
+            json.dumps(
+                {
+                    "businesses": {
+                        "cxg": {"display_name": "CXG", "docs_root": "cxg", "aliases": ["CXG"]},
+                        "saas-mall": {"display_name": "SaaS 商城", "docs_root": "saas-mall"},
+                    }
+                },
+                ensure_ascii=False,
+            ),
+        )
+        team = (
+            "# 团队配置\n- platform: local-file\n"
+            "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
+            "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n"
+        )
+        self.write("cxg/docs/spec/团队配置.md", team)
+        self.write("saas-mall/docs/spec/团队配置.md", team)
+        self.write("cxg/docs/spec/共识-coupon-m1.md", "# 共识\n")
+        self.write("saas-mall/docs/spec/共识-pay-m1.md", "# 共识\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base multi business")
+        self.git("branch", "-M", "main")
+        self.git("checkout", "-qb", "feature/scope")
+        # saas conflict should be ignored by cxg scope
+        self.write("saas-mall/docs/spec/共识-quote-m1.md", "# 共识\n")
+        self.write("cxg/docs/spec/共识-coupon-m2.md", "# 共识\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "cxg new slug + saas conflict")
+        code, data = self.run_gate("--base", "main", "--head", "feature/scope", "--scope", "cxg")
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["docs_prefix"], "cxg/docs")
+        self.assertEqual(list(data["checked_slugs"]), ["cxg/docs/spec/共识-coupon-m2.md"])
+        # cxg conflict now
+        self.write("cxg/docs/spec/共识-order-m1.md", "# 共识\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "cxg conflict")
+        code, data = self.run_gate("--base", "main", "--head", "feature/scope", "--scope", "cxg")
+        self.assertEqual(code, 1)
+        self.assertEqual(data["conflicts"][0]["slug"], "m1")
+        self.assertEqual(data["conflicts"][0]["path"], "cxg/docs/spec/共识-order-m1.md")
+
     def test_invalid_ref_exits_2(self) -> None:
         code, data = self.run_gate("--base", "no-such-ref", "--head", "feature/m1")
         self.assertEqual(code, 2)
