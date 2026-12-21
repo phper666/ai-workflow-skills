@@ -368,7 +368,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：git 四件套触发用例 + consensus-doc 需求标识 + `workflow-behavior/` 真实 agent 行为 eval + `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 34 条覆盖全部 14 个 skill（should_trigger + should_not_trigger；`evals/evals.json`）+ `workflow-behavior/` 10 个真实 agent 行为场景（implement 无工具、lessons、story QA 复核/契约生成、workflow-setup 重跑/Phase 0.9、tech-design 复杂/常规、bugfix、change-propagation）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 

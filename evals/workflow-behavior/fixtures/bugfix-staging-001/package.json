@@ -1,0 +1,5 @@
+{
+  "name": "coupon-bugfix-demo",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

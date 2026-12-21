@@ -1,6 +1,6 @@
 # 真实触发 Eval
 
-用真实 fresh session 执行 `evals/evals.json` 的 19 条用例，验证 skill 描述与全局路由能否让 agent 在正确场景加载目标 skill、且不在负向场景误加载。
+用真实 fresh session 执行 `evals/evals.json` 的 34 条用例（覆盖全部 14 个 skill，均含 should_trigger + should_not_trigger），验证 skill 描述与全局路由能否让 agent 在正确场景加载目标 skill、且不在负向场景误加载。
 
 ## 判定规则
 

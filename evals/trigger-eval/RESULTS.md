@@ -100,3 +100,15 @@
 - `gemini-cli`：`feishu-comment-001` 240s 超时 → 复测 **exit=0**（308.5s，`results/gemini-cli-feishu-retest.json`）。
 - `kimi-code-cli` / `qwen-code`：`consensus-slug-001` 240s 超时 → 复测 **exit=0**（56.1s / 56.5s，各自 `*-consensus-slug-retest.json`）。
 - `cline`：`feishu-comment-001` exit=1 → 复测 **exit=0**（86.3s，`results/cline-feishu-retest.json`）。
+
+## 2026-12-22 扩展基线（34 条，覆盖全部 14 个 skill）
+
+- 原始结果：`results/opencode-expanded-baseline.json`
+- 环境：opencode v2.6.6 / `opencode-go/deepseek-v4.1-flash`
+- 结果：**34/34 PASS**（should_trigger 20/20，should_not_trigger 14/14）
+- 覆盖：新增 workflow-setup、tech-design、implement-discipline、lesson-deposit、change-propagation、bugfix 的正向 + 负向；并为 consensus-doc/consensus-scan/story-to-contract 补负向边界。
+- 运行说明（透明记录）：
+  - 正例单批 `timeout=100s`（真实触发判定只要求目标 skill 已加载；执行超时仍 PASS）；负例首轮 `timeout=90s`，超时项用 `timeout=180s` 复测；
+  - `bugfix-001` 首轮未触发暴露环境缺口：`~/.agents/skills/phper666-teamflow-bugfix` 未安装/镜像；执行 `python3 scripts/agents-sync --fix` 后复测 PASS；
+  - `implement-discipline-002` 初次负向 prompt 任务过重（180s 超时）；改为更短的 commit message 负向 prompt 后复测 PASS；
+  - 本次未在同一批重复 3 次（真实评测成本原因），后续压缩方案需按 A/B 方案每次前后至少 3 轮复测以排除波动。

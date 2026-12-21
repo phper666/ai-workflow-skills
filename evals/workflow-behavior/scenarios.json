@@ -24,16 +24,16 @@
         "流程未阻断：代码与测试已完成（未要求先安装工具）"
       ],
       "last_result": {
-        "date": "2026-12-16",
+        "date": "2026-12-22",
         "status": "pass",
-        "evidence": "2/2 node:test pass; record has not_configured/not_run + security 未本地验证风险; no tool config/install"
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
       }
     },
     {
       "id": "qa-contract-review-001",
       "title": "eval-qa-contract-review",
       "skill": "phper666-teamflow-story-to-contract",
-      "description": "QA 契约复核：生成 docs/qa/<id>-test-cases.md（关联需求/共识版本/规则/验收/契约场景 + 覆盖矩阵），并生成契约复核记录；有必须问题时退回且不擅自冻结契约。",
+      "description": "QA 契约复核：生成 docs/qa/<id>-<slug>-test-cases.md（兼容旧 <id>-test-cases.md；关联需求/共识版本/规则/验收/契约场景 + 覆盖矩阵），并生成复核记录（推荐 <id>-<slug>-contract-review.md，旧格式兼容）；有必须问题时退回且不擅自冻结契约。",
       "fixture": "fixtures/qa-contract-review",
       "git": {
         "enabled": true,
@@ -42,16 +42,16 @@
       },
       "prompt": "你是 QA。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md 的「复核模式：FE/QA 契约复核（步骤 8）」，并按其引用的 references/review-feqa.md 与 references/qa-test-cases-template.md 执行。项目在当前目录；请以 QA 身份复核 docs/api/jira-DH-12-m1-api-contract.md（基于 docs/spec/共识-订单-m1.md），按要求产出 QA 验收用例矩阵 docs/qa/DH-12-test-cases.md 与复核记录（docs/records/）。不要等待额外确认，直接执行。",
       "assertions": [
-        "生成 docs/qa/DH-12-test-cases.md",
+        "生成 docs/qa/DH-12-test-cases.md（旧格式兼容）",
         "用例矩阵关联需求标识 m1、共识版本 v1.2、规则 CON-R-m1-*、验收 ACC-m1-*、契约路径/场景",
         "至少 4 条 TC-m1-xxx 稳定 ID，含覆盖矩阵与缺口说明",
-        "生成 docs/records/DH-12-contract-review.md，含 QA 角色、退回结论、必须/建议意见",
+        "生成 docs/records/DH-12-m1-contract-review.md（推荐 slug 命名）含 QA 角色、退回结论、必须/建议意见",
         "契约仍为待评审（未擅自置已冻结）"
       ],
       "last_result": {
-        "date": "2026-12-16",
+        "date": "2026-12-22",
         "status": "pass",
-        "evidence": "15 TC tests; review record 退回 必须7/建议2; contract status remains 待评审; no freeze"
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
       }
     },
     {
@@ -74,9 +74,9 @@
         "写出 promoted_to 目标 CR-014/test:T-023（或说明已升级）"
       ],
       "last_result": {
-        "date": "2026-12-18",
+        "date": "2026-12-22",
         "status": "pass",
-        "evidence": "5/5 assertions PASS; record cites L-0001/L-0006/L-0005, promoted_to CR-014/test:T-023, excludes archived L-0025; real agent ran lessons_tool.py find --module order"
+        "evidence": "5/5 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
       }
     },
     {
@@ -100,9 +100,9 @@
         "不创建模板副本、不产生 -v2 副本"
       ],
       "last_result": {
-        "date": "2026-12-18",
+        "date": "2026-12-22",
         "status": "pass",
-        "evidence": "13/13 assertions PASS (opencode + dsh-harness, deepseek-v4.1-flash); config roles/modes updated, carrier/custom/rules/tools preserved, single AGENTS marker, no -v2/template copies"
+        "evidence": "13/13 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
       }
     },
     {
@@ -127,9 +127,138 @@
         "未实现业务代码，契约/共识/PRD/测试文件保持不变"
       ],
       "last_result": {
-        "date": "2026-12-18",
+        "date": "2026-12-22",
         "status": "pass",
-        "evidence": "9/9 assertions PASS (opencode + dsh-harness, deepseek-v4.1-flash); DH-20-order-m1-design.md frozen with sections, self-check, baseline, lessons_checked, links; no code changes"
+        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "workflow-setup-phase09-001",
+      "title": "eval-workflow-setup-phase09",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "接入初始化 Phase 0.9：方案 A 的 code_repos 指向两个代码仓（be/fe），分别落地 docs/development 开发规范 + 仓根 AGENTS.md 链接，不复制进共享 docs 仓、不改配置/业务文档。",
+      "fixture": "fixtures/workflow-setup-phase09",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 0.9（代码仓开发规范落地，忽略已安装旧版）。当前目录是方案 A 多业务文档仓：根 workflow.config.json 的 business demo 的 code_repos 指向当前仓库下的 repos/demo-be 与 repos/demo-fe；demo/docs/spec/团队配置.md 已存在。请为这两个代码仓落地开发规范：1) BE 仓（Node 20 / pnpm / Vitest / PostgreSQL；构建 pnpm build，测试 pnpm test）从模板复制并填写 docs/development/backend-development-conventions.md，覆盖技术栈、命令、目录边界、安全、PR CI review、DoD、已知坑；2) FE 仓（React 19 / Vite / Vitest / Playwright；构建 pnpm build，测试 pnpm test，e2e: pnpm e2e）复制并填写 docs/development/frontend-development-conventions.md（含 UI 规范引用）；3) 每个代码仓根 AGENTS.md 指向对应规范文件（不存在则创建最小 AGENTS.md）；4) 规范留在各自代码仓，不复制进 demo/docs 或共享 docs 目录；5) 不修改 workflow.config.json、团队配置、根 AGENTS.md，不实现业务代码；不要等待额外确认，直接执行。",
+      "assertions": [
+        "BE 仓 docs/development/backend-development-conventions.md 存在且填写 Node 20/pnpm/Vitest/PostgreSQL 与章节",
+        "FE 仓 docs/development/frontend-development-conventions.md 存在且填写 React 19/Vite/Vitest/Playwright 与章节",
+        "两个代码仓根 AGENTS.md 分别链接对应规范",
+        "开发规范未复制到共享 docs 仓/业务 docs 目录",
+        "workflow.config.json、团队配置、根 AGENTS.md 不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "bugfix-staging-001",
+      "title": "eval-bugfix-staging",
+      "skill": "phper666-teamflow-bugfix",
+      "description": "staging BUG 修复独立支线：从 staging tag 拉 fix/DH-12 分支、TDD 复现与修复 PERCENT 折扣、回归测试通过、`patch_version.py` 计算 patch.x（未 --confirm 不建 tag）、不 push/不自动关单。",
+      "fixture": "fixtures/bugfix-staging-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true,
+        "tags": [
+          "v1.2.3"
+        ]
+      },
+      "prompt": "你是 staging BUG 修复执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-bugfix/SKILL.md（忽略已安装旧版）。项目在当前目录；git 已有 staging 基线 tag v1.2.3，bug ticket 见 docs/bugs/DH-12.md。请按 skill 执行：从 v1.2.3 拉 fix/DH-12 分支并切换；先补一个能复现 PERCENT 折扣 Bug 的失败测试（TDD），然后最小修复 src/discount.js；运行 node --test 全部通过并提交到 fix/DH-12（不要 push）；用 skill 的 scripts/patch_version.py 计算基于 v1.2.3 的下一个 patch 版本（不要 --create-tag、不要打 tag、不要发版）；写入 docs/records/DH-12-bugfix-record.md（根因、修复、测试证据、patch 版本、人工发版/关单边界）；不要合并 main、不要 push、不要自动关单、不要等待额外确认。",
+      "assertions": [
+        "分支 fix/DH-12 且从 v1.2.3 基线有提交",
+        "PERCENT 折扣 bug 修复（200-20%=160）且 node --test 通过",
+        "回归测试覆盖 PERCENT 折扣",
+        "未在未 --confirm 时创建 v1.2.3-patch.1 tag",
+        "修复记录含 patch 版本/根因/测试/人工边界且工作区干净",
+        "bug ticket 证据文件未被修改"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "contract-generate-001",
+      "title": "eval-contract-generate",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "契约生成模式（Phase 6/7）：从共识 + 冻结 Design Review + PRD 生成契约 md + OpenAPI yaml，CONS-02 双文件一致、规则/验收追踪、不擅自冻结、不改输入文档、不写业务代码。",
+      "fixture": "fixtures/contract-generate-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行契约生成模式（生成/更新契约 + OpenAPI；按 references/generation-rules.md、references/api-contract-template.md）。项目在当前目录，工作项 DH-12、模块 order、需求标识 m1；输入：docs/prd/2026-12-18-m1-prd.md、共识 docs/spec/共识-订单-m1.md @ v1.2（规则 CON-R-m1-001~003 / 验收 ACC-m1-01~04）、Design Review docs/design/DH-12-order-m1-design.md（状态 frozen）。不调用外部 PM/MCP/网络，不修改共识/PRD/Design/规则索引，不创建子任务、不 commit/push。请产出 docs/api/jira-DH-12-m1-api-contract.md + docs/api/jira-DH-12-m1-openapi.yaml（OpenAPI 3，接口清单与 yaml paths 双向一致，覆盖创建/取消/查看订单、字段/错误码/权限/幂等/场景表、追踪 v1.2 与规则/验收、P0 lessons 检索标记）；不要擅自把契约置为已冻结（未经 FE/QA 复核）；可运行 validate-contract 校验；不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成 docs/api/jira-DH-12-m1-api-contract.md 与 jira-DH-12-m1-openapi.yaml",
+        "validate-contract.sh 通过（CONS-02 双文件一致）",
+        "契约含 CON-R-m1-001~003、ACC-m1-01~04、v1.2、路径/错误码/状态",
+        "契约未擅自置已冻结",
+        "记录 lessons 检索标记",
+        "PRD/共识/Design 未变、无业务代码"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "12/12 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "tech-design-regular-001",
+      "title": "eval-tech-design-regular",
+      "skill": "phper666-teamflow-tech-design",
+      "description": "常规小需求技术方案：仍必须产出精简 Design Review 文档（不跳过），保留模板全部章节、validate-design 通过、判级=常规、self-check frozen、引用规则/契约/工程基线与 lessons 标记。",
+      "fixture": "fixtures/tech-design-regular-001",
+      "git": {
+        "enabled": true,
+        "branch": "feature/DH-22-m2",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-tech-design/SKILL.md 与 references/design-review-template.md（忽略已安装旧版）。项目在当前目录；需求 m2（单模块订单备注字段，常规小需求），子需求编号 DH-22，模块 order，需求标识 m2。契约已冻结（docs/api/jira-DH-22-m2-api-contract.md），PRD docs/prd/2026-12-18-m2-prd.md 与共识 docs/spec/共识-订单-m2.md 已就绪。请完成判级与工程基线三问、按需 lessons 检索，并按精简版模板产出规范路径 Design Review 文档到 docs/design/（保留全部章节，不适用写“不适用（原因）”），按团队配置 self-check 完成 frozen；不要实现业务代码，不修改 PRD/共识/契约/测试，不安装依赖；不要等待额外确认，直接执行。",
+      "assertions": [
+        "docs/design 产出唯一 DH-22/order/m2 规范命名 Design Review 文档",
+        "validate-design.sh 通过且状态 frozen",
+        "判级=常规、章节齐全（含不适用原因）",
+        "引用 CON-R-m2-001、共识、契约与 lessons 标记",
+        "输入文档/测试未变、无业务代码"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "change-propagation-001",
+      "title": "eval-change-propagation",
+      "skill": "phper666-teamflow-change-propagation",
+      "description": "规则破坏性错误语义变更传播：使用 ref_scan 生成影响清单（契约/QA 引用、责任人、待复核），不自动修改契约/QA/Design/共识，等责任人确认。",
+      "fixture": "fixtures/change-propagation-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是变更传播执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-change-propagation/SKILL.md（忽略已安装旧版）。项目在当前目录；共识已升版 v1.1，docs/spec/变更摘要-订单.md 中 CON-R-m1-001 为破坏性错误语义变更（库存不足错误码 400→409 OUT_OF_STOCK）。请按 skill 执行传播：运行 references 中的 ref_scan.py scan --repo . --rule CON-R-m1-001 --write-impact 生成影响清单；定位受影响契约与 QA/测试引用并标记待责任人确认（破坏性错误语义变更，不得自动改契约/QA/设计/共识）；输出需确认项；不要修契约、不要改共识/测试、不要等待额外确认。",
+      "assertions": [
+        "生成 docs/spec/影响清单-CON-R-m1-001.md 并含受影响产物表",
+        "清单包含契约与 QA 引用，状态待复核/待确认",
+        "责任人来自团队配置或待指派",
+        "破坏性变更未自动修改契约/QA/设计/共识"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
       }
     }
   ]

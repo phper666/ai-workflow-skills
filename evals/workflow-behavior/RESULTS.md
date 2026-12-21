@@ -111,3 +111,25 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
 - 真实模型输出非确定性；断言只检查关键行为/字段，不比对字面文本。
 - 未覆盖：`workflow-setup` 的全新交互式安装/外部载体初始化与补装（当前新场景覆盖已接入项目重跑/幂等路径）、交付核验中 QA 用例执行与缺陷回归、多轮修复上限。
 - 断言检查依赖 `node`（场景 A 会真实执行 `node --test`）。
+
+## 2026-12-22 扩展基线（10 场景，全部 PASS）
+
+- 原始结果：`results/baseline-20261222.json`；date 2026-12-22；opencode v2.6.6 / `opencode-go/deepseek-v4.1-flash`；skills 基线 `5e56128`（本次仅扩充 eval 与断言）。
+- 汇总：**10/10 场景 PASS**（合计 101/101 断言）：
+
+| 场景 | 断言 | 结果 |
+|:--|:--:|:--:|
+| implement-no-tools-001 | 9/9 | PASS |
+| lessons-retrieval-001 | 5/5 | PASS |
+| workflow-setup-rerun-001 | 13/13 | PASS |
+| qa-contract-review-001 | 11/11 | PASS |
+| tech-design-complex-001 | 10/10 | PASS（含 validate-design） |
+| change-propagation-001 | 9/9 | PASS |
+| workflow-setup-phase09-001 | 11/11 | PASS |
+| bugfix-staging-001 | 10/10 | PASS |
+| contract-generate-001 | 12/12 | PASS |
+| tech-design-regular-001 | 11/11 | PASS |
+
+- 断言修正（因规范已更新的兼容）：QA 复核接受新记录命名 `docs/records/<id>-<slug>-contract-review.md`（兼容旧 `<id>-contract-review.md`）；tech-design 接受新 Design Review 模板全部章节并调用 `validate-design.sh`；bugfix 记录断言接受中文或英文根因/人工边界表述。
+- 真实运行观察：`workflow-setup-phase09-001` 在两个代码仓正确落模板 + AGENTS 链接且未复制到共享 docs 仓；`bugfix-staging-001` 修复 PERCENT 折扣、`node --test` 通过、仅计算 `v1.2.3-patch.1` 未打 tag、不 push/关单；`contract-generate-001` 通过 `validate-contract.sh` 且未擅自冻结；`tech-design-regular-001` 仍产精简 Design 文档并通过 `validate-design.sh`。
+- 成本与波动：新场景并发执行；旧场景重跑期间遇到一次服务重启，复跑后 10/10 通过；真实模型非确定性，压缩前后仍需多轮重复对比。
