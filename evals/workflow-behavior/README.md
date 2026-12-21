@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行场景，再用断言检查产出文件。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 10 个场景，再用断言检查产出文件。
 
 ## 目录
 
@@ -22,6 +22,11 @@
 | `lessons-retrieval-001` | `implement-discipline` + `lesson-deposit` | 真实 agent 执行 `lessons_tool.py find`（模块+标签/keywords）→ 记录命中 L-0001 等、排除 archived L-0025、写出 promoted_to 目标与 `参考 lessons`/`lessons_checked` |
 | `workflow-setup-rerun-001` | `phper666-teamflow-workflow-setup` | 已接入项目重跑：更新角色/合并模式/评审机制/worktree 默认值，保留项目载体、规则索引、`tools.json`、自定义备注与 AGENTS 标记幂等，不生成 `-v2` 或模板副本 |
 | `tech-design-complex-001` | `phper666-teamflow-tech-design` | 复杂需求判级 + 工程基线三问 + 方案前 lessons 检索 + 按 self-check 评审冻结，产出规范路径方案文档（含必需章节、评审记录与追踪引用），不实现业务代码 |
+| `workflow-setup-phase09-001` | `phper666-teamflow-workflow-setup` | 方案 A code_repos 两个代码仓：Phase 0.9 复制并填写 BE/FE `docs/development/*-development-conventions.md` + 仓根 `AGENTS.md` 链接；不复制进共享 docs 仓、不改配置/业务文档 |
+| `bugfix-staging-001` | `phper666-teamflow-bugfix` | staging tag `v1.2.3` 拉 `fix/DH-12`、TDD 复现/修复 PERCENT 折扣、回归通过、`patch_version.py` 计算 `v1.2.3-patch.1`（未 `--confirm` 不建 tag）、记录人工发版/关单边界、不 push |
+| `contract-generate-001` | `phper666-teamflow-story-to-contract` | 契约生成模式：由共识 v1.2 + frozen Design + PRD 生成契约 md/OpenAPI（CONS-02 双文件一致、规则/验收/路径/错误码追踪、lessons 标记），不擅自冻结、不改输入 |
+| `tech-design-regular-001` | `phper666-teamflow-tech-design` | 常规小需求仍必产精简 Design Review 文档（validate-design 通过、章节完整、判级=常规、self-check frozen、规则/契约/基线引用），不跳过、不实现代码 |
+| `change-propagation-001` | `phper666-teamflow-change-propagation` | 破坏性错误语义规则变更：`ref_scan` 生成影响清单（契约/QA 引用、责任人、待复核），不自动改契约/QA/设计/共识 |
 
 ## 用法
 

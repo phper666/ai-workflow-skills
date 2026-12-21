@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "businesses": {
+    "demo": {
+      "display_name": "Demo",
+      "docs_root": "demo",
+      "aliases": ["DEMO"],
+      "code_repos": {
+        "be": "repos/demo-be",
+        "fe": "repos/demo-fe"
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""真实触发 eval runner：在 fresh session 中执行 evals/evals.json 的 19 条用例。
+"""真实触发 eval runner：在 fresh session 中执行 evals/evals.json 的触发用例（当前 34 条，覆盖全部 14 个 skill 的 should_trigger / should_not_trigger）。
 
 判定只看目标 skill 是否被 agent 通过 `skill` 工具实际加载：
 - should_trigger：目标 skill 被加载 -> PASS

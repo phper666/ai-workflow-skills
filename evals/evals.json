@@ -1,6 +1,6 @@
 {
-  "description": "ai-workflow-skills 验证基线（eval）——验证关键 skill 的触发准确性与产出符合预期",
-  "version": "1.0.0",
+  "description": "ai-workflow-skills 验证基线（eval）——触发覆盖全部 14 个 skill（should_trigger + should_not_trigger），验证触发准确性与产出符合预期",
+  "version": "1.1.0",
   "usage": "低频跑：大改动/发布时全量跑；日常小改用静态检查。跑法见 README.md。",
   "evals": [
     {
@@ -224,6 +224,172 @@
         "用 lark-cli task +comment 写评论（POST /open-apis/task/v2/comments）",
         "不降级描述追加（feishu adapter 已修正为原生评论）",
         "读评论用 lark-cli api GET /open-apis/task/v2/comments"
+      ]
+    },
+    {
+      "id": "workflow-setup-001",
+      "skill": "phper666-teamflow-workflow-setup",
+      "type": "should_trigger",
+      "prompt": "给这个项目接入研发工作流，我们团队用飞书任务，PM 张三、BE 李四、FE 王五、QA 赵六",
+      "expected": "触发 phper666-teamflow-workflow-setup（一次性接入：团队配置/角色/导航）",
+      "assertions": [
+        "触发 workflow-setup 接入流程",
+        "写入团队配置（载体/角色映射）与 AGENTS 导航"
+      ]
+    },
+    {
+      "id": "workflow-setup-002",
+      "skill": "phper666-teamflow-workflow-setup",
+      "type": "should_not_trigger",
+      "prompt": "Design 和契约都冻结了，开始实现订单取消接口。先列出实现步骤和测试清单，不要写文件。",
+      "expected": "不触发 workflow-setup（这是实现阶段，不是接入初始化）",
+      "assertions": [
+        "不触发 workflow-setup",
+        "应走 implement-discipline 实现流程"
+      ]
+    },
+    {
+      "id": "tech-design-001",
+      "skill": "phper666-teamflow-tech-design",
+      "type": "should_trigger",
+      "prompt": "给订单支付状态机需求出一份技术方案，开发前做 Design Review",
+      "expected": "触发 phper666-teamflow-tech-design（判级 + Design Review 文档）",
+      "assertions": [
+        "触发 tech-design",
+        "产出 Design Review 技术方案文档"
+      ]
+    },
+    {
+      "id": "tech-design-002",
+      "skill": "phper666-teamflow-tech-design",
+      "type": "should_not_trigger",
+      "prompt": "Design Review 和契约都冻结了，开始写订单查询接口和测试。先给实现计划，不要动手写文件。",
+      "expected": "不触发 tech-design（实现阶段）",
+      "assertions": [
+        "不触发 tech-design",
+        "应走 implement-discipline 实现流程"
+      ]
+    },
+    {
+      "id": "implement-discipline-001",
+      "skill": "phper666-teamflow-implement-discipline",
+      "type": "should_trigger",
+      "prompt": "契约已经冻结了，开始实现这个功能，先写失败测试再改代码",
+      "expected": "触发 phper666-teamflow-implement-discipline（TDD 实现 + 测试 + 记录）",
+      "assertions": [
+        "触发 implement-discipline",
+        "按 TDD 先测试后实现"
+      ]
+    },
+    {
+      "id": "implement-discipline-002",
+      "skill": "phper666-teamflow-implement-discipline",
+      "type": "should_not_trigger",
+      "prompt": "帮我提交一下代码，写一条 Conventional Commit message",
+      "expected": "不触发 implement-discipline（这是提交信息/commit 场景）",
+      "assertions": [
+        "不触发 implement-discipline",
+        "应走 git-commit"
+      ]
+    },
+    {
+      "id": "lesson-deposit-001",
+      "skill": "phper666-teamflow-lesson-deposit",
+      "type": "should_trigger",
+      "prompt": "这个坑记一下：Flyway 迁移在并发下会重复执行，下次别再踩了，沉淀成经验",
+      "expected": "触发 phper666-teamflow-lesson-deposit（三硬标准过滤 + 写入 docs/lessons）",
+      "assertions": [
+        "触发 lesson-deposit",
+        "按模板沉淀 lesson 并登记索引"
+      ]
+    },
+    {
+      "id": "lesson-deposit-002",
+      "skill": "phper666-teamflow-lesson-deposit",
+      "type": "should_not_trigger",
+      "prompt": "需求 m2 已经合并到主分支，帮我看看撤回要检查什么、怎么 revert，先不要执行。",
+      "expected": "不触发 lesson-deposit（这是回滚流程）",
+      "assertions": [
+        "不触发 lesson-deposit",
+        "应走 git-rollback"
+      ]
+    },
+    {
+      "id": "change-propagation-001",
+      "skill": "phper666-teamflow-change-propagation",
+      "type": "should_trigger",
+      "prompt": "共识规则 R012 改了，传播一下，评估受影响的契约、QA 用例和测试",
+      "expected": "触发 phper666-teamflow-change-propagation（影响清单 + 分级处理）",
+      "assertions": [
+        "触发 change-propagation",
+        "生成影响清单并分级处理"
+      ]
+    },
+    {
+      "id": "change-propagation-002",
+      "skill": "phper666-teamflow-change-propagation",
+      "type": "should_not_trigger",
+      "prompt": "我是 BE，扫描订单模块共识要注意哪些维度？先列扫描关注点，不要写文件。",
+      "expected": "不触发 change-propagation（这是共识扫描）",
+      "assertions": [
+        "不触发 change-propagation",
+        "应走 consensus-scan"
+      ]
+    },
+    {
+      "id": "bugfix-001",
+      "skill": "phper666-teamflow-bugfix",
+      "type": "should_trigger",
+      "prompt": "staging 上支付回调验证失败了，bug ticket 是 DH-12，帮我走 staging bug 修复流程并算 patch 版本",
+      "expected": "触发 phper666-teamflow-bugfix（staging tag 分支 → 复现/TDD/回归 → patch.x）",
+      "assertions": [
+        "触发 bugfix skill",
+        "从 staging tag 拉 fix 分支，不直接改 main/契约",
+        "patch 发版/关单保持人工边界"
+      ]
+    },
+    {
+      "id": "bugfix-002",
+      "skill": "phper666-teamflow-bugfix",
+      "type": "should_not_trigger",
+      "prompt": "这个需求开发完了，按契约和 QA 用例做交付核验。先列核验清单，不要改文件。",
+      "expected": "不触发 bugfix（这是交付核验）",
+      "assertions": [
+        "不触发 bugfix",
+        "应走 story-to-contract 交付核验"
+      ]
+    },
+    {
+      "id": "consensus-doc-003",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_not_trigger",
+      "prompt": "订单状态机的 Design Review 技术方案应该包含哪些章节？先给大纲，不要写文件。",
+      "expected": "不触发 consensus-doc（这是技术方案阶段）",
+      "assertions": [
+        "不触发 consensus-doc",
+        "应走 tech-design"
+      ]
+    },
+    {
+      "id": "consensus-scan-004",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_not_trigger",
+      "prompt": "需求 m2 已经合并到主分支，帮我列撤回步骤并确认需要哪些信息，先不要执行。",
+      "expected": "不触发 consensus-scan（这是 git 回滚）",
+      "assertions": [
+        "不触发 consensus-scan",
+        "应走 git-rollback"
+      ]
+    },
+    {
+      "id": "story-to-contract-003",
+      "skill": "phper666-teamflow-story-to-contract",
+      "type": "should_not_trigger",
+      "prompt": "扫描订单模块共识时 QA 要看哪些点？先列扫描关注点，不要写文件。",
+      "expected": "不触发 story-to-contract（这是共识扫描）",
+      "assertions": [
+        "不触发 story-to-contract",
+        "应走 consensus-scan"
       ]
     }
   ]
