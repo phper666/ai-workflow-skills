@@ -60,6 +60,9 @@ class ProcessDocsTests(unittest.TestCase):
         self.assertIn("CON-R-", audit)
         plan = self.read("docs/process/待实现计划.md")
         self.assertIn("产品 ticket + BE/FE/QA 子任务 AI 自动创建", plan)
+        self.assertIn("推荐 A", plan)
+        self.assertIn("Python 3.10+", plan)
+        self.assertIn("不计划", plan)
         self.assertIn("ensure-python.sh", plan)
 
     def test_review_and_ticket_sops_exist(self) -> None:
