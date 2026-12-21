@@ -173,7 +173,10 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 - **复核记录落盘**：轮次/角色/结论/意见清单（问题+位置+必须/建议）/关闭情况写入 `docs/records/<id>-contract-review.md`（简单需求可写入 `<id>-record.md` 核验记录节）。
 - 只查实现契约问题，**不重猜产品规则**；产品规则疑点转 `phper666-teamflow-consensus-scan` 待确认闭环。
 - 输出：通过（契约置已冻结；已冻结 = 接口清单全部行已冻结 + CONS-02 双文件一致）/ 退回（意见清单，BE 修改后重新复核）/ 阻断问题登记开放问题。
-- **通过后衔接**：契约冻结 → 按 `phper666-teamflow-tech-design` 为**所有产品需求**产出 `docs/design/<id>-<module>-design.md` Design Review 文档（复杂/高风险完整版并建议开会；常规/小需求精简版，不强制开会，团队决定是否开会）；文档 frozen 后再实现。
+- **通过后衔接（顺序模式）**：按 `phper666-teamflow-tech-design` 为**所有产品需求**产出 `docs/design/<id>-<module>-design.md` Design Review 文档。
+  - **Design-first（团队默认）**：契约可先为 `草案/待评审` 供设计参考；Design Review 技术评审通过/文档 `frozen` 后，再收敛契约 + OpenAPI 并完成 FE/QA 复核 → 契约 `已冻结` → 开发。
+  - **Contract-first（可选）**：外部接口已固定/跨团队契约已锁定时，契约可先冻结 → 再产出实现设计文档 → 文档 `frozen` → 开发。
+  - **硬门禁**：进入开发前 Design Review 文档与契约必须均为 frozen/已冻结（缺一不得拆实现子任务/开发）；测试与验收保持共识/契约/QA 四件套完整。
 
 ## Phase 8：交付与可选 PM 回写
 
@@ -183,7 +186,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ## Phase 9：提示或按明确要求创建后端实现子任务
 
-满足以下条件自动进入提示阶段：工作项范围、共识规则、验收编号可追溯；未关闭 P0 数量为 0（P1/P2 可保留）；Markdown/OpenAPI 已完成两轮内验证；父工作项平台支持子任务（各平台子任务承载方式见 `adapters/README.md` 与对应 adapter）。
+满足以下条件自动进入提示阶段：工作项范围、共识规则、验收编号可追溯；未关闭 P0 数量为 0（P1/P2 可保留）；Markdown/OpenAPI 已完成两轮内验证；**Design Review 文档已 frozen 且契约已冻结（Design-first 默认：先设计评审通过/frozen，再冻结契约；Contract-first：契约先冻结，再产出并 frozen Design Review 文档；两者缺一不得提示创建实现子任务/开发）**；父工作项平台支持子任务（各平台子任务承载方式见 `adapters/README.md` 与对应 adapter）。若 Design Review 尚未通过/frozen，继续停留在评审/设计阶段，不进入实现子任务创建。
 
 用户明确说“创建子任务”、传 `--create-task` 或同义指令时，即使存在 P0 也进入本阶段：必须把任务标记为受阻，并在描述顶部列出未关闭 P0、受影响接口/字段和“不得实现未决部分”的限制。
 

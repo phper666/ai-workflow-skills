@@ -1,14 +1,25 @@
 ---
 name: phper666-teamflow-tech-design
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: 契约冻结后、实现前的 Design Review 技术方案设计：所有产品需求（含小需求/单模块/复用现有模式）都必须产出 docs/design/<id>-<module>-{prd_slug}-design.md 一份 Design Review 文档；复杂/高风险需求写完整版并建议召开 design review 会议（团队决定是否开会），常规/小需求写精简版；含工程基线三问、技术栈决策、评审问题闭环与交付核验对照。当用户说"技术方案"、"设计文档"、"设计方案"、"design review"、"怎么实现"、"02-design"、"先设计再开发"时使用。角色中立。
+description: PRD/共识后、实现前的 Design Review 技术方案设计：所有产品需求（含小需求/单模块/复用现有模式）都必须产出 docs/design/<id>-<module>-{prd_slug}-design.md 一份 Design Review 文档；默认 Design-first（技术评审通过/文档 frozen 后再收敛冻结契约；外部接口已固定可 Contract-first）；开发开始前 Design Review 文档与契约文档均须 frozen；复杂/高风险完整版并建议开会（团队决定），常规/小需求精简版；含流程图/数据库表字段/API/接口/依赖服务/工程基线/评审问题闭环。当用户说"技术方案"、"设计文档"、"设计方案"、"design review"、"怎么实现"、"02-design"、"先设计再开发"时使用。角色中立。
 ---
 
 # Design Review 技术方案设计（全量产出 · 深度分级）
 
-契约冻结后、实现前：把共识（业务事实）与契约（接口依赖）之间的 "how" 落成一份可评审、可追溯、可对照、可传播的 **Design Review 文档**。
+PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之间的 "how" 落成一份可评审、可追溯、可对照、可传播的 **Design Review 文档**。
 
-**核心规则：所有产品需求都必须产出这份 Design Review 文档；深度按复杂度分级，不按需求大小跳过。是否召开 design review 会议只给建议，由团队决定并写入文档。**
+**核心规则：所有产品需求都必须产出这份 Design Review 文档；深度按复杂度分级，不按需求大小跳过。默认 Design-first：技术评审通过（或团队决定不开会 + 自检）/文档 frozen 后才收敛冻结契约并进入开发；契约与 Design Review 文档均 frozen 才可开始开发。是否召开 design review 会议只给建议，由团队决定并写入文档。**
+
+## 顺序模式（Design-first 默认 / Contract-first 可选）
+
+| 模式 | 适用场景 | 顺序 |
+|:-----|:---------|:-----|
+| **Design-first（默认）** | 内部常规需求；后端设计定义 API/表结构/依赖 | PRD + 共识 → ticket → 产出 Design Review 文档（draft；含流程图/表字段/API 草案/依赖）→ 技术评审（团队决定是否开会；问题闭环）→ Design Review 文档 frozen → 契约 + OpenAPI 定稿并冻结（FE/QA 复核）→ 开发 |
+| **Contract-first（可选）** | 外部接口已固定、跨团队契约已锁定或先有接口约定 | 外部契约先冻结 → 按已冻结契约产出 Design Review 文档 → 评审/自检 frozen → 开发 |
+
+- **硬门禁**：进入开发前，Design Review 文档必须 `frozen`（技术评审通过或团队决定不开会+自检），且契约文档必须 `已冻结`；缺一不得开发（含创建实现子任务）。
+- Design-first 下契约可先有 `草案/待评审` 版本供设计参考与 FE/QA 预 mock；技术评审改动接口/数据/依赖时，必须同步更新契约草案 + QA + Design，评审通过后再冻结契约。
+- 契约/OpenAPI 是接口字段结构的唯一权威；Design Review 文档写设计摘要与契约链接，避免重复字段表漂移。
 
 ## 判级矩阵
 
@@ -46,6 +57,7 @@ description: 契约冻结后、实现前的 Design Review 技术方案设计：�
 
 - 路径：`docs/design/<id>-<模块>-{prd_slug}-design.md`（与 docs/api/ 平级；不引入第二套文档体系）。
 - 模板：**`references/design-review-template.md`**（唯一主模板；只产出这一份文档，不再另写第二份“技术方案”）。
+- 技术评审通过（或团队决定不开会+自检）/文档 `frozen` 后才进入开发；默认 Design-first 下，此时契约 + OpenAPI 再从评审后的设计收敛并冻结（FE/QA 复核），契约与文档均 frozen 后才可拆实现子任务/开发。Contract-first 时契约先冻结，再产出实现设计；契约冻结后如有接口变更仍须走变更流程同步。
 - `<id>` 优先用后端实现子任务 key（如 `scrum-6-壳骨架-m1-design.md`），无 ticket 用共识拆解的子需求编号；同一子需求的 design 与 `docs/records/<id>-{prd_slug}-record.md` 必须用同一 id 与同一 prd_slug（回溯链：工作项 → 子任务 → 方案 → 记录）。`{prd_slug}` = 需求标识；**需求标识必填，不留空占位**。**跨期约束**：id 必须含「期」维度——多期项目禁止跨期复用编号（建议 `<期>-<子需求>` 如 `M2-S1` 或模块独立编号段如 `B1-B5`）。
 - 精简版规则（常规/小需求）：保留模板全部标题，不适用节写“不适用（原因）”；内容压到 1 页左右；评审方式写“团队决定不开会/文档走查/自检”等；`文档状态` 仍可在自检后置 `frozen`。
 - 最小模板必须包含：评审信息、背景与目标、现状与问题、方案设计（总体方案与流程图、数据库表字段设计、API 接口与数据结构、关键流程与边界、依赖服务与上下游、权限安全兼容、回滚方案、工程约束与基线）、备选方案与取舍、测试与验收重点、风险与未决问题、评审问题与行动项、会议记录、变更记录。
@@ -92,14 +104,14 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ## 流程位置
 
-1. PRD/共识/契约就绪 → 2. 判级（复杂/常规/安全敏感）→ 3.（复杂）需求探索（PRD+原型必产）→ 4. 所有产品需求产出 Design Review 文档 + 工程基线三问/技术栈决策 → 5. 建议是否开会（团队决定）；有会则记录问题并按影响路由更新/review → 6. 文档 `frozen` 后进入实现（phper666-teamflow-implement-discipline）→ 7. 交付核验对照本方案（设计核验，见 `phper666-teamflow-story-to-contract` 交付核验模式 ①）
+1. PRD/共识就绪（契约可先有草案；Contract-first 时契约可先冻结）→ 2. 判级（复杂/常规/安全敏感）→ 3.（复杂）需求探索（PRD+原型必产）→ 4. 所有产品需求产出 Design Review 文档 + 工程基线三问/技术栈决策 → 5. 建议是否开会（团队决定）；有会则记录问题并按影响路由更新/review → 6. 文档 `frozen` →（Design-first）契约/OpenAPI 定稿并冻结（FE/QA 复核）→ 7. Design 文档与契约均 frozen 后进入实现（phper666-teamflow-implement-discipline）→ 8. 交付核验对照本方案（设计核验，见 `phper666-teamflow-story-to-contract` 交付核验模式 ①）
 
 ## 纪律
 
 - **角色中立**：产出由当前实现角色完成；评审按 `docs/spec/团队配置.md` 的「评审机制」两级表（**需求级覆盖 > 项目级默认 > 默认 self-check**），不绑定平台特定角色。评审机制只决定是否需要外部评审/审批；**Design Review 文档本身所有产品需求必产**。
 - **评审机制四选一**（完整语义与修改方法见 `docs/团队AI研发工作流-配置说明.md`）：**self-check**（AI 自查通过即 frozen，默认）/ **review**（先给用户/指定人 review 再 frozen，不表态则阻塞）/ **review-auto**（先给用户 review 给选项，用户跳过则 AI 自查后 frozen，不阻塞也不黑盒）/ **gate**（正式 Gate 评审，留痕：评审人/机制 + 日期 + 结论）。团队决定开 design review 会议时，建议使用 `review` / `gate` 并在文档留痕。
 - **review-auto 交互**：方案 draft 产出后 AI 问用户 `[A] 通过（直接冻结）` / `[B] 要改（列问题 → AI 修订 → 再看 → 确认才冻结）` / `[C] 跳过（AI 按评审清单自查 → 通过则冻结）`；只有用户明确选 C 才降级 AI 自查，不默认跳过。
-- 方案只写当前变更需要的，不写脚手架式未来设计（YAGNI）；评审不过 → 修订方案再评审，不得带病进实现；评审通过/团队决定不开会 → 状态置 frozen 并在文档「评审信息 / 会议记录」留痕，**未 frozen 不得进实现**。
+- 方案只写当前变更需要的，不写脚手架式未来设计（YAGNI）；评审不过 → 修订方案再评审，不得带病进实现；技术评审通过/团队决定不开会 → 状态置 frozen 并在文档「评审信息 / 会议记录」留痕，**未 frozen 不得进实现/开发**；Design-first 下契约未冻结也不得进开发。
 - 方案随实现演进：有意偏离 → 显式更新方案文档 + 记录理由，不静默漂移；架构/机制级重大偏离 → 回 draft 重新评审；可复用设计决策/取舍 → 候选 lessons（见 `phper666-teamflow-lesson-deposit` 三硬标准）；技术栈/测试框架决策落进方案后即为准，实现不擅自更换。
 
 ## 评审指南（人工 review / design review 会议时参考）
