@@ -1,5 +1,7 @@
 # FE/QA 契约复核规约
 
+> 完整标准 SOP（含 BE 作者自检、独立 BE/架构师复核、FE/QA 独立复核、AI 指令模板、finding 表与通过/冻结条件）见 [`contract-review-sop.md`](contract-review-sop.md)。
+
 复核只查"实现契约问题"（FE 联调可用性 + QA 可测试性），**不重新猜测产品规则**——产品规则疑问走待确认闭环（phper666-teamflow-consensus-scan），不在此解决。
 
 ## FE 复核视角（联调可用性）

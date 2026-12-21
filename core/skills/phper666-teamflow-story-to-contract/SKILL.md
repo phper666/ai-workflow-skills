@@ -148,7 +148,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 只读命中 0–3 条 active（检查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标规则/测试）；把 `参考 lessons: L-xxxx` 写入契约「需求与共识追踪」或对应兼容性/错误语义说明；无命中写 `lessons_checked: 0`；禁止全量加载。
 
-读取参考：[接口契约模板](references/api-contract-template.md)、[契约生成规则](references/generation-rules.md)、[契约审查规约](references/review-rubric.md)。
+读取参考：[接口契约模板](references/api-contract-template.md)、[契约生成规则](references/generation-rules.md)、[契约审查规约](references/review-rubric.md)、[契约复核 SOP](references/contract-review-sop.md)、[AI 工单拆解 SOP](references/ticket-ai-sop.md)。
 
 优先用仓库已有契约目录和命名；无既有规则时：`docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md`（item_id 小写）。`{prd_slug}` = 需求标识（复杂=PRD 文件名 slug，如 `2026-08-14-m1-prd.md`→`m1`；常规=需求 slug，如 `login`），**必填不留空占位**；契约与共识 `共识-{模块}-{需求标识}.md` 用同一需求标识；示例 `docs/api/{platform}-scrum-5-m1-api-contract.md`。**跨期约束**：item_id 必须含期维度，多期禁止跨期复用编号；同一子需求契约/设计/记录/经验用同一编号前缀 + 同一 prd_slug（如 `{platform}-b1-m2-api-contract.md` ↔ `B1-看板-m2-design.md` ↔ `B1-m2-record.md` ↔ `2026-08-16-b1-xxx-m2-lesson.md`）；平台前缀 `{platform}` 必须保留。
 
@@ -164,7 +164,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ## 复核模式：FE/QA 契约复核（步骤 8）
 
-用户以 FE/QA 视角要求复核契约时，按 `references/review-feqa.md` 执行：
+用户以 FE/QA 视角要求复核契约时，按 `references/review-feqa.md` 执行；**标准角色分工、BE 作者自检/独立 BE/架构师复核、FE/QA 复核与可选 AI prompt 见 `references/contract-review-sop.md`**（作者自检不等于独立复核；AI 生成契约时各角色必须独立 prompt/context 复核）：
 
 - FE 视角：联调可用性（字段覆盖、错误处理、示例、Mock/OpenAPI 一致、分页/时间语义）。
 - QA 视角：可测试性（成功+失败场景、边界值、验收编号绑定、可直接执行）。
@@ -185,6 +185,8 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 默认不改 PM 工具。`--sync-pm` 或用户明确要求时：① 先展示拟写入评论全文 → ② 确认后 `adapter.addComment(ref, body)` → ③ 评论只含文档路径/链接、契约摘要、开放问题、验证状态 → ④ 评论回写与子任务创建是两个独立确认，不得互相替代。
 
 ## Phase 9：提示或按明确要求创建后端实现子任务
+
+> 产品 ticket + BE/FE/QA 子任务由 AI 生成/创建的完整 SOP、模板与 prompt 见 [`references/ticket-ai-sop.md`](references/ticket-ai-sop.md)。需工单平台 adapter 支持 `createItem`/回读且遵守预览确认/授权边界；当前内置自动流程只覆盖 BE 子任务预览/确认，产品 ticket 与 FE/QA 子任务按该 SOP 扩展/人工建单。
 
 满足以下条件自动进入提示阶段：工作项范围、共识规则、验收编号可追溯；未关闭 P0 数量为 0（P1/P2 可保留）；Markdown/OpenAPI 已完成两轮内验证；**Design Review 文档已 frozen 且契约已冻结（Design-first 默认：先设计评审通过/frozen，再冻结契约；Contract-first：契约先冻结，再产出并 frozen Design Review 文档；两者缺一不得提示创建实现子任务/开发）**；父工作项平台支持子任务（各平台子任务承载方式见 `adapters/README.md` 与对应 adapter）。若 Design Review 尚未通过/frozen，继续停留在评审/设计阶段，不进入实现子任务创建。
 
