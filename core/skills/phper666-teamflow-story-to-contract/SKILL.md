@@ -173,7 +173,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 - **复核记录落盘**：轮次/角色/结论/意见清单（问题+位置+必须/建议）/关闭情况写入 `docs/records/<id>-contract-review.md`（简单需求可写入 `<id>-record.md` 核验记录节）。
 - 只查实现契约问题，**不重猜产品规则**；产品规则疑点转 `phper666-teamflow-consensus-scan` 待确认闭环。
 - 输出：通过（契约置已冻结；已冻结 = 接口清单全部行已冻结 + CONS-02 双文件一致）/ 退回（意见清单，BE 修改后重新复核）/ 阻断问题登记开放问题。
-- **通过后衔接**：契约冻结 → 按 `phper666-teamflow-tech-design` 判级——复杂/高风险（状态机、安全/权限/资金/数据、多模块、greenfield、外部系统集成）先产出 `docs/design/<id>-<module>-design.md` 并评审，再实现；常规/简单直接实现。
+- **通过后衔接**：契约冻结 → 按 `phper666-teamflow-tech-design` 为**所有产品需求**产出 `docs/design/<id>-<module>-design.md` Design Review 文档（复杂/高风险完整版并建议开会；常规/小需求精简版，不强制开会，团队决定是否开会）；文档 frozen 后再实现。
 
 ## Phase 8：交付与可选 PM 回写
 
@@ -210,7 +210,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ### ① 设计核验（对照技术方案）
 
-仅存在技术方案文档（`docs/design/<id>-<module>-design.md`）时执行：用代码证据逐项核验架构决策、模块划分、关键机制落地；输出偏离清单（每处差异 + 处理结论：有意偏离 → 更新技术方案 + 记录理由，方案跟随实现合法但必须显式；无意偏离 → 修实现）；结论写入技术方案“核验记录”章节。无方案的常规/简单需求跳过设计核验，不强制补方案。
+所有产品需求均有 `docs/design/<id>-<module>-{prd_slug}-design.md` Design Review 文档（复杂完整版/常规精简版）：用代码证据逐项核验方案设计、决策、接口/数据、关键流程、风险/回滚落地；输出偏离清单（每处差异 + 处理结论：有意偏离 → 更新技术方案 + 记录理由，方案跟随实现合法但必须显式；无意偏离 → 修实现）；结论写入技术方案“核验记录” / 变更记录章节。文档缺失或仍为 draft 未 frozen → 阻断设计核验。
 
 ### ② 契约核验（对照契约）
 

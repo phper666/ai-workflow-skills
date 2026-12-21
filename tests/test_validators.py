@@ -255,6 +255,42 @@ class ValidatorTests(unittest.TestCase):
         self.assertIn("DESIGN_SECTION", codes)
         self.assertIn("DESIGN_REVIEW_RECORD", codes)
 
+    def test_design_review_template_positive_and_negative(self) -> None:
+        template_doc = (
+            "# 优惠券报价 Design Review 文档\n\n"
+            "## 0. 评审信息\n- 判级：复杂；触发原因：多分支资金计算\n"
+            "- 文档状态：frozen\n- 评审方式：团队决定不开会\n- 评审结论：通过\n"
+            "- 参考 lessons：lessons_checked: 0\n"
+            "## 1. 背景与目标\n- 目标\n"
+            "## 2. 现状与问题\n- 现状\n"
+            "## 3. 方案设计\n### 3.1 总体方案\n- 方案\n"
+            "### 3.2 接口与数据模型\n- 接口\n"
+            "### 3.3 关键流程与边界\n- 状态/异常\n"
+            "### 3.4 权限、安全、兼容性\n- 无鉴权\n"
+            "### 3.5 回滚方案\n- 回退代码\n"
+            "### 3.6 工程约束与基线\n- git/脚手架/测试框架\n"
+            "## 4. 备选方案与取舍\n- A vs B\n"
+            "## 5. 测试与验收重点\n- 单测\n"
+            "## 6. 风险与未决问题\n- 风险\n"
+            "## 7. 评审问题与行动项\n- 无\n"
+            "## 8. Design Review 会议记录\n- 团队决定不开会\n"
+            "## 9. 变更记录\n- 初稿\n"
+        )
+        path = self.write("T-001-coupon-m1-design.md", template_doc)
+        code, data = self.run_validator("validate-design.sh", str(path))
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data["ok"])
+
+        bad = self.write(
+            "T-002-coupon-m1-design.md",
+            template_doc.replace("- 文档状态：frozen", "- 文档状态：draft").replace(
+                "## 1. 背景与目标", "## 1. 说明"
+            ),
+        )
+        code, data = self.run_validator("validate-design.sh", str(bad))
+        self.assertNotEqual(code, 0)
+        self.assertIn("DESIGN_SECTION", {v["code"] for v in data["violations"]})
+
     def test_record_positive_and_negative(self) -> None:
         good = self.write(
             "DH-1-record.md",

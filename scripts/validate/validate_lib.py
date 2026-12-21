@@ -330,25 +330,29 @@ def validate_design(path: Path) -> list[dict]:
                 str(path.name),
             )
         )
-    sections = md_sections(text)
-    for req in (
-        "背景与范围",
-        "架构决策",
-        "模块划分",
-        "关键机制",
-        "工程基线",
-        "风险与对策",
-    ):
-        if not any(req in s for s in sections):
-            out.append(violation("DESIGN_SECTION", f"缺少必需章节: {req}", "章节结构"))
-    status_match = re.search(r"(?m)^\s*>?\s*[-*]?\s*状态\s*[:：]\s*([A-Za-z_]+)", text)
+    headings = re.findall(r"(?m)^#{2,3}\s+(.+?)\s*$", text)
+    required_groups = [
+        ("背景与范围（或 背景与目标）", {"背景与范围", "背景与目标"}),
+        ("架构决策（或 方案设计/备选方案与取舍）", {"架构决策", "方案设计", "备选方案与取舍"}),
+        ("模块划分（或 方案设计/总体方案）", {"模块划分", "方案设计", "总体方案"}),
+        ("关键机制（或 关键流程与边界）", {"关键机制", "关键流程与边界", "方案设计"}),
+        ("工程基线（或 工程约束与基线/工程约束）", {"工程基线", "工程约束与基线", "工程约束"}),
+        ("风险与对策（或 风险与未决问题）", {"风险与对策", "风险与未决问题", "风险与"}),
+    ]
+    for label, aliases in required_groups:
+        if not any(alias in heading for heading in headings for alias in aliases):
+            out.append(violation("DESIGN_SECTION", f"缺少必需章节: {label}", "章节结构"))
+    status_match = re.search(
+        r"(?m)^\s*>?\s*[-*]?\s*(?:文档)?状态\s*[:：]\s*([A-Za-z_]+)", text
+    )
     status = status_match.group(1).lower() if status_match else ""
     if status not in ("draft", "frozen"):
         out.append(
             violation("DESIGN_STATUS", "缺少合法状态（draft / frozen）", "文档状态")
         )
     if status == "frozen" and not any(
-        token in text for token in ("评审记录", "评审机制", "self-check")
+        token in text
+        for token in ("评审记录", "评审机制", "评审方式", "会议记录", "self-check", "团队决定不开会")
     ):
         out.append(
             violation(
