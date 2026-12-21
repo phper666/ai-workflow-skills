@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""研发流程文档（原有 / AI 嵌入）与 SOP 文件存在性与关键内容测试。"""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+class ProcessDocsTests(unittest.TestCase):
+    def read(self, rel: str) -> str:
+        path = REPO_ROOT / rel
+        self.assertTrue(path.is_file(), f"missing {rel}")
+        return path.read_text(encoding="utf-8")
+
+    def test_original_and_ai_embedded_flow_docs_exist(self) -> None:
+        files = [
+            "docs/process/README.md",
+            "docs/process/original/需求开发流程.md",
+            "docs/process/original/BUG修复流程.md",
+            "docs/process/ai-embedded/需求开发流程.md",
+            "docs/process/ai-embedded/BUG修复流程.md",
+            "docs/process/ai-embedded/多项目文档仓目录建议.md",
+        ]
+        for rel in files:
+            self.read(rel)
+        for rel in files[1:5]:
+            self.assertIn("```mermaid", self.read(rel), rel)
+        self.assertIn("patch.x", self.read("docs/process/original/BUG修复流程.md"))
+        embedded = self.read("docs/process/ai-embedded/需求开发流程.md")
+        self.assertIn("Design-first", embedded)
+        self.assertIn("Design Review 文档 frozen", embedded)
+        self.assertIn("契约 frozen", embedded)
+        layout = self.read("docs/process/ai-embedded/多项目文档仓目录建议.md")
+        self.assertIn("_shared", layout)
+        self.assertIn("modules", layout)
+        readme = self.read("README.md")
+        self.assertIn("docs/process/README.md", readme)
+        self.assertIn("Python 3", readme)
+
+    def test_review_and_ticket_sops_exist(self) -> None:
+        sop = self.read(
+            "core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md"
+        )
+        for token in (
+            "BE 作者自检",
+            "独立 BE / 架构师",
+            "FE 复核 Prompt",
+            "QA 复核 Prompt",
+            "verdict",
+            "两轮",
+        ):
+            self.assertIn(token, sop)
+        ticket = self.read(
+            "core/skills/phper666-teamflow-story-to-contract/references/ticket-ai-sop.md"
+        )
+        for token in (
+            "产品需求 ticket",
+            "BE/FE/QA 子任务",
+            "createItem",
+            "回读",
+            "防重复",
+            "默认需要预览/确认",
+        ):
+            self.assertIn(token, ticket)
+        story = self.read(
+            "core/skills/phper666-teamflow-story-to-contract/SKILL.md"
+        )
+        self.assertIn("contract-review-sop.md", story)
+        self.assertIn("ticket-ai-sop.md", story)
+
+
+if __name__ == "__main__":
+    unittest.main()
