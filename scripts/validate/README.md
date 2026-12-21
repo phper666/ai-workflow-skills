@@ -6,7 +6,7 @@
 |:--|:--|:--|
 | `validate-consensus.sh` | `<file>` | 1..15 节完整、版本/状态元信息、§8 规则编号格式与去重 |
 | `validate-contract.sh` | `<md> [openapi.yaml]` | 固定骨架章节、状态三态、接口形态（`http`/`library`/`cli`）；HTTP 契约校验接口清单 vs OpenAPI paths（CONS-02 双向相等含路径前缀）；library/cli 契约校验接口标识/入口、可省略 OpenAPI；已冻结时接口行全冻结、模板占位符 |
-| `validate-design.sh` | `<file>` | `-design.md` 命名、必需章节（兼容旧技术方案骨架与 Design Review 模板别名）、draft/frozen 状态、frozen 评审留痕（评审记录/评审方式/会议记录/self-check）、lessons 检索记录 |
+| `validate-design.sh` | `<file>` | `-design.md` 命名、必需章节（兼容旧技术方案骨架与 Design Review 模板；新模板含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游等章节）、draft/frozen 状态、frozen 评审留痕（评审记录/评审方式/会议记录/self-check）、lessons 检索记录 |
 | `validate-record.sh` | `<file>` | 实现记录 + 核验记录两节、判级结论、测试/验证结果、工具状态、未验证风险、lessons 记录 |
 | `validate-change.sh` | `<file>` | L1 索引表或 L2 模块摘要（版本行 + CON-R 驱动条目） |
 | `validate-scope.sh` | `<event.json>` | 范围收缩事件字段完整；敏感范围收缩必须 `confirmed: true` |
