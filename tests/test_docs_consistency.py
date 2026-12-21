@@ -41,6 +41,10 @@ def copy_minimal_repo(dst: Path) -> None:
     (dst / "docs").mkdir(exist_ok=True)
     for doc in sorted((REPO_ROOT / "docs").glob("*.md")):
         shutil.copy2(doc, dst / "docs" / doc.name)
+    if (REPO_ROOT / "docs" / "process").is_dir():
+        shutil.copytree(
+            REPO_ROOT / "docs" / "process", dst / "docs" / "process"
+        )
     shutil.copytree(REPO_ROOT / "platforms", dst / "platforms")
 
 
