@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v23 -->
+<!-- team-workflow:begin v24 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（templates/AGENTS.global.md），单一事实源，勿手动编辑正文。
@@ -61,12 +61,12 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 > 检测放在**合并时**而非生成前：生成前有竞态窗口（检查到提交之间别人占用），合并时主分支无竞态。
 
-### 实现前置 Gate（契约冻结 → 实现之间，强制）
+### 实现前置 Gate（Design Review + 契约冻结 → 实现之间，强制）
 
-进入实现管道前必须完成，**缺一项不得开始实现**：
+进入实现管道前必须完成，**缺一项不得开始实现/开发**：
 
 1. **判级** → 跑 phper666-teamflow-tech-design 判级，结论（复杂/常规/安全敏感）+ 一句理由，写入实现记录
-2. **复杂/高风险** → 必产 `docs/design/<id>-<module>-design.md` 且评审通过（**方案冻结**，状态约定见 phper666-teamflow-tech-design）；**无方案文档或未冻结 = 不得进入实现管道**
+2. **Design Review 文档 + 契约冻结** → 所有产品需求必产 `docs/design/<id>-<module>-design.md` Design Review 文档（复杂/高风险完整版并建议开会，常规/小需求精简版；是否开会团队决定并记录）。默认 **Design-first**：技术评审通过/文档 `frozen` 后，再收敛并冻结契约（FE/QA 复核）；外部接口已固定可用 **Contract-first**（契约先冻结，再产出实现设计）。**开发前 Design Review 文档与契约文档必须均 `frozen/已冻结`；缺失或未冻结 = 不得进入实现管道/创建实现子任务**
 3. **工程基线三问** → git/脚手架/测试框架逐项核验；缺失先搭（脚手架搭建属判级环节，不算实现步骤）
 4. **核验回查** → 交付核验的「判级匹配」对照实现复杂度，判级缺失或明显错判 → 核验不通过
 
@@ -84,10 +84,10 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 ### 需求分类路由（团队流程入口）
 
-- **模糊新需求** → 复杂：需求探索 → PRD+原型（UI 类）→ phper666-teamflow-consensus-doc 建共识（绑定 PRD/原型 + 术语表）；常规：直接建共识 → 拆子需求 → phper666-teamflow-story-to-contract 契约 → phper666-teamflow-tech-design 判级 → 实现管道 → 变更传播 → 沉淀
+- **模糊新需求** → 复杂：需求探索 → PRD+原型（UI 类）→ phper666-teamflow-consensus-doc 建共识（绑定 PRD/原型 + 术语表）；常规：直接建共识 → 拆子需求 → （Design-first 默认）phper666-teamflow-tech-design 产出 Design Review 文档（契约可先草案）→ 技术评审通过/文档 frozen → phper666-teamflow-story-to-contract 契约/OpenAPI 冻结 → 实现管道 → 变更传播 → 沉淀
 - **大需求** → phper666-teamflow-consensus-doc 拆子需求（§14 附录）+ phper666-teamflow-tech-design 模块划分承载依赖；全部子需求核验通过后集成验证
-- **卡片拆解** → 契约已存在：按契约实现 → phper666-teamflow-tech-design 判级（复杂/高风险先出技术方案再实现；常规直接实现）→ 实现管道 → 交付核验
-- **契约/规则变更** → phper666-teamflow-change-propagation 检测 + 契约更新 → 判级（变更传播后重新判级）→ 实现管道
+- **卡片拆解** → 契约已存在：若契约已冻结按契约产出实现设计文档（frozen）→ 实现；否则按 Design-first 先产出 Design Review 文档并评审/frozen → 冻结契约 → 实现管道 → 交付核验
+- **契约/规则变更** → phper666-teamflow-change-propagation 检测 + 契约/QA/Design 同步更新 → 判级（变更传播后重新判级）→ 实现管道
 - **明确小任务 / 散任务类**（Bug/优化/调研/测试/文档/重构，无共识无契约）→ **不走全流程**：判级 → 轻量实现管道（常规直接实现；复杂先技术方案；安全敏感若有配置 security_scan 则运行并记录，未配置记录未验证风险）；平台有专用执行 agent 时按平台映射派发 → **触发条件**：规则歧义 → 升级 Q-item 进共识；触 API → 变更传播更新契约
 - **术语打磨/方案审查** → 共识术语表 + 对照规则编号逐项拷问（domain-modeling / grill-with-docs 兜底）
 
@@ -146,4 +146,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
 - **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v23 -->
+<!-- team-workflow:end v24 -->

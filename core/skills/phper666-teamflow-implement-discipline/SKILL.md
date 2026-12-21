@@ -6,7 +6,7 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 
 # 实现纪律（分级）
 
-契约/技术方案就绪后的实现环节。**核心原则：流程不因缺少工具配置而停步；工具在就检查并留证据，不在就如实记录“未检查/风险”后继续。质量/安全的强制拦截交给客户自己的 CI / 提交后校验。**
+契约/技术方案就绪后的实现环节（**开发前门禁：Design Review 文档已 frozen 且契约已冻结（Design-first 默认先设计评审后冻结契约；Contract-first 可选）；缺一不得开始开发/创建实现子任务**）。**核心原则：流程不因缺少工具配置而停步；工具在就检查并留证据，不在就如实记录“未检查/风险”后继续。质量/安全的强制拦截交给客户自己的 CI / 提交后校验。**
 
 - **UI 类需求前端实现前必读 `docs/ui/UI规范.md`**（模板 `templates/UI规范模板.md`），视觉以规范为基准；缺失 → 提示先建/更新（phper666-teamflow-consensus-doc / phper666-teamflow-tech-design），不静默自造视觉
 - 工具能力合约：`references/tool-capabilities.md`；provider/安装提示：`references/tool-providers.md`；配置：`docs/spec/tools.json`（模板 `templates/tools.json`）
