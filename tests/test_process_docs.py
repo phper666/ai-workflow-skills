@@ -62,6 +62,8 @@ class ProcessDocsTests(unittest.TestCase):
         self.assertIn("产品 ticket + BE/FE/QA 子任务 AI 自动创建", plan)
         self.assertIn("推荐 A", plan)
         self.assertIn("Python 3.10+", plan)
+        self.assertIn("多业务线 Jira 映射", plan)
+        self.assertIn("后端/前端开发规范模板", plan)
         self.assertIn("不计划", plan)
         self.assertIn("ensure-python.sh", plan)
 
