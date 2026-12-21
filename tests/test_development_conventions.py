@@ -60,6 +60,11 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn("frontend-development-conventions.md", text)
         self.assertIn("不放 docs 仓", tech)
         self.assertIn("规范不放 docs 仓", impl)
+        self.assertIn("Phase 0.9", setup)
+        self.assertIn("项目接入时一次", setup)
+        self.assertIn("code_repos", setup)
+        self.assertIn("Phase 0.9", tech)
+        self.assertIn("Phase 0.9", impl)
 
 
 if __name__ == "__main__":
