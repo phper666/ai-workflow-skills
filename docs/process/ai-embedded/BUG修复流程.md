@@ -9,10 +9,11 @@
 ```mermaid
 flowchart TD
   B0["👤 产品/QA 在 staging 环境发现 bug"] --> B1["👤 创建 bug ticket<br/>指派给对应前端/后端开发负责人（人）"]
-  B1 --> B2["👤 从 staging 对应版本 tag<br/>拉 fix/&lt;ticket&gt; 分支"]
+  B1 --> B2["🤝 phper666-teamflow-bugfix<br/>从 staging 对应版本 tag 拉 fix/&lt;ticket&gt; 分支"]
   B2 --> B3["🤝 复现问题并记录证据<br/>tag / 环境 / 日志 / 复现步骤"]
   B3 --> B4["🤖/👤 修复代码 + 回归测试<br/>非平凡修复走 TDD；👤 开发确认"]
-  B4 --> B5["👤 人工按 version + patch.x 打版本<br/>patch 发版到 staging（当前人工）"]
+  B4 --> B4c["🤝 PR + CI 自动 review / 测试<br/>修复 blocker/major 后人工 review"]
+  B4c --> B5["👤 人工确认并发布 staging<br/>patch_version.py 计算 patch.x；--create-tag --confirm 才打本地 tag（不 push/不部署）"]
   B5 --> B6{"👤 产品/QA 在 staging 验证"}
   B6 -- 失败：patch.x+1 --> B3
   B6 -- 通过 --> B7["👤 关闭 bug ticket"]

@@ -33,6 +33,20 @@ class ProcessDocsTests(unittest.TestCase):
         self.assertIn("Design-first", embedded)
         self.assertIn("Design Review 文档 frozen", embedded)
         self.assertIn("契约 frozen", embedded)
+        for token in ("Phase 0.9", "ticket_ai.py", "workflow.config.json", "phper666-teamflow-bugfix", "Python 3.10+"):
+            self.assertIn(token, embedded)
+        html = self.read("docs/ai-team-workflow.html")
+        for token in (
+            "14 skills",
+            "接入初始化",
+            "Phase 0.9",
+            "workflow.config.json",
+            "ticket_ai.py",
+            "phper666-teamflow-bugfix",
+            "Design-first",
+            "产物目录",
+        ):
+            self.assertIn(token, html)
         layout = self.read("docs/process/ai-embedded/多项目文档仓目录建议.md")
         self.assertIn("_shared", layout)
         self.assertIn("docs/spec/团队配置.md", layout)
@@ -101,6 +115,8 @@ class ProcessDocsTests(unittest.TestCase):
         self.assertIn("ticket-ai-sop.md", story)
         bugflow = self.read("docs/process/ai-embedded/BUG修复流程.md")
         self.assertIn("不是直接指派给 AI", bugflow)
+        for token in ("phper666-teamflow-bugfix", "patch_version.py", "人工"):
+            self.assertIn(token, bugflow)
         review = self.read(
             "core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md"
         )

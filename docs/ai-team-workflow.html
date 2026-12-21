@@ -448,11 +448,44 @@
   <header>
     <div class="eyebrow">Team AI Workflow</div>
     <h1>团队 AI 研发工作流</h1>
-    <div class="sub"><strong>15 环节 · 14 skills</strong> · 更新于 2026-12-22（含 staging BUG 修复独立支线 / 方案 A；详见 docs/process）（含实现前置 Gate · git 三件套 + PR 合并 · UI 规范 · 需求标识）</div>
+    <div class="sub"><strong>15 环节 · 14 skills</strong> · 更新于 2026-12-22（接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · staging BUG 修复独立支线 · git 四件套）</div>
   </header>
 
   <h2>流程总览</h2>
   <div class="pipeline">
+
+    <!-- 接入初始化阶段 -->
+    <div class="stage req">
+      <div class="stage-head">
+        <div class="stage-dot"></div>
+        <div class="stage-label">接入初始化（一次性） <span class="stage-range">workflow-setup · Phase 0.5 / 0.8 / 0.9 / 1–6</span></div>
+      </div>
+      <div class="stage-track">
+        <div class="step pre">
+          <div class="num">接入</div>
+          <div class="name">workflow-setup</div>
+          <div class="skill">团队配置 / 角色映射 / Q-items·ticket 载体 / status_map / 模式 / 导航</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="step">
+          <div class="num">方案 A</div>
+          <div class="name">多业务文档仓</div>
+          <div class="skill">workflow.config.json + 各业务 docs/spec/团队配置.md（唯一载体源；--scope &lt;business&gt;）</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="step">
+          <div class="num">Phase 0.9</div>
+          <div class="name">代码仓开发规范</div>
+          <div class="skill">BE/FE 各自 docs/development/ + 仓根 AGENTS.md 链接（不复制进 docs 仓）</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="step">
+          <div class="num">运行时</div>
+          <div class="name">Python 3.10+</div>
+          <div class="skill">ensure-python.sh / run-python.sh wrappers（Node/Bun 非前置）</div>
+        </div>
+      </div>
+    </div>
 
     <!-- 需求阶段 -->
     <div class="stage req">
@@ -536,7 +569,13 @@
         <div class="step">
           <div class="num">9</div>
           <div class="name">契约冻结</div>
-          <div class="skill">story-to-contract（收敛 API/OpenAPI + FE/QA 复核；Contract-first 可选）</div>
+          <div class="skill">story-to-contract（收敛 API/OpenAPI + QA 用例矩阵；FE/QA 复核；Contract-first 可选）</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="step">
+          <div class="num">9b</div>
+          <div class="name">AI 工单拆解</div>
+          <div class="skill">ticket_ai.py（产品 ticket + BE/FE/QA 子任务；预览确认 / 去重 / 回读；close never）</div>
         </div>
       </div>
     </div>
@@ -556,7 +595,7 @@
         <div class="gate-icon">C</div>
         <div class="gate-body">
           <b>Gate C · 实现前置（强制）</b>
-          <span style="display:block;margin-top:4px;color:var(--muted);font-size:13px;">Design Review + 契约冻结 → 开发之间，缺一项不得开始实现：① 判级留痕 ② 所有产品需求产 Design Review 文档且 frozen（复杂完整版建议开会/常规精简版，团队决定是否开会） ③ 契约已冻结 ④ 工程基线三问 ⑤ 核验回查判级匹配</span>
+          <span style="display:block;margin-top:4px;color:var(--muted);font-size:13px;">Design Review + 契约冻结 → 开发之间，缺一项不得开始实现：① 判级留痕 ② 所有产品需求产 Design Review 文档且 frozen（复杂完整版建议开会/常规精简版，团队决定是否开会） ③ 契约已冻结 ④ 工程基线三问 ⑤ 核验回查判级匹配 ⑥ 代码仓开发规范 Phase 0.9 已落地/引用（缺失记录风险）</span>
         </div>
       </div>
     </div>
@@ -571,19 +610,19 @@
         <div class="step star">
           <div class="num">★ 判级 / 实现前置</div>
           <div class="name">判级 / 工程基线</div>
-          <div class="skill">（Design Review 已 frozen + 契约已冻结）</div>
+          <div class="skill">（Design Review 已 frozen + 契约已冻结；读代码仓开发规范）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step disc">
           <div class="num">● 实现纪律</div>
           <div class="name">实现纪律</div>
-          <div class="skill">implement-discipline（前端实现读 UI规范）</div>
+          <div class="skill">implement-discipline（读代码仓开发规范；前端实现读 UI规范）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step gate-card">
           <div class="num">10 · Gate D</div>
           <div class="name">交付核验</div>
-          <div class="skill">story-to-contract（三层）</div>
+          <div class="skill">story-to-contract（三层 + QA 用例执行 + 工具状态）</div>
         </div>
       </div>
     </div>
@@ -609,6 +648,87 @@
       </div>
     </div>
 
+  </div>
+
+  <h2>阶段 0 · 项目接入初始化（一次性，phper666-teamflow-workflow-setup）</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="icon">◈</span>接入与配置（Phase 0.5 / 0.8 / 1–6）</h3>
+      <ul>
+        <li>全局面板：canonical <code>~/.agents/AGENTS.md</code> 加载 <code>team-workflow</code> 段（版本随模板同步）</li>
+        <li>项目级唯一载体事实源：<code>docs/spec/团队配置.md</code>（platform / ticket 载体 / q-item 载体 / roles / status_map / 合并模式 / 评审机制 / worktree 模式 / 可选 tools.json / ticket_automation）</li>
+        <li><b>方案 A 多业务文档仓</b>：根 <code>workflow.config.json</code> 登记 <code>businesses</code>（display_name / docs_root / aliases / owners / code_repos）；每个业务 <code>&lt;docs_root&gt;/docs/spec/团队配置.md</code> 仍是唯一载体源；禁止全局默认项目；解析/校验 <code>scripts/workflow_config.py resolve|validate</code>，校验脚本加 <code>--scope &lt;business&gt;</code></li>
+        <li><b>Phase 0.9 代码仓开发规范</b>：BE/FE 各自代码仓复制 <code>docs/development/{backend,frontend}-development-conventions.md</code>，仓根 <code>AGENTS.md</code> 增加链接；规范不复制进共享 docs 仓；初始化时一次，技术栈/命令变化才更新</li>
+        <li>可选工具检查：<code>docs/spec/tools.json</code>（可只配部分或不存在；不阻断流程，记录未验证风险）</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3><span class="icon">✓</span>运行时与校验入口</h3>
+      <ul>
+        <li><b>运行前置：Python 3.10+（仅标准库）</b>；<code>scripts/ensure-python.sh --check</code> 缺/旧版输出 JSON + 安装命令，不静默安装</li>
+        <li>脚本 wrapper 统一前置检查：<code>validate-*.sh</code>、<code>workflow-check.sh</code>、<code>validate-workflow-consistency.sh</code>、<code>workflow-metrics.sh</code>、<code>pr-slug-gate.sh</code>、<code>workflow-index.sh</code>、<code>ticket-ai.sh</code>、<code>workflow-config.sh</code>（经 <code>run-python.sh</code>）</li>
+        <li>确定性资产：<code>workflow-check.py</code>（一键校验+证据）、<code>validate-workflow-consistency.py</code>（WF-1..WF-6）、<code>workflow-metrics.py</code>、<code>pr-slug-gate.py</code>、<code>workflow-index.py</code>（<code>_index/</code> 生成/漂移校验）、<code>qitem_local.py</code>（local-file Q-item）、<code>ticket_ai.py</code></li>
+        <li>Node.js / Bun 非 workflow 前置（仅项目自身 JS/TS 或可选 toolchain 需要）；统一推荐 A（Python 3.10+），不双维护 Node 校验</li>
+        <li>文档索引：<code>docs/process/README.md</code>（流程总览、方案 A、命名审计、待实现计划已验收）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Design-first 默认 / Contract-first 可选（Gate B 前后顺序）</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="icon">◈</span>Design-first（默认，内部接口）</h3>
+      <ul>
+        <li>PRD/共识 + 产品 ticket → <b>Design Review 文档 draft</b>（流程图/DB 表字段/API 草案/依赖/风险/回滚/测试重点）</li>
+        <li>技术评审通过或团队记录不开会/自检 → 文档 <b>frozen</b></li>
+        <li>再收敛 <b>契约 md + OpenAPI yaml</b>，FE/QA 复核 → 契约 <b>已冻结</b>（CONS-02 双文件一致）</li>
+        <li>开发前硬门禁：Design Review 文档 frozen <b>且</b> 契约 frozen；缺一不得拆实现子任务/开发</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3><span class="icon">◈</span>Contract-first（可选，外部接口固定时）</h3>
+      <ul>
+        <li>外部 API/SDK 已锁定、上游契约不可改、跨团队已签字 → 团队/架构师确认并记录原因</li>
+        <li>先冻结外部契约/OpenAPI（FE/QA 复核）→ 在约束下写实现 Design Review 文档 → frozen</li>
+        <li>开发前同样要求 Design 文档 + 契约均 frozen；发现冲突不能私改代码绕过，须登记 → 同步更新再开发</li>
+        <li>是否切换由团队决定并留痕；AI 只提示不自动决定；所有产品需求仍必产 Design Review 文档（小需求精简版，会议团队决定）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>AI 工单拆解（scripts/ticket_ai.py）</h2>
+  <div class="panel">
+    <ul class="checklist">
+      <li><div class="chk">①</div><div class="item"><b>输出：</b>产品 ticket + BE/FE/QA 子任务（草稿预览 → 确认 → 创建 → 回读）；标题/描述/依赖/文档链接/负责人来自团队配置，不猜负责人/优先级/标签。</div></li>
+      <li><div class="chk">②</div><div class="item"><b>策略（ticket_automation）：</b><code>product_ticket</code> / <code>subtasks</code> = <code>confirm</code>（默认）| <code>auto</code>（显式授权）；<code>close_ticket</code> 固定 <code>never</code>，不自动关单/改父状态。</div></li>
+      <li><div class="chk">③</div><div class="item"><b>local-file：</b>直接落盘 <code>docs/spec/tickets/T-&lt;business&gt;-NNN.md</code>；重复 apply 按 module/slug 复用，不重复建单；<code>T-001</code> 旧格式兼容。</div></li>
+      <li><div class="chk">④</div><div class="item"><b>外部载体（Jira 等）：</b><code>apply</code> 必须 <code>--adapter-command</code>；协议 <code>listItems</code>（按 business/module/slug 去重复用并校验目标项目）→ <code>createItem</code> → <code>readItem</code> 回读校验 key/parent；无 adapter 拒绝写平台；业务 target 白名单 + 父 ticket 前缀一致性校验，跨业务/未知业务拒绝。</div></li>
+      <li><div class="chk">⑤</div><div class="item"><b>边界：</b>创建工单 ≠ 可开发；仍须过 Gate C（Design Review + 契约均 frozen、判级、工程基线三问 + Phase 0.9 开发规范）；规则/接口问题走 Q-item/变更传播。</div></li>
+    </ul>
+  </div>
+
+  <h2>staging BUG 修复独立支线（phper666-teamflow-bugfix）</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="icon">◈</span>流程（不强制四件套）</h3>
+      <ul>
+        <li>产品/QA 在 staging 发现 bug → 建 bug ticket 并指派给对应 BE/FE 开发负责人（人；非直接指派 AI）</li>
+        <li>从 staging 对应版本 tag 拉 <code>fix/&lt;ticket-key&gt;</code> → 复现并记录证据（tag/环境/日志/复现步骤）</li>
+        <li>TDD/失败测试 + 最小修复 + 回归测试 → PR + CI 自动 review + 人工 review</li>
+        <li><code>patch_version.py next --base &lt;staging tag&gt;</code> 计算下一个 <code>patch.x</code>（<code>--style dash|plus</code>；<code>--create-tag --confirm</code> 才创建本地 tag）</li>
+        <li>人工发版到 staging（脚本不 push/不部署）→ 产品/QA 验证 PASS → 人工关闭 bug ticket；失败 → patch.x+1，不覆盖旧 tag</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3><span class="icon">✓</span>边界与反查</h3>
+      <ul>
+        <li>纯实现 bug：不改契约/共识；补回归测试；QA 漏场景补 <code>docs/qa/</code> 矩阵</li>
+        <li>规则/契约歧义或错误：先建/更新 Q-item → 共识升版本 → 变更传播 → 同步契约/OpenAPI/QA/Design → 复核后再修复，禁止 patch 绕过契约</li>
+        <li>跨模块/数据/权限/资金/安全或主动改行为：走对应设计评审/需求/变更流程，不走纯 bugfix</li>
+        <li>不自动关单、不改父状态、不自动发生产；记录留痕按需写 <code>docs/records/&lt;ticket&gt;-bugfix-record.md</code></li>
+        <li>详细流程：<code>docs/process/ai-embedded/BUG修复流程.md</code>；skill 规格：<code>core/skills/phper666-teamflow-bugfix/SKILL.md</code></li>
+      </ul>
+    </div>
   </div>
 
   <h2>项目概览扫描（project-overview，先概览后详情）</h2>
@@ -684,7 +804,7 @@
       <li><span class="tier normal">常规</span><div>必要测试 +（若已配置）工具检查记录 + 工程基线三问复核。</div></li>
       <li><span class="tier secure">安全敏感</span><div>若配置 security_scan 必须运行并记录/处置 findings；未配置记录安全未本地验证风险（不阻断；客户 CI 可强制）。</div></li>
     </ul>
-    <p style="margin-top:12px;font-size:13px;color:var(--muted);">工具检查可选、流程不因工具缺失中止：未配置/未安装/无 runtime 记录未验证风险后继续；helper 自身的退出码（未配置/已配置缺 provider 的 blocked 等，见 tool-capabilities 退出码表）仅供客户 CI/调用方按需选择是否硬拦截。工具状态/质量处置/测试留痕 <code>docs/records/&lt;id&gt;-record.md</code>；QA 用例矩阵 <code>docs/qa/&lt;id&gt;-test-cases.md</code>（复核生成/冻结定稿/交付核验执行）。</p>
+    <p style="margin-top:12px;font-size:13px;color:var(--muted);">工具检查可选、流程不因工具缺失中止：未配置/未安装/无 runtime 记录未验证风险后继续；helper 自身的退出码（未配置/已配置缺 provider 的 blocked 等，见 tool-capabilities 退出码表）仅供客户 CI/调用方按需选择是否硬拦截。工具状态/质量处置/测试留痕 <code>docs/records/&lt;id&gt;-record.md</code>；QA 用例矩阵 <code>docs/qa/&lt;id&gt;-&lt;slug&gt;-test-cases.md</code>（旧 <code>&lt;id&gt;-test-cases.md</code> 兼容；复核生成/冻结定稿/交付核验执行）。</p>
   </div>
 
   <h2>契约防漂移（story-to-contract）</h2>
@@ -709,7 +829,7 @@
     </div>
   </div>
 
-  <h2>产物目录（8 个）</h2>
+  <h2>产物目录（共享 docs 仓 + BE/FE 代码仓）</h2>
   <div class="table-wrap">
     <table>
       <thead>
@@ -721,9 +841,13 @@
         <tr><td><code>docs/design/</code></td><td>技术方案（draft→frozen）</td><td><code>&lt;id&gt;-&lt;module&gt;-{prd_slug}-design.md</code></td></tr>
         <tr><td><code>docs/prd/</code></td><td>需求文档</td><td><code>&lt;date&gt;-&lt;slug&gt;-prd.md</code></td></tr>
         <tr><td><code>docs/prototype/</code></td><td>交互原型</td><td><code>&lt;date&gt;-&lt;slug&gt;-prototype</code>（与 PRD 同 slug，保证回溯链）</td></tr>
-        <tr><td><code>docs/records/</code></td><td>实现/核验记录（两节）</td><td><code>&lt;id&gt;-{prd_slug}-record.md</code>（与技术方案同 id，优先后端子任务 key）</td></tr>
-        <tr><td><code>docs/lessons/</code></td><td>经验沉淀（三硬标准，90 天无引用归档）</td><td><code>&lt;date&gt;-&lt;slug&gt;-{prd_slug}-lesson.md</code></td></tr>
+        <tr><td><code>docs/qa/</code></td><td>QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 复核生成、契约冻结定稿、交付核验执行</td><td><code>&lt;id&gt;-&lt;slug&gt;-test-cases.md</code>（旧 <code>&lt;id&gt;-test-cases.md</code> 兼容）</td></tr>
+        <tr><td><code>docs/records/</code></td><td>实现/核验记录（两节）；契约复核/交付核验记录</td><td><code>&lt;id&gt;-&lt;slug&gt;-record.md</code>、<code>&lt;id&gt;-&lt;slug&gt;-contract-review.md</code> / <code>delivery-verify.md</code>（旧格式兼容；与 design 同 id + slug）</td></tr>
+        <tr><td><code>docs/quality/</code></td><td>项目代码质量标准（CQ-Sxxx）+ 代码审查清单（CR-xxx）；实现前按需读取</td><td><code>代码质量标准.md</code>、<code>代码审查清单.md</code>（模板 templates/）</td></tr>
+        <tr><td><code>docs/lessons/</code></td><td>经验沉淀（三硬标准，90 天无引用归档；frontmatter ID/模块/受控 tags/keywords/anchors/promoted_to + INDEX）</td><td><code>&lt;date&gt;-&lt;slug&gt;-{prd_slug}-lesson.md</code></td></tr>
         <tr><td><code>docs/ui/</code></td><td>项目级 UI 规范（复杂 UI 原型后提取，前端实现必读）</td><td><code>UI规范.md</code>（模板见 templates/UI规范模板.md）</td></tr>
+        <tr><td><code>workflow.config.json</code>（docs 仓根）</td><td>方案 A 多业务文档仓路由元信息（businesses：display_name / docs_root / aliases / owners / code_repos）；不复制载体配置</td><td><code>workflow.config.json</code>；各业务 <code>&lt;docs_root&gt;/docs/spec/团队配置.md</code> 唯一载体源</td></tr>
+        <tr><td><code>docs/development/</code>（BE/FE 代码仓）</td><td>代码仓级开发规范（构建/测试/lint/PR CI/目录边界/安全/DoD/已知坑）；不放共享 docs 仓</td><td><code>backend-development-conventions.md</code> / <code>frontend-development-conventions.md</code> + 仓根 <code>AGENTS.md</code> 链接（Phase 0.9）</td></tr>
       </tbody>
     </table>
   </div>
@@ -734,9 +858,9 @@
       <h3><span class="icon">◈</span>命名规则</h3>
       <ul>
         <li>共识文档：<code>共识-{模块}-{需求标识}.md</code>（如 <code>共识-桌面壳-m1.md</code>）</li>
-        <li>规则编号：<code>CON-R-{需求标识}-{序号}</code>（各需求独立编号域，不撞号）</li>
+        <li>规则编号：<code>CON-R-{需求标识}-{序号}</code>（各需求独立编号域，不撞号；支持带连字符 slug 如 <code>CON-R-coupon-m1-001</code>，旧 <code>CON-R-m1-001</code> 兼容）</li>
         <li>分支：<code>feature/&lt;需求标识&gt;</code>（如 <code>feature/m1</code>、<code>feature/login</code>）</li>
-        <li>复杂需求用 PRD slug（<code>2026-08-14-m1-prd.md</code> → <code>m1</code>）；常规需求手给短 slug（<code>login</code>）；检测 <code>docs/</code> 已用 slug 避免重复</li>
+        <li>复杂需求用 PRD slug（<code>2026-08-14-m1-prd.md</code> → <code>m1</code>）；常规需求手给短 slug（<code>login</code>）；检测 <code>docs/</code> 已用 slug 避免重复；方案 A 多业务引用建议写 <code>&lt;business&gt;/&lt;slug&gt;</code>，跨项目 Q/T 用业务前缀（<code>Q-cxg-001</code>/<code>T-internal-001</code>）</li>
       </ul>
     </div>
     <div class="panel">
@@ -838,9 +962,9 @@
   <h2>配置说明（docs/spec/团队配置.md 的可配置项 / 模式 / 修改方法）</h2>
   <div class="panel">
     <ul class="checklist">
-      <li><div class="chk">①</div><div class="item"><b>可配置项</b>：项目载体 / Q-items 载体 / status_map / 角色映射 / 合并模式 / 评审机制，见 <a href="团队AI研发工作流-配置说明.md">配置说明</a>（docs/团队AI研发工作流-配置说明.md）。</div></li>
-      <li><div class="chk">②</div><div class="item"><b>有模式的配置</b>：合并模式（3 模式 full/semi/manual）、评审机制（4 模式 self-check/review/review-auto/gate）。</div></li>
-      <li><div class="chk">③</div><div class="item"><b>怎么改</b>：直接编辑 <code>docs/spec/团队配置.md</code> 对应段一行，改后生效，无需重跑 workflow-setup；未配某段 → 默认值兜底（评审 self-check、合并 full）。</div></li>
+      <li><div class="chk">①</div><div class="item"><b>可配置项</b>：项目载体 / Q-items 载体 / status_map / 角色映射 / 合并模式 / 评审机制 / worktree 模式 / 可选 tools.json / <code>ticket_automation</code>（工单创建确认策略）/ 方案 A 多业务 <code>workflow.config.json</code>，见 <a href="团队AI研发工作流-配置说明.md">配置说明</a>（docs/团队AI研发工作流-配置说明.md）。</div></li>
+      <li><div class="chk">②</div><div class="item"><b>有模式的配置</b>：合并模式（3 模式 full/semi/manual）、评审机制（4 模式 self-check/review/review-auto/gate）、worktree 模式（auto/always/manual）、工单自动创建（<code>product_ticket/subtasks</code> = confirm|auto；<code>close_ticket</code> 固定 never）。</div></li>
+      <li><div class="chk">③</div><div class="item"><b>怎么改</b>：直接编辑 <code>docs/spec/团队配置.md</code>（方案 A 为各业务 <code>&lt;docs_root&gt;/docs/spec/团队配置.md</code>）对应段一行，改后生效，无需重跑 workflow-setup；未配某段 → 默认值兜底（评审 self-check、合并 full、ticket confirm/confirm/never）。</div></li>
     </ul>
   </div>
 
@@ -852,7 +976,7 @@
       <li><div class="chk">③</div><div class="item"><b>交付核验对照：</b>实现与 UI 规范一致性纳入验收，防视觉漂移。</div></li>
       <li><div class="chk">④</div><div class="item"><b>版本绑定：</b>模板 <code>templates/UI规范模板.md</code>，复制到项目 <code>docs/ui/UI规范.md</code> 按项目填写。</div></li>
     </ul>
-    <p style="margin-top:12px;font-size:13px;color:var(--muted);">验证基线 <code>evals/</code>：低频跑（大改动 / 发布时全量），覆盖 git 三件套触发 + 需求标识产出断言；日常小改静态检查即可。</p>
+    <p style="margin-top:12px;font-size:13px;color:var(--muted);">验证基线 <code>evals/</code>：低频跑（大改动 / 发布时全量），覆盖 git 四件套触发 + 需求标识产出断言；日常小改静态检查即可。</p>
   </div>
 
 </div>

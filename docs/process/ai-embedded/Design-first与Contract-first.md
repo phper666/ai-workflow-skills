@@ -53,6 +53,6 @@ flowchart LR
 
 ## 5. 共同硬门禁
 
-- 开发开始前：**Design Review 文档 frozen + 契约 frozen（已冻结）**；缺一不得开发/创建实现子任务。
+- 开发开始前：**Design Review 文档 frozen + 契约 frozen（已冻结）**；缺一不得开发/创建实现子任务；实现前读取代码仓开发规范（`workflow-setup` Phase 0.9 已在接入时落地到 BE/FE 仓 `docs/development/`；缺失记录风险）。
 - Design-first 下契约可以先有草案供设计/前端 mock；评审后修改接口必须同步契约草案 + QA + Design，再冻结。
 - Contract-first 下外部契约冻结后，若实现设计发现契约不可实现/有缺口，不能私改代码绕过：登记冲突 → 与外部/跨团队确认 → 更新契约 → 再改设计/开发。
