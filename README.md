@@ -14,7 +14,7 @@
 
 > **运行前置**：工作流确定性脚本统一使用 **Python 3（建议 3.10+，仅标准库、无第三方依赖）**。Node.js / Bun 只在项目自身需要时安装，不是工作流前置；统一用 Python 3 后，使用 workflow 不需要安装 Node/Bun。
 >
-> 检查/安装：先跑 `bash scripts/ensure-python.sh --check`；缺失/版本过低会输出明确 JSON 提示和安装命令。用户同意后可用 `bash scripts/ensure-python.sh --install` 让脚本按系统包管理器安装，或用户自行安装（https://www.python.org/downloads/）；`validate-*.sh` 已内置前置检查，`workflow-check.py` 等其他 Python 脚本请先确保 Python 可用。
+> 检查/安装：先跑 `bash scripts/ensure-python.sh --check`；缺失/版本过低会输出明确 JSON 提示和安装命令。用户同意后可用 `bash scripts/ensure-python.sh --install` 让脚本按系统包管理器安装，或用户自行安装（https://www.python.org/downloads/）。`validate-*.sh` 与其他工作流脚本均已提供 shell wrapper（`workflow-check.sh` / `validate-workflow-consistency.sh` / `workflow-metrics.sh` / `pr-slug-gate.sh` / `workflow-index.sh` / `ticket-ai.sh` / `workflow-config.sh`），内部统一走 `scripts/run-python.sh` 做 Python 3.10+ 前置检查（不可用 exit 2 + JSON）；也可直接 `bash scripts/run-python.sh scripts/<script>.py ...`。
 >
 > **流程图与流程文档**：[团队原有流程 vs AI 嵌入流程总览](docs/process/README.md)（含需求开发、BUG 修复、多项目共享文档仓目录建议、Design-first/Contract-first 对照、命名冲突审计、待实现计划）。
 
@@ -49,6 +49,7 @@
 | `phper666-git-rollback` | 全体 | 安全回滚：合并过的主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份 + 双重确认 | "回滚" / "撤掉这个需求" / "误操作" |
 | `phper666-git-pr` | 全体 | PR 合并流程：按团队配置合并模式（full/semi/manual）自动走提 PR + merge + 检测合并；合并 gate slug 冲突检测 + 清理已合并分支 | "提 PR" / "合并需求" / "合并代码到主分支" |
 | `phper666-teamflow-project-overview` | 全体 | 项目概览扫描：先概览后详情（读索引/摘要防全量扫爆上下文），新人/AI 进项目定位状态 | "分析项目" / "项目做到哪" |
+| `phper666-teamflow-bugfix` | BE/FE/QA | staging/预发 BUG 修复独立流程：按 bug ticket 从 staging tag 拉 fix 分支 → 复现/TDD/回归 → PR CI → 计算/打 `patch.x` tag（人工发版）→ 产品/QA 验证关单；规则/契约问题回变更传播 | "修 staging bug" / "patch 发版" |
 
 依赖：本仓库同时是**共享扫描规则库**的分发渠道——经验升级为扫描规则后提交到 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区，团队成员 pull 即同步生效。
 
@@ -69,7 +70,7 @@ bash install.sh --platform pi             # 平台标识见 platforms/<name>/man
 bash install.sh --platform opencode --uninstall
 ```
 
-自动完成：克隆到 `~/ai-workflow-skills` → 链接 13 个 skill 到 canonical `~/.agents/skills/` → 按标记替换全局 `~/.agents/AGENTS.md` 的 `team-workflow` 段 → 冲突检测 → 默认用**仓库内置** `scripts/agents-sync` 执行 `--fix` 镜像各平台；仓库内置脚本缺失时回退 PATH/`~/.local/bin/agents-sync`，均无则回退平台目录直链；新环境会在 `~/.local/bin/agents-sync` 建立仓库脚本软链（已有不同内容不覆盖）。重跑即更新（git pull）。
+自动完成：克隆到 `~/ai-workflow-skills` → 链接 14 个 skill 到 canonical `~/.agents/skills/` → 按标记替换全局 `~/.agents/AGENTS.md` 的 `team-workflow` 段 → 冲突检测 → 默认用**仓库内置** `scripts/agents-sync` 执行 `--fix` 镜像各平台；仓库内置脚本缺失时回退 PATH/`~/.local/bin/agents-sync`，均无则回退平台目录直链；新环境会在 `~/.local/bin/agents-sync` 建立仓库脚本软链（已有不同内容不覆盖）。重跑即更新（git pull）。
 
 ### GitHub Pages（渲染流程可视化 html）
 
@@ -86,7 +87,7 @@ bash install.sh --platform opencode --uninstall
 > 若链接 404，说明 Pages 未启用或未选 `/docs` 目录。
 
 **技能/规则放置（方案 1）**：
-- 仓库内置 `scripts/agents-sync`（默认）→ 13 个 skill 链接到 canonical `~/.agents/skills/`，规则写入 `~/.agents/AGENTS.md`，随后内置 `agents-sync --fix` 镜像各平台（含 Pi 的 `~/.pi/agent/AGENTS.md` symlink；无需手选平台）
+- 仓库内置 `scripts/agents-sync`（默认）→ 14 个 skill 链接到 canonical `~/.agents/skills/`，规则写入 `~/.agents/AGENTS.md`，随后内置 `agents-sync --fix` 镜像各平台（含 Pi 的 `~/.pi/agent/AGENTS.md` symlink；无需手选平台）
 - 内置脚本不可用且无外部 `agents-sync`（legacy 回退）→ 终端交互菜单选平台（opencode 默认 / Claude Code / Cursor / 自定义目录）；curl 管道无交互默认 opencode
 - 可覆盖：`AGENTS_FILE=...`、`AGENTS_SKILLS_DIR=...`、`AGENTS_SYNC_BIN=...`（自定义脚本路径；`none` 禁用 agents-sync 镜像走 legacy）、`SKILLS_DIR=~/.claude/skills`（仅 legacy 模式）、`REPO_URL=...`、`SKILLS_SRC_DIR=...`
 
@@ -135,12 +136,12 @@ bash install.sh --platform opencode --uninstall
 |:-----|:-------|:---------|:------------------|
 | `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（CON-R001 起登记表）、团队配置（载体+角色映射+status_map）、可选工具检查配置 `tools.json`（可只配部分能力或不存在；模板 `templates/tools.json`）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`tools.json`（可选）、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置/可选工具配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
 | `docs/api/` | 契约双文件：叙事契约（追踪/规则/状态转换/测试场景）+ OpenAPI（字段结构唯一事实源）；状态三态：草案/待评审/已冻结；复核通过后才冻结 | `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml` | story-to-contract，每工作项一份 |
-| `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-test-cases.md`（模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
+| `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
 | `docs/quality/` | 项目代码质量标准（`CQ-Sxxx`）+ 代码审查清单（`CR-xxx`）；团队经验/规范沉淀，实现前按需读取、质量审查引用依据 | `代码质量标准.md`、`代码审查清单.md`（模板 `templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`） | implement-discipline / lesson-deposit |
 | `docs/design/` | 技术方案（架构决策/模块划分/关键机制/工程基线），状态 draft→frozen | `<id>-<模块>-{prd_slug}-design.md`（id 优先用 BE 子任务 key） | tech-design，仅复杂/高风险；未 frozen 不得进实现 |
 | `docs/prd/` | 需求文档（需求可回溯的权威文档） | `<date>-<slug>-prd.md` | 复杂需求前置（consensus-doc Phase 0） |
 | `docs/prototype/` | 交互原型 | `<date>-<slug>-prototype`（与 PRD 同 slug） | 复杂 UI 类需求 |
-| `docs/records/` | 实现记录（判级结论 + 测试 + 工具检查状态/证据（未配置/未运行风险也记录）+ 可选质量审查处置）+ 核验记录（设计/契约/PRD/UI + QA 执行摘要/结论+风险项）两节；`<id>-contract-review.md` 可存契约复核记录 | `<id>-{prd_slug}-record.md`（与 design 同 id + 同 prd_slug） | implement-discipline / story-to-contract，交付核验时核对 |
+| `docs/records/` | 实现记录（判级结论 + 测试 + 工具检查状态/证据（未配置/未运行风险也记录）+ 可选质量审查处置）+ 核验记录（设计/契约/PRD/UI + QA 执行摘要/结论+风险项）两节；`<id>-<slug>-contract-review.md` / `<id>-<slug>-delivery-verify.md` 可存复核/核验记录（旧 `<id>-…` 兼容） | `<id>-{prd_slug}-record.md`（与 design 同 id + 同 prd_slug） | implement-discipline / story-to-contract，交付核验时核对 |
 | `docs/lessons/` | 经验沉淀（frontmatter：ID/模块/受控 tags/keywords/anchors/applies_to/promoted_to + 索引 `INDEX.md`；脚本 `lessons_tool.py find/index/lint/refs`；90 天无引用 archived） | `<date>-<slug>-{prd_slug}-lesson.md`（出生标记，跨期复用不受影响；检索按模块+标签，需求标识只做追溯） | lesson-deposit / tech-design / story-to-contract / implement-discipline |
 
 ### 子需求编号约定（跨期）
@@ -152,7 +153,7 @@ bash install.sh --platform opencode --uninstall
 
 ## 维护约定
 
-- **单一源**：本仓库是 13 个 skill 的唯一源码位置，平台侧只放符号链接或副本
+- **单一源**：本仓库是 14 个 skill 的唯一源码位置，平台侧只放符号链接或副本
 - **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
 - **适配器**：`phper666-teamflow-story-to-contract/adapters/` 按 6 个 PM 载体映射（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，清单见 `adapters/README.md`），换平台只改映射，不动 skill 主体
 - **确定性校验器**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh`（非 LLM，JSON 报告；约定见 `scripts/validate/README.md`）；T0 文档一致性 `scripts/validate-docs-consistency.py` + CI（`.github/workflows/ci.yml`）

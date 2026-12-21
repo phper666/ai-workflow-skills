@@ -23,7 +23,7 @@
 | 9 | BE 收敛契约文档（md + OpenAPI yaml，状态三态、CONS-02 一致性硬检查）+ FE/QA 复核契约 + 待确认闭环 | BE·FE·QA | Gate C：契约冻结 |
 | 10 | 实现前置 Gate：判级留痕 + 工程基线三问（git/脚手架/测试框架）+ **Design Review 文档与契约均 frozen**（复杂完整版建议开会/常规精简版；Design-first 先设计评审后冻结契约，Contract-first 可选） | BE·技术负责人 | 未冻结不得进实现 |
 | 11 | 按实现纪律开发（分级：TDD/测试；按需读 `docs/quality` 与相关 lessons；**可选**工具检查 `tools.json` 可只配部分/不配，未配置/缺工具/无 runtime 记录风险不阻断；可选单轴质量审查），状态/证据留痕 `docs/records/` | BE·FE·QA | 质量记录（非工具阻断） |
-| 12 | 交付核验（设计/契约/PRD/UI + `docs/qa/<id>-test-cases.md` QA 执行与准出 + 工具/质量状态核对），留痕 `docs/records/<id>-record.md` | 全员 | 交付核验 |
+| 12 | 交付核验（设计/契约/PRD/UI + `docs/qa/<id>-<slug>-test-cases.md` QA 执行与准出 + 工具/质量状态核对），留痕 `docs/records/<id>-record.md` | 全员 | 交付核验 |
 | 13 | 上游变化自动标记下游失效（变更摘要→影响清单→待复核） | AI·各责任人 | 持续有效性门禁 |
 | 14 | 完成记录与决策经验回流（证据+决策沉淀+规则升级） | 全员 | 闭环完成 |
 
@@ -86,7 +86,7 @@ docs/
 | TDD 测试框架 + lint/typecheck（项目既有栈；默认 eslint/tsc，可换等价 provider） | 12 | 工程基线三问核验；已配置则运行并记证据 |
 | code_review（默认 ocr，可换 SonarQube/团队 review wrapper） | 12 | 可选；配置则运行并记录 findings 处置 |
 | security_scan（默认 Semgrep，可换 gitleaks/trivy/依赖扫描/CodeQL） | 12 | 可选；配置则发现问题不得静默忽略；未配置记录“安全未本地验证风险”；整体不阻断流程 |
-| QA 验收用例矩阵（`docs/qa/<id>-test-cases.md`，模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
+| QA 验收用例矩阵（`docs/qa/<id>-<slug>-test-cases.md`，模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
 | 质量知识库（`docs/quality` CQ-S/CR；`docs/lessons` 升级去向 promoted_to） | 12/沉淀 | 实现前按需读取；重复经验升级为 CQ/CR/工具规则/测试 |
 | 扫描 Prompt Pack（三角色） | 3 | 已提供：`phper666-teamflow-consensus-scan/references/prompts/`（wrapper + role-be/fe/qa + merge + adjudicate；扫描前加载规则库，强制覆盖清单/证据字段） |
 | 共识文档模板 | 1 | 需自建 |

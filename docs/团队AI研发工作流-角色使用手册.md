@@ -190,7 +190,7 @@ agent：查验收口径可观察？边界/异常路径有定义？可测试性�
 ### 5.2 生成 QA 验收用例矩阵（QA 契约复核时）
 > "复核 DH-12 契约，我是 QA" / "生成 DH-12 QA 用例矩阵"
 
-agent：按 `phper666-teamflow-story-to-contract` 复核模式，基于 PRD/原型 + 共识（当前版本/验收项/规则编号）+ 契约（接口清单/状态/错误/联调与测试场景）生成/更新 `docs/qa/<id>-test-cases.md`：
+agent：按 `phper666-teamflow-story-to-contract` 复核模式，基于 PRD/原型 + 共识（当前版本/验收项/规则编号）+ 契约（接口清单/状态/错误/联调与测试场景）生成/更新 `docs/qa/<id>-<slug>-test-cases.md`：
 - 每条 `TC-{需求标识}-{序号}`：关联需求标识 / ticket / 验收编号 / 共识版本 / `CON-Rxxx` / 契约场景 `TS-xxx` + 前置/步骤/预期/类型/执行方式/结果/证据；
 - 覆盖矩阵：验收项/关键规则 → TC；缺口显式列出；
 - 契约复核通过（冻结）时**定稿**，才进入执行准备；契约退回则同步更新；产品规则疑点走 Q-items，不在用例里猜。
@@ -198,7 +198,7 @@ agent：按 `phper666-teamflow-story-to-contract` 复核模式，基于 PRD/原�
 ### 5.3 交付核验（QA 执行）
 > "DH-12 提测，按契约/QA 用例核验"
 
-agent：在集成后的构建/环境按 `docs/qa/<id>-test-cases.md` 执行 → 每条 PASS/FAIL/BLOCKED + 证据（环境/构建/日志/截图）→ 失败建 Bug/Q-item → 修复后重跑失败用例 + 回归 → 覆盖缺口确认 → QA 准出（无 open blocker/major；blocker TC 全 PASS 或责任人显式接受）→ 结果写入核验记录（`docs/records/<id>-record.md`）/QA 报告。
+agent：在集成后的构建/环境按 `docs/qa/<id>-<slug>-test-cases.md` 执行 → 每条 PASS/FAIL/BLOCKED + 证据（环境/构建/日志/截图）→ 失败建 Bug/Q-item → 修复后重跑失败用例 + 回归 → 覆盖缺口确认 → QA 准出（无 open blocker/major；blocker TC 全 PASS 或责任人显式接受）→ 结果写入核验记录（`docs/records/<id>-record.md`）/QA 报告。
 - 工具检查未配置/缺工具不阻断核验/Done，只记录未验证风险；已配置 security_scan 的 findings 不静默忽略。
 
 ---

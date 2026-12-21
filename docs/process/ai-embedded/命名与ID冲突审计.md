@@ -51,3 +51,13 @@
 | P2 | 自动化引用索引（`_index/`）生成唯一 ID 映射 | 降低人肉查找与重复 ID 风险 |
 
 > 以上是审计结果；P0 的项目目录 + 团队配置布局已更新到《多项目文档仓目录建议》，P0/P1 的脚本/模板改造进入 `待实现计划.md`。
+
+## 5. 落地状态（2026-12-22）
+
+- **规则编号正则**：`validate-consensus.sh` / `validate-workflow-consistency.py` 已支持带连字符的 `CON-R-coupon-m1-001`，并保留旧 `CON-R-m1-001`；测试覆盖。
+- **local-file Q-item**：`qitem_local.py` 支持 `--id-prefix <project>` → `Q-<project>-001`（多段如 `Q-saas-mall-001`），旧 `Q-001` 兼容；模板正则同步。
+- **local-file ticket**：`ticket_ai.py` 按业务生成 `T-<business>-001` 等；`core/templates/ticket.md` 正则支持前缀；旧 `T-001` 兼容。
+- **QA 用例文件**：模板推荐 `docs/qa/<id>-<slug>-test-cases.md`（旧 `docs/qa/<id>-test-cases.md` 兼容）；校验 glob 均支持。
+- **记录文件**：契约复核/交付核验 SOP 推荐 `<id>-<slug>-contract-review.md` / `<id>-<slug>-delivery-verify.md`（旧格式兼容，不强制重命名存量）。
+- **多项目/多业务命名空间**：`workflow.config.json` + `workflow_config.py` 业务解析、alias、ticket key prefix 校验已实现；多业务创建错误业务/未知业务拒绝（见 `tests/test_workflow_business_ticket.py`）。
+- **仍为建议**：跨项目全局引用统一写 `<business>/<slug>`；monorepo 分支加业务前缀；请勿只在同一业务内用 `m1` 同时在多个模块复用（规则编号按 slug 生成）。
