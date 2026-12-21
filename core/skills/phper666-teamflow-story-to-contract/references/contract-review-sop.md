@@ -1,6 +1,8 @@
 # 契约复核 SOP（BE / FE / QA / 独立复核）
 
 > 适用：`phper666-teamflow-story-to-contract` 的契约自检与复核阶段；AI 生成或人工编写契约都走同一 SOP。
+>
+> **使用者不需要手动复制 prompt**：当用户说“按 SOP 复核契约 / 以 FE 角色复核 / 以 QA 角色复核 / 独立 BE 复核”时，`story-to-contract` skill 会自动加载本 SOP 选择对应角色 prompt；只有未接入 skill 的纯聊天模型才需把对应 prompt 粘贴给它。
 
 ## 0. 目的与边界
 

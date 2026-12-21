@@ -35,7 +35,9 @@ class ProcessDocsTests(unittest.TestCase):
         self.assertIn("契约 frozen", embedded)
         layout = self.read("docs/process/ai-embedded/多项目文档仓目录建议.md")
         self.assertIn("_shared", layout)
-        self.assertIn("modules", layout)
+        self.assertIn("docs/spec/团队配置.md", layout)
+        self.assertIn("不要分 `modules/` 目录", layout)
+        self.assertIn("modules/<module>", layout)
         readme = self.read("README.md")
         self.assertIn("docs/process/README.md", readme)
         self.assertIn("Python 3", readme)
@@ -62,7 +64,9 @@ class ProcessDocsTests(unittest.TestCase):
             "createItem",
             "回读",
             "防重复",
-            "默认需要预览/确认",
+            "当前实现状态",
+            "ticket_automation",
+            "close_ticket: never",
         ):
             self.assertIn(token, ticket)
         story = self.read(
@@ -70,6 +74,12 @@ class ProcessDocsTests(unittest.TestCase):
         )
         self.assertIn("contract-review-sop.md", story)
         self.assertIn("ticket-ai-sop.md", story)
+        bugflow = self.read("docs/process/ai-embedded/BUG修复流程.md")
+        self.assertIn("不是直接指派给 AI", bugflow)
+        review = self.read(
+            "core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md"
+        )
+        self.assertIn("不需要手动复制 prompt", review)
 
 
 if __name__ == "__main__":
