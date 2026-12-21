@@ -21,7 +21,7 @@
 | `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 三角色扫描（Prompt Pack v1：覆盖清单/证据/merge/adjudicate）+ 待确认项创建/闭环 + 复盘升级扫描规则 | "扫描共识文档" / "处理待确认项" |
 | `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付核验（设计/契约/PRD 三层核验） | "为 DH-12 生成契约" |
 | `phper666-teamflow-change-propagation` | AI+责任人 | 变更传播：变更摘要 → 影响定位 → 分级处理 → 影响清单 → 待复核闭环 | "R012 改了，传播一下" |
-| `phper666-teamflow-tech-design` | 实现角色 | 技术方案分级：复杂/高风险需求产出 docs/design/<id>-<module>-{prd_slug}-design.md 供评审与回验对照；常规/简单跳过；复杂任务前置需求探索（PRD+原型必产）；工程基线三问 | "出个技术方案" |
+| `phper666-teamflow-tech-design` | 实现角色 | Design Review 技术方案：所有产品需求必产 `docs/design/<id>-<module>-{prd_slug}-design.md`（常规/小需求精简版，复杂/高风险完整版并建议开会，团队决定）；复杂任务前置需求探索（PRD+原型必产）；工程基线三问；评审问题更新闭环 | "出个技术方案" |
 | `phper666-teamflow-implement-discipline` | 实现角色 | 实现纪律（分级）：TDD/测试；按需读 `docs/quality` 质量基线；可选工具检查（`docs/spec/tools.json` 可只配部分/不配，未配置/缺工具记录风险、**不阻断流程**）；可选单轴代码质量审查（引用 CQ/CR/L） | "开始实现" |
 | `phper666-teamflow-lesson-deposit` | 实现角色 | 经验沉淀：三硬标准过滤 + YAML frontmatter（稳定 ID/模块/受控 tags/keywords/代码锚点/promoted_to）+ 索引/检索脚本（模块+标签召回，需求标识只做追溯）+ 引用计数自证（90 天无引用 archived） | "这个坑记一下" |
 | `phper666-git-commit` | 全体 | git commit 提交规范：Conventional Commits + 拆分建议（一个 diff 多逻辑必须提示拆分）+ lint/test 前置 | "commit" / "提交" / "写 commit message" |
