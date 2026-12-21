@@ -7,6 +7,7 @@
 
 ## 文件索引
 
+- [工作流可视化总览（HTML，适合演讲展示）](../ai-team-workflow.html)
 - [团队原有：需求开发流程](original/需求开发流程.md)
 - [团队原有：BUG 修复流程](original/BUG修复流程.md)
 - [AI 嵌入：需求开发流程](ai-embedded/需求开发流程.md)
