@@ -76,6 +76,32 @@ class RuntimePreflightTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(proc.stdout, "")
 
+    def test_run_python_wrapper_runs_and_reports_runtime_error(self) -> None:
+        proc = subprocess.run(
+            ["bash", str(REPO_ROOT / "scripts/run-python.sh"), "-c", "print('ok')"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.strip(), "ok")
+        missing = subprocess.run(
+            ["bash", str(REPO_ROOT / "scripts/run-python.sh"), "-c", "print('x')"],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHON_BIN": str(self.tmp / "missing-python")},
+        )
+        self.assertEqual(missing.returncode, 2)
+        data = json.loads(missing.stdout)
+        self.assertEqual(data["error"], "runtime_unavailable")
+        wrapper = subprocess.run(
+            ["bash", str(REPO_ROOT / "scripts/workflow-check.sh"), "--help"],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHON_BIN": str(self.tmp / "missing-python")},
+        )
+        self.assertEqual(wrapper.returncode, 2)
+        self.assertEqual(json.loads(wrapper.stdout)["error"], "runtime_unavailable")
+
     def test_validator_wrapper_gives_error_when_python_missing(self) -> None:
         proc = subprocess.run(
             [
