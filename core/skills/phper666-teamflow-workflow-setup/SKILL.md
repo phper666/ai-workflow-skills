@@ -41,8 +41,17 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
      ```
   2. 每个业务目录 `<docs_root>/docs/spec/团队配置.md` 独立配置 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）；
   3. 工单策略可选写 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单用 `scripts/workflow_config.py`，工单拆解用 `scripts/ticket_ai.py`；脚本校验加 `--scope <business>`；
-  4. 根 `workflow-index.py build` 生成 `_index/`；代码仓（BE/FE）各自仓库根 `AGENTS.md` + `docs/development/{backend,frontend}-development-conventions.md`（模板见 `core/templates/后端开发规范模板.md`/`前端开发规范模板.md`）；
+  4. 根 `workflow-index.py build` 生成 `_index/`；代码仓（BE/FE）开发规范按 **Phase 0.9** 落地；
   5. staging BUG 修复走 `phper666-teamflow-bugfix`，不强制四件套。
+
+### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
+
+- **触发时机**：`phper666-teamflow-workflow-setup` 接入/初始化时，对每个 BE/FE 代码仓执行一次；**不是每个需求重复**。方案 A 从 `workflow.config.json` 的 `code_repos` 获取仓库列表；单项目/未登记时向用户询问 BE/FE 代码仓路径。
+- **每个代码仓执行**：
+  1. 仓根 `AGENTS.md` 增加/更新链接，指向 `docs/development/backend-development-conventions.md`（BE）或 `docs/development/frontend-development-conventions.md`（FE）；无 `AGENTS.md` 则创建最小导航；
+  2. 从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该代码仓 `docs/development/`，按仓库实际填写技术栈、构建/测试/lint/PR CI review 命令、目录边界、安全/DoD、已知坑；已有规范增量更新，不覆盖项目定制；
+  3. 规范留在各自代码仓，**不复制进共享 docs 仓**；跨项目通用质量规范仍放 docs 仓 `docs/quality/`。
+- **后续只读取/引用**：`phper666-teamflow-tech-design` 在 Design Review §3.8 引用并核对命令；`phper666-teamflow-implement-discipline` 读取并执行；代码仓技术栈/命令变化时回 Phase 0.9 更新规范。
 
 ### Phase 1：环境检测
 
