@@ -284,7 +284,9 @@ def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
         if not yaml_paths:
             out.append(
                 violation(
-                    "CONTRACT_OPENAPI_PATHS", "OpenAPI paths 为空或无法解析", str(yaml_path)
+                    "CONTRACT_OPENAPI_PATHS",
+                    "OpenAPI paths 为空或无法解析",
+                    str(yaml_path),
                 )
             )
         missing_in_yaml = sorted(set(md_paths) - set(yaml_paths))
@@ -331,17 +333,52 @@ def validate_design(path: Path) -> list[dict]:
             )
         )
     headings = re.findall(r"(?m)^#{2,3}\s+(.+?)\s*$", text)
-    required_groups = [
-        ("背景与范围（或 背景与目标）", {"背景与范围", "背景与目标"}),
-        ("架构决策（或 方案设计/备选方案与取舍）", {"架构决策", "方案设计", "备选方案与取舍"}),
-        ("模块划分（或 方案设计/总体方案）", {"模块划分", "方案设计", "总体方案"}),
-        ("关键机制（或 关键流程与边界）", {"关键机制", "关键流程与边界", "方案设计"}),
-        ("工程基线（或 工程约束与基线/工程约束）", {"工程基线", "工程约束与基线", "工程约束"}),
-        ("风险与对策（或 风险与未决问题）", {"风险与对策", "风险与未决问题", "风险与"}),
-    ]
+    if any("评审信息" in heading for heading in headings) and any(
+        "方案设计" in heading for heading in headings
+    ):
+        required_groups = [
+            ("评审信息", {"评审信息"}),
+            ("背景与目标", {"背景与目标"}),
+            ("总体方案与流程图", {"总体方案"}),
+            ("数据库表字段设计", {"数据库表字段设计", "表字段设计"}),
+            ("API 接口与数据结构", {"API 接口与数据结构", "接口与数据结构"}),
+            ("关键流程与边界", {"关键流程与边界"}),
+            ("依赖服务与上下游", {"依赖服务与上下游", "依赖服务"}),
+            ("权限、安全、兼容性", {"权限、安全、兼容性", "权限、安全"}),
+            ("回滚方案", {"回滚方案"}),
+            ("工程约束与基线", {"工程约束与基线", "工程约束"}),
+            ("备选方案与取舍", {"备选方案与取舍", "备选方案"}),
+            ("测试与验收重点", {"测试与验收", "测试与验收重点"}),
+            ("风险与未决问题", {"风险与未决问题"}),
+            ("评审问题与行动项", {"评审问题与行动项", "评审问题"}),
+            ("会议记录", {"会议记录"}),
+        ]
+    else:
+        required_groups = [
+            ("背景与范围（或 背景与目标）", {"背景与范围", "背景与目标"}),
+            (
+                "架构决策（或 方案设计/备选方案与取舍）",
+                {"架构决策", "方案设计", "备选方案与取舍"},
+            ),
+            ("模块划分（或 方案设计/总体方案）", {"模块划分", "方案设计", "总体方案"}),
+            (
+                "关键机制（或 关键流程与边界）",
+                {"关键机制", "关键流程与边界", "方案设计"},
+            ),
+            (
+                "工程基线（或 工程约束与基线/工程约束）",
+                {"工程基线", "工程约束与基线", "工程约束"},
+            ),
+            (
+                "风险与对策（或 风险与未决问题）",
+                {"风险与对策", "风险与未决问题", "风险与"},
+            ),
+        ]
     for label, aliases in required_groups:
         if not any(alias in heading for heading in headings for alias in aliases):
-            out.append(violation("DESIGN_SECTION", f"缺少必需章节: {label}", "章节结构"))
+            out.append(
+                violation("DESIGN_SECTION", f"缺少必需章节: {label}", "章节结构")
+            )
     status_match = re.search(
         r"(?m)^\s*>?\s*[-*]?\s*(?:文档)?状态\s*[:：]\s*([A-Za-z_]+)", text
     )
@@ -352,7 +389,14 @@ def validate_design(path: Path) -> list[dict]:
         )
     if status == "frozen" and not any(
         token in text
-        for token in ("评审记录", "评审机制", "评审方式", "会议记录", "self-check", "团队决定不开会")
+        for token in (
+            "评审记录",
+            "评审机制",
+            "评审方式",
+            "会议记录",
+            "self-check",
+            "团队决定不开会",
+        )
     ):
         out.append(
             violation(
