@@ -518,25 +518,25 @@
     <div class="stage contract">
       <div class="stage-head">
         <div class="stage-dot"></div>
-        <div class="stage-label">契约阶段 <span class="stage-range">7 — 9</span></div>
+        <div class="stage-label">设计与契约阶段 <span class="stage-range">7 — 9</span></div>
       </div>
       <div class="stage-track">
         <div class="step">
           <div class="num">7</div>
-          <div class="name">契约</div>
-          <div class="skill">story-to-contract</div>
+          <div class="name">Design Review</div>
+          <div class="skill">tech-design（所有产品需求；流程图/表字段/API 草案/依赖）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step">
           <div class="num">8</div>
-          <div class="name">复核（FE/QA）</div>
-          <div class="skill">story-to-contract</div>
+          <div class="name">技术评审</div>
+          <div class="skill">design review（团队决定是否开会；问题闭环 → 文档 frozen）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step">
           <div class="num">9</div>
-          <div class="name">澄清</div>
-          <div class="skill">story-to-contract</div>
+          <div class="name">契约冻结</div>
+          <div class="skill">story-to-contract（收敛 API/OpenAPI + FE/QA 复核；Contract-first 可选）</div>
         </div>
       </div>
     </div>
@@ -545,8 +545,8 @@
     <div class="gate-connector">
       <div class="gate-node">
         <div class="gate-icon">B</div>
-        <b>Gate B · 契约冻结</b>
-        <span>（8 后）FE+QA 两轮复核通过 + CONS-02 双文件一致，才可判级进实现</span>
+        <b>Gate B · 设计评审 + 契约冻结</b>
+        <span>Design Review 技术评审通过/文档 frozen 后收敛契约；契约冻结（FE/QA 复核 + CONS-02 双文件一致）才可进入开发；Design-first 默认，外部接口已固定可 Contract-first</span>
       </div>
     </div>
 
@@ -556,7 +556,7 @@
         <div class="gate-icon">C</div>
         <div class="gate-body">
           <b>Gate C · 实现前置（强制）</b>
-          <span style="display:block;margin-top:4px;color:var(--muted);font-size:13px;">契约冻结 → 实现之间，缺一项不得开始实现：① 判级留痕 ② 复杂必产方案且 frozen ③ 工程基线三问 ④ 核验回查判级匹配</span>
+          <span style="display:block;margin-top:4px;color:var(--muted);font-size:13px;">Design Review + 契约冻结 → 开发之间，缺一项不得开始实现：① 判级留痕 ② 所有产品需求产 Design Review 文档且 frozen（复杂完整版建议开会/常规精简版，团队决定是否开会） ③ 契约已冻结 ④ 工程基线三问 ⑤ 核验回查判级匹配</span>
         </div>
       </div>
     </div>
@@ -569,9 +569,9 @@
       </div>
       <div class="stage-track">
         <div class="step star">
-          <div class="num">★ 判级 / 技术方案</div>
-          <div class="name">判级 / 技术方案</div>
-          <div class="skill">tech-design（方案 draft→frozen）</div>
+          <div class="num">★ 判级 / 实现前置</div>
+          <div class="name">判级 / 工程基线</div>
+          <div class="skill">（Design Review 已 frozen + 契约已冻结）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step disc">
@@ -629,11 +629,11 @@
     </div>
     <div class="gate-card">
       <header><span class="gate-badge">B</span><h3>Gate B · 契约冻结</h3></header>
-      <p>（8 后）FE+QA 两轮复核通过 + CONS-02 双文件一致，才可判级进实现。</p>
+      <p>（Design-first 默认）Design Review frozen 后收敛契约；FE+QA 复核 + CONS-02 双文件一致 → 契约冻结；Design 与契约均 frozen 才可开发。</p>
     </div>
     <div class="gate-card">
       <header><span class="gate-badge">C</span><h3>Gate C · 实现前置（强制）</h3></header>
-      <p>（★ 前）① 判级留痕 ② 复杂必产方案且 frozen ③ 工程基线三问 ④ 核验回查判级匹配。</p>
+      <p>（★ 前）① 判级留痕 ② 所有产品需求 Design Review 文档 frozen ③ 契约已冻结 ④ 工程基线三问 ⑤ 核验回查判级匹配。</p>
     </div>
     <div class="gate-card">
       <header><span class="gate-badge">D</span><h3>Gate D · 交付核验</h3></header>
@@ -641,11 +641,11 @@
     </div>
   </div>
 
-  <h2>实现前置 Gate（契约冻结 → 实现之间，缺一项不得开始实现）</h2>
+  <h2>实现前置 Gate（Design Review + 契约冻结 → 开发之间，缺一项不得开始实现）</h2>
   <div class="panel gate-major">
     <ul class="checklist">
       <li><div class="chk">①</div><div class="item"><b>判级：</b>跑 tech-design 判级，结论（复杂 / 常规 / 安全敏感）+ 一句理由，写入实现记录。</div></li>
-      <li><div class="chk">②</div><div class="item"><b>复杂/高风险：</b>必产 <code>docs/design/&lt;id&gt;-&lt;module&gt;-design.md</code> 且评审通过（<b>方案冻结</b> draft→frozen，评审记录留痕）；<b>无方案文档或未冻结 = 不得进入实现管道</b>。</div></li>
+      <li><div class="chk">②</div><div class="item"><b>Design Review 文档 + 契约：</b>所有产品需求必产 <code>docs/design/&lt;id&gt;-&lt;module&gt;-design.md</code>（复杂完整版建议开会/常规精简版；是否开会团队决定并记录），技术评审通过/文档 frozen；默认 Design-first 之后契约/OpenAPI 冻结（Contract-first 可选）；<b>开发前 Design 文档与契约均须 frozen/已冻结，缺一不得进入实现管道</b>。</div></li>
       <li><div class="chk">③</div><div class="item"><b>工程基线三问：</b>git / 脚手架 / 测试框架逐项核验；缺失先搭（脚手架搭建属判级环节，不算实现步骤）。</div></li>
       <li><div class="chk">④</div><div class="item"><b>核验回查：</b>交付核验的「判级匹配」对照实现复杂度，判级缺失或明显错判 → 核验不通过。</div></li>
     </ul>
@@ -661,12 +661,12 @@
         <tr>
           <td><b>复杂</b></td>
           <td>跨模块、新架构/greenfield、契约变更、状态机、外部系统集成</td>
-          <td>必出技术方案文档 + 评审（frozen 才进实现）；需求探索必产 PRD+原型（UI 类）；完整实现纪律</td>
+          <td>必出完整 Design Review 文档 + 建议开会（团队决定；技术评审通过/frozen 才进开发）；Design-first 后契约冻结；需求探索必产 PRD+原型（UI 类）；完整实现纪律</td>
         </tr>
         <tr>
           <td><b>常规</b></td>
           <td>单模块、CRUD、纯 UI、已有模式简单延伸</td>
-          <td>跳过方案；轻量实现纪律（必要测试 + 已配置工具记录/未配置风险 + 工程基线三问复核）</td>
+          <td><b>仍必产精简 Design Review 文档</b>（1 页左右，不跳过）；不强制开会，团队决定文档走查/会议；轻量实现纪律（必要测试 + 已配置工具记录/未配置风险 + 工程基线三问复核）</td>
         </tr>
         <tr>
           <td><b>安全敏感</b></td>

@@ -104,12 +104,19 @@ agent 定性三分：
 - **产品问题** → 自动升级 PM（先改共识再改契约）
 - **跨模块** → 记协调事项 + 责任人 + 截止时间
 
-### 3.4 判级与技术方案（契约冻结后先判级）
-> "DH-12 判级"
+### 3.4 判级与技术方案（Design-first：先评审通过/文档 frozen，再开发）
 
-agent 按 `phper666-teamflow-tech-design` 判级（复杂 / 常规 / 安全敏感），结论 + 一句理由写入实现记录。**实现前置 Gate（契约冻结 → 实现之间，强制，缺一项不得开始实现）**：
-- **复杂 / 高风险** → 必产 `docs/design/dh-12-order-cancel-design.md` 并评审通过 → 方案状态 **draft → frozen**（评审记录留痕）；无方案文档或未冻结 = 不得进实现
-- **工程基线三问** → git / 脚手架 / 测试框架逐项核验，缺失先搭（属判级环节，不算实现步骤）
+> "DH-12 判级 / 出 Design Review 文档"
+
+agent 按 `phper666-teamflow-tech-design` 为**所有产品需求**产出 `docs/design/dh-12-order-cancel-design.md` Design Review 文档，并给判级（复杂 / 常规 / 安全敏感）+ 一句理由写入实现记录。
+
+**默认顺序 Design-first**：PRD/共识 → ticket → Design Review 文档（draft，含流程图/表字段/API 草案/依赖服务）→ 技术评审（是否开会团队决定；问题闭环）→ 文档 `frozen` → 契约/OpenAPI 定稿并冻结（FE/QA 复核）→ 开发。外部接口已固定可走 **Contract-first**（契约先冻结 → 再产出实现设计文档 → frozen）。
+
+**实现前置 Gate（强制，缺一项不得开始实现/创建实现子任务）**：
+- **所有产品需求** → 必产 Design Review 文档；复杂/高风险写完整版并建议开会，常规/小需求写精简版（1 页左右，不跳过文档）；是否开会团队决定并记录；状态 **draft → frozen**，未 frozen 不得进实现
+- **契约** → 文档必须 `已冻结`（CONS-02 通过（HTTP）/library·cli 入口校验）；Design-first 下可在技术评审后再冻结，Contract-first 下先冻结
+- **硬门禁** → 开发开始前 Design Review 文档与契约均须 frozen/已冻结；缺一不得开发
+- **工程基线三问** → git / 脚手架 / 测试框架逐项核验，缺失先搭（属判级/方案环节，不算实现步骤）
 - **实现偏离方案** → 显式更新方案文档；重大偏离 → 方案回 draft 重审
 
 ### 3.5 实现纪律（分级执行）
