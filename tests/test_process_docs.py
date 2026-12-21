@@ -41,6 +41,26 @@ class ProcessDocsTests(unittest.TestCase):
         readme = self.read("README.md")
         self.assertIn("docs/process/README.md", readme)
         self.assertIn("Python 3", readme)
+        self.assertIn("契约复核怎么用", readme)
+        self.assertIn("以 FE 角色复核", readme)
+        self.assertIn("以 QA 角色复核", readme)
+        self.assertIn("ensure-python.sh", readme)
+
+        mode_doc = self.read(
+            "docs/process/ai-embedded/Design-first与Contract-first.md"
+        )
+        self.assertIn("```mermaid", mode_doc)
+        self.assertIn("Contract-first", mode_doc)
+        self.assertIn("新增接口 + 原有接口内改逻辑", mode_doc)
+        audit = self.read(
+            "docs/process/ai-embedded/命名与ID冲突审计.md"
+        )
+        self.assertIn("Q-001", audit)
+        self.assertIn("T-001", audit)
+        self.assertIn("CON-R-", audit)
+        plan = self.read("docs/process/待实现计划.md")
+        self.assertIn("产品 ticket + BE/FE/QA 子任务 AI 自动创建", plan)
+        self.assertIn("ensure-python.sh", plan)
 
     def test_review_and_ticket_sops_exist(self) -> None:
         sop = self.read(
