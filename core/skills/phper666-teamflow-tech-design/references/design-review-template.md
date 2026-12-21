@@ -87,6 +87,7 @@ flowchart LR
 - git 现场 / worktree：
 - 脚手架 / 依赖 / 技术栈决策：
 - 测试框架 / 分层：
+- 代码仓开发规范（BE/FE 各自代码仓，不放 docs 仓）：`AGENTS.md` 指向 `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md`（模板 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md`）；本方案引用对应规范并列出构建/测试/lint/PR CI review 命令
 - 质量/安全检查状态（可选工具未配置时如实记录风险）：
 
 ## 4. 备选方案与取舍

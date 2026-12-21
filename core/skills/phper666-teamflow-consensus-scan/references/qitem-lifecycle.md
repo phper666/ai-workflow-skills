@@ -2,7 +2,7 @@
 
 > 由 `SKILL.md` Phase 4–6 指针触发加载；Phase 1–3 扫描阶段不读取。
 >
-> **local-file 载体辅助脚本**：`phper666-teamflow-consensus-scan/scripts/qitem_local.py`（`create` / `create-batch --json items.json` / `answer` / `review` / `close` / `list` / `check`）原子更新字段、三行回答、评论事件与状态（`open → answered → pending_review → closed`）；`check` 校验字段与状态/评论双证。脚本不替代回写共识，`close` 前仍需人工/PM 回写共识并传 `--location` 记录锚点。
+> **local-file 载体辅助脚本**：`phper666-teamflow-consensus-scan/scripts/qitem_local.py`（`create` / `create-batch --json items.json` / `answer` / `review` / `close` / `list` / `check`；支持 `--id-prefix <project>` 生成 `Q-<project>-001` 防跨项目重号，旧 `Q-001` 兼容；方案 A 多业务文档仓用 `--business <business>` 从业务团队配置的 q-item 载体解析目录并默认业务前缀）原子更新字段、三行回答、评论事件与状态（`open → answered → pending_review → closed`）；`check` 校验字段与状态/评论双证。脚本不替代回写共识，`close` 前仍需人工/PM 回写共识并传 `--location` 记录锚点。
 
 ## Phase 4：待确认项创建/更新（Q-items）
 

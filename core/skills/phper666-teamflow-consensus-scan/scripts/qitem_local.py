@@ -14,6 +14,8 @@
   python3 qitem_local.py --repo . close --id Q-001 [--by PM] [--location "..."]
   python3 qitem_local.py --repo . list
   python3 qitem_local.py --repo . check
+  # 方案 A 多业务文档仓：按业务团队配置的 q-item 载体解析目录，默认编号加业务前缀
+  python3 qitem_local.py --repo <docs-repo> --business <business|alias> create ...
 退出码：0 成功；1 校验/状态错误；2 用法/IO 错误。
 """
 
@@ -28,8 +30,11 @@ from pathlib import Path
 from typing import Any
 
 FIELD_RE = re.compile(r"^- ([^：:]+)[：:](.*)$")
-ID_RE = re.compile(r"^Q-(\d+)$")
-ID_FILE_RE = re.compile(r"^Q-(\d+)\.md$")
+ID_RE = re.compile(r"^Q(?:-[A-Za-z0-9]+)*-\d{3}$")
+ID_FILE_RE = re.compile(r"^Q(?:-[A-Za-z0-9]+)*-\d{3}\.md$")
+PREFIX_RE = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+LEGACY_ID_FILE_RE = re.compile(r"^Q-(\d{3})\.md$")
+PREFIXED_ID_FILE_RE = re.compile(r"^Q-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-(\d{3})\.md$")
 
 
 class QItemError(Exception):
@@ -135,21 +140,29 @@ def append_comment(lines: list[str], envelope: str, body_lines: list[str]) -> No
         lines.append(f"    {body}")
 
 
-def all_ids(repo: Path, override: str | None) -> list[int]:
+def all_ids(repo: Path, override: str | None, prefix: str | None = None) -> list[int]:
     directory = qitems_dir(repo, override)
     if not directory.is_dir():
         return []
     ids: list[int] = []
     for path in directory.glob("Q-*.md"):
-        match = ID_FILE_RE.match(path.name)
-        if match:
-            ids.append(int(match.group(1)))
+        if prefix:
+            match = PREFIXED_ID_FILE_RE.match(path.name)
+            if match and match.group(1) == prefix:
+                ids.append(int(match.group(2)))
+        else:
+            match = LEGACY_ID_FILE_RE.match(path.name)
+            if match:
+                ids.append(int(match.group(1)))
     return sorted(ids)
 
 
-def next_id(repo: Path, override: str | None) -> str:
-    ids = all_ids(repo, override)
-    return f"Q-{(max(ids) + 1) if ids else 1:03d}"
+def next_id(repo: Path, override: str | None, prefix: str | None = None) -> str:
+    if prefix is not None and not PREFIX_RE.fullmatch(prefix):
+        raise QItemError(f"Q-item 前缀不合法: {prefix}（仅字母/数字/连字符）")
+    ids = all_ids(repo, override, prefix)
+    seq = (max(ids) + 1) if ids else 1
+    return f"Q-{prefix}-{seq:03d}" if prefix else f"Q-{seq:03d}"
 
 
 def item_path(repo: Path, qid: str, override: str | None) -> Path:
@@ -165,8 +178,9 @@ def create_one(
     *,
     requested_id: str | None = None,
     force: bool = False,
+    prefix: str | None = None,
 ) -> dict[str, Any]:
-    qid = requested_id or spec.get("id") or next_id(repo, directory_override)
+    qid = requested_id or spec.get("id") or next_id(repo, directory_override, prefix)
     if not ID_RE.match(qid):
         raise QItemError(f"Q-item 编号格式不合法: {qid}（应如 Q-001）")
     module = str(spec.get("module", "")).strip()
@@ -255,7 +269,14 @@ def cmd_create(args: argparse.Namespace, repo: Path) -> dict[str, Any]:
         "created_by": args.created_by,
         "writeback": args.writeback,
     }
-    return create_one(repo, args.dir, spec, requested_id=args.id, force=args.force)
+    return create_one(
+        repo,
+        args.dir,
+        spec,
+        requested_id=args.id,
+        force=args.force,
+        prefix=args.id_prefix,
+    )
 
 
 def cmd_create_batch(args: argparse.Namespace, repo: Path) -> dict[str, Any]:
@@ -272,7 +293,12 @@ def cmd_create_batch(args: argparse.Namespace, repo: Path) -> dict[str, Any]:
             raise QItemError("create-batch 数组元素必须是对象")
         created.append(
             create_one(
-                repo, args.dir, spec, requested_id=spec.get("id"), force=args.force
+                repo,
+                args.dir,
+                spec,
+                requested_id=spec.get("id"),
+                force=args.force,
+                prefix=spec.get("prefix", args.id_prefix),
             )
         )
     return {
@@ -476,10 +502,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
     parser.add_argument("--dir", help="Q-items 目录（默认 repo/docs/spec/q-items）")
+    parser.add_argument(
+        "--business",
+        help="方案 A 多业务文档仓业务标识/别名；读取团队配置 q-item 载体并默认加业务前缀",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     create = sub.add_parser("create", help="创建单个 Q-item")
     create.add_argument("--id")
+    create.add_argument("--id-prefix", help="项目/业务前缀，自动编号 Q-<prefix>-001")
     create.add_argument("--module", required=True)
     create.add_argument("--req", required=True)
     create.add_argument("--view", required=True)
@@ -496,6 +527,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     batch = sub.add_parser("create-batch", help="从 JSON 数组批量创建 Q-item")
     batch.add_argument("--json", required=True, help="JSON 文件路径，或 - 读 stdin")
+    batch.add_argument("--id-prefix", help="批默认前缀，自动编号 Q-<prefix>-001")
     batch.add_argument("--force", action="store_true")
 
     answer = sub.add_parser("answer", help="回答并置 answered")
@@ -524,11 +556,53 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def load_workflow_config():
+    here = Path(__file__).resolve()
+    for base in here.parents:
+        candidate = base / "scripts" / "workflow_config.py"
+        if candidate.is_file():
+            if str(candidate.parent) not in sys.path:
+                sys.path.insert(0, str(candidate.parent))
+            import workflow_config
+
+            return workflow_config
+    raise QItemError(
+        "WORKFLOW_CONFIG_NOT_FOUND: --business 需要 ai-workflow-skills 仓库的 scripts/workflow_config.py"
+    )
+
+
+def apply_business(args: argparse.Namespace, repo: Path) -> None:
+    if not getattr(args, "business", None):
+        return
+    wc = load_workflow_config()
+    try:
+        info = wc.resolve_business(repo, business=args.business)
+    except wc.ConfigError as exc:
+        raise QItemError(f"{exc.code}: {exc.message}") from exc
+    carrier = info["team_config"]["q_item"]
+    if str(carrier.get("idType", "")).lower() not in {"local-file", "localfile"}:
+        raise QItemError(
+            f"Q_ITEM_NOT_LOCAL: 业务 {info['business_id']} 的 q-item 载体不是 local-file（{carrier.get('idType')}）"
+        )
+    docs_root = Path(info["docs_root"])
+    raw = Path(carrier["id"])
+    if raw.is_absolute():
+        raise QItemError("INVALID_LOCAL_QITEM_DIR: q-item 载体 id 不能是绝对路径")
+    target = (docs_root / raw).resolve()
+    if not target.is_relative_to(docs_root):
+        raise QItemError(f"INVALID_LOCAL_QITEM_DIR: q-item 目录逃逸业务 docs 根: {raw}")
+    if not args.dir:
+        args.dir = str(target)
+    if hasattr(args, "id_prefix") and not args.id_prefix:
+        args.id_prefix = info["business_id"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     repo = Path(args.repo).resolve()
     try:
+        apply_business(args, repo)
         result = COMMANDS[args.command](args, repo)
     except (QItemError, json.JSONDecodeError, OSError) as exc:
         print(

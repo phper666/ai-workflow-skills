@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ai-workflow-skills 一键安装：克隆 + 链接 13 个 skill + 全局 AGENTS.md 导航段
+# ai-workflow-skills 一键安装：克隆 + 链接 14 个 skill + 全局 AGENTS.md 导航段
 # 用法：
 #   bash install.sh [--platform <name>] [--uninstall]（平台清单见 platforms/*/manifest.yml，如 opencode / pi / dsh-harness）
 # 可覆盖：SKILLS_DIR=...（legacy 平台目录）；AGENTS_FILE=...；AGENTS_SKILLS_DIR=...；AGENTS_SYNC_BIN=...；REPO_URL=...；SKILLS_SRC_DIR=...
@@ -139,7 +139,7 @@ detect_agents_sync() {
   fi
 }
 
-SKILLS=(phper666-teamflow-change-propagation phper666-teamflow-consensus-doc phper666-teamflow-consensus-scan phper666-teamflow-implement-discipline phper666-teamflow-lesson-deposit phper666-teamflow-project-overview phper666-teamflow-story-to-contract phper666-teamflow-tech-design phper666-teamflow-workflow-setup phper666-git-commit phper666-git-worktree phper666-git-rollback phper666-git-pr)
+SKILLS=(phper666-teamflow-bugfix phper666-teamflow-change-propagation phper666-teamflow-consensus-doc phper666-teamflow-consensus-scan phper666-teamflow-implement-discipline phper666-teamflow-lesson-deposit phper666-teamflow-project-overview phper666-teamflow-story-to-contract phper666-teamflow-tech-design phper666-teamflow-workflow-setup phper666-git-commit phper666-git-worktree phper666-git-rollback phper666-git-pr)
 
 resolve_targets() {
   if [ -n "$PLATFORM" ] && [ -n "$AGENTS_SYNC" ]; then

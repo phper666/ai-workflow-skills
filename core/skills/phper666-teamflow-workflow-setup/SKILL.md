@@ -31,6 +31,19 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 > 模板单一源 = `ai-workflow-skills/templates/`（git 版本化）；只做加载/替换，不改模板本体。仓库未 clone → 先 `git clone git@github.com:phper666/ai-workflow-skills.git`（或按 README 安装）。
 
+### Phase 0.8：多业务文档仓 / 多仓布局检查（可选）
+
+- 单项目/单业务仓库保持 `<repo>/docs/spec/团队配置.md` 单载体配置。
+- 多业务共享文档仓（方案 A）：
+  1. 文档仓根建 `workflow.config.json`（**只做路由元信息**，不复制载体）：
+     ```json
+     {"businesses":{"cxg":{"display_name":"CXG","docs_root":"cxg","aliases":["CXG"],"code_repos":{"be":"...","fe":"..."}}}}
+     ```
+  2. 每个业务目录 `<docs_root>/docs/spec/团队配置.md` 独立配置 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）；
+  3. 工单策略可选写 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单用 `scripts/workflow_config.py`，工单拆解用 `scripts/ticket_ai.py`；脚本校验加 `--scope <business>`；
+  4. 根 `workflow-index.py build` 生成 `_index/`；代码仓（BE/FE）各自仓库根 `AGENTS.md` + `docs/development/{backend,frontend}-development-conventions.md`（模板见 `core/templates/后端开发规范模板.md`/`前端开发规范模板.md`）；
+  5. staging BUG 修复走 `phper666-teamflow-bugfix`，不强制四件套。
+
 ### Phase 1：环境检测
 
 按当前会话工具与团队现有 PM 载体决定载体（**Q-items 载体 = 团队现有 PM 平台，推广阻力最小**；各载体检测规则、支持能力与初始化方式见 `adapters/setup.md` 与 `adapters/README.md`）：
@@ -74,6 +87,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 | 契约文档 | `phper666-teamflow-story-to-contract/references/api-contract-template.md` |
 | QA 验收用例矩阵 | `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md` |
 | 代码质量标准/审查清单 | `templates/代码质量标准模板.md`、`templates/代码审查清单模板.md` |
+| 代码仓 BE/FE 开发规范（放各自代码仓，不在 docs 仓） | `core/templates/后端开发规范模板.md`、`core/templates/前端开发规范模板.md` |
 
 ```
 mkdir -p docs/spec docs/api docs/qa docs/quality
