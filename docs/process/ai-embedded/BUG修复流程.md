@@ -2,7 +2,9 @@
 
 > 图例：👤 人工必须 / 🤖 AI 自动化 / 🤝 人机协同 / 🚦 门禁
 > 本支线独立于需求主流程，不强制四件套；若 bug 暴露业务规则/接口契约问题，反向走共识/契约变更。
-> **谁做修复**：bug ticket 仍按现有流程**指派给对应前端/后端开发负责人（人）**，不是直接指派给 AI。AI 是开发负责人内的辅助工具（分析日志、搜代码、补失败测试、给修复草案、跑测试），当前没有“ticket 自动派给 AI 自动修”的流水线；代码修改与提交由开发 review 确认，patch 发版/验证/关单仍人工。
+> **谁做修复**：bug ticket 仍按现有流程**指派给对应前端/后端开发负责人（人）**，不是直接指派给 AI。AI 是开发负责人内的辅助工具（分析日志、搜代码、补失败测试、给修复草案、跑测试）；代码修改与提交由开发 review 确认，patch 发版/验证/关单仍人工。
+>
+> **已落地 skill**：`phper666-teamflow-bugfix`（`core/skills/phper666-teamflow-bugfix/SKILL.md`）封装本流程；`scripts/patch_version.py next --base <staging tag> [--style dash|plus] [--create-tag --confirm]` 只计算下一个 `patch.x`（显式确认后创建本地 tag），**不 push、不部署、不关单**。
 
 ```mermaid
 flowchart TD
@@ -26,7 +28,7 @@ flowchart TD
 | 取 staging tag 分支 | 开发人工确认并创建 fix 分支 | 辅助切分支、检查基线 tag、生成回归测试 |
 | 复现/排查 | 开发确认复现与根因 | 分析日志、搜索代码、补失败测试、给出修复草案 |
 | 修复/测试 | 开发 review 代码、确认修复范围 | 修改代码+测试、跑本地测试/校验、补记录 |
-| patch 发版 staging | 人工打 `version+patch.x` 标签/发版（当前未自动化） | 生成 patch 说明/检查清单；后续可做独立 bugfix skill |
+| patch 发版 staging | 人工确认后打 `version+patch.x` 标签/发版（人工发布） | `patch_version.py` 计算下一个 `patch.x` 并校验无重复；`--create-tag --confirm` 创建本地 tag；生成发布说明/检查清单（不 push/不部署） |
 | 验证/关单 | 产品/QA staging 验证并关闭 ticket | 整理证据、更新验证记录 |
 
 ## 与契约文档的关系

@@ -39,7 +39,7 @@
 - 运行时：分发器按 `node → bun → python3` 任一可用；都没有时记录未运行；具体实现 `toolchain.mjs` / `toolchain.py` 零第三方依赖；测试 `sh tests/run-tests.sh`（测试驱动需 Python 3）。
 - 改工具/扩展：新增/修改 provider → 改 `docs/spec/tools.json` → validate/preflight（仅已配置项）；不改 skill 代码。
 - 质量知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）；经验 `docs/lessons/` 可升级为 CQ/CR/工具规则/测试（`promoted_to`）。
-- QA 验收用例：`docs/qa/<id>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿、交付核验执行。
+- QA 验收用例：`docs/qa/<id>-<slug>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿、交付核验执行。
 
 ## 有模式的配置
 

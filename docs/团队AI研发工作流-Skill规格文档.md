@@ -223,7 +223,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点读 0–3 条 `docs/lessons/`（需求标识只做来源追溯）；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 
-**测试分层**：单测必选（核心路径）；集成测试跨模块/外部依赖时必选；e2e 可选。QA 验收用例矩阵 `docs/qa/<id>-test-cases.md` 由 QA 契约复核生成/冻结时定稿，交付核验执行（PASS/FAIL/证据/缺陷回归/覆盖缺口）。
+**测试分层**：单测必选（核心路径）；集成测试跨模块/外部依赖时必选；e2e 可选。QA 验收用例矩阵 `docs/qa/<id>-<slug>-test-cases.md` 由 QA 契约复核生成/冻结时定稿，交付核验执行（PASS/FAIL/证据/缺陷回归/覆盖缺口）。
 
 **留痕**：实现记录与核验记录合并写入 `docs/records/<子需求id>-record.md`，两节：
 - **实现记录**：判级结论（复杂/常规/安全敏感 + 一句理由）+ 测试 + 工具检查状态/证据（未配置/错误原因）+ 可选质量审查处置（finding 引用依据）
