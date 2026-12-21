@@ -26,7 +26,7 @@
 - 通过：契约状态置"待评审→已冻结"（两轮复核通过）；**QA 视角复核通过时 `docs/qa/<id>-test-cases.md` 定稿**（复核时按模板生成/更新，覆盖矩阵 + TC 清单，见 `qa-test-cases-template.md`）
 - 退回：意见清单（问题 + 位置 + 必须/建议），BE 修改后重新复核；QA 用例随契约更新
 - 阻断级问题登记进契约"开放问题"，不得冻结
-- 复核记录：轮次 / 复核角色 / 结论 / 意见数（必须/建议）/ 关闭情况 / 复核人·时间 → `docs/records/<id>-contract-review.md`（或并入 `docs/records/<id>-record.md` 核验记录节）
+- 复核记录：轮次 / 复核角色 / 结论 / 意见数（必须/建议）/ 关闭情况 / 复核人·时间 → `docs/records/<id>-<slug>-contract-review.md`（旧 `<id>-contract-review.md` 兼容；或并入 `docs/records/<id>-record.md` 核验记录节）
 
 ## 纪律
 

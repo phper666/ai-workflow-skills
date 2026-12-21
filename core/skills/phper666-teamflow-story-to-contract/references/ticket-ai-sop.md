@@ -2,21 +2,26 @@
 
 > 目标：让 AI 读取已确认的 PRD/共识/Design/契约/QA，自动生成并（在授权与 adapter 就绪时）创建**产品需求 ticket + BE/FE/QA 子任务**，并回读校验、防重复、留链接。
 >
-> 当前落地状态：`story-to-contract` 已内置「后端实现子任务预览 → 确认 → 创建 → 回读」流程；**产品 ticket、FE/QA 子任务的自动创建按本 SOP 扩展**（需要配置对应工单平台 adapter/凭证/写权限）。未配置 adapter 时只输出草稿清单，由人工在工单平台建单。
+> **当前实现状态（2026-12-22）**：
+> - 已实现 `scripts/ticket_ai.py` + `scripts/workflow_config.py`：支持方案 A 多业务文档仓（`workflow.config.json` + 各业务 `docs/spec/团队配置.md`，ticket/q-item 目标按业务配置与白名单；预览输出 target 含 business/site/project_key/ticket/q_item）；
+> - `local-file` 载体已实现产品 ticket + BE/FE/QA 子任务的 `plan` / `apply`（预览、confirm/auto 策略、`createItem` 落盘、回读、防重复；重复 apply 全量复用）；
+> - 其他载体（Jira/TAPD/飞书任务/GitHub/Linear/OpenProject）：带 `--adapter-command` 时 `plan` 先 `listItems`（按 business/module/slug 过滤并校验 key 属于目标项目）复用已有产品/子任务（重复执行不重复建单），`apply` 执行 `createItem` 并逐项 `readItem` 回读 key/parent（不匹配报 `READBACK_MISMATCH`）；无 adapter 时 apply 明确拒绝（禁止无 adapter 直接建单）；
+> - `团队配置.md`（`ticket_automation` 策略）可解析 `product_ticket / subtasks / close_ticket`（缺省 confirm/confirm/never；close 固定 never）；`story-to-contract` 内置仅 BE 子任务预览/确认仍保留，统一入口用 `ticket_ai.py`；
+> - q-item 目标：local-file 用 `qitem_local.py --repo docs-repo --business <business>` 从业务团队配置 `q-item 载体` 解析目录并默认 `Q-<business>-001` 前缀；非 local-file 载体拒绝（由对应平台 adapter 写入）。
 
 ## 0. 前提与安全边界
 
 1. 工单平台已写入 `docs/spec/团队配置.md`，且平台 adapter 实现 `readItem` / `createItem` / `listItems` / `addComment`（见 `adapters/carrier/interface.md`）；自研平台需补 adapter；
 2. 认证环境变量/凭据由人来配置，不写入仓库、不输出到日志；
-3. **当前实现状态（诚实说明）**：`docs/spec/团队配置.md` **尚未定义工单自动创建配置字段**，现有 `story-to-contract` 只对后端子任务做“预览 → 用户确认 → 创建 → 回读”，产品 ticket/FE/QA 子任务自动创建尚未实现。即本 SOP 的“默认预览确认”是当前唯一行为，不能通过配置直接变成全自动；
-4. 若要支持可配置策略，建议后续在 `docs/spec/团队配置.md` 增加：
+3. **可配置策略 `ticket_automation`（已接入解析）**：在业务 `docs/spec/团队配置.md` 写：
    ```yaml
-   ticket_automation:
-     product_ticket: confirm   # confirm（默认） | auto（显式授权）
-     subtasks: confirm         # confirm（默认） | auto（显式授权）
-     close_ticket: never       # 固定 never，禁止自动关闭/改 Done
+   ## 工单自动创建
+   - product_ticket: confirm   # confirm（默认） | auto（显式授权）
+   - subtasks: confirm         # confirm（默认） | auto（显式授权）
+   - close_ticket: never       # 固定 never，禁止自动关闭/改 Done
    ```
-   未配置/读取失败一律回退 `confirm`；`auto` 仅项目级显式配置且用户书面授权后生效；任何模式都禁止自动关闭父 ticket/子任务；
+   未配置一律回退 `confirm/confirm/never`；`auto` 仅项目级显式配置且用户授权后生效；任何模式都不自动关闭父 ticket/子任务；
+4. **方案 A 多业务解析（已实现）**：文档仓根 `workflow.config.json` 登记 `businesses`（`display_name/docs_root/aliases/owners/code_repos`）；载体配置留在每个业务 `docs_root/docs/spec/团队配置.md`（`platform` + `ticket 载体` + `q-item 载体`）。`ticket_ai.py` 支持 `--business <id|alias>` 或 `--parent CXG-100` 反查业务，未知/歧义/跨业务 parent 前缀直接拒绝；禁止全局默认项目；
 5. **禁止猜测负责人、优先级、标签、项目字段**——必须来自团队配置/用户确认；负责人未确定可先留空并标注；
 6. 创建前必须先查已有父/子 ticket 防重复；创建后必须回读校验；写操作失败不盲重试。
 
@@ -33,6 +38,20 @@
 
 ## 2. 标准流程
 
+命令入口（方案 A）：
+```bash
+# 预览（不写平台）；local-file 或外部载体均先输出 operations/草稿
+bash scripts/ticket-ai.sh plan --repo docs-repo --business cxg \
+  --parent CXG-100 --module coupon --slug m1 --title "优惠券自动选券" \
+  --design docs/design/... --contract docs/api/... --qa docs/qa/...
+# local-file 确认后创建（需 --confirm；策略 auto 也显式 apply）
+bash scripts/ticket-ai.sh apply --repo docs-repo --business internal \
+  --module coupon --slug m1 --title "优惠券自动选券" --confirm
+# 其他载体：plan 得到 operations；apply 通过外部 adapter 命令执行并回读
+bash scripts/ticket-ai.sh apply --repo docs-repo --business cxg ... --confirm \
+  --adapter-command "<platform-adapter-command>"
+```
+
 ```text
 1. 读团队配置 + 工单载体 adapter；确认当前用户/权限
 2. 若产品 ticket 已存在：readItem + 读 children，先做去重检查
@@ -44,6 +63,11 @@
 6. createItem(parent=product ticket, type=子任务, title/description/assignee...)
 7. 回读每个子任务校验：parent 挂载、编号、标题、描述、负责人、文档链接、AC
 8. 输出创建结果清单（key/url/parent/role/assignee）+ 失败/跳过项；写入记录/链接
+
+adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON）：
+- `listItems`: `{"action":"listItems","target":{...},"filters":{"business":"cxg","module":"coupon","slug":"m1"}}` → `{"ok":true,"items":[{"key":"CXG-100","kind":"product_ticket","module":"coupon","slug":"m1","role":"PM","parent":null}]}`
+- `createItem`: `{"action":"createItem","kind":"product_ticket|subtask","target":{...},"fields":{...}}` → `{"ok":true,"key":"CXG-101","url":"..."}`
+- `readItem`: `{"action":"readItem","key":"CXG-101","target":{...}}` → `{"ok":true,"item":{"key":"CXG-101","parent":"CXG-100"}}`
 ```
 
 ## 3. 工单模板
@@ -98,7 +122,7 @@
 
 ## 5. 幂等、失败与验证
 
-- **幂等**：创建前按父 ticket、标题/模块、现有 children、文档链接查重；重复执行应返回已有 key，不重复建单；
+- **幂等**：创建前按父 ticket、标题/模块、现有 children、文档链接查重（外部载体用 `listItems` 的 module/slug 复用；local-file 扫描 ticket 文件）；重复执行应返回已有 key，不重复建单；
 - **回读**：创建后必须 `readItem`/`listItems` 回读核对 parent、类型、标题、描述、负责人、链接；
 - **失败**：字段/权限/网络失败输出原因与已完成清单，不重复盲重试；已创建项不删除，人工接管补齐；
 - **记录**：在 `docs/records/<id>-<slug>-record.md` 或 ticket 评论记录子任务 key/url、创建人、时间、异常项；

@@ -1,0 +1,75 @@
+---
+name: phper666-teamflow-bugfix
+metadata.source: https://github.com/phper666/ai-workflow-skills
+description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 对应 tag 拉 fix 分支 → 复现并记录证据 → TDD/回归修复 → PR CI review → 计算/创建 version+patch.x 版本 tag（人工发版到 staging）→ 产品/QA 验证关单。不强制共识/契约/Design 四件套，不影响需求主流程；若 bug 暴露规则/契约问题反向走 Q-item/变更传播。当用户说"修 staging bug"、"bugfix"、"patch 发版"、"patch.x"、"staging 验证失败"时使用。角色中立。
+---
+
+# 独立 BUG 修复流程（staging / 预发）
+
+适用：产品/QA 在 staging 环境发现 bug、已有 bug ticket，且为**实现 bug**（共识/契约/设计正确，代码偏差）。  
+不适用：需求规则歧义或接口契约错误 → 先走 Q-item/变更传播更新共识/契约/QA/Design，再修代码；纯技术重构/优化不走本流程。
+
+## 角色与硬边界
+
+- BUG ticket 仍指派给对应**后端/前端开发负责人（人）**；AI 是开发辅助，不自动接管 ticket、不自动关闭 ticket、不自动发版生产。
+- **发版/发布 staging 仍人工操作**；脚本只帮助计算/创建补丁 tag（需显式确认）、生成发布说明/检查清单。
+- 修复分支必须从 **staging 对应版本 tag** 拉出，不混入未发布代码；禁止基于 main 修复后直接 patch。
+- 质量门禁：复现证据 + 回归测试 + PR CI 自动 review 通过 + 人工代码 review；修复不通过不得 patch 发版。
+
+## 标准流程
+
+1. **读 bug ticket / 证据**：ticket key、环境、staging tag/版本、复现步骤、日志/截图、期望/实际、影响范围；确认 bug 属于 staging 已发布版本。
+2. **拉修复分支**：从对应 staging tag 拉 `fix/<ticket-key>`（例：`git switch -c fix/DH-12 v1.2.3`）；记录 tag 与基线 commit。worktree 可用（推荐并行时）。
+3. **复现与定位**：
+   - 在本地/测试环境按 ticket 复现；保存最小复现步骤/日志；
+   - 记录根因（代码 bug / 遗漏边界 / 并发/数据问题）；
+   - 如果发现是规则/契约问题，停止“只改代码”：先走 `phper666-teamflow-consensus-scan` 建/更新 Q-item → 回写共识 → `phper666-teamflow-change-propagation` 更新契约/QA/Design（必要时 Design Review），再继续修复。
+4. **TDD 修复 + 回归**：
+   - 先写能复现 bug 的失败测试（非平凡逻辑必须 TDD）；
+   - 最小修复，补回归/边界测试；
+   - 运行受影响测试/本地校验；检查是否回归影响同模块其他行为。
+5. **PR + CI review**：
+   - 提交到修复分支并提 PR（目标按团队 staging/发布分支约定）；
+   - 触发仓库 PR CI/自动代码 review 脚本，修复所有 blocker/major；
+   - 人工代码 review/approve；记录 PR、CI 结果、测试证据。
+6. **Patch 版本计算/打 tag**：
+   ```bash
+   # 仅计算下一个 patch 版本（默认 <base>-patch.N；也可 --style plus）
+   python3 <skills_root>/phper666-teamflow-bugfix/scripts/patch_version.py next \
+     --base v1.2.3 --repo . --style dash
+   # 用户明确确认后打 tag（脚本不会 push/发版）
+   python3 <skills_root>/phper666-teamflow-bugfix/scripts/patch_version.py next \
+     --base v1.2.3 --repo . --style dash --create-tag --confirm
+   ```
+   - 同一基线多次修复：`patch.1`、`patch.2` 依现有 tag 累加，不能复用/覆盖旧号；
+   - 版本/tag 规则按团队实际发布规范配置（`dash`: `v1.2.3-patch.1`；`plus`: `v1.2.3+patch.1`）；
+   - 脚本只在显式 `--confirm` 时创建本地 git tag；不 push、不部署。
+7. **人工 patch 发版到 staging**：
+   - 按团队发布流程构建 patch 包/发布 staging；
+   - 产品/QA 在 staging 按原 bug 场景 + 回归场景验证；
+   - 验证失败 → 继续修复 → 下一 `patch.x+1`，重新验证；不得静默覆盖旧 patch。
+8. **关闭与留痕**：
+   - 验证通过后由产品/QA 人工关闭 bug ticket；
+   - 修复记录（ticket/PR/commit/tag/测试证据/根因/影响/验证结果）写入 bug ticket 评论或 `docs/records/<ticket>-bugfix-record.md`（如团队需要）；
+   - 若发现可复用经验，按 `phper666-teamflow-lesson-deposit` 三硬标准沉淀。
+
+## 契约/文档更新判断
+
+| Bug 性质 | 契约/Design 更新 |
+|:--|:--|
+| 纯实现 bug（规则/契约正确，代码错） | 不更新；补代码+回归测试；QA 缺场景则补 `docs/qa/` 用例 |
+| QA 漏测场景 | 不改契约；补 QA 验收用例矩阵 |
+| 规则歧义/契约错误（接口、字段、状态、错误码、权限） | **必须更新**：Q-item → 共识升版本 → 变更传播 → 契约/OpenAPI + QA + Design 同步 → 再 patch；禁止用 patch 绕过契约 |
+| 主动变更行为/接口 | 走需求/契约变更流程，不走纯 bugfix |
+| 涉及跨模块/数据/权限/资金/安全 | 需对应责任人/架构师确认，补回滚/验证方案；高风险非纯 bug 走设计评审 |
+
+## 产出检查
+
+- [ ] bug ticket 环境/tag/复现/期望/实际明确
+- [ ] fix 分支从 staging tag 拉出并记录基线
+- [ ] 失败测试/复现证据 + 修复 + 回归测试通过
+- [ ] PR CI / 自动 review 通过 + 人工 review
+- [ ] 下一个 `patch.x` tag 计算/创建正确（无重复覆盖）
+- [ ] 人工发 staging + 产品/QA 验证通过
+- [ ] bug ticket 关闭 + 证据留痕
+- [ ] 若规则/契约为根因：共识/契约/QA/Design 已同步更新并复核

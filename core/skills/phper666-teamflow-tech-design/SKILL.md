@@ -52,6 +52,7 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 - 可选工具检查/质量基线（不计入三问、不阻断）：方案写质量约束/验收关注点；实现阶段读 `docs/quality/`（CQ-Sxxx/CR-xxx，若已建）与按模块检索的 lessons；`docs/spec/tools.json`（模板 `templates/tools.json`）可只配部分/完全不配，缺工具/未配置/无 runtime 只记录未验证风险，不阻断判级/方案/实现；缺能力可回 `phper666-teamflow-workflow-setup` Phase 1.5 补配/补装（合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）。
 - **技术栈决策**：按需求特征推荐候选 1-2 个 + 理由 → 选项（`□ 候选 A（推荐）` / `□ 候选 B` / `□ 其他：____`）→ 客户选择落进方案并搭脚手架；不选不填 → 评审时收敛确认。参考：桌面壳 Electron/Tauri；Web 管理系统 React/Vue + 主流后端；CLI Node/Python/Rust；存量跟随团队既有栈。
 - **测试分层**：单元测试必选（核心路径）；集成测试跨模块/外部依赖真实协作（DB/API/文件系统/子进程）必选；e2e 可选（UI 主链路）。框架参考：JS/TS vitest（+Playwright）；Python pytest（+Testcontainers）；Java JUnit（+Testcontainers）；Rust cargo test；Go go test（+httptest）。
+- **代码仓开发规范（BE/FE 各自代码仓，不放 docs 仓）**：BE/FE 仓根 `AGENTS.md` 指向 `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md`（模板 `templates/后端开发规范模板.md` / `templates/前端开发规范模板.md`）；Design Review §3.8 引用对应规范与构建/测试/lint/PR review 命令，实现纪律与 PR CI 读取执行；规范缺失记录风险，不阻断流程。
 
 ## 产出：一份 Design Review 文档
 

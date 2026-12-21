@@ -63,7 +63,7 @@ def platform_neutral_lines(text: str) -> list[tuple[int, str]]:
 class D1LayoutTests(unittest.TestCase):
     def test_core_layout_and_compat_paths(self) -> None:
         skills = sorted(p.parent.name for p in CORE_SKILLS.glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 13)
+        self.assertEqual(len(skills), 14)
         for skill in skills:
             root_link = REPO_ROOT / skill
             self.assertTrue(
@@ -301,7 +301,7 @@ class D1LayoutTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         skills_dir = home / ".mock-agent/skills"
-        self.assertEqual(len(list(skills_dir.iterdir())), 13)
+        self.assertEqual(len(list(skills_dir.iterdir())), 14)
         self.assertIn(
             "team-workflow:begin",
             (home / ".mock-agent/AGENTS.md").read_text(encoding="utf-8"),

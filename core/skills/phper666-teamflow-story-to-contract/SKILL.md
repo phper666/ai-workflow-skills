@@ -169,8 +169,8 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 - FE 视角：联调可用性（字段覆盖、错误处理、示例、Mock/OpenAPI 一致、分页/时间语义）。
 - QA 视角：可测试性（成功+失败场景、边界值、验收编号绑定、可直接执行）。
 - **QA 复核前 lessons 检索（P0）**：生成用例前运行 `lessons_tool.py find --repo . --module <模块> --text "<需求/验收摘要>" --tags testing,api-contract,ui,error-handling --limit 10 --json`，读 0–3 条 active；历史失败模式写入用例/缺口，记录 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`。
-- **QA 复核产出 QA 用例矩阵 `docs/qa/<id>-test-cases.md`**（模板 `references/qa-test-cases-template.md`）：基于 PRD/原型 + 共识当前版 + 契约生成/更新；每条用例含 `TC-{需求标识}-{序号}`（稳定不复用）、需求标识、ticket/子需求、验收编号、共识文档+版本、规则编号 `CON-Rxxx`、契约路径/场景 `TS-xxx`、前置/步骤/预期/类型/执行方式/结果/证据；附覆盖矩阵（验收项/关键规则→TC；缺口显式列出；不把契约接口测试场景替代业务验收用例）；QA 复核时生成草稿，**契约复核通过/冻结时定稿**，退回随契约更新；复核通过后才进入执行准备（见 `review-feqa.md`）。
-- **复核记录落盘**：轮次/角色/结论/意见清单（问题+位置+必须/建议）/关闭情况写入 `docs/records/<id>-contract-review.md`（简单需求可写入 `<id>-record.md` 核验记录节）。
+- **QA 复核产出 QA 用例矩阵 `docs/qa/<id>-<slug>-test-cases.md`**（旧 `docs/qa/<id>-test-cases.md` 兼容）（模板 `references/qa-test-cases-template.md`）：基于 PRD/原型 + 共识当前版 + 契约生成/更新；每条用例含 `TC-{需求标识}-{序号}`（稳定不复用）、需求标识、ticket/子需求、验收编号、共识文档+版本、规则编号 `CON-Rxxx`、契约路径/场景 `TS-xxx`、前置/步骤/预期/类型/执行方式/结果/证据；附覆盖矩阵（验收项/关键规则→TC；缺口显式列出；不把契约接口测试场景替代业务验收用例）；QA 复核时生成草稿，**契约复核通过/冻结时定稿**，退回随契约更新；复核通过后才进入执行准备（见 `review-feqa.md`）。
+- **复核记录落盘**：轮次/角色/结论/意见清单（问题+位置+必须/建议）/关闭情况写入 `docs/records/<id>-<slug>-contract-review.md`（旧 `<id>-contract-review.md` 兼容；简单需求可写入 `<id>-record.md` 核验记录节）。
 - 只查实现契约问题，**不重猜产品规则**；产品规则疑点转 `phper666-teamflow-consensus-scan` 待确认闭环。
 - 输出：通过（契约置已冻结；已冻结 = 接口清单全部行已冻结 + CONS-02 双文件一致）/ 退回（意见清单，BE 修改后重新复核）/ 阻断问题登记开放问题。
 - **通过后衔接（顺序模式）**：按 `phper666-teamflow-tech-design` 为**所有产品需求**产出 `docs/design/<id>-<module>-design.md` Design Review 文档。
@@ -186,7 +186,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ## Phase 9：提示或按明确要求创建后端实现子任务
 
-> 产品 ticket + BE/FE/QA 子任务由 AI 生成/创建的完整 SOP、模板与 prompt 见 [`references/ticket-ai-sop.md`](references/ticket-ai-sop.md)。需工单平台 adapter 支持 `createItem`/回读且遵守预览确认/授权边界；当前内置自动流程只覆盖 BE 子任务预览/确认，产品 ticket 与 FE/QA 子任务按该 SOP 扩展/人工建单。
+> 产品 ticket + BE/FE/QA 子任务由 AI 生成/创建的完整 SOP、模板与 prompt 见 [`references/ticket-ai-sop.md`](references/ticket-ai-sop.md)。自动入口：`scripts/ticket_ai.py`（方案 A business 解析 + target 白名单 + local-file apply / 外部载体 operations+adapter-command + 回读/防重复/确认策略）；`story-to-contract` 原有 BE 子任务预览/确认保留。
 
 满足以下条件自动进入提示阶段：工作项范围、共识规则、验收编号可追溯；未关闭 P0 数量为 0（P1/P2 可保留）；Markdown/OpenAPI 已完成两轮内验证；**Design Review 文档已 frozen 且契约已冻结（Design-first 默认：先设计评审通过/frozen，再冻结契约；Contract-first：契约先冻结，再产出并 frozen Design Review 文档；两者缺一不得提示创建实现子任务/开发）**；父工作项平台支持子任务（各平台子任务承载方式见 `adapters/README.md` 与对应 adapter）。若 Design Review 尚未通过/frozen，继续停留在评审/设计阶段，不进入实现子任务创建。
 
@@ -233,7 +233,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 UI 类需求（有前端实现）增加第 4 层：对照 `docs/ui/UI规范.md`（配色/字体/组件/布局）核验前端视觉实现；偏离 → 记录偏离清单 + 修复（或显式记录理由）；**UI 规范缺失 → 跳过视觉核验 + 记录风险项**（不阻断，留痕给后续建规范）。
 
-### ⑤ QA 验收用例执行核验（对照 `docs/qa/<id>-test-cases.md`）
+### ⑤ QA 验收用例执行核验（对照 `docs/qa/<id>-<slug>-test-cases.md`，旧 `<id>-test-cases.md` 兼容）
 
 1. QA 在集成后的构建/环境按用例矩阵逐条执行，记录 `PASS / FAIL / BLOCKED` + 证据（环境、构建号/commit、日志/截图/命令）。
 2. FAIL → 建 Bug/Q-item（关联 TC + 严重度）→ 修复 → 重跑失败用例 + 相关回归 + 冒烟；同一缺陷修复 2 次仍未过 → 停止并升级人工。

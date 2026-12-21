@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""BE/FE 代码仓开发规范模板与引用约定测试。"""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+BACKEND = REPO_ROOT / "core/templates/后端开发规范模板.md"
+FRONTEND = REPO_ROOT / "core/templates/前端开发规范模板.md"
+
+
+class DevelopmentConventionsTests(unittest.TestCase):
+    def test_templates_exist_with_required_sections(self) -> None:
+        backend = BACKEND.read_text(encoding="utf-8")
+        frontend = FRONTEND.read_text(encoding="utf-8")
+        for name, text in (("backend", backend), ("frontend", frontend)):
+            with self.subTest(template=name):
+                for heading in (
+                    "技术栈",
+                    "测试命令",
+                    "目录结构与模块边界",
+                    "安全",
+                    "质量",
+                    "Git",
+                    "DoD",
+                    "已知坑",
+                ):
+                    self.assertIn(heading, text)
+                # 规范放各自代码仓，不复制到 docs 仓
+                self.assertIn("不要复制到 docs 仓", text)
+                self.assertIn("AGENTS.md", text)
+                self.assertIn("docs/development/", text)
+                self.assertIn("PR CI", text)
+        self.assertIn("backend-development-conventions.md", backend)
+        self.assertIn("frontend-development-conventions.md", frontend)
+        self.assertIn("契约", backend)
+        self.assertIn("UI 规范", frontend)
+
+    def test_skills_reference_code_repo_conventions(self) -> None:
+        setup = (
+            REPO_ROOT / "core/skills/phper666-teamflow-workflow-setup/SKILL.md"
+        ).read_text(encoding="utf-8")
+        design = (
+            REPO_ROOT
+            / "core/skills/phper666-teamflow-tech-design/references/design-review-template.md"
+        ).read_text(encoding="utf-8")
+        tech = (
+            REPO_ROOT / "core/skills/phper666-teamflow-tech-design/SKILL.md"
+        ).read_text(encoding="utf-8")
+        impl = (
+            REPO_ROOT / "core/skills/phper666-teamflow-implement-discipline/SKILL.md"
+        ).read_text(encoding="utf-8")
+        for text in (setup, design, tech, impl):
+            self.assertIn("后端开发规范模板.md", text)
+            self.assertIn("前端开发规范模板.md", text)
+        for text in (design, tech, impl):
+            self.assertIn("backend-development-conventions.md", text)
+            self.assertIn("frontend-development-conventions.md", text)
+        self.assertIn("不放 docs 仓", tech)
+        self.assertIn("规范不放 docs 仓", impl)
+
+
+if __name__ == "__main__":
+    unittest.main()

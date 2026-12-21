@@ -28,7 +28,7 @@
 4. **QA 复核**（3.3 prompt）；同步生成/更新 QA 用例矩阵草稿。
 5. **独立 BE/架构师复核（按需）**（3.4 prompt）；复杂/高风险/安全敏感/破坏兼容/跨模块必做。
 6. **修复与第二轮**：作者按 findings 修复；第二轮只验证旧 blocker/major 是否关闭 + 是否引入新 blocker。
-7. **留痕与冻结**：复核记录写入 `docs/records/<id>-contract-review.md`（或并入 `<id>-record.md` 核验记录）；无 blocker/major 且 FE/QA 通过后由负责人置 `已冻结`。**Design-first 下在 Design Review 文档 frozen 后做最终契约复核/冻结；Contract-first 下先冻结契约再做实现设计**。
+7. **留痕与冻结**：复核记录写入 `docs/records/<id>-<slug>-contract-review.md`（旧 `<id>-contract-review.md` 兼容；或并入 `<id>-record.md` 核验记录）；无 blocker/major 且 FE/QA 通过后由负责人置 `已冻结`。**Design-first 下在 Design Review 文档 frozen 后做最终契约复核/冻结；Contract-first 下先冻结契约再做实现设计**。
 8. **冻结后规则/接口变更**：走 Q-item/变更传播，更新契约 + QA + Design，重新复核；禁止只改代码。
 
 ## 3. 给 AI 的复核指令模板（复制使用）

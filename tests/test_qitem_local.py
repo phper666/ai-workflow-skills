@@ -128,6 +128,111 @@ class QItemLocalTests(unittest.TestCase):
         statuses = {row["id"]: row["status"] for row in listed["items"]}
         self.assertEqual(statuses, {"Q-001": "closed", "Q-002": "open"})
 
+    def test_project_prefix_ids_avoid_cross_project_collisions(self) -> None:
+        code, first = self.run_cli(
+            "create",
+            "--id-prefix",
+            "cxg",
+            "--module",
+            "coupon",
+            "--req",
+            "m1",
+            "--view",
+            "BE",
+            "--answer-role",
+            "PM",
+            "--title",
+            "CXG 问题",
+            "--question",
+            "问题描述",
+            "--consensus-version",
+            "v1.0",
+        )
+        self.assertEqual(code, 0, first)
+        self.assertEqual(first["id"], "Q-cxg-001")
+        code, second = self.run_cli(
+            "create",
+            "--id-prefix",
+            "cxg",
+            "--module",
+            "coupon",
+            "--req",
+            "m1",
+            "--view",
+            "QA",
+            "--answer-role",
+            "PM",
+            "--title",
+            "CXG 问题 2",
+            "--question",
+            "问题描述 2",
+            "--consensus-version",
+            "v1.0",
+        )
+        self.assertEqual(code, 0, second)
+        self.assertEqual(second["id"], "Q-cxg-002")
+        # 另一个项目同短号不冲突
+        code, other = self.run_cli(
+            "create",
+            "--id-prefix",
+            "saas-mall",
+            "--module",
+            "coupon",
+            "--req",
+            "m1",
+            "--view",
+            "FE",
+            "--answer-role",
+            "PM",
+            "--title",
+            "SAAS 问题",
+            "--question",
+            "问题描述 SAAS",
+            "--consensus-version",
+            "v1.0",
+        )
+        self.assertEqual(code, 0, other)
+        self.assertEqual(other["id"], "Q-saas-mall-001")
+        code, legacy = self.run_cli(
+            "create",
+            "--module",
+            "coupon",
+            "--req",
+            "m1",
+            "--view",
+            "BE",
+            "--answer-role",
+            "PM",
+            "--title",
+            "无前缀问题",
+            "--question",
+            "问题描述 legacy",
+            "--consensus-version",
+            "v1.0",
+        )
+        self.assertEqual(code, 0, legacy)
+        self.assertEqual(legacy["id"], "Q-001")
+
+        code, answered = self.run_cli(
+            "answer",
+            "--id",
+            "Q-cxg-001",
+            "--conclusion",
+            "结论",
+            "--scope",
+            "CXG",
+            "--effective",
+            "v1.1",
+        )
+        self.assertEqual(code, 0, answered)
+        code, reviewed = self.run_cli("review", "--id", "Q-cxg-001")
+        self.assertEqual(code, 0, reviewed)
+        code, closed = self.run_cli("close", "--id", "Q-cxg-001")
+        self.assertEqual(code, 0, closed)
+        code, checked = self.run_cli("check")
+        self.assertEqual(code, 0, checked)
+        self.assertEqual(checked["count"], 4)
+
     def test_state_machine_and_duplicate_guards(self) -> None:
         code, _ = self.create_one("Q-010")
         self.assertEqual(code, 0)
