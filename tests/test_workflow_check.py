@@ -82,6 +82,8 @@ class WorkflowCheckTests(unittest.TestCase):
             contract.append(f"## {sec}")
             if sec == "契约信息":
                 contract.extend(["- 契约状态：已冻结", "- 接口形态：library"])
+            elif sec == "需求与共识追踪":
+                contract.append("- 规则编号：CON-R-m1-001（docs/spec/共识-订单-m1.md）")
             elif sec == "接口清单":
                 contract.extend(
                     [
@@ -94,7 +96,7 @@ class WorkflowCheckTests(unittest.TestCase):
         self.write(
             "docs/design/T-001-order-m1-design.md",
             "# 技术方案\n状态：frozen\n"
-            "## 1. 背景与范围\n- 参考 lessons: 无\n"
+            "## 1. 背景与范围\n- 参考 lessons: 无\n- 关联 docs/spec/共识-订单-m1.md；规则 CON-R-m1-001\n"
             "## 2. 架构决策（含备选）\n- A vs B\n"
             "## 3. 模块划分\n- order\n"
             "## 4. 关键机制实现形态\n- 幂等\n"
@@ -108,6 +110,11 @@ class WorkflowCheckTests(unittest.TestCase):
             "# T-001 记录\n## 实现记录\n- 判级结论：常规\n- 测试：PASS\n"
             "- 工具检查状态：not_configured\n- 未验证风险：无本地 lint\n"
             "- lessons_checked: 0\n## 核验记录\n- 核验结果：PASS\n",
+        )
+        self.write(
+            "docs/qa/T-001-test-cases.md",
+            "# QA 验收用例\n- 共识文档 + 版本：docs/spec/共识-订单-m1.md @ v1.0\n"
+            "- 规则编号：CON-R-m1-001\n| TC-m1-001 | 基础场景 |\n",
         )
         self.write(
             "docs/spec/变更摘要.md",

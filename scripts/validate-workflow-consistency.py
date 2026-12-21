@@ -195,6 +195,29 @@ def run_checks(repo: Path) -> dict:
                 )
     add("WF-5", "影响清单已复核（无待复核/待指派）", wf5)
 
+    # WF-6 requirement bundle completeness: every consensus requirement has contract/QA/design docs
+    wf6: list[str] = []
+    package_groups = [
+        ("契约", sorted((repo / "docs/api").glob("*-api-contract.md"))),
+        ("QA 验收", sorted((repo / "docs/qa").glob("*-test-cases.md"))),
+        ("Design Review", sorted((repo / "docs/design").glob("*-design.md"))),
+    ]
+    for doc in consensus_docs:
+        filename = f"共识-{doc['module']}-{doc['req']}.md"
+        rule_prefix = f"CON-R-{doc['req']}-"
+        for label, paths in package_groups:
+            matched = False
+            for path in paths:
+                content = read_text(path)
+                if filename in content or rule_prefix in content:
+                    matched = True
+                    break
+            if not matched:
+                wf6.append(
+                    f"需求包 {doc['module']}/{doc['req']} 缺少{label}文档（未找到引用 {filename} 或 {rule_prefix} 的文档）"
+                )
+    add("WF-6", "需求包完整性（共识 + 契约 + QA 验收 + Design Review）", wf6)
+
     violations = [f"{c['id']}: {v}" for c in checks for v in c["violations"]]
     return {
         "ok": not violations,
