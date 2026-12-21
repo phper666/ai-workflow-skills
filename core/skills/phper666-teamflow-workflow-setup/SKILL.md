@@ -180,9 +180,10 @@ worktree 模式（需求级覆盖，可选）：
 <!-- team-workflow:begin -->
 ## AI 研发工作流（已接入）
 
-- 流程定义见全局 AGENTS.md `team-workflow` 段（ai-workflow-skills 模板）；未加载全局模板 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
-- 文档地图：docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要）、docs/api/（契约）、docs/qa/（QA 测试用例/验收矩阵）、docs/quality/（代码质量标准/审查清单）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范）、docs/lessons/（经验，检索/沉淀见 phper666-teamflow-lesson-deposit）
+- 流程定义见全局 AGENTS.md `team-workflow` 段（ai-workflow-skills 模板 v24+）；未加载全局模板 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
+- 文档地图：docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要）、docs/api/（契约）、docs/qa/（QA 测试用例/验收矩阵）、docs/quality/（代码质量标准/审查清单）、docs/design/（Design Review 文档）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范）、docs/lessons/（经验，检索/沉淀见 phper666-teamflow-lesson-deposit）
 - 载体：Q-items 见 docs/spec/团队配置.md；可选工具检查配置见 docs/spec/tools.json（未配置/未验证风险会记录）
+- 设计与评审（Design-first，v24+）：所有产品需求必产共识/契约/QA/Design Review 四件套；新需求统一使用 `phper666-teamflow-tech-design/references/design-review-template.md`（含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游）；技术评审通过/文档 frozen 后再冻结契约；开发前 Design Review 文档与契约均须 frozen；外部接口已固定可 Contract-first
 - 项目专属：<红线/约定，按项目补充>
 <!-- team-workflow:end -->
 ```

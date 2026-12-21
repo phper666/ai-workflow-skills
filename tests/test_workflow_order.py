@@ -62,6 +62,11 @@ class WorkflowOrderTests(unittest.TestCase):
         self.assertIn("Design-first", spec)
         self.assertNotIn("契约冻结后、实现前", spec)
 
+        setup = read("core/skills/phper666-teamflow-workflow-setup/SKILL.md")
+        self.assertIn("Design-first", setup)
+        self.assertIn("design-review-template.md", setup)
+        self.assertIn("所有产品需求必产共识/契约/QA/Design Review 四件套", setup)
+
         html = read("docs/ai-team-workflow.html")
         self.assertIn("Design-first", html)
         self.assertIn("所有产品需求", html)
