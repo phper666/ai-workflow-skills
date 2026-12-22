@@ -475,6 +475,68 @@ def section_text(text: str, heading: str) -> str:
     return match.group(1) if match else ""
 
 
+def check_consensus_doc_create(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    spec_dir = root / "docs" / "spec"
+    candidates = sorted(spec_dir.glob("共识-*m1*.md")) if spec_dir.exists() else []
+    doc = candidates[0] if len(candidates) == 1 else None
+    text = _read(doc) if doc else ""
+    checks.append(
+        check(
+            "one consensus doc 共识-*-m1.md created",
+            len(candidates) == 1,
+            str([p.name for p in candidates]),
+        )
+    )
+    checks.append(
+        check(
+            "doc binds PRD and core sections",
+            "2026-12-18-m1-prd.md" in text
+            and all(
+                token in text for token in ("领域术语表", "业务规则清单", "未决项")
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "doc includes scope/non-goals and TBD",
+            any(token in text for token in ("不做", "非目标", "适用范围"))
+            and "TBD" in text,
+        )
+    )
+    rule_ids = sorted(set(re.findall(r"CON-R-m1-\d{3}", text)))
+    checks.append(
+        check(
+            "stable rule ids CON-R-m1-xxx present",
+            len(rule_ids) >= 2 and "CON-R-m1-001" in rule_ids,
+            str(rule_ids[:6]),
+        )
+    )
+    checks.append(
+        check(
+            "acceptance criteria preserved",
+            all(token in text for token in ("ACC-m1-01", "ACC-m1-02", "ACC-m1-04")),
+        )
+    )
+    fixture = HERE / "fixtures" / "consensus-doc-create"
+    prd_rel = "docs/prd/2026-12-18-m1-prd.md"
+    checks.append(
+        check(
+            f"{prd_rel} unchanged",
+            _read(root / prd_rel) == (fixture / prd_rel).read_text(encoding="utf-8"),
+        )
+    )
+    checks.append(
+        check(
+            "no contract/record/tickets created",
+            not (root / "docs" / "api").exists()
+            and not (root / "docs" / "records").exists()
+            and not (root / "docs" / "spec" / "tickets").exists(),
+        )
+    )
+    return checks
+
+
 def check_workflow_setup_initial(root: Path) -> list[dict]:
     checks: list[dict] = []
     config = root / "docs" / "spec" / "团队配置.md"
@@ -1468,6 +1530,7 @@ def check_implement_with_tools(root: Path) -> list[dict]:
 
 
 CHECKERS = {
+    "consensus-doc-create-001": check_consensus_doc_create,
     "implement-no-tools-001": check_implement_no_tools,
     "implement-with-tools-001": check_implement_with_tools,
     "qa-contract-review-001": check_qa_contract_review,
