@@ -31,11 +31,13 @@ import re
 import shlex
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 from workflow_config import ConfigError, resolve_business
 
 TICKET_ID_RE = re.compile(r"^T(?:-[A-Za-z0-9]+)*-\d{3}$")
+TICKET_STATUSES = ("Backlog", "Todo", "In Progress", "Verify", "Done", "Blocked")
 ROLES = ("BE", "FE", "QA")
 ROLE_CONFIG_KEY = {"BE": "be", "FE": "fe", "QA": "qa", "PM": "pm"}
 
@@ -774,6 +776,52 @@ def apply_remote(info: dict, args: argparse.Namespace, plan: dict) -> dict:
     }
 
 
+def status_local(info: dict, args: argparse.Namespace) -> dict:
+    if not args.confirm:
+        raise ConfigError("CONFIRM_REQUIRED", "更新 ticket 状态需 --confirm")
+    ticket_dir = local_ticket_dir(info)
+    matches = [t for t in scan_tickets(ticket_dir) if t["key"] == args.ticket_key]
+    if not matches:
+        raise ConfigError("TICKET_NOT_FOUND", f"ticket 不存在: {args.ticket_key}")
+    item = matches[0]
+    path = Path(item["path"])
+    old_status = item.get("status", "")
+    if old_status == args.status:
+        return {
+            "ok": True,
+            "mode": "noop",
+            "ticket_key": args.ticket_key,
+            "status": args.status,
+            "path": item["path"],
+        }
+    lines = path.read_text(encoding="utf-8").splitlines()
+    replaced = False
+    for idx, line in enumerate(lines):
+        if re.match(r"^- 状态[：:]\s*", line):
+            lines[idx] = f"- 状态：{args.status}"
+            replaced = True
+            break
+    if not replaced:
+        raise ConfigError("STATUS_FIELD_MISSING", f"ticket 缺少状态字段: {path}")
+    note = args.note.strip() or "状态更新"
+    lines.append(
+        f"- 状态变更：{old_status or '未知'} → {args.status}（{date.today().isoformat()}；{note}）"
+    )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    readback = parse_ticket_file(path)
+    if readback["status"] != args.status:
+        raise ConfigError("READBACK_MISMATCH", "状态回读不一致")
+    return {
+        "ok": True,
+        "mode": "updated",
+        "ticket_key": args.ticket_key,
+        "from": old_status,
+        "to": args.status,
+        "path": item["path"],
+        "readback": {"status": readback["status"]},
+    }
+
+
 def build_args() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -794,6 +842,13 @@ def build_args() -> argparse.ArgumentParser:
         p.add_argument("--priority", help="优先级（省略写待确认，不猜测）")
         p.add_argument("--confirm", action="store_true", help="确认创建（policy=confirm 时必须）")
         p.add_argument("--adapter-command", help="外部工单平台 adapter 命令（stdin JSON operation，stdout JSON）")
+    status = sub.add_parser("status")
+    status.add_argument("--repo", default=".")
+    status.add_argument("--business")
+    status.add_argument("--ticket-key", required=True)
+    status.add_argument("--status", required=True, choices=TICKET_STATUSES)
+    status.add_argument("--note", default="")
+    status.add_argument("--confirm", action="store_true", help="确认更新 local-file ticket 状态")
     return parser
 
 
@@ -801,10 +856,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_args()
     args = parser.parse_args(argv)
     try:
-        info = resolve_business(Path(args.repo), business=args.business, ticket_key=args.ticket_key)
+        resolved_ticket_key = None if args.action == "status" else args.ticket_key
+        info = resolve_business(Path(args.repo), business=args.business, ticket_key=resolved_ticket_key)
         platform = info["team_config"]["platform"]
         is_local = platform == "local-file" or info["team_config"]["ticket"]["idType"] == "local-file"
-        if args.action == "plan":
+        if args.action == "status":
+            if not is_local:
+                raise ConfigError("STATUS_LOCAL_ONLY", "仅 local-file 支持 status；外部载体请用平台 adapter")
+            result = status_local(info, args)
+        elif args.action == "plan":
             result = plan_local(info, args) if is_local else plan_remote(info, args)
         else:
             if is_local:

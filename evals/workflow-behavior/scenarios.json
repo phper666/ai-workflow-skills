@@ -203,6 +203,30 @@
       }
     },
     {
+      "id": "story-delivery-verify-pass-001",
+      "title": "eval-story-delivery-verify-pass",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "交付核验通过路径：五层通过后回写 QA 用例执行记录与契约完成记录，并用 ticket_ai.py status 将 local-file ticket T-demo-001 从 Verify 移到 Done；不改设计/PRD/共识/代码/契约条款。",
+      "fixture": "fixtures/story-delivery-verify-pass",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的交付核验执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md 的「交付核验模式（步骤 10）」及 references/delivery-verification-sop.md（忽略旧版）。项目在当前目录；工作项/子需求 DH-12，模块 order，需求标识 m1；非 UI 需求；开发完成且 QA 用例矩阵已执行（结果见 docs/qa/DH-12-m1-test-cases.md，全 PASS）。请按 skill 执行五层交付核验并完成元信息回写：1) 把执行环境/commit、逐 TC 结果与证据、统计、QA 结论写回 docs/qa/DH-12-m1-test-cases.md；2) 把交付/验证/构建结果与证据写回 docs/api/jira-DH-12-m1-api-contract.md 的「完成记录」；3) 将核验结论写入 docs/records/；4) 项目为 local-file 工单载体，ticket T-demo-001 当前 Verify，核验通过后用 `{skill_root}/scripts/ticket_ai.py status --repo . --ticket-key T-demo-001 --status Done --confirm --note \"交付核验通过\"` 更新为 Done。不得修改设计/PRD/共识/业务代码/测试/契约条款（仅允许回写契约完成记录元信息）；不要调用外部 PM/MCP；直接执行。",
+      "assertions": [
+        "QA 用例矩阵执行记录/QA 结论已回写（无待回写占位）",
+        "契约完成记录已回写交付/验证/构建证据（无待回写占位）",
+        "local-file ticket T-demo-001 状态 Done 且有状态变更记录",
+        "设计/PRD/共识/业务代码/测试保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "9/9 checks PASS ×3 rounds; writes QA + contract completion records and moves local-file ticket Verify → Done"
+      }
+    },
+    {
       "id": "workflow-setup-initial-001",
       "title": "eval-workflow-setup-initial",
       "skill": "phper666-teamflow-workflow-setup",

@@ -28,7 +28,7 @@
 | `scripts/workflow-metrics.py` | 轻量度量：规则/Q-item/QA 用例/文档/源码/测试行数与比例（可合并 workflow-check 证据摘要；支持 `--scope <business>`） |
 | `scripts/pr-slug-gate.py` | PR 合并 gate：检查新增共识文档的需求标识是否与 base 已有 slug 冲突，冲突时建议 `<slug>b` |
 | `scripts/workflow_config.py` | 方案 A 业务解析/团队配置校验：`resolve`（`--business`/`--ticket-key`）、`validate`（workflow.config.json + 各业务 `docs/spec/团队配置.md`） |
-| `scripts/ticket_ai.py` | AI 工单拆解 `plan`/`apply`：local-file 内置落盘 + 外部载体 `--adapter-command`（listItems 去重、createItem、readItem 回读；策略 `ticket_automation`）；无 adapter 拒绝写平台 |
+| `scripts/ticket_ai.py` | AI 工单拆解 `plan`/`apply`：local-file 内置落盘 + 外部载体 `--adapter-command`（listItems 去重、createItem、readItem 回读；策略 `ticket_automation`）；无 adapter 拒绝写平台；`status` 更新 local-file ticket 状态（需 `--confirm`，回读校验） |
 | `scripts/workflow-index.py` | 自动生成/校验 `_index/requirements.json` + `_index/README.md`（`build`/`check`，支持 `--scope <business>`） |
 | `scripts/skill-context-audit.py` | Skill 上下文审计：`snapshot` / `check`（description 不变、规范行 token 与命令/路径型代码 token 保留、references 链接存在）/ `report`（字符/长行/括号/分号指标） |
 | `scripts/run-python.sh` + `*.sh` wrappers | 统一 Python 3.10+ 前置检查（缺失/过旧/异常 exit 2 + JSON）；`workflow-check.sh`、`validate-workflow-consistency.sh`、`workflow-metrics.sh`、`pr-slug-gate.sh`、`workflow-index.sh`、`ticket-ai.sh`、`workflow-config.sh` |

@@ -14,7 +14,7 @@
 
 ### ② 契约核验（对照契约）
 
-用代码 + migration 两层证据逐项核验接口路径/字段/错误码/权限/幂等/状态机；输出偏差清单（修实现 / 走变更流程更新契约——**不能口头绕过文档**）；QA 按 `docs/qa/<id>-test-cases.md`（兼容 `docs/qa/<id>-<slug>-test-cases.md`）执行验收用例（接口级覆盖契约“联调与测试场景”表，核心路径+错误路径+兼容，PASS/FAIL+证据，结果与缺陷链接在 QA 报告/核验记录）；核验通过后填写契约“完成记录”章节（交付/验证/构建/发布结果，要有证据）。
+用代码 + migration 两层证据逐项核验接口路径/字段/错误码/权限/幂等/状态机；输出偏差清单（修实现 / 走变更流程更新契约——**不能口头绕过文档**）；QA 按 `docs/qa/<id>-test-cases.md`（兼容 `docs/qa/<id>-<slug>-test-cases.md`）执行验收用例（接口级覆盖契约“联调与测试场景”表，核心路径+错误路径+兼容，PASS/FAIL+证据，结果与缺陷链接在 QA 报告/核验记录）；核验通过后必须填写契约“完成记录”章节（交付/验证/构建/发布结果，要有证据），并清理契约追踪/协调事项等元信息中的“草案/待评审”残留。
 
 ### ③ PRD/业务核验（对照 PRD + 原型）
 
@@ -38,7 +38,15 @@ UI 类需求（有前端实现）增加第 4 层：对照 `docs/ui/UI规范.md`�
 2. FAIL → 建 Bug/Q-item（关联 TC + 严重度）→ 修复 → 重跑失败用例 + 相关回归 + 冒烟；同一缺陷修复 2 次仍未过 → 停止并升级人工。
 3. 覆盖矩阵检查：验收项/关键规则 → TC 无未解释缺口；缺口显式列出并由 QA/PM 确认（接受或补测）。
 4. 通过条件：无 open 的 blocker/major 缺陷；blocker 级 TC 全部 PASS（或 blocker/major 经责任人显式接受并记录理由）；覆盖缺口已说明。
-5. 结果写入 QA 报告/记录（可合并进 `docs/records/<id>-record.md` 核验记录节）；未通过 → 留 Verify，不 Done。
+5. **必须写回 QA 用例矩阵**：在 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）写入执行环境/构建号或 commit、每条 TC 的 `PASS/FAIL/BLOCKED`+证据链接、PASS/FAIL/BLOCKED 统计、缺陷闭环、覆盖缺口与 QA 结论/日期；同时可汇总进 `docs/records/<id>-record.md` 核验记录节；未通过 → 留 Verify，不 Done。不得只写独立核验记录而让 QA 矩阵保持“未执行”。
+
+## 元信息回写（必须，交付核验收尾）
+
+- **QA 用例矩阵**：环境/构建号或 commit、逐 TC 结果与证据、统计、缺陷闭环、覆盖缺口、QA 结论/签字日期回写到位；元信息“契约冻结状态”保持“已冻结”。
+- **契约**：状态保持 `已冻结`、接口清单全行 `已冻结`；`完成记录` 必须补齐交付/验证/构建/发布结果及证据；清理需求追踪/协调事项等处的“草案/待评审”残留。
+- **核验记录**：`docs/records/<id>-record.md` 的核验记录或独立交付核验记录写结论、五层结果、偏差/残余风险与回写位置。
+- **工单状态**：核验通过后从 Verify 移到 Done：local-file 工单用 `python3 scripts/ticket_ai.py status --repo . --ticket-key <T-xxx> --status Done --confirm`（ticket 实体由 Phase 9/ticket_ai.py 创建；不存在时先创建/关联，不得跳过）；外部载体按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射更新。
+- **校验**：写回后跑 `validate-contract.sh`/`validate-record.sh`（有对应校验）并 `git diff --check`；确认 QA 矩阵无“未执行/待执行”残留、契约完成记录无“草案/未填写”残留。
 
 ## 通过公式、工具与状态
 
