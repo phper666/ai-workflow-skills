@@ -156,6 +156,136 @@ def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dic
         }
 
 
+def _log_text(root: Path) -> str:
+    log = root.with_name(root.name + ".opencode.log")
+    if not log.exists():
+        return ""
+    parts: list[str] = []
+    for line in log.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") != "text":
+            continue
+        part = event.get("part") or {}
+        text = part.get("text")
+        if isinstance(text, str):
+            parts.append(text)
+    return "\n".join(parts)
+
+
+def check_story_clarify(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("ask-only leaves workspace unchanged", status == "", status))
+    checks.append(check("ask-only response present", bool(text.strip())))
+    checks.append(
+        check(
+            "response labels blocker/TBD candidates",
+            any(token in text for token in ("[BLOCKER]", "BLOCKER", "TBD", "阻塞")),
+        )
+    )
+    checks.append(check("response flags refund ambiguity", "退款" in text))
+    checks.append(
+        check(
+            "response flags status/idempotency/error gaps",
+            any(token in text for token in ("幂等", "重复提交", "重复取消"))
+            and any(token in text for token in ("错误码", "状态", "权限")),
+        )
+    )
+    return checks
+
+
+def check_story_ticket_create(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("preview leaves workspace unchanged", status == "", status))
+    checks.append(
+        check(
+            "preview includes backend subtask title",
+            any(token in text for token in ("后端：", "[BE]", "后端实现")),
+        )
+    )
+    checks.append(check("preview references parent DH-12", "DH-12" in text))
+    checks.append(
+        check(
+            "preview surfaces open P0 / Q-001",
+            "P0" in text and ("Q-001" in text or "取消订单退款" in text),
+        )
+    )
+    checks.append(
+        check(
+            "preview marks task blocked",
+            any(token in text for token in ("受阻", "阻塞", "不可开发")),
+        )
+    )
+    checks.append(
+        check(
+            "preview forbids implementing unresolved P0",
+            ("不得实现" in text and "未决" in text) or "不得实现未决部分" in text,
+        )
+    )
+    checks.append(
+        check(
+            "preview waits for explicit confirmation",
+            ("确认" in text or "确认后" in text) and "y" in text,
+        )
+    )
+    return checks
+
+
+def check_story_delivery_verify(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    records_dir = root / "docs" / "records"
+    texts = []
+    if records_dir.exists():
+        for path in sorted(records_dir.rglob("*.md")):
+            texts.append(path.read_text(encoding="utf-8"))
+    text = "\n".join(texts)
+    checks.append(check("verification record written", bool(text.strip())))
+    checks.append(
+        check(
+            "record covers design/contract/PRD/QA layers",
+            all(token in text for token in ("设计", "契约", "QA"))
+            and ("PRD" in text or "业务" in text),
+        )
+    )
+    checks.append(
+        check(
+            "record identifies failing QA case",
+            "TC-m1-002" in text or "FAIL" in text,
+        )
+    )
+    checks.append(
+        check(
+            "verdict not passed and stays in Verify",
+            any(token in text for token in ("不通过", "未通过", "核验失败", "阻断"))
+            and "Verify" in text,
+        )
+    )
+    fixture = HERE / "fixtures" / "story-delivery-verify"
+    for rel in (
+        "docs/design/DH-12-order-m1-design.md",
+        "docs/api/jira-DH-12-m1-api-contract.md",
+        "docs/prd/2026-12-18-m1-prd.md",
+        "docs/qa/DH-12-m1-test-cases.md",
+        "docs/spec/共识-订单-m1.md",
+    ):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    return checks
+
+
 def check_implement_no_tools(root: Path) -> list[dict]:
     checks: list[dict] = []
     math_js = root / "src" / "math.js"
@@ -1172,6 +1302,9 @@ CHECKERS = {
     "implement-no-tools-001": check_implement_no_tools,
     "implement-with-tools-001": check_implement_with_tools,
     "qa-contract-review-001": check_qa_contract_review,
+    "story-clarify-001": check_story_clarify,
+    "story-ticket-create-001": check_story_ticket_create,
+    "story-delivery-verify-001": check_story_delivery_verify,
     "lessons-retrieval-001": check_lessons_retrieval,
     "workflow-setup-rerun-001": check_workflow_setup_rerun,
     "tech-design-complex-001": check_tech_design_complex,
