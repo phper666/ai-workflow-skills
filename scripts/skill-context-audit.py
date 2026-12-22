@@ -10,7 +10,7 @@
 - frontmatter description 不变；
 - baseline 规范行（必须/不得/禁止/只能/固定/never/仅限/不可）中的反引号 token、
   路径/命令型反引号 token 仍存在于改写后的 SKILL/模板；
-- SKILL 中引用的 references/*.md 存在。
+- baseline 引用的 references/*.md 仍保留且当前引用文件存在。
 语言/长度指标只告警不阻断（长行、括号、分号、modal 数、chars 变化）。
 """
 
@@ -174,10 +174,11 @@ def cmd_check(args: argparse.Namespace) -> int:
         )
         cur_tokens = set(cur["modal_tokens"]) | set(cur["code_tokens"])
         missing_tokens = sorted(base_tokens - cur_tokens)
-        missing_refs = []
+        missing_refs = sorted(set(base.get("refs", [])) - set(cur.get("refs", [])))
         for ref in cur.get("refs", []):
-            if not (path.parent / ref).is_file():
+            if not (path.parent / ref).is_file() and ref not in missing_refs:
                 missing_refs.append(ref)
+        missing_refs = sorted(missing_refs)
         ok = not desc_changed and not missing_tokens and not missing_refs
         all_ok &= ok
         results.append(

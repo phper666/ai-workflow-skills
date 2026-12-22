@@ -4,6 +4,7 @@
 按 ticket-ai-sop.md：
   解析 business -> 校验团队配置 target -> 生成产品 ticket + BE/FE/QA 子任务草稿
   -> 预览（默认）-> 确认/策略校验 -> 创建 -> 回读校验 -> 防重复。
+status：仅 local-file 载体，--confirm 后原子更新 T-*.md 状态、追加状态变更行并回读校验；同状态 noop。
 
 载体支持：
 - local-file：直接读写 <docs_root>/<team ticket 载体 id>/T-*.md（内置实现）；
@@ -20,7 +21,9 @@
   python3 scripts/ticket_ai.py plan --repo docs-repo --business cxg \
     --module coupon --slug m1 --title "优惠券自动选券" --parent CXG-100 --design <path>
   python3 scripts/ticket_ai.py apply --repo docs-repo --business cxg ... --confirm
-退出码：0 成功/预览；1 业务/校验/执行失败；2 用法/配置错误。
+  python3 scripts/ticket_ai.py status --repo docs-repo --business cxg \
+    --ticket-key T-cxg-002 --status Done --confirm --note "交付核验通过"
+退出码：0 成功/预览/状态更新；1 业务/校验/执行失败；2 用法/配置错误。
 """
 
 from __future__ import annotations

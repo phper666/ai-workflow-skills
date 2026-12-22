@@ -42,11 +42,11 @@ UI 类需求（有前端实现）增加第 4 层：对照 `docs/ui/UI规范.md`�
 
 ## 元信息回写（必须，交付核验收尾）
 
-- **QA 用例矩阵**：环境/构建号或 commit、逐 TC 结果与证据、统计、缺陷闭环、覆盖缺口、QA 结论/签字日期回写到位；元信息“契约冻结状态”保持“已冻结”。
-- **契约**：状态保持 `已冻结`、接口清单全行 `已冻结`；`完成记录` 必须补齐交付/验证/构建/发布结果及证据；清理需求追踪/协调事项等处的“草案/待评审”残留。
+- **QA 用例矩阵（无论通过/不通过都必须写回）**：环境/构建号或 commit、逐 TC 结果与证据、统计、缺陷闭环、覆盖缺口、QA 结论/签字日期回写到位；元信息“契约冻结状态”保持“已冻结”。
+- **核验通过时**：契约状态保持 `已冻结`、接口清单全行 `已冻结`；`完成记录` 必须补齐交付/验证/构建/发布结果及证据；清理需求追踪/协调事项等处的“草案/待评审”残留；local-file 工单从 Verify 移到 Done：`python3 scripts/ticket_ai.py status --repo . --ticket-key <T-xxx> --status Done --confirm`（ticket 实体由 Phase 9 或 `ticket_ai.py` 创建；不存在时先创建/关联，不得跳过）；外部载体按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射更新。
+- **核验不通过时**：契约 `完成记录` 不得虚填交付/发布结果，保持核验失败状态或留待修复；工单留 Verify；缺口/偏差写入核验记录与 QA 矩阵（FAIL/BLOCKED + 证据）。
 - **核验记录**：`docs/records/<id>-record.md` 的核验记录或独立交付核验记录写结论、五层结果、偏差/残余风险与回写位置。
-- **工单状态**：核验通过后从 Verify 移到 Done：local-file 工单用 `python3 scripts/ticket_ai.py status --repo . --ticket-key <T-xxx> --status Done --confirm`（ticket 实体由 Phase 9/ticket_ai.py 创建；不存在时先创建/关联，不得跳过）；外部载体按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射更新。
-- **校验**：写回后跑 `validate-contract.sh`/`validate-record.sh`（有对应校验）并 `git diff --check`；确认 QA 矩阵无“未执行/待执行”残留、契约完成记录无“草案/未填写”残留。
+- **校验**：写回后跑 `validate-contract.sh`/`validate-record.sh`（有对应校验）并 `git diff --check`；通过时确认 QA 矩阵无“未执行/待执行”残留、契约完成记录无“草案/未填写”残留。
 
 ## 通过公式、工具与状态
 
