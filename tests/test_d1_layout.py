@@ -89,6 +89,12 @@ class D1LayoutTests(unittest.TestCase):
         ]
         for rel in compat_paths:
             self.assertTrue((REPO_ROOT / rel).exists(), f"compat path missing: {rel}")
+        orch = (REPO_ROOT / "adapters/platform/opencode/orchestrator-append.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("/role", orch)
+        for token in ("subagent", "task_status", "task_cancel", "task_reply", "task_report"):
+            self.assertIn(token, orch)
 
         carrier = REPO_ROOT / "adapters/carrier"
         self.assertEqual(
