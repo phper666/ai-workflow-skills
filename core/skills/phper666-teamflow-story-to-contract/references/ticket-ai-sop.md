@@ -151,6 +151,6 @@ adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON
   `python3 scripts/ticket_ai.py plan --repo . --module <模块> --slug <需求标识> --title "<标题>" ...`
   `python3 scripts/ticket_ai.py apply --repo . --module <模块> --slug <需求标识> --title "<标题>" --confirm`（`T-*.md` 落在团队配置的 ticket 载体目录，支持复用/回读防重复）。
 - 状态更新（核验通过 Verify→Done 等）：
-  `python3 scripts/ticket_ai.py status --repo . --ticket-key <T-xxx> --status Done --confirm --note "交付核验通过"`
-  （目前 `status` 仅支持 local-file 载体；外部载体仍由平台 adapter 更新状态）。脚本会原子改状态并回读验证，重复设置为同状态为 noop。
+  `python3 scripts/ticket_ai.py status --repo . [--business <id|alias>] --ticket-key <T-xxx> --status Done --confirm --note "交付核验通过"`
+  （目前 `status` 仅支持 local-file 载体；多业务文档仓需 `--business`；外部载体仍由平台 adapter 更新状态）。脚本会原子改状态并回读验证，重复设置为同状态为 noop。
 - 交付核验前确保当前需求有对应 ticket 实体；不得以“local-file 无 PM adapter”为由跳过状态记录。

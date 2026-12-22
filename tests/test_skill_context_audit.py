@@ -114,6 +114,21 @@ class SkillContextAuditTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("references/tpl.md", data["results"][0]["missing_refs"])
 
+    def test_check_fails_when_baseline_reference_link_removed(self) -> None:
+        (self.skill.parent / "references/link.md").write_text("# link\n", encoding="utf-8")
+        linked = BASE_SKILL + "\n链接：[模板](references/link.md)。\n"
+        self.skill.write_text(linked, encoding="utf-8")
+        self.run_audit(
+            "snapshot", "--repo", str(self.tmp),
+            "--file", "core/skills/demo/SKILL.md", "--out", str(self.snapshot),
+        )
+        self.skill.write_text(BASE_SKILL, encoding="utf-8")
+        code, data = self.run_audit(
+            "check", "--repo", str(self.tmp), "--baseline", str(self.snapshot)
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("references/link.md", data["results"][0]["missing_refs"])
+
     def test_report_metrics(self) -> None:
         code, data = self.run_audit(
             "report", "--repo", str(self.tmp), "--file", "core/skills/demo/SKILL.md"
