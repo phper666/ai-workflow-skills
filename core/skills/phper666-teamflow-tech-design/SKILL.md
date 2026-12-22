@@ -15,9 +15,9 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 - **顺序模式**：
   - **Design-first（默认）**：PRD/共识 → ticket → Design Review 文档 draft → 技术评审/自检 → 文档 frozen → 契约/OpenAPI 定稿并冻结（FE/QA 复核）→ 开发。
   - **Contract-first（可选）**：外部接口已固定、跨团队契约已锁定或先有接口约定的场景 → 外部契约先冻结 → 按已冻结契约产出 Design Review 文档 → 评审/自检 frozen → 开发。是否切换由团队/架构师确认并记录，AI 只提示不自动决定。
-- **草案与契约**：Design-first 下契约可先有 `草案/待评审` 供设计/预 mock；评审改动接口/数据/依赖时，必须同步契约草案 + QA + Design，通过后再冻结契约。契约/OpenAPI 是字段结构唯一权威；Design 写摘要与契约链接，不重复字段表。
-- **命名与追溯**：`<id>` 优先后端实现子任务 key（如 `scrum-6-壳骨架-m1-design.md`），无 ticket 用共识拆解的子需求编号；design 与 `docs/records/<id>-{prd_slug}-record.md` 必须同 id、同 `{prd_slug}`（需求标识，必填不留空）。分支模型见全局 `team-workflow`（主分支=共享文档，`feature/<需求标识>`=需求专属；契约/设计/记录跟 feature）。
-- **期编号**：发布后不重排；已锁（共识/契约已生成）后插入需求新开期/独立段；用 `<期>-<子需求>`（如 `M2-S1`）或独立段 `B1-B5`；已发布期增补用 `M2-<后缀>`（如 `M2-重构`/`m2refactor`/`m2add`）；禁止 `M2.1`/`M2.2` 版本号式命名。产品重构（改行为）挂原 PRD + `phper666-teamflow-change-propagation`；技术重构（保行为）为独立散任务（`[模块][重构] <描述>`），无契约变更。
+- **草案与契约**：Design-first 下契约可先有 `草案/待评审` 供设计/预 mock；评审改动接口/数据/依赖时，必须同步契约草案 + QA + Design，通过后再冻结契约；契约冻结后接口变更须走变更流程同步。契约/OpenAPI 是字段结构唯一权威；Design 写摘要与契约链接，不重复字段表。
+- **命名与追溯**：`<id>` 优先后端实现子任务 key（如 `scrum-6-壳骨架-m1-design.md`），无 ticket 用共识拆解的子需求编号；design 与 `docs/records/<id>-{prd_slug}-record.md` 必须同 id、同 `{prd_slug}`（需求标识，必填不留空）；回溯链：工作项→子任务→方案→记录。分支模型见全局 `team-workflow`（主分支=共享文档，`feature/<需求标识>`=需求专属；契约/设计/记录跟 feature）。
+- **期编号**：id 必须含期维度，多期禁止跨期复用；期=逻辑分组发布后不重排，排期独立动态调整；已锁（共识/契约已生成）后插入需求新开期/独立段，未锁可并入当前/未来期；优先级决定插队/排队；独立新需求开新期，已发布期增补用 `M2-<后缀>`；用 `<期>-<子需求>`（如 `M2-S1`）或独立段 `B1-B5`，如 `M2-重构`/`m2refactor`/`m2add`；禁止 `M2.1`/`M2.2` 版本号式命名。产品重构（改行为）挂原 PRD + `phper666-teamflow-change-propagation`；技术重构（保行为）为独立散任务（`[模块][重构] <描述>`），无契约变更。
 
 ## 判级矩阵
 
@@ -39,13 +39,13 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 
 ## 工程基线三问与实现前约束
 
-1. **git 现场？** 无 git → 标记“未做版本控制”（可引导）；现场不对（main 开发需求/混入无关改动）→ 按团队 worktree 模式归位（见 phper666-git-worktree）再实现。
+1. **git 现场？** 无 git → 标记“未做版本控制”（可引导安装，不强制）；现场不对（main 工区开发需求/混入无关改动）→ 按团队配置 worktree 模式归位（见 phper666-git-worktree）再实现。
 2. **有脚手架？**（package.json 等）无则按技术栈搭最小骨架。
 3. **有测试框架？** 无则按测试分层搭最小框架（单测必选；集成测试跨模块/外部依赖时必选；e2e 可选）。
 
-- **可选工具/质量（不阻断）**：方案写质量约束/验收点；实现读 `docs/quality/`（CQ-Sxxx/CR-xxx，若有）与按模块检索 lessons；`docs/spec/tools.json`（模板 `templates/tools.json`）可只配部分/不配，缺工具/无 runtime 只记未验证风险；缺能力回 `phper666-teamflow-workflow-setup` Phase 1.5（合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）。
-- **技术栈决策**：推荐候选 1-2 个 + 理由，客户选择落进方案并搭脚手架；未选 → 评审收敛。参考：桌面壳 Electron/Tauri；Web React/Vue + 主流后端；CLI Node/Python/Rust；存量跟随现有栈。
-- **测试分层**：单元必选（核心路径）；集成测试（DB/API/文件系统/子进程）必选；e2e 可选。参考：JS/TS vitest（+Playwright）；Python pytest（+Testcontainers）；Java JUnit（+Testcontainers）；Rust cargo；Go go test。
+- **可选工具/质量（不阻断判级/方案/实现）**：方案写质量约束/验收点；实现读 `docs/quality/`（CQ-Sxxx/CR-xxx，若有）与按模块检索 lessons；`docs/spec/tools.json`（模板 `templates/tools.json`）可只配部分/不配，缺工具/未配置/无 runtime 只记未验证风险；缺能力回 `phper666-teamflow-workflow-setup` Phase 1.5 补配/补装（合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）。
+- **技术栈决策**：推荐候选 1-2 个 + 理由，客户选择落进方案并搭脚手架；未选 → 评审收敛；存量跟随现有栈，新栈从候选/参考（Electron/Tauri、React/Vue、Node/Python/Rust）选择。
+- **测试分层**：单元必选（核心路径）；集成测试跨模块/外部依赖真实协作（DB/API/文件系统/子进程）必选；e2e 可选；框架参考 vitest/pytest/JUnit/cargo/go test。
 - **代码仓开发规范**：BE/FE 各自仓根 `AGENTS.md` 指向 `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md`（不放 docs 仓；`phper666-teamflow-workflow-setup` Phase 0.9 落地；模板 `templates/后端开发规范模板.md` / `templates/前端开发规范模板.md`）。
 - Design §3.8 引用规范与构建/测试/lint/PR review 命令；缺失先回 setup 补，暂不能补则记风险，不阻断。
 
@@ -89,7 +89,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 PRD/共识 → 判级 →（复杂）需求探索 → Design Review 文档 + 工程基线/技术栈 → 建议开会（团队决定）→ 问题闭环 → 文档 `frozen` →（Design-first）契约/OpenAPI 冻结（FE/QA 复核）→ 双 frozen 后实现（`phper666-teamflow-implement-discipline`）→ 交付核验对照本方案（①设计核验，见 `phper666-teamflow-story-to-contract`）。
 
-- **角色中立**：产出由当前实现角色完成；评审按 `docs/spec/团队配置.md`「评审机制」两级表（需求级覆盖 > 项目级默认 > 默认 self-check）；评审机制只决定是否需外部评审，**Design Review 文档所有产品需求必产**。
-- **评审模式**（详见 `docs/团队AI研发工作流-配置说明.md`）：`self-check`（AI 自查通过即 frozen，默认）/ `review`（用户 review 后 frozen，不表态阻塞）/ `review-auto`（用户 A 通过 / B 要改 / C 跳过；仅明确选 C 才自查后 frozen）/ `gate`（正式 Gate 留痕评审人/机制+日期+结论）；开会建议 `review`/`gate`。
-- **纪律**：只写当前变更所需，不写脚手架式未来设计（YAGNI）；评审不过 → 修订再评审，不得带病进实现；未 `frozen` 不得进开发；Design-first 下契约未冻结也不得进开发；偏离方案须显式更新文档 + 理由，重大偏离回 `draft` 重审；可复用取舍 → 候选 lessons（见 `phper666-teamflow-lesson-deposit` 三硬标准）；技术栈/测试框架决策落方案后不擅自更换。
-- **评审指南**：reviewer 看是否覆盖 `docs/api/` 全部接口/状态/约束与 CON-Rxxx、边界/备选/数据接口影响/权限安全兼容/回滚/测试可执行、YAGNI、模块划分/扩展点/可测试性、待拍板有 owner/截止；问题写入 §7 → 修订（影响共识/契约/QA 按上表同步）→ 复核 → blocker 关闭后 frozen 留痕；无法拍板保留 open 并升级。
+- **角色中立**：产出由当前实现角色完成，不绑定平台特定角色；评审按 `docs/spec/团队配置.md`「评审机制」两级表（需求级覆盖 > 项目级默认 > 默认 self-check）；评审机制只决定是否需外部评审，**Design Review 文档所有产品需求必产**。
+- **评审模式**（详见 `docs/团队AI研发工作流-配置说明.md`）：`self-check`（AI 自查通过即 frozen，默认）/ `review`（用户 review 后 frozen，不表态阻塞）/ `review-auto`（方案 draft 后问用户 A 通过 / B 要改 / C 跳过；仅明确选 C 才自查后 frozen，不默认跳过）/ `gate`（正式 Gate 留痕评审人/机制+日期+结论）；开会建议 `review`/`gate`。
+- **纪律**：只写当前变更所需，不写脚手架式未来设计（YAGNI）；评审不过 → 修订再评审，不得带病进实现；通过/团队决定不开会须在文档评审信息/会议记录留痕并 frozen，未 `frozen` 不得进开发；Design-first 下契约未冻结也不得进开发；偏离方案须显式更新文档 + 理由，重大偏离回 `draft` 重审；可复用取舍 → 候选 lessons（见 `phper666-teamflow-lesson-deposit` 三硬标准）；技术栈/测试框架决策落方案后不擅自更换。
+- **评审指南**：reviewer 看是否覆盖 `docs/api/` 全部接口/状态/约束与 CON-Rxxx、边界/备选/数据接口影响/权限安全兼容/回滚/测试可执行、YAGNI、模块划分/扩展点/可测试性、待拍板有 owner/截止；问题写入 §7 → 修订（影响共识/契约/QA 按上表同步）→ 复核 → blocker 关闭后 frozen 留痕；无法拍板保留 open 并升级，不静默通过。
