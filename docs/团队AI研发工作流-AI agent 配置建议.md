@@ -16,14 +16,16 @@
 
 ## 2. 推荐搭配（基于 slim 专家分工）
 
-| 角色 | opencode slim agent | 挂载 skills | 说明 |
+> 按 slim 3.0.9 + 当前本机 `~/.config/opencode/oh-my-opencode-slim.json` preset 核对（2026-12-23）。skill 必须先在该 preset 对应 agent 的 `skills` 列表授权，否则该 agent 无法加载；不同 preset 请按实际 `skills` 调整。
+
+| 角色 | opencode slim agent | 挂载 skills（当前 preset） | 说明 |
 |:-----|:--------------------|:-----------|:-----|
-| **pm** | orchestrator | 团队流程 skills 全部（consensus-doc / consensus-scan / story-to-contract / tech-design / implement-discipline / change-propagation / lesson-deposit） | 流程编排者，按 skill 名路由 |
-| **be**（后端） | fixer | `tdd` + `codebase-design` | 后端实现：TDD 核心路径 + 深模块设计 |
-| **fe**（前端） | fixer | `frontend-design` | 前端实现：视觉与交互方向 |
-| **qa** | oracle | `open-code-review` | 评审与质量把关 |
-| **designer** | designer | `prototype`（+ `frontend-design`） | UI 产出与原型 |
-| **oracle**（架构） | oracle | `domain-modeling` + `codebase-design` | 架构决策、领域建模、代码深化 |
+| **pm** | orchestrator | `*`（全部：团队流程 + 工具层） | 流程编排者，按 skill 名路由；可自行拆独立子任务并 `subagent` 并发派发 |
+| **be**（后端） | fixer | `tdd` + `implement` + `diagnosing-bugs`（另含 `open-code-review` 与技术栈 skills） | 后端实现：TDD 核心路径 + 实现纪律 + 排障；不可再嵌套派子 agent |
+| **fe**（前端） | fixer | `frontend-design` + `webapp-testing` | 前端实现与验证 |
+| **qa** | oracle | `simplify` + `codebase-design`（如需 `open-code-review` 请加入 `oracle.skills`；当前 preset 在 fixer） | 评审、简化与复杂问题 |
+| **designer** | designer | `prototype` + `codebase-design` | UI 产出与原型 |
+| **oracle**（架构） | oracle | `domain-modeling` + `grill-with-docs` + `codebase-design` + `simplify` | 架构决策、领域建模、代码深化 |
 
 ## 3. 工具层 skills 路由（按任务类型）
 
@@ -31,10 +33,10 @@
 
 | 任务类型 | 工具层 skill | 挂给谁 |
 |:---------|:------------|:-------|
-| 明确小任务（<20 行单文件） | —（直接做） | fixer |
-| Bug 排查 | `diagnosing-bugs` | fixer |
+| 明确小任务（<20 行单文件） | —（主 agent 直接做） | orchestrator（slim 内置：small clear changes directly；不派 fixer） |
+| Bug 排查 | `diagnosing-bugs` | fixer（复杂疑难可升级 oracle） |
 | 踩坑沉淀（可选） | `phper666-teamflow-lesson-deposit` | 任意 |
-| 架构改进 | `codebase-design` | fixer / oracle |
+| 架构改进 | `codebase-design` | oracle（当前 preset 已授权；fixer 无此 skill） |
 | 非平凡逻辑（分支/循环/解析器/资金/安全） | `tdd`（必挂，不得跳过） | fixer |
 | 领域术语/方案拷问 | `domain-modeling` / `grill-with-docs` | oracle |
 | 新需求/功能想法 | `brainstorming` | orchestrator |
@@ -43,7 +45,7 @@
 
 ## 4. 待验证搭配（项目初期，用后更新）
 
-以下组合**尚未充分验证**，标注为待验证。使用后把有效的移入第 2 节推荐表，无效的移除。
+以下组合**尚未充分验证**，标注为待验证；需先在 preset 中给对应 agent 授权对应 skill 后才生效。使用后把有效的移入第 2 节推荐表，无效的移除。
 
 | 待验证组合 | 场景 | 验证点 |
 |:----------|:-----|:-------|
