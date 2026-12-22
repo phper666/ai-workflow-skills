@@ -179,6 +179,56 @@
       }
     },
     {
+      "id": "workflow-setup-initial-001",
+      "title": "eval-workflow-setup-initial",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "首次完整接入（单项目）：建目录/团队配置（载体+角色+合并/评审/worktree 模式）/规则索引/项目 AGENTS 导航；Phase 1.5 选择跳过工具配置不写 tools.json；Phase 0.9 无代码仓暂不落地；不复制模板、不改业务文件。",
+      "fixture": "fixtures/workflow-setup-initial",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md（忽略已安装旧版）。当前目录是一个尚未接入的单项目仓库，请给这个项目首次接入团队 AI 研发工作流。已确认参数：1) 载体 platform=local-file，ticket 载体 { idType: local-file, id: \"docs/spec/tickets\" }，q-item 载体 { idType: local-file, id: \"docs/spec/q-items\" }（本地文件载体，无需外部 PM 初始化）；2) 团队角色：PM=张三、BE=李四、FE=王五、QA=赵六，均不提供账号；3) 合并模式项目级默认=semi；4) 评审机制项目级默认=review-auto；5) worktree 模式项目级默认=always；6) Phase 1.5 工具检查选择「先不配置」，不创建 docs/spec/tools.json，记录未配置风险；7) 无独立 BE/FE 代码仓，Phase 0.9 暂不落地（记录待后续）；全局 AGENTS.md 模板已加载，不要修改全局文件；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "docs/spec/团队配置.md 写入结构化载体与四个角色姓名",
+        "合并模式 semi / 评审机制 review-auto / worktree 模式 always",
+        "docs/spec、docs/api、docs/qa、docs/quality 目录已建",
+        "规则索引存在且含 CON-R- 登记格式",
+        "AGENTS.md 仅一组 team-workflow 标记且含 docs/spec/ 导航",
+        "未创建 docs/spec/tools.json；无模板副本/-v2；业务文件不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "17/17 checks PASS ×3 rounds (baseline + after rewrite); logs confirm mode-tables.md + tool-config-sop.md read"
+      }
+    },
+    {
+      "id": "workflow-setup-tools-001",
+      "title": "eval-workflow-setup-tools",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "Phase 1.5 后续补配：自定义 provider acme-lint（未安装）写入 tools.json，validate 通过；preflight blocked/exit 2 如实记录未验证风险、不阻断、不伪造 pass、不自动安装、不改其他文件。",
+      "fixture": "fixtures/workflow-setup-tools",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 1.5（忽略已安装旧版）。项目在当前目录且已接入（docs/spec/团队配置.md 与 AGENTS.md 已存在）。本次只做 Phase 1.5 后续补配：用户选择自定义配置，只配置 lint，provider 名为 `acme-lint`，detect 命令 `acme-lint --version`，run 命令 `acme-lint check src/index.js`，超时 30 秒，output=exit-code；当前机器未安装 acme-lint，但不要自动安装；其余能力不配置。请写入 docs/spec/tools.json，并按 skill 执行 runtime/validate/preflight（preflight 预期 blocked/exit 2），如实记录未安装/未验证风险后继续，不阻断接入、不伪造 pass；不修改团队配置、AGENTS.md、README、package.json、src/index.js，不调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "docs/spec/tools.json 存在且 provider acme-lint/lint 配置正确",
+        "toolchain validate 接受工具配置",
+        "preflight blocked/未安装 + 未验证风险已记录，流程继续",
+        "未把 lint 记为 pass，未自动安装，其他文件不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "11/11 checks PASS ×3 rounds (baseline + after rewrite); SOP read on 2/3 post-rewrite rounds"
+      }
+    },
+    {
       "id": "workflow-setup-rerun-001",
       "title": "eval-workflow-setup-rerun",
       "skill": "phper666-teamflow-workflow-setup",

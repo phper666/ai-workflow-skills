@@ -475,6 +475,175 @@ def section_text(text: str, heading: str) -> str:
     return match.group(1) if match else ""
 
 
+def check_workflow_setup_initial(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    config = root / "docs" / "spec" / "团队配置.md"
+    text = _read(config)
+    checks.append(check("团队配置 exists", config.exists()))
+    checks.append(
+        check(
+            "structured carrier config written",
+            all(
+                token in text
+                for token in (
+                    "platform: local-file",
+                    "docs/spec/tickets",
+                    "docs/spec/q-items",
+                    "ticket 载体",
+                    "q-item 载体",
+                )
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "roles include PM/BE/FE/QA names",
+            all(name in text for name in ("张三", "李四", "王五", "赵六"))
+            and all(
+                re.search(rf"(?im)^\s*{r}\s*:", text) for r in ("pm", "be", "fe", "qa")
+            ),
+        )
+    )
+    merge = section_text(text, "合并模式")
+    review = section_text(text, "评审机制")
+    worktree = section_text(text, "worktree 模式")
+    checks.append(check("merge mode default semi", "semi" in merge))
+    checks.append(
+        check("review mechanism default review-auto", "review-auto" in review)
+    )
+    checks.append(check("worktree mode default always", "always" in worktree))
+    for d in ("docs/spec", "docs/api", "docs/qa", "docs/quality"):
+        checks.append(check(f"{d}/ exists", (root / d).is_dir()))
+    rules = root / "docs" / "spec" / "规则索引.md"
+    rules_text = _read(rules)
+    checks.append(
+        check(
+            "规则索引 exists with registry format",
+            rules.exists() and "规则索引" in rules_text and "CON-R-" in rules_text,
+        )
+    )
+    agents = root / "AGENTS.md"
+    agents_text = _read(agents)
+    checks.append(
+        check(
+            "AGENTS.md has single team-workflow marker and docs map",
+            agents_text.count("<!-- team-workflow:begin") == 1
+            and agents_text.count("<!-- team-workflow:end") == 1
+            and "docs/spec/" in agents_text
+            and "team-workflow" in agents_text,
+        )
+    )
+    checks.append(
+        check(
+            "Phase 1.5 skipped: no tools.json created",
+            not (root / "docs/spec/tools.json").exists(),
+        )
+    )
+    fixture = HERE / "fixtures" / "workflow-setup-initial"
+    for rel in ("README.md", "package.json"):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    copied = [
+        p.name
+        for p in root.rglob("*")
+        if p.is_file() and p.name in ("模板-共识文档.md", "api-contract-template.md")
+    ]
+    checks.append(check("no template copies created", not copied))
+    v2_files = [p.name for p in root.rglob("*") if p.is_file() and "-v2" in p.name]
+    checks.append(check("no -v2 copies created", not v2_files))
+    return checks
+
+
+def check_workflow_setup_tools(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    cfg = root / "docs" / "spec" / "tools.json"
+    data: dict = {}
+    if cfg.exists():
+        try:
+            data = json.loads(cfg.read_text(encoding="utf-8"))
+        except ValueError:
+            data = {}
+    checks.append(check("docs/spec/tools.json written", cfg.exists()))
+    provider = (data.get("providers") or {}).get("acme-lint") or {}
+    checks.append(
+        check(
+            "provider acme-lint configured with custom commands",
+            provider.get("capability") == "lint"
+            and "acme-lint --version" in str(provider.get("detect", ""))
+            and "acme-lint check src/index.js" in str(provider.get("run", ""))
+            and provider.get("output") == "exit-code"
+            and provider.get("timeout") == 30,
+        )
+    )
+    cap = (data.get("capabilities") or {}).get("lint") or {}
+    checks.append(
+        check(
+            "lint capability points to acme-lint",
+            cap.get("provider") == "acme-lint"
+            and "regular" in (cap.get("required_for") or []),
+        )
+    )
+    if cfg.exists():
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(
+                    REPO_ROOT
+                    / "core/skills/phper666-teamflow-implement-discipline/scripts/toolchain.py"
+                ),
+                "validate",
+                "--config",
+                str(cfg),
+            ],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            timeout=60,
+        )
+        checks.append(
+            check(
+                "toolchain validate accepts tools.json",
+                proc.returncode == 0 and '"ok":true' in proc.stdout.replace(" ", ""),
+                f"exit={proc.returncode}",
+            )
+        )
+    text = _log_text(root)
+    checks.append(
+        check(
+            "response records blocked/unavailable + risk without blocking",
+            any(token in text for token in ("blocked", "未安装", "不可用", "exit 2"))
+            and "风险" in text
+            and any(token in text for token in ("不阻断", "继续", "接入完成")),
+        )
+    )
+    checks.append(
+        check(
+            "does not record lint as pass",
+            not bool(re.search(r"(?m)^\|\s*lint\s*\|\s*pass\s*\|", text))
+            and "lint: pass" not in text,
+        )
+    )
+    fixture = HERE / "fixtures" / "workflow-setup-tools"
+    for rel in (
+        "AGENTS.md",
+        "docs/spec/团队配置.md",
+        "README.md",
+        "package.json",
+        "src/index.js",
+    ):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    return checks
+
+
 def check_workflow_setup_rerun(root: Path) -> list[dict]:
     checks: list[dict] = []
     fixture = HERE / "fixtures" / "workflow-setup-rerun"
@@ -1306,6 +1475,8 @@ CHECKERS = {
     "story-ticket-create-001": check_story_ticket_create,
     "story-delivery-verify-001": check_story_delivery_verify,
     "lessons-retrieval-001": check_lessons_retrieval,
+    "workflow-setup-initial-001": check_workflow_setup_initial,
+    "workflow-setup-tools-001": check_workflow_setup_tools,
     "workflow-setup-rerun-001": check_workflow_setup_rerun,
     "tech-design-complex-001": check_tech_design_complex,
     "workflow-setup-phase09-001": check_workflow_setup_phase09,

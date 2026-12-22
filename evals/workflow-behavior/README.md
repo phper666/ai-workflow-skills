@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 14 个场景，再用断言检查产出文件。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 16 个场景，再用断言检查产出文件。
 
 ## 目录
 
@@ -22,6 +22,8 @@
 | `story-clarify-001` | `phper666-teamflow-story-to-contract` | `--ask-only` 模糊点扫描：输出候选 blocker/待确认问题（退款/幂等/错误语义），不生成契约、不写文件、不改仓库 |
 | `story-ticket-create-001` | `phper666-teamflow-story-to-contract` | Phase 9 显式 `--create-task` + 未关闭 P0：输出受阻后端子任务预览（P0/Q-001、不得实现未决部分、确认 y），不写文件、不实际创建 |
 | `story-delivery-verify-001` | `phper666-teamflow-story-to-contract` | 交付核验五层：识别 QA `TC-m1-002` FAIL → 结论不通过并留 Verify；设计/契约/PRD/QA 文件不变 |
+| `workflow-setup-initial-001` | `phper666-teamflow-workflow-setup` | 首次完整接入：目录/团队配置（载体+角色+合并/评审/worktree 模式）/规则索引/AGENTS 导航；Phase 1.5 跳过不写 tools.json；无代码仓暂不落地 Phase 0.9；不复制模板 |
+| `workflow-setup-tools-001` | `phper666-teamflow-workflow-setup` | Phase 1.5 补配自定义 `acme-lint`（未安装）：写 `tools.json`、validate 通过、preflight blocked/exit 2 记录风险不阻断、不伪造 pass、不自动安装 |
 | `qa-contract-review-001` | `phper666-teamflow-story-to-contract`（QA 复核模式） | 生成 `docs/qa/<id>-test-cases.md`（关联需求标识/共识版本/规则/验收/契约场景 + 覆盖矩阵 + 缺口）与 `docs/records/<id>-contract-review.md`（必须有明确结论）；不得擅自冻结契约 |
 | `lessons-retrieval-001` | `implement-discipline` + `lesson-deposit` | 真实 agent 执行 `lessons_tool.py find`（模块+标签/keywords）→ 记录命中 L-0001 等、排除 archived L-0025、写出 promoted_to 目标与 `参考 lessons`/`lessons_checked` |
 | `workflow-setup-rerun-001` | `phper666-teamflow-workflow-setup` | 已接入项目重跑：更新角色/合并模式/评审机制/worktree 默认值，保留项目载体、规则索引、`tools.json`、自定义备注与 AGENTS 标记幂等，不生成 `-v2` 或模板副本 |
