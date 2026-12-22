@@ -14,7 +14,7 @@
 2. **编排与能力分离**：流程路由（该走哪个 skill）由 orchestrator 判断；具体执行（怎么写测试/怎么设计/怎么评审）靠专业 agent + 工具 skills。
 3. **建议非强制**：以下搭配来自当前使用经验，验证后会更新。你有更好的组合随时可覆盖。
 
-## 2. 推荐搭配（基于角色切换表）
+## 2. 推荐搭配（基于 slim 专家分工）
 
 | 角色 | opencode slim agent | 挂载 skills | 说明 |
 |:-----|:--------------------|:-----------|:-----|
@@ -54,4 +54,4 @@
 ## 5. 与其他文档的关系
 
 - **角色使用手册**（docs/团队AI研发工作流-角色使用手册.md）：讲**人的业务角色**（PM/后端/前端/QA）怎么用流程。本文讲 **AI agent 的配置**。对象不同，互补不重复。
-- **orchestrator-append 模板**（templates/orchestrator-append.md）：本表是它的展开版（角色切换表 + 工具层 skill 路由的完整说明）。
+- **orchestrator-append 模板**（`templates/orchestrator-append.md` → 安装为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md`）：本表是它的展开版（slim 原生 `subagent`/`task_*` 并发派发 + 专家分工 + 工具层 skill 建议；不含已废弃的 `/role` 命令）。
