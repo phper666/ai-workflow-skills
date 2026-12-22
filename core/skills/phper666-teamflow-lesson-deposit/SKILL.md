@@ -6,7 +6,7 @@ description: 经验沉淀（lessons）：只沉淀有用的——可复用设计
 
 # 经验沉淀（lessons）
 
-沉淀是事后经验（踩坑/教训/可复用模式），与事前决策（phper666-teamflow-tech-design 技术方案）是两类产物，不混。**决策让人拍板，沉淀让时间验证。**
+沉淀是事后经验（踩坑/教训/可复用模式），与事前决策（`phper666-teamflow-tech-design` 技术方案）不混：**决策让人拍板，沉淀让时间验证。**
 
 ## 写之前：三硬标准（全中才写）
 
@@ -18,9 +18,9 @@ description: 经验沉淀（lessons）：只沉淀有用的——可复用设计
 
 ## 写之后：自证机制（不绑人审）
 
-- **引用计数**：`scripts/lessons_tool.py refs --repo .` 扫描产物里的 `L-xxxx` 引用；后续同类工作真用到 → 引用 +1
+- **引用计数**：`scripts/lessons_tool.py refs --repo .` 扫描产物里的 `L-xxxx` 引用；后续真用到 → +1
 - **90 天无新引用** → `scripts/lessons_tool.py refs --repo . --stale-days 90 [--as-of YYYY-MM-DD]` 找候选；确认后加 `--archive` 标 `status: archived`（降级不删，从索引隐藏并更新 INDEX；last reference 按引用文件 mtime/文件名出生日期估算，旧项目可先人工复核）
-- 价值由“是否被再次使用”证明，不由审批证明；团队有 review 流程可顺带过滤（可选），没有则靠复用数据自愈
+- 价值由「是否被再次使用」证明，不由审批证明；团队 review 流程可选，无则靠复用数据自愈
 
 ## 读取与升级（避免只写不读）
 
@@ -34,10 +34,10 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 - **检索键 = module + tags/keywords + 代码锚点**；`需求标识` 只做出生来源追溯，不做检索主键。
 - 默认同时检索 **项目 `docs/lessons/` + 团队共享 `references/shared-lessons/`**（结果 `scope: project|shared`；共享 ID 为 `SL-xxxx`；项目条目同分优先；`--no-shared` 只查项目）；共享层只读，不复制进项目。
-- 读命中 **0–3 条 active**（不全量）；候选精排看 `applies_to` / `not_applicable`；不适用直接丢弃。
+- 读命中 **0–3 条 active**（不全量）；看 `applies_to` / `not_applicable` 精排，不适用丢弃。
 - 产物里写 `参考 lessons: L-xxxx, ...`；无命中写 `lessons_checked: 0`（禁止硬凑/编造）。
 - `promoted_to` 非空 = 已升级；**优先读目标 `CR/CQ/工具规则/测试`**，lesson 只做背景解释。
-- 模糊查询可先跑 `index` 生成的 `docs/lessons/INDEX.md`（小文件）或 `find --limit 10` 看候选，再由模型精排。
+- 模糊查询可先看 `index` 生成的 `docs/lessons/INDEX.md`（小文件）或 `find --limit 10` 候选，再精排。
 - 未命中却实际踩坑 → 补 lesson（或补 keywords/tags/anchors/别名）并加入检索回归用例。
 
 ### 消费阶段
