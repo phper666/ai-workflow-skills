@@ -6,7 +6,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 # 项目接入 AI 研发工作流
 
-把任意项目接入 15 环节研发工作流：需求探索 → 共识 → 发布基线 → 扫描 → 待确认闭环 → 评审 → 拆解 → 契约 → 复核 → 澄清 → 技术方案（判级+工程基线三问）→ 实现纪律 → 交付核验 → 变更传播 → 沉淀。本 skill 只做一次性接入（模板、规则索引、载体、角色、导航）；日常动作由其它 skill 承担。
+把任意项目接入 15 环节研发工作流；本 skill 只做一次性接入（模板、规则索引、载体、角色、导航），日常动作由其它 skill 承担。
 
 ## 执行前
 
@@ -22,36 +22,28 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 缺失则询问后加载（**写入全局配置前必须询问用户**）：
 
-1. **全局 AGENTS.md**（canonical `~/.agents/AGENTS.md`，无则创建；各平台入口由平台同步工具/安装器维护为 symlink）：
-   - 无 `<!-- team-workflow` 段 → 询问"加载团队流程全局模板？（Y/n）" → 将 `ai-workflow-skills/templates/AGENTS.global.md` 全文追加（或写入空文件）
-   - 有段但版本号 < 模板版本（`templates/AGENTS.global.md` 的 begin 标记内版本）→ 提示"模板已更新"，询问是否替换段内容
-   - 若本机有平台同步工具：改完 canonical 后按平台适配说明同步各平台入口（缺失入口自动建链/修链）
-2. **平台专属调度层（可选增强）**：按当前 agent 平台的适配说明（`../../adapters/platform/<平台>.md`）检查/安装；平台专属模板见平台适配目录，通用平台跳过本步
-3. **通用平台**：仅 1 生效——通用路由/守卫已在全局 AGENTS.md，平台专属调度层不进入通用流程
+1. **全局 AGENTS.md**（canonical `~/.agents/AGENTS.md`，无则创建；各平台入口由同步工具/安装器维护为 symlink）：
+   - 无 `<!-- team-workflow` 段 → 询问「加载团队流程全局模板？（Y/n）」→ 追加 `ai-workflow-skills/templates/AGENTS.global.md` 全文（或写空文件）；
+   - 有段但版本号 < `templates/AGENTS.global.md` begin 版本 → 提示模板已更新并询问是否替换段内容；
+   - 有平台同步工具：改 canonical 后按平台适配说明同步入口（缺失自动建链/修链）。
+2. **平台专属调度层（可选增强）**：按 `../../adapters/platform/<平台>.md` 检查/安装；通用平台跳过本步。
+3. **通用平台**：仅 1 生效——通用路由/守卫已在全局 AGENTS.md，平台专属调度层不进通用流程。
 
-> 模板单一源 = `ai-workflow-skills/templates/`（git 版本化）；只做加载/替换，不改模板本体。仓库未 clone → 先 `git clone git@github.com:phper666/ai-workflow-skills.git`（或按 README 安装）。
+> 模板单一源 = `ai-workflow-skills/templates/`（git 版本化）；只加载/替换，不改模板本体。仓库未 clone → 先 `git clone git@github.com:phper666/ai-workflow-skills.git`（或按 README 安装）。
 
 ### Phase 0.8：多业务文档仓 / 多仓布局检查（可选）
 
-- 单项目/单业务仓库保持 `<repo>/docs/spec/团队配置.md` 单载体配置。
+- 单项目/单业务仓保持 `<repo>/docs/spec/团队配置.md` 单载体配置。
 - 多业务共享文档仓（方案 A）：
-  1. 文档仓根建 `workflow.config.json`（**只做路由元信息**，不复制载体）：
-     ```json
-     {"businesses":{"cxg":{"display_name":"CXG","docs_root":"cxg","aliases":["CXG"],"code_repos":{"be":"...","fe":"..."}}}}
-     ```
-  2. 每个业务目录 `<docs_root>/docs/spec/团队配置.md` 独立配置 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）；
-  3. 工单策略可选写 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单用 `scripts/workflow_config.py`，工单拆解用 `scripts/ticket_ai.py`；脚本校验加 `--scope <business>`；
-  4. 根 `workflow-index.py build` 生成 `_index/`；代码仓（BE/FE）开发规范按 **Phase 0.9** 落地；
-  5. staging BUG 修复走 `phper666-teamflow-bugfix`，不强制四件套。
+  1. 根 `workflow.config.json` 只做路由元信息（不复制载体）：`{"businesses":{"cxg":{"display_name":"CXG","docs_root":"cxg","aliases":["CXG"],"code_repos":{"be":"...","fe":"..."}}}}`
+  2. 每业务 `<docs_root>/docs/spec/团队配置.md` 独立配 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）。
+  3. 工单策略可选 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单 `scripts/workflow_config.py`，工单拆解 `scripts/ticket_ai.py`；脚本校验加 `--scope <business>`。
+  4. 根 `workflow-index.py build` 生成 `_index/`；BE/FE 规范按 **Phase 0.9**；staging BUG 修复走 `phper666-teamflow-bugfix`（不强制四件套）。
 
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
-- **触发时机**：`phper666-teamflow-workflow-setup` 接入/初始化时，对每个 BE/FE 代码仓执行一次；**不是每个需求重复**。方案 A 从 `workflow.config.json` 的 `code_repos` 获取仓库列表；单项目/未登记时向用户询问 BE/FE 代码仓路径。
-- **每个代码仓执行**：
-  1. 仓根 `AGENTS.md` 增加/更新链接，指向 `docs/development/backend-development-conventions.md`（BE）或 `docs/development/frontend-development-conventions.md`（FE）；无 `AGENTS.md` 则创建最小导航；
-  2. 从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该代码仓 `docs/development/`，按仓库实际填写技术栈、构建/测试/lint/PR CI review 命令、目录边界、安全/DoD、已知坑；已有规范增量更新，不覆盖项目定制；
-  3. 规范留在各自代码仓，**不复制进共享 docs 仓**；跨项目通用质量规范仍放 docs 仓 `docs/quality/`。
-- **后续只读取/引用**：`phper666-teamflow-tech-design` 在 Design Review §3.8 引用并核对命令；`phper666-teamflow-implement-discipline` 读取并执行；代码仓技术栈/命令变化时回 Phase 0.9 更新规范。
+- **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**；方案 A 从 `workflow.config.json` 的 `code_repos` 取列表，单项目/未登记时问用户路径。
+- **每仓**：① 仓根 `AGENTS.md` 增/改链接指向 `docs/development/backend-development-conventions.md`（BE）或 `docs/development/frontend-development-conventions.md`（FE），无则建最小导航；② 从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该仓 `docs/development/`，按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，已有增量更新不覆盖定制；③ 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。
 
 ### Phase 1：环境检测
 
@@ -73,17 +65,11 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 ### Phase 1.5：可选自动检查配置（可跳过，不影响接入/流程）
 
-> 工具检查是可选质量检查，不是流程门禁；不配置/不安装/无 runtime 不影响接入完成，只记录“未配置/未验证风险”。客户要硬门禁可自行在 CI/提交后钩子调用 `phper666-teamflow-implement-discipline/scripts/toolchain` 退出码（本流程不接 CI）。合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider/安装建议见 `phper666-teamflow-implement-discipline/references/tool-providers.md`。
+> 可选质量检查，不是流程门禁；不配置/不安装/无 runtime 不影响接入，只记“未配置/未验证风险”。完整选项、安装确认、补配/补装细节见 `references/tool-config-sop.md`；合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 见 `phper666-teamflow-implement-discipline/references/tool-providers.md`；客户硬门禁可调 `phper666-teamflow-implement-discipline/scripts/toolchain` 退出码（不接 CI）。
 
-1. **问用户怎么选**（人话+例子：每项给一句“它防什么”，不出现 strict/advisory/manual 内部词）：
-   - `[1] 使用推荐默认配置`：`lint=eslint`、`typecheck=tsc`、`code_review=ocr`、`security_scan=semgrep`（非 JS/TS 按项目栈替换等价默认）；先检测项目已有工具/依赖/脚本（如 eslint/tsc devDeps、`npm run lint`）→ **已有就复用**；写默认配置到 `docs/spec/tools.json`（不自动安装）；缺失工具再单独问 `[安装缺失工具] / [先跳过缺失项]`，可只装部分/跳过全部。
-   - `[2] 自定义`：逐项选 `[用默认] / [填项目已有命令] / [暂不配置]`（可只配 1–2 项）；只问“跑什么命令 + 结果默认看退出码（0 通过/非 0 有问题）”，JSON 解析放高级选项。
-   - `[3] 先不配置，继续流程`（默认）：不写/不改 `tools.json`，记录“工具检查未配置（未验证风险）”；后续可补。
-2. **仅用户选择安装时**：展示命令、安装位置（项目本地优先）、网络/权限/登录要求，用户确认后执行（AI 可代跑或用户自行）；**不自动安装、不自动 sudo、不循环重试**；失败给错误+手动命令/替代工具；装后重新 detect 记录实际 provider/version（装过≠可用）。
-3. **写 `docs/spec/tools.json`**：模板 `templates/tools.json`；已有先读只更新变化项，**保留用户自定义 provider/命令**；只写已配置能力（可缺省）；`security_scan` 若配置须绑定可用 provider/等价工具；密钥/Token 走环境变量不写入；外部 CI 只在 `团队配置.md` 或记录备注，不接 CI API、不改 CI。
-4. **校验/冒烟（仅当有配置时 best-effort）**：`sh <skill>/scripts/toolchain runtime`；`sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`；`sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / not_required / not_configured`）。exit 2/3、缺工具/runtime/能力未配置 → 如实记录原因/未验证风险，不阻断接入、不要求清零、不可伪造 pass；配置了 `security_scan` 运行发现问题不得静默忽略（记录处置或风险责任人）。
-5. **后续补装/补配置（只重跑本 Phase）**：读已有 `tools.json` → 检测工具/脚本/provider 状态（可用（复用）/ 已配置未安装 / 未配置）→ 用户选补哪项（可只补 1 个）或补配命令 → 安装确认 → detect → 更新对应 provider/版本/状态，不覆盖已有自定义、不改旧记录；用户手动装了工具则 detect 识别并询问是否绑定；下次实现自动生效。
-6. **产出**：`docs/spec/tools.json`（若配置）+ 工具状态摘要（已配置/未安装/未配置/外部 CI 备注）；即使什么都没配也可完成接入，收尾提示仍正常给出。
+1. **三选项**：`[1] 推荐默认`（eslint/tsc/ocr/semgrep，非 JS/TS 换等价；检测已有 `npm run lint` 等复用；写 `docs/spec/tools.json`；缺工具再问安装/跳过）/ `[2] 自定义`（逐项默认/已有命令/暂不配置，可只配部分；只问命令，0 通过/非 0 有问题）/ `[3] 先不配置`（默认；不写/不改 `tools.json`，记录风险，后续可补）。安装仅在用户确认后；**不得自动安装、sudo 或循环重试**；失败给手动命令/替代工具；装后 detect 记 provider/version。
+2. **写 `docs/spec/tools.json`**：模板 `templates/tools.json`；已有只更新变化项，**保留用户自定义**；只写已配置能力；`security_scan` 若配置须绑定可用 provider；密钥走环境变量；外部 CI 只在 `团队配置.md` 或记录备注，不接 CI API。
+3. **校验/冒烟（有配置时 best-effort）**：`sh <skill>/scripts/toolchain runtime`、`sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`、`sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / not_required / not_configured`）；exit2/3/缺工具/runtime/未配置 → 如实记原因/风险，**不阻断接入、不要求清零、不得伪造 pass**；配置 `security_scan` 发现不得静默忽略。补配/补装只重跑本 Phase（保留自定义/旧记录）；产出 `tools.json`（若配置）+ 状态摘要；未配置也可完成接入。
 
 ### Phase 2：目录与模板来源
 
@@ -133,85 +119,35 @@ roles:
   qa:   { name: 王五, account: ... }
 ```
 
-- 不知道账号 → 只记名字，挂载退化为“指定人名”；中途加入/换角色 → 直接编辑文件增改一行，不重跑 skill
-- **角色管归属，需求标识管唯一性（分离）**：角色 `name`=归属（问题挂载/影响清单责任人），需求标识=唯一性（文档名/规则编号）；新角色加入只配角色，不改已有需求文档名；团队配置只登记“角色 | name | 负责需求”，唯一性由需求标识保证
-- 供 `phper666-teamflow-consensus-scan`（问题自动挂载）与 `phper666-teamflow-change-propagation`（影响清单指派）使用
+- 不知道账号 → 只记名字，挂载退化“指定人名”；中途加入/换角色直接编辑文件增改一行，不重跑 skill。
+- **角色管归属，需求标识管唯一性（分离）**：角色 `name`=归属（问题挂载/影响清单责任人）；需求标识=唯一性（文档名/规则编号）；新角色加入只配角色不改已有文档名；配置只登记“角色 | name | 负责需求”。
+- 供 `phper666-teamflow-consensus-scan`（问题挂载）与 `phper666-teamflow-change-propagation`（影响清单指派）使用。
 
-### Phase 5.5：合并模式配置（PR 合并模式两级表）
+### Phase 5.5–5.7：合并 / 评审 / worktree 模式配置（两级表）
 
-在 `docs/spec/团队配置.md` 加「合并模式」两级表，供 `phper666-git-pr` 读取：
+在 `docs/spec/团队配置.md` 写三张两级表（项目级默认 + 可选需求级覆盖）；查找顺序均为**需求级覆盖 > 项目级默认 > 默认/问用户**；完整表格、语义与切换交互见 `references/mode-tables.md` 与 `docs/团队AI研发工作流-配置说明.md`：
 
-```
-合并模式（项目级默认）：
-| 项目 | 默认模式 | 说明 |
-|:-----|:---------|:-----|
-| <项目名> | full/semi/manual | 不配则默认 full |
-
-合并模式（需求级覆盖，可选）：
-| 项目 | 需求标识 | 模式 | 说明 |
-|:-----|:---------|:-----|:-----|
-| <项目名> | <m1/login> | full/manual | 覆盖项目默认 |
-```
-
-查找顺序：**需求级覆盖 > 项目级默认 > 问用户**。三模式语义：full（AI 提 PR + AI 自己 merge）/ semi（AI 提 PR + 等人工 approve + AI 检测合并）/ manual（AI 提 PR + 人工全权 merge + AI 检测合并）；检测合并在 semi/manual 都要（merge 非 AI 自做时无法自知），full 不需要。切换模式 = 改这里一行，不改 skill 代码。
-
-### Phase 5.6：评审机制配置（技术方案评审两级表）
-
-在 `docs/spec/团队配置.md` 加「评审机制」两级表，供 `phper666-teamflow-tech-design` 读取（决定 gate/self-check/review/review-auto）：
-
-初始化时列模式让用户选（不选默认 self-check）：`self-check`（AI 自查通过即 frozen，不打扰；solo/小团队）/ `review`（先给用户/指定人 review 再 frozen，不表态阻塞）/ `review-auto`（先给用户 review 给选项 A/B/C，跳过则 AI 自查冻结；不阻塞也不黑盒，推荐）/ `gate`（正式 Gate 评审，评审记录留痕；多人团队）。review-auto 交互：draft → AI 问 `[A]通过（冻结）/[B]要改（用户列问题→AI 修订→再看→确认才冻结）/[C]跳过（AI 自查通过则冻结）`；只有用户明确选 C 才降级 AI 自查，不默认跳过。
-
-```
-评审机制（项目级默认）：
-| 项目 | 默认模式 | 说明 |
-|:-----|:---------|:-----|
-| <项目名> | gate/self-check/review/review-auto | 不配则默认 self-check |
-
-评审机制（需求级覆盖，可选）：
-| 项目 | 需求标识 | 模式 | 说明 |
-|:-----|:---------|:-----|:-----|
-| <项目名> | <m1/login> | gate/review/review-auto | 覆盖项目默认 |
-```
-
-查找顺序：**需求级覆盖 > 项目级默认 > 默认 self-check**。语义详见 `docs/团队AI研发工作流-配置说明.md`；切换模式 = 改一行。
-
-### Phase 5.7：worktree 模式配置（分支开发工作区两级表）
-
-在 `docs/spec/团队配置.md` 加「worktree 模式」两级表，供 `phper666-git-worktree` 读取：
-
-初始化列模式让用户选（不选默认 auto）：`auto`（多需求并行/持续开发→worktree；单文件单 commit 小修→主目录直切，完事回 main，默认）/ `always`（所有分支开发一律 worktree）/ `manual`（不用 worktree，主目录切分支，收尾必须回 main）。
-
-```
-worktree 模式（项目级默认）：
-| 项目 | 默认模式 | 说明 |
-|:-----|:---------|:-----|
-| <项目名> | auto/always/manual | 不配则默认 auto |
-
-worktree 模式（需求级覆盖，可选）：
-| 项目 | 需求标识 | 模式 | 说明 |
-|:-----|:---------|:-----|:-----|
-| <项目名> | <m1/login> | always/auto | 覆盖项目默认 |
-```
-
-查找顺序：**需求级覆盖 > 项目级默认 > 默认 auto**。配套纪律（所有模式）：收尾回 main（防新会话加载错分支）+ ticket Done 三重门清理 worktree（防目录爆炸），见 `phper666-git-worktree`「收尾纪律」。模式切换交互按配置说明「模式切换交互」三分流（了解→讲解；目标明确→确认后改；目标模糊→列选项）。
+- **合并模式**（`phper666-git-pr` 读取）：默认 `full`；`full`（AI 提 PR+AI merge）/ `semi`（AI 提 PR+人工 approve+AI 检测合并）/ `manual`（AI 提 PR+人工 merge+AI 检测合并）；semi/manual 必须检测合并，full 不需要；切模式只改表一行。
+- **评审机制**（`phper666-teamflow-tech-design` 读取）：默认 `self-check`；`review` / `review-auto` / `gate` 语义见参考；初始化让用户选；review-auto 按 A/B/C 交互，只有用户明确选 C 才自查冻结，**不得默认跳过**。
+- **worktree 模式**（`phper666-git-worktree` 读取）：默认 `auto`；`auto` / `always` / `manual` 语义见参考；所有模式**必须**收尾回 main，ticket Done 三重门清理 worktree；切换交互三分流见 `docs/团队AI研发工作流-配置说明.md`。
 
 ### Phase 6：导航与实现管道落地
 
-在项目 `AGENTS.md`（无则创建）写工作流段，**用 `<!-- team-workflow:begin/end -->` 标记包裹**。项目段只写接入标记+项目专属信息，**不复制管道全文**（管道单一源 = 全局模板 `templates/AGENTS.global.md`，安装时加载到全局 AGENTS.md）：
+在项目 `AGENTS.md`（无则创建）写工作流段，**必须用 `<!-- team-workflow:begin/end -->` 标记包裹**；项目段只写接入标记+项目专属信息，**不得复制管道全文**（单一源=`templates/AGENTS.global.md` / 全局 `AGENTS.global.md`，安装时加载到全局 AGENTS.md）：
 
 ```markdown
 <!-- team-workflow:begin -->
 ## AI 研发工作流（已接入）
 
-- 流程定义见全局 AGENTS.md `team-workflow` 段（ai-workflow-skills 模板 v24+）；未加载全局模板 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
-- 文档地图：docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要）、docs/api/（契约）、docs/qa/（QA 测试用例/验收矩阵）、docs/quality/（代码质量标准/审查清单）、docs/design/（Design Review 文档）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范）、docs/lessons/（经验，检索/沉淀见 phper666-teamflow-lesson-deposit）
-- 载体：Q-items 见 docs/spec/团队配置.md；可选工具检查配置见 docs/spec/tools.json（未配置/未验证风险会记录）
-- 设计与评审（Design-first，v24+）：所有产品需求必产共识/契约/QA/Design Review 四件套；新需求统一使用 `phper666-teamflow-tech-design/references/design-review-template.md`（含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游）；技术评审通过/文档 frozen 后再冻结契约；开发前 Design Review 文档与契约均须 frozen；外部接口已固定可 Contract-first
+- 流程定义见全局 AGENTS.md `team-workflow` 段；未加载 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
+- 文档地图：docs/spec/（共识/规则索引/团队配置/tools.json/变更摘要）、docs/api/（契约）、docs/qa/、docs/quality/、docs/design/、docs/prd/、docs/prototype/、docs/ui/、docs/lessons/
+- 载体：Q-items 见 docs/spec/团队配置.md；工具配置见 docs/spec/tools.json（未配置/未验证风险会记录）
+- 设计与评审（Design-first）：所有产品需求必产共识/契约/QA/Design Review 四件套；新需求使用 `phper666-teamflow-tech-design/references/design-review-template.md`（含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游）；评审通过/frozen 后再冻结契约；开发前 Design Review 文档与契约均须 frozen；外部接口固定可 Contract-first
 - 项目专属：<红线/约定，按项目补充>
 <!-- team-workflow:end -->
 ```
 
-写入规则（幂等+可回滚）：已有 `team-workflow` 标记 → 只替换标记内内容（更新不追加）；无标记 → 末尾追加标记段，不动已有内容；若发现旧版未标记导航段（标题「AI 研发工作流（已接入）」）或旧版含完整管道段的标记段 → 替换为新项目段；可回滚：删除标记段即完整移除。存量项目若含完整管道段（v1 早期格式）→ 替换为项目段；全局加载 `AGENTS.global.md` 模板（写入前向用户确认）。
+写入规则（幂等+可回滚）：已有 `team-workflow` 标记 → 只替换标记内内容（不追加）；无标记 → 末尾追加且不动已有内容；旧版未标记导航段/完整管道段 → 替换为新项目段；删除标记段即完整移除；全局模板写入前必须向用户确认。
 
 ### Phase 7：存量模式（--existing 或项目已有存量文档）
 
