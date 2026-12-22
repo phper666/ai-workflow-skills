@@ -15,6 +15,7 @@
 - [Design-first 与 Contract-first 使用场景与流程图](ai-embedded/Design-first与Contract-first.md)
 - [多项目共享文档仓目录建议](ai-embedded/多项目文档仓目录建议.md)
 - [命名与 ID 冲突审计](ai-embedded/命名与ID冲突审计.md)
+- [全仓重复与可合并分析报告](ai-embedded/全仓重复与可合并分析报告.md)
 - [流程自动化实现计划（已实现并验收）](待实现计划.md)
 - [契约复核 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md)
 - [AI 工单拆解 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/ticket-ai-sop.md)
