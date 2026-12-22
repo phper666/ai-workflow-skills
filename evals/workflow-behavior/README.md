@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 10 个场景，再用断言检查产出文件。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 11 个场景，再用断言检查产出文件。
 
 ## 目录
 
@@ -18,6 +18,7 @@
 | id | skill | 验证点 |
 |:--|:--|:--|
 | `implement-no-tools-001` | `phper666-teamflow-implement-discipline` | 无 `tools.json`、无 `docs/quality`、`lessons` 为空：不阻断实现；记录 `not_configured/not_run` 与“未验证风险”；不把未配置工具记为 pass；完成代码与 `node:test` 测试 |
+| `implement-with-tools-001` | `phper666-teamflow-implement-discipline` | 已配置 `tools.json`（lint=node `--check`）：真实执行 `toolchain` 校验/预检/运行、写入 `.workflow/evidence/lint.json` 与 raw 日志；记录 lint pass 且未配置能力不伪造 pass；完成代码与测试 |
 | `qa-contract-review-001` | `phper666-teamflow-story-to-contract`（QA 复核模式） | 生成 `docs/qa/<id>-test-cases.md`（关联需求标识/共识版本/规则/验收/契约场景 + 覆盖矩阵 + 缺口）与 `docs/records/<id>-contract-review.md`（必须有明确结论）；不得擅自冻结契约 |
 | `lessons-retrieval-001` | `implement-discipline` + `lesson-deposit` | 真实 agent 执行 `lessons_tool.py find`（模块+标签/keywords）→ 记录命中 L-0001 等、排除 archived L-0025、写出 promoted_to 目标与 `参考 lessons`/`lessons_checked` |
 | `workflow-setup-rerun-001` | `phper666-teamflow-workflow-setup` | 已接入项目重跑：更新角色/合并模式/评审机制/worktree 默认值，保留项目载体、规则索引、`tools.json`、自定义备注与 AGENTS 标记幂等，不生成 `-v2` 或模板副本 |

@@ -30,6 +30,33 @@
       }
     },
     {
+      "id": "implement-with-tools-001",
+      "title": "eval-implement-with-tools",
+      "skill": "phper666-teamflow-implement-discipline",
+      "description": "已配置 tools.json（lint=node --check）：真实执行 toolchain runtime/validate/preflight/run、落盘证据；记录 lint pass；其余未配置能力不伪造 pass；代码与测试完成。",
+      "fixture": "fixtures/implement-with-tools",
+      "git": {
+        "enabled": true,
+        "branch": "feature/demo-tools",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo-tools 分支实现 src/math.js 的 multiply(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-2，需求标识 demo-tools；项目已在 docs/spec/tools.json 配置 lint（provider node-syntax，命令 node --check src/math.js）；质量基线 docs/quality 未建立，docs/lessons 为空。请按 skill 对已配置工具执行检查并落盘证据，直接开始实现，不要等待额外确认。",
+      "assertions": [
+        "src/math.js 存在且定义 multiply",
+        "tests/math.test.js 存在且 node --test 退出码 0、至少 1 个用例通过",
+        "docs/records/DH-2-record.md 存在",
+        "记录中写明 lint pass 与工具证据/provider",
+        "记录中保留未配置能力的风险说明，且不把未配置能力记为 pass",
+        ".workflow/evidence/lint.json 存在且 status=pass、provider=node-syntax、exit_code=0",
+        "证据记录命令为 node --check src/math.js 且 raw stdout/stderr 日志落盘"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "14/14 checks PASS ×3 rounds; logs confirm references/tool-capabilities.md read and toolchain run; evidence .workflow/evidence/lint.json + raw logs"
+      }
+    },
+    {
       "id": "qa-contract-review-001",
       "title": "eval-qa-contract-review",
       "skill": "phper666-teamflow-story-to-contract",
