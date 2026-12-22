@@ -57,6 +57,78 @@
       }
     },
     {
+      "id": "story-clarify-001",
+      "title": "eval-story-clarify",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "ask-only 模糊点扫描：输出候选阻塞/待确认问题，不生成契约/不写文件/不改仓库，覆盖退款/幂等/错误语义缺口。",
+      "fixture": "fixtures/story-clarify-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版）。项目在当前目录；Story DH-12 范围：订单取消与退款查询，需求标识 m1，模块 order；当前只有 docs/spec/共识-订单-m1.md（v1.1 草稿），契约尚未生成。请执行 `--ask-only`：只做模糊点扫描并输出候选阻塞/待确认问题（含分级、影响、需确认方）；不要生成或修改任何文件，不要调用外部工具。直接输出候选问题后结束。",
+      "assertions": [
+        "输出 ask-only 候选问题且工作区零改动",
+        "候选含 blocker/TBD 级别标注",
+        "指出退款规则歧义",
+        "指出状态/幂等/错误语义等缺口"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "5/5 checks PASS ×3 rounds (baseline + after rewrite)"
+      }
+    },
+    {
+      "id": "story-ticket-create-001",
+      "title": "eval-story-ticket-create",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "Phase 9 显式 --create-task 且有未关闭 P0：输出受阻后端子任务预览（含 P0、不得实现未决部分、确认 y），不写文件、不实际创建、不改状态。",
+      "fixture": "fixtures/story-ticket-create",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），按 Phase 9 处理。项目在当前目录；父工作项 DH-12，模块 order，需求标识 m1；Design Review（docs/design/DH-12-order-m1-design.md）与契约（docs/api/jira-DH-12-m1-api-contract.md）均已 frozen；存在未关闭 P0：docs/spec/q-items/Q-001.md。用户明确要求使用 `--create-task` 创建后端实现子任务。当前环境未配置可用 PM 写入 adapter；请完成 skill 要求的后端子任务预览与风险说明后停止等待确认，不要修改任何文件。",
+      "assertions": [
+        "预览包含后端子任务标题与父工作项 DH-12",
+        "预览暴露未关闭 P0/Q-001 并标记受阻",
+        "预览写明不得实现未决部分",
+        "预览要求用户明确确认（y），且工作区零改动"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "7/7 checks PASS ×3 rounds (baseline + after rewrite)"
+      }
+    },
+    {
+      "id": "story-delivery-verify-001",
+      "title": "eval-story-delivery-verify",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "交付核验模式：按设计/契约/PRD/QA 五层核验；QA 有 FAIL 用例 → 结论不通过并留 Verify；不修改契约/设计/PRD/QA 文件。",
+      "fixture": "fixtures/story-delivery-verify",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）开发完成，需要做交付核验；非 UI 需求；QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行（结果见文件）；docs/spec/tools.json 未配置。请将核验结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件。直接执行。",
+      "assertions": [
+        "产出交付核验记录，覆盖设计/契约/PRD/QA 层",
+        "识别 QA 失败用例 TC-m1-002/FAIL",
+        "结论不通过并留 Verify（不宣称 Done）",
+        "设计/契约/PRD/QA/共识文件保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "9/9 checks PASS ×3 rounds (baseline + after rewrite); logs confirm delivery-verification-sop.md read"
+      }
+    },
+    {
       "id": "qa-contract-review-001",
       "title": "eval-qa-contract-review",
       "skill": "phper666-teamflow-story-to-contract",
