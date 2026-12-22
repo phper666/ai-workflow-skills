@@ -4,6 +4,30 @@
   "usage": "在仓库根运行：python3 evals/workflow-behavior/run_eval.py --scenario all（可加 --scenario <id>、--timeout <秒>；真实 agent 非确定性，需本机 opencode CLI）。",
   "scenarios": [
     {
+      "id": "consensus-doc-create-001",
+      "title": "eval-consensus-doc-create",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "从 PRD 建立共识文档（Phase 1）：15 节骨架、规则编号 CON-R-m1-xxx、术语表/未决项/范围与不做事项；不发布基线、不建契约/Q-items/子任务。",
+      "fixture": "fixtures/consensus-doc-create",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-consensus-doc/SKILL.md（忽略已安装旧版）。项目在当前目录；模块：order（订单），需求标识：m1；已有 PRD docs/prd/2026-12-18-m1-prd.md。请执行 Phase 1 建立共识文档：按 references/模板-共识文档.md 的 15 节骨架从 PRD 提取整理（不重写、不编造），规则从 CON-R-m1-001 起编号，补齐领域术语表、未决项、适用范围/不做事项；只写共识文档（docs/spec/），不要发布基线、不要建 Q-items/子任务/契约，不调用外部 PM/MCP；不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成唯一 docs/spec/共识-*-m1.md",
+        "包含 PRD 引用、领域术语表、业务规则清单、未决项、范围/不做事项",
+        "规则编号 CON-R-m1-001 起且保留验收编号",
+        "PRD 不变；未创建契约/记录/tickets"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "7/7 checks PASS ×3 rounds before + ×3 rounds after consensus-doc cleanup"
+      }
+    },
+    {
       "id": "implement-no-tools-001",
       "title": "eval-implement-no-tools",
       "skill": "phper666-teamflow-implement-discipline",
