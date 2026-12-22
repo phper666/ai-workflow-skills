@@ -91,3 +91,16 @@
 - 已关闭问题必须有决策、共识或代码与上层事实一致的证据；合入结论后删除对应 `TBD` 和开放问题行。
 - 未关闭问题即使已有临时代码也不能自动关闭，必须记录实现与共识的差异。
 - 来源无变化时重复执行应产生零语义 diff；格式化或重排不能成为无业务变化的输出噪声。
+
+## 契约前 lessons 检索（P0）
+
+生成/更新契约前必须运行：
+
+```bash
+python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find \
+  --repo . --module <模块> --text "<工作项 + 需求摘要>" \
+  --tags api-contract,idempotency,error-handling,data-migration,validation \
+  [--paths <相关代码路径>] [--deps <依赖>] --limit 10 --json
+```
+
+只读命中 0–3 条 active（检查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标规则/测试）；把 `参考 lessons: L-xxxx` 写入契约「需求与共识追踪」或兼容性/错误语义说明；无命中写 `lessons_checked: 0`；禁止全量加载。
