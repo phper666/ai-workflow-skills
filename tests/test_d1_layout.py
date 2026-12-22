@@ -93,6 +93,8 @@ class D1LayoutTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertNotIn("/role", orch)
+        self.assertNotIn("v1", orch)
+        self.assertNotIn("task()", orch)
         for token in ("subagent", "task_status", "task_cancel", "task_reply", "task_report"):
             self.assertIn(token, orch)
 
