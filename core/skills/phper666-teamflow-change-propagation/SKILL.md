@@ -31,20 +31,11 @@ description: 团队 AI 研发工作流中的变更传播：共识文档业务规
 
 ```bash
 python3 <skills_root>/phper666-teamflow-change-propagation/scripts/ref_scan.py scan \
-  --repo . --rule <规则编号> [--rule <规则编号> ...] --json
-# 从 git diff 自动发现变更规则（默认 BASE=main；可指定 origin/main 等）
-python3 <skills_root>/phper666-teamflow-change-propagation/scripts/ref_scan.py scan \
-  --repo . --git-diff main --json
-# 首次生成影响清单
-python3 <skills_root>/phper666-teamflow-change-propagation/scripts/ref_scan.py scan \
-  --repo . --rule <规则编号> --write-impact
-# 已有人工补齐的清单：刷新行号/引用，保留处理方式/责任人/状态
-python3 <skills_root>/phper666-teamflow-change-propagation/scripts/ref_scan.py scan \
-  --repo . --rule <规则编号> --refresh-impact
+  --repo . --rule <规则编号> --json
 ```
 
-- 默认扫描 `docs/**/*.{md,yaml,yml,json,jsonc,txt}`，跳过 `影响清单-*.md` 自身；每条引用输出 `rule/kind/path/line/snippet`；
-- `--write-impact` 生成的清单状态为「待复核」；责任人按 `docs/spec/团队配置.md` 角色映射自动填（api/design/records→be，qa→qa，其它→pm；无映射则「待指派」）；已存在文件默认不覆盖（保护人工补齐的责任人/状态），需 `--force`；
+- 默认扫描 `docs/**/*.{md,yaml,yml,json,jsonc,txt}`，跳过 `影响清单-*.md` 自身；每条引用输出 `rule/kind/path/line/snippet`；`--rule` 可多次/用 `--rules-file` 合并去重；
+- `--write-impact`（首次生成影响清单）状态为「待复核」；责任人按 `docs/spec/团队配置.md` 角色映射自动填（api/design/records→be，qa→qa，其它→pm；无映射则「待指派」）；已存在文件默认不覆盖（保护人工补齐的责任人/状态），需 `--force`；
 - `--refresh-impact` 对已存在清单重算引用行号/路径，保留已有「处理方式/责任人/状态」，缺失文件按新建处理；新出现的引用行默认「待评估/待指派/待复核」；
 - `--git-diff [BASE]` 从 `git diff <BASE> -- docs` 的增删行提取 `CON-R-*` 规则编号（可与 `--rule/--rules-file` 合并去重）；
 - AI 仍需补充脚本扫不到的外部载体（PM 工具子需求/ticket）并交责任人确认；脚本失败/编号未登记 → 退化人工 grep + 全量通知确认。

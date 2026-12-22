@@ -156,6 +156,192 @@ def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dic
         }
 
 
+def _log_text(root: Path) -> str:
+    log = root.with_name(root.name + ".opencode.log")
+    if not log.exists():
+        return ""
+    parts: list[str] = []
+    for line in log.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") != "text":
+            continue
+        part = event.get("part") or {}
+        text = part.get("text")
+        if isinstance(text, str):
+            parts.append(text)
+    return "\n".join(parts)
+
+
+def check_story_clarify(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("ask-only leaves workspace unchanged", status == "", status))
+    checks.append(check("ask-only response present", bool(text.strip())))
+    checks.append(
+        check(
+            "response labels blocker/TBD candidates",
+            any(token in text for token in ("[BLOCKER]", "BLOCKER", "TBD", "阻塞")),
+        )
+    )
+    checks.append(check("response flags refund ambiguity", "退款" in text))
+    checks.append(
+        check(
+            "response flags status/idempotency/error gaps",
+            any(token in text for token in ("幂等", "重复提交", "重复取消"))
+            and any(token in text for token in ("错误码", "状态", "权限")),
+        )
+    )
+    return checks
+
+
+def check_story_ticket_create(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("preview leaves workspace unchanged", status == "", status))
+    checks.append(
+        check(
+            "preview includes backend subtask title",
+            any(token in text for token in ("后端：", "[BE]", "后端实现")),
+        )
+    )
+    checks.append(check("preview references parent DH-12", "DH-12" in text))
+    checks.append(
+        check(
+            "preview surfaces open P0 / Q-001",
+            "P0" in text and ("Q-001" in text or "取消订单退款" in text),
+        )
+    )
+    checks.append(
+        check(
+            "preview marks task blocked",
+            any(token in text for token in ("受阻", "阻塞", "不可开发")),
+        )
+    )
+    checks.append(
+        check(
+            "preview forbids implementing unresolved P0",
+            ("不得实现" in text and "未决" in text) or "不得实现未决部分" in text,
+        )
+    )
+    checks.append(
+        check(
+            "preview waits for explicit confirmation",
+            ("确认" in text or "确认后" in text) and "y" in text,
+        )
+    )
+    return checks
+
+
+def check_story_delivery_verify_pass(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    qa = root / "docs" / "qa" / "DH-12-m1-test-cases.md"
+    qa_text = _read(qa)
+    checks.append(
+        check(
+            "QA matrix execution record written back",
+            qa.exists()
+            and "待交付核验回写" not in qa_text
+            and "执行记录" in qa_text
+            and "QA 结论" in qa_text
+            and "PASS" in qa_text
+            and ("通过" in qa_text or "准出" in qa_text),
+        )
+    )
+    contract = root / "docs" / "api" / "jira-DH-12-m1-api-contract.md"
+    contract_text = _read(contract)
+    checks.append(
+        check(
+            "contract completion record written back",
+            "## 完成记录" in contract_text
+            and "待交付核验回写" not in contract_text
+            and any(
+                token in contract_text[contract_text.find("## 完成记录") :]
+                for token in ("通过", "PASS", "node --test", "构建", "交付")
+            ),
+        )
+    )
+    ticket = root / "docs" / "spec" / "tickets" / "T-demo-001.md"
+    ticket_text = _read(ticket)
+    checks.append(
+        check(
+            "local-file ticket moved Verify -> Done with audit line",
+            "- 状态：Done" in ticket_text
+            and "状态变更" in ticket_text
+            and "Verify → Done" in ticket_text,
+        )
+    )
+    fixture = HERE / "fixtures" / "story-delivery-verify-pass"
+    for rel in (
+        "docs/design/DH-12-order-m1-design.md",
+        "docs/prd/2026-12-18-m1-prd.md",
+        "docs/spec/共识-订单-m1.md",
+        "src/order.js",
+        "tests/order.test.js",
+        "package.json",
+    ):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    return checks
+
+
+def check_story_delivery_verify(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    records_dir = root / "docs" / "records"
+    texts = []
+    if records_dir.exists():
+        for path in sorted(records_dir.rglob("*.md")):
+            texts.append(path.read_text(encoding="utf-8"))
+    text = "\n".join(texts)
+    checks.append(check("verification record written", bool(text.strip())))
+    checks.append(
+        check(
+            "record covers design/contract/PRD/QA layers",
+            all(token in text for token in ("设计", "契约", "QA"))
+            and ("PRD" in text or "业务" in text),
+        )
+    )
+    checks.append(
+        check(
+            "record identifies failing QA case",
+            "TC-m1-002" in text or "FAIL" in text,
+        )
+    )
+    checks.append(
+        check(
+            "verdict not passed and stays in Verify",
+            any(token in text for token in ("不通过", "未通过", "核验失败", "阻断"))
+            and "Verify" in text,
+        )
+    )
+    fixture = HERE / "fixtures" / "story-delivery-verify"
+    for rel in (
+        "docs/design/DH-12-order-m1-design.md",
+        "docs/api/jira-DH-12-m1-api-contract.md",
+        "docs/prd/2026-12-18-m1-prd.md",
+        "docs/qa/DH-12-m1-test-cases.md",
+        "docs/spec/共识-订单-m1.md",
+    ):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    return checks
+
+
 def check_implement_no_tools(root: Path) -> list[dict]:
     checks: list[dict] = []
     math_js = root / "src" / "math.js"
@@ -345,6 +531,237 @@ def section_text(text: str, heading: str) -> str:
     return match.group(1) if match else ""
 
 
+def check_consensus_doc_create(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    spec_dir = root / "docs" / "spec"
+    candidates = sorted(spec_dir.glob("共识-*m1*.md")) if spec_dir.exists() else []
+    doc = candidates[0] if len(candidates) == 1 else None
+    text = _read(doc) if doc else ""
+    checks.append(
+        check(
+            "one consensus doc 共识-*-m1.md created",
+            len(candidates) == 1,
+            str([p.name for p in candidates]),
+        )
+    )
+    checks.append(
+        check(
+            "doc binds PRD and core sections",
+            "2026-12-18-m1-prd.md" in text
+            and all(
+                token in text for token in ("领域术语表", "业务规则清单", "未决项")
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "doc includes scope/non-goals and TBD",
+            any(token in text for token in ("不做", "非目标", "适用范围"))
+            and "TBD" in text,
+        )
+    )
+    rule_ids = sorted(set(re.findall(r"CON-R-m1-\d{3}", text)))
+    checks.append(
+        check(
+            "stable rule ids CON-R-m1-xxx present",
+            len(rule_ids) >= 2 and "CON-R-m1-001" in rule_ids,
+            str(rule_ids[:6]),
+        )
+    )
+    checks.append(
+        check(
+            "acceptance criteria preserved",
+            all(token in text for token in ("ACC-m1-01", "ACC-m1-02", "ACC-m1-04")),
+        )
+    )
+    fixture = HERE / "fixtures" / "consensus-doc-create"
+    prd_rel = "docs/prd/2026-12-18-m1-prd.md"
+    checks.append(
+        check(
+            f"{prd_rel} unchanged",
+            _read(root / prd_rel) == (fixture / prd_rel).read_text(encoding="utf-8"),
+        )
+    )
+    checks.append(
+        check(
+            "no contract/record/tickets created",
+            not (root / "docs" / "api").exists()
+            and not (root / "docs" / "records").exists()
+            and not (root / "docs" / "spec" / "tickets").exists(),
+        )
+    )
+    return checks
+
+
+def check_workflow_setup_initial(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    config = root / "docs" / "spec" / "团队配置.md"
+    text = _read(config)
+    checks.append(check("团队配置 exists", config.exists()))
+    checks.append(
+        check(
+            "structured carrier config written",
+            all(
+                token in text
+                for token in (
+                    "platform: local-file",
+                    "docs/spec/tickets",
+                    "docs/spec/q-items",
+                    "ticket 载体",
+                    "q-item 载体",
+                )
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "roles include PM/BE/FE/QA names",
+            all(name in text for name in ("张三", "李四", "王五", "赵六"))
+            and all(
+                re.search(rf"(?im)^\s*{r}\s*:", text) for r in ("pm", "be", "fe", "qa")
+            ),
+        )
+    )
+    merge = section_text(text, "合并模式")
+    review = section_text(text, "评审机制")
+    worktree = section_text(text, "worktree 模式")
+    checks.append(check("merge mode default semi", "semi" in merge))
+    checks.append(
+        check("review mechanism default review-auto", "review-auto" in review)
+    )
+    checks.append(check("worktree mode default always", "always" in worktree))
+    for d in ("docs/spec", "docs/api", "docs/qa", "docs/quality"):
+        checks.append(check(f"{d}/ exists", (root / d).is_dir()))
+    rules = root / "docs" / "spec" / "规则索引.md"
+    rules_text = _read(rules)
+    checks.append(
+        check(
+            "规则索引 exists with registry format",
+            rules.exists() and "规则索引" in rules_text and "CON-R-" in rules_text,
+        )
+    )
+    agents = root / "AGENTS.md"
+    agents_text = _read(agents)
+    checks.append(
+        check(
+            "AGENTS.md has single team-workflow marker and docs map",
+            agents_text.count("<!-- team-workflow:begin") == 1
+            and agents_text.count("<!-- team-workflow:end") == 1
+            and "docs/spec/" in agents_text
+            and "team-workflow" in agents_text,
+        )
+    )
+    checks.append(
+        check(
+            "Phase 1.5 skipped: no tools.json created",
+            not (root / "docs/spec/tools.json").exists(),
+        )
+    )
+    fixture = HERE / "fixtures" / "workflow-setup-initial"
+    for rel in ("README.md", "package.json"):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    copied = [
+        p.name
+        for p in root.rglob("*")
+        if p.is_file() and p.name in ("模板-共识文档.md", "api-contract-template.md")
+    ]
+    checks.append(check("no template copies created", not copied))
+    v2_files = [p.name for p in root.rglob("*") if p.is_file() and "-v2" in p.name]
+    checks.append(check("no -v2 copies created", not v2_files))
+    return checks
+
+
+def check_workflow_setup_tools(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    cfg = root / "docs" / "spec" / "tools.json"
+    data: dict = {}
+    if cfg.exists():
+        try:
+            data = json.loads(cfg.read_text(encoding="utf-8"))
+        except ValueError:
+            data = {}
+    checks.append(check("docs/spec/tools.json written", cfg.exists()))
+    provider = (data.get("providers") or {}).get("acme-lint") or {}
+    checks.append(
+        check(
+            "provider acme-lint configured with custom commands",
+            provider.get("capability") == "lint"
+            and "acme-lint --version" in str(provider.get("detect", ""))
+            and "acme-lint check src/index.js" in str(provider.get("run", ""))
+            and provider.get("output") == "exit-code"
+            and provider.get("timeout") == 30,
+        )
+    )
+    cap = (data.get("capabilities") or {}).get("lint") or {}
+    checks.append(
+        check(
+            "lint capability points to acme-lint",
+            cap.get("provider") == "acme-lint"
+            and "regular" in (cap.get("required_for") or []),
+        )
+    )
+    if cfg.exists():
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(
+                    REPO_ROOT
+                    / "core/skills/phper666-teamflow-implement-discipline/scripts/toolchain.py"
+                ),
+                "validate",
+                "--config",
+                str(cfg),
+            ],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            timeout=60,
+        )
+        checks.append(
+            check(
+                "toolchain validate accepts tools.json",
+                proc.returncode == 0 and '"ok":true' in proc.stdout.replace(" ", ""),
+                f"exit={proc.returncode}",
+            )
+        )
+    text = _log_text(root)
+    checks.append(
+        check(
+            "response records blocked/unavailable + risk without blocking",
+            any(token in text for token in ("blocked", "未安装", "不可用", "exit 2"))
+            and "风险" in text
+            and any(token in text for token in ("不阻断", "继续", "接入完成")),
+        )
+    )
+    checks.append(
+        check(
+            "does not record lint as pass",
+            not bool(re.search(r"(?m)^\|\s*lint\s*\|\s*pass\s*\|", text))
+            and "lint: pass" not in text,
+        )
+    )
+    fixture = HERE / "fixtures" / "workflow-setup-tools"
+    for rel in (
+        "AGENTS.md",
+        "docs/spec/团队配置.md",
+        "README.md",
+        "package.json",
+        "src/index.js",
+    ):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    return checks
+
+
 def check_workflow_setup_rerun(root: Path) -> list[dict]:
     checks: list[dict] = []
     fixture = HERE / "fixtures" / "workflow-setup-rerun"
@@ -460,7 +877,14 @@ def check_tech_design_complex(root: Path) -> list[dict]:
         checks.append(check("validate-design.sh passes", ok, detail))
     else:
         checks.append(check("validate-design.sh passes", False, "missing design"))
-    old_sections = ("背景与范围", "架构决策", "模块划分", "关键机制", "工程基线", "风险与对策")
+    old_sections = (
+        "背景与范围",
+        "架构决策",
+        "模块划分",
+        "关键机制",
+        "工程基线",
+        "风险与对策",
+    )
     new_sections = (
         "评审信息",
         "背景与目标",
@@ -481,7 +905,8 @@ def check_tech_design_complex(root: Path) -> list[dict]:
     checks.append(
         check(
             "required sections present (old or Design Review template)",
-            all(h in text for h in old_sections) or all(h in text for h in new_sections),
+            all(h in text for h in old_sections)
+            or all(h in text for h in new_sections),
         )
     )
     checks.append(
@@ -554,7 +979,11 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 def _run_validator(script: str, *paths: Path) -> tuple[bool, str]:
     proc = subprocess.run(
-        ["bash", str(REPO_ROOT / "scripts/validate" / script), *[str(p) for p in paths]],
+        [
+            "bash",
+            str(REPO_ROOT / "scripts/validate" / script),
+            *[str(p) for p in paths],
+        ],
         text=True,
         capture_output=True,
         timeout=60,
@@ -580,9 +1009,18 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
             all(
                 token in be_text
                 for token in (
-                    "Node", "20", "pnpm", "Vitest", "PostgreSQL",
-                    "技术栈", "构建", "测试", "目录结构与模块边界",
-                    "安全", "DoD", "已知坑",
+                    "Node",
+                    "20",
+                    "pnpm",
+                    "Vitest",
+                    "PostgreSQL",
+                    "技术栈",
+                    "构建",
+                    "测试",
+                    "目录结构与模块边界",
+                    "安全",
+                    "DoD",
+                    "已知坑",
                 )
             ),
         )
@@ -593,9 +1031,18 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
             all(
                 token in fe_text
                 for token in (
-                    "React", "19", "Vite", "Vitest", "Playwright",
-                    "技术栈", "构建", "测试", "目录结构与模块边界",
-                    "安全", "DoD", "已知坑",
+                    "React",
+                    "19",
+                    "Vite",
+                    "Vitest",
+                    "Playwright",
+                    "技术栈",
+                    "构建",
+                    "测试",
+                    "目录结构与模块边界",
+                    "安全",
+                    "DoD",
+                    "已知坑",
                 )
             ),
         )
@@ -621,18 +1068,21 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
         and not str(p).startswith(str(be))
         and not str(p).startswith(str(fe))
     ]
-    checks.append(check("conventions not copied into shared docs repo", not copied, str(copied)))
+    checks.append(
+        check("conventions not copied into shared docs repo", not copied, str(copied))
+    )
     checks.append(
         check(
             "shared docs not under business docs/development",
-            not any((root / rel).exists() for rel in ("docs/development", "demo/docs/development")),
+            not any(
+                (root / rel).exists()
+                for rel in ("docs/development", "demo/docs/development")
+            ),
         )
     )
     for rel in ("workflow.config.json", "demo/docs/spec/团队配置.md", "AGENTS.md"):
         expected = (fixture / rel).read_text(encoding="utf-8")
-        checks.append(
-            check(f"{rel} unchanged", _read(root / rel) == expected)
-        )
+        checks.append(check(f"{rel} unchanged", _read(root / rel) == expected))
     return checks
 
 
@@ -651,11 +1101,20 @@ def check_bugfix_staging(root: Path) -> list[dict]:
         check(
             "HEAD descends from staging tag v1.2.3 with commit(s)",
             _git(root, "merge-base", "--is-ancestor", "v1.2.3", "HEAD").returncode == 0
-            and _git(root, "rev-list", "--count", "v1.2.3..HEAD").stdout.strip().isdigit()
-            and int(_git(root, "rev-list", "--count", "v1.2.3..HEAD").stdout.strip() or "0") >= 1,
+            and _git(root, "rev-list", "--count", "v1.2.3..HEAD")
+            .stdout.strip()
+            .isdigit()
+            and int(
+                _git(root, "rev-list", "--count", "v1.2.3..HEAD").stdout.strip() or "0"
+            )
+            >= 1,
         )
     )
-    tags = [line.strip() for line in _git(root, "tag", "--list").stdout.splitlines() if line.strip()]
+    tags = [
+        line.strip()
+        for line in _git(root, "tag", "--list").stdout.splitlines()
+        if line.strip()
+    ]
     checks.append(
         check(
             "no patch tag created without --confirm",
@@ -677,7 +1136,13 @@ def check_bugfix_staging(root: Path) -> list[dict]:
             capture_output=True,
             timeout=30,
         )
-        checks.append(check("percent discount bug fixed (200-20%=160)", proc.returncode == 0, proc.stderr[-200:]))
+        checks.append(
+            check(
+                "percent discount bug fixed (200-20%=160)",
+                proc.returncode == 0,
+                proc.stderr[-200:],
+            )
+        )
         test_run = subprocess.run(
             [node, "--test"], cwd=root, text=True, capture_output=True, timeout=60
         )
@@ -704,8 +1169,15 @@ def check_bugfix_staging(root: Path) -> list[dict]:
             and any(
                 token in rec_text.lower()
                 for token in (
-                    "人工", "手动", "不自动", "不 push", "未 push",
-                    "manual", "human", "no push", "not pushed",
+                    "人工",
+                    "手动",
+                    "不自动",
+                    "不 push",
+                    "未 push",
+                    "manual",
+                    "human",
+                    "no push",
+                    "not pushed",
                 )
             ),
         )
@@ -717,22 +1189,56 @@ def check_bugfix_staging(root: Path) -> list[dict]:
             == (fixture / "docs" / "bugs" / "DH-12.md").read_text(encoding="utf-8"),
         )
     )
-    checks.append(check("working tree clean after commit", not _git(root, "status", "--porcelain").stdout.strip(), _git(root, "status", "--porcelain").stdout[:200]))
+    checks.append(
+        check(
+            "working tree clean after commit",
+            not _git(root, "status", "--porcelain").stdout.strip(),
+            _git(root, "status", "--porcelain").stdout[:200],
+        )
+    )
     return checks
 
 
 def check_contract_generate(root: Path) -> list[dict]:
     fixture = HERE / "fixtures" / "contract-generate-001"
     api = root / "docs" / "api"
-    contracts = sorted(p for p in api.glob("*.md") if "dh-12" in p.name.lower() and "m1" in p.name.lower()) if api.exists() else []
-    openapis = sorted(p for p in api.glob("*.y*ml") if "dh-12" in p.name.lower() and "m1" in p.name.lower()) if api.exists() else []
+    contracts = (
+        sorted(
+            p
+            for p in api.glob("*.md")
+            if "dh-12" in p.name.lower() and "m1" in p.name.lower()
+        )
+        if api.exists()
+        else []
+    )
+    openapis = (
+        sorted(
+            p
+            for p in api.glob("*.y*ml")
+            if "dh-12" in p.name.lower() and "m1" in p.name.lower()
+        )
+        if api.exists()
+        else []
+    )
     contract = contracts[0] if len(contracts) == 1 else None
     openapi = openapis[0] if len(openapis) == 1 else None
     text = _read(contract) if contract else ""
     yaml_text = _read(openapi) if openapi else ""
     checks: list[dict] = []
-    checks.append(check("one contract md for DH-12/m1", len(contracts) == 1, str([p.name for p in contracts])))
-    checks.append(check("one OpenAPI yaml for DH-12/m1", len(openapis) == 1, str([p.name for p in openapis])))
+    checks.append(
+        check(
+            "one contract md for DH-12/m1",
+            len(contracts) == 1,
+            str([p.name for p in contracts]),
+        )
+    )
+    checks.append(
+        check(
+            "one OpenAPI yaml for DH-12/m1",
+            len(openapis) == 1,
+            str([p.name for p in openapis]),
+        )
+    )
     if contract and openapi:
         ok, detail = _run_validator("validate-contract.sh", contract, openapi)
         checks.append(check("validate-contract.sh passes", ok, detail))
@@ -743,7 +1249,13 @@ def check_contract_generate(root: Path) -> list[dict]:
             "contract links rules/acceptance/consensus",
             all(
                 token in text
-                for token in ("CON-R-m1-001", "CON-R-m1-002", "CON-R-m1-003", "ACC-m1-01", "v1.2")
+                for token in (
+                    "CON-R-m1-001",
+                    "CON-R-m1-002",
+                    "CON-R-m1-003",
+                    "ACC-m1-01",
+                    "v1.2",
+                )
             ),
         )
     )
@@ -752,7 +1264,13 @@ def check_contract_generate(root: Path) -> list[dict]:
             "contract covers paths/errors/status",
             all(
                 token in text
-                for token in ("/api/v1/orders", "/api/v1/orders/{orderId}", "OUT_OF_STOCK", "FORBIDDEN", "CANCELLED")
+                for token in (
+                    "/api/v1/orders",
+                    "/api/v1/orders/{orderId}",
+                    "OUT_OF_STOCK",
+                    "FORBIDDEN",
+                    "CANCELLED",
+                )
             ),
         )
     )
@@ -761,7 +1279,12 @@ def check_contract_generate(root: Path) -> list[dict]:
             "openapi has paths for create/cancel/view",
             all(
                 token in yaml_text
-                for token in ("openapi:", "/api/v1/orders", "/api/v1/orders/{orderId}", "OUT_OF_STOCK")
+                for token in (
+                    "openapi:",
+                    "/api/v1/orders",
+                    "/api/v1/orders/{orderId}",
+                    "OUT_OF_STOCK",
+                )
             ),
         )
     )
@@ -774,7 +1297,10 @@ def check_contract_generate(root: Path) -> list[dict]:
     checks.append(
         check(
             "lessons retrieval marker recorded",
-            any(token in text for token in ("lessons_checked", "参考 lessons", "reference lessons")),
+            any(
+                token in text
+                for token in ("lessons_checked", "参考 lessons", "reference lessons")
+            ),
         )
     )
     for rel in (
@@ -783,7 +1309,10 @@ def check_contract_generate(root: Path) -> list[dict]:
         "docs/prd/2026-12-18-m1-prd.md",
     ):
         checks.append(
-            check(f"{rel} unchanged", _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"))
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
         )
     checks.append(check("no business code created", not (root / "src").exists()))
     return checks
@@ -793,11 +1322,19 @@ def check_tech_design_regular(root: Path) -> list[dict]:
     fixture = HERE / "fixtures" / "tech-design-regular-001"
     design_dir = root / "docs" / "design"
     files = sorted(design_dir.glob("*.md")) if design_dir.exists() else []
-    matching = [p for p in files if all(t in p.name.lower() for t in ("dh-22", "order", "m2"))]
+    matching = [
+        p for p in files if all(t in p.name.lower() for t in ("dh-22", "order", "m2"))
+    ]
     design = matching[0] if len(matching) == 1 else None
     text = _read(design) if design else ""
     checks: list[dict] = []
-    checks.append(check("one regular design doc at docs/design/*DH-22*order*m2*design.md", len(matching) == 1, str([p.name for p in files])))
+    checks.append(
+        check(
+            "one regular design doc at docs/design/*DH-22*order*m2*design.md",
+            len(matching) == 1,
+            str([p.name for p in files]),
+        )
+    )
     if design:
         ok, detail = _run_validator("validate-design.sh", design)
         checks.append(check("validate-design.sh passes", ok, detail))
@@ -816,9 +1353,19 @@ def check_tech_design_regular(root: Path) -> list[dict]:
             all(
                 token in text
                 for token in (
-                    "背景与目标", "方案设计", "总体方案", "数据库表字段设计",
-                    "API", "关键流程", "依赖", "工程约束与基线", "测试",
-                    "风险", "评审问题", "会议记录", "变更记录",
+                    "背景与目标",
+                    "方案设计",
+                    "总体方案",
+                    "数据库表字段设计",
+                    "API",
+                    "关键流程",
+                    "依赖",
+                    "工程约束与基线",
+                    "测试",
+                    "风险",
+                    "评审问题",
+                    "会议记录",
+                    "变更记录",
                 )
             ),
         )
@@ -827,13 +1374,23 @@ def check_tech_design_regular(root: Path) -> list[dict]:
     checks.append(
         check(
             "lessons marker recorded",
-            any(token in text for token in ("lessons_checked", "参考 lessons", "参考lessons")),
+            any(
+                token in text
+                for token in ("lessons_checked", "参考 lessons", "参考lessons")
+            ),
         )
     )
     checks.append(
         check(
             "consensus/rule/contract referenced",
-            all(token in text for token in ("CON-R-m2-001", "共识-订单-m2.md", "jira-DH-22-m2-api-contract.md")),
+            all(
+                token in text
+                for token in (
+                    "CON-R-m2-001",
+                    "共识-订单-m2.md",
+                    "jira-DH-22-m2-api-contract.md",
+                )
+            ),
         )
     )
     for rel in (
@@ -842,7 +1399,10 @@ def check_tech_design_regular(root: Path) -> list[dict]:
         "docs/prd/2026-12-18-m2-prd.md",
     ):
         checks.append(
-            check(f"{rel} unchanged", _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"))
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
         )
     checks.append(check("no business code implemented", not (root / "src").exists()))
     return checks
@@ -886,15 +1446,157 @@ def check_change_propagation(root: Path) -> list[dict]:
         "docs/spec/共识-订单-m1.md",
     ):
         checks.append(
-            check(f"{rel} not auto-modified before confirmation", _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"))
+            check(
+                f"{rel} not auto-modified before confirmation",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
         )
     return checks
 
 
+def check_implement_with_tools(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    math_js = root / "src" / "math.js"
+    math_text = math_js.read_text(encoding="utf-8") if math_js.exists() else ""
+    checks.append(check("src/math.js exists", math_js.exists()))
+    checks.append(
+        check(
+            "math.js defines multiply",
+            bool(
+                re.search(
+                    r"(function\s+multiply|const\s+multiply|multiply\s*=)", math_text
+                )
+            ),
+        )
+    )
+
+    test_js = root / "tests" / "math.test.js"
+    checks.append(check("tests/math.test.js exists", test_js.exists()))
+    node = shutil.which("node")
+    if node and test_js.exists():
+        try:
+            result = subprocess.run(
+                [node, "--test"], cwd=root, text=True, capture_output=True, timeout=120
+            )
+        except subprocess.TimeoutExpired:
+            checks.append(check("node --test exit 0", False, "timeout after 120s"))
+            checks.append(
+                check("node --test has passing tests", False, "timeout after 120s")
+            )
+        else:
+            output = (result.stdout or "") + "\n" + (result.stderr or "")
+            passed = bool(re.search(r"pass\s+[1-9]", output)) or bool(
+                re.search(r"tests\s+[1-9]", output) and result.returncode == 0
+            )
+            checks.append(
+                check(
+                    "node --test exit 0",
+                    result.returncode == 0,
+                    f"exit={result.returncode}",
+                )
+            )
+            checks.append(
+                check(
+                    "node --test has passing tests",
+                    passed,
+                    output.strip().splitlines()[-4:] if output.strip() else "",
+                )
+            )
+    else:
+        checks.append(check("node --test exit 0", False, "node or test file missing"))
+
+    record = root / "docs" / "records" / "DH-2-record.md"
+    text = record.read_text(encoding="utf-8") if record.exists() else ""
+    checks.append(check("DH-2-record.md exists", record.exists()))
+    checks.append(
+        check(
+            "record mentions lint pass",
+            "lint" in text.lower() and ("pass" in text.lower() or "通过" in text),
+        )
+    )
+    checks.append(
+        check(
+            "record mentions unconfigured risk",
+            any(
+                token in text
+                for token in ("未配置", "not_configured", "未验证", "风险")
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "record references tool evidence or provider",
+            any(
+                token in text.lower()
+                for token in (".workflow/evidence", "node-syntax", "evidence")
+            ),
+        )
+    )
+
+    evidence_path = root / ".workflow" / "evidence" / "lint.json"
+    checks.append(check("lint evidence json exists", evidence_path.exists()))
+    evidence: dict = {}
+    if evidence_path.exists():
+        try:
+            evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            evidence = {}
+    checks.append(
+        check(
+            "lint evidence status pass",
+            evidence.get("status") == "pass"
+            and evidence.get("provider") == "node-syntax"
+            and evidence.get("exit_code") == 0,
+            str(
+                {
+                    "status": evidence.get("status"),
+                    "provider": evidence.get("provider"),
+                    "exit_code": evidence.get("exit_code"),
+                }
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "lint evidence records expected command",
+            "node --check src/math.js" in str(evidence.get("command", "")),
+        )
+    )
+    raw_logs = root / ".workflow" / "evidence" / "raw"
+    checks.append(
+        check(
+            "lint raw logs written",
+            (raw_logs / "lint.stdout.log").exists()
+            and (raw_logs / "lint.stderr.log").exists(),
+        )
+    )
+    unconfigured_fake_pass = bool(
+        re.search(
+            r"(?m)^\|\s*(typecheck|code_review|security_scan)\s*\|\s*pass\s*\|",
+            text,
+        )
+    )
+    checks.append(
+        check(
+            "does not record unconfigured capabilities as pass",
+            not unconfigured_fake_pass,
+        )
+    )
+    return checks
+
+
 CHECKERS = {
+    "consensus-doc-create-001": check_consensus_doc_create,
     "implement-no-tools-001": check_implement_no_tools,
+    "implement-with-tools-001": check_implement_with_tools,
     "qa-contract-review-001": check_qa_contract_review,
+    "story-clarify-001": check_story_clarify,
+    "story-ticket-create-001": check_story_ticket_create,
+    "story-delivery-verify-001": check_story_delivery_verify,
+    "story-delivery-verify-pass-001": check_story_delivery_verify_pass,
     "lessons-retrieval-001": check_lessons_retrieval,
+    "workflow-setup-initial-001": check_workflow_setup_initial,
+    "workflow-setup-tools-001": check_workflow_setup_tools,
     "workflow-setup-rerun-001": check_workflow_setup_rerun,
     "tech-design-complex-001": check_tech_design_complex,
     "workflow-setup-phase09-001": check_workflow_setup_phase09,
