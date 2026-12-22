@@ -127,3 +127,30 @@ adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON
 - **失败**：字段/权限/网络失败输出原因与已完成清单，不重复盲重试；已创建项不删除，人工接管补齐；
 - **记录**：在 `docs/records/<id>-<slug>-record.md` 或 ticket 评论记录子任务 key/url、创建人、时间、异常项；
 - **非目标**：本 SOP 不自动改父 ticket 状态、不自动关闭子任务、不替代产品需求判断。
+
+## 6. story-to-contract Phase 9：单 BE 子任务预览/受阻创建
+
+> 入口/门禁仍写在 `story-to-contract/SKILL.md` Phase 9；本 SOP 承载细则与模板。
+
+- 自动进入提示条件：工作项范围、共识规则、验收编号可追溯；未关闭 P0=0（P1/P2 保留）；Markdown/OpenAPI 已完成两轮内验证；Design Review 文档已 frozen 且契约已冻结（Design-first 默认先设计评审后冻结契约；Contract-first 可选先冻结契约再产出 Design；两者缺一不得提示创建/开发）；父工作项平台支持子任务。Design 未通过/frozen 时停留在评审/设计阶段，不进入实现子任务创建。
+- 用户明确说“创建子任务”或传 `--create-task` / 同义指令：即使存在 P0 也进入本阶段；必须把任务标记为受阻，描述顶部列出未关闭 P0、受影响接口/字段和“不得实现未决部分”的限制。创建不代表 P0 已关闭，不得把待确认内容固化为实现；P1/P2 不阻止提示。
+- 子任务范围：仅为当前后端工作生成最小完整子任务，标题 `后端：<模块能力>`（API、应用/领域逻辑、持久化、外部适配、安全和后端测试）；契约文档是任务输入和交付物，不另拆独立“契约”子任务；不替 FE/QA/其他角色创建子任务。
+- 描述必须含（结构按 `templates/ticket.md`，评论协议见 `templates/comment.md`）：父工作项 Key 和契约路径；范围与非目标；负责接口/场景；共识规则与验收编号；完成标准和验证要求；依赖关系、全部 P0/P1/P2 待确认项及对应契约影响。
+- 执行顺序：
+  1. 预览标题、类型、当前已认证用户经办人、描述摘要、依赖和待确认项；有 P0 明确显示“任务可创建但当前受阻”；不得用父工作项经办人或团队成员代替当前用户。
+  2. 按仓库要求的危险操作确认格式，要求用户明确回复 `y`。
+  3. 收到 `y` 后调用 `adapter.createItem(parentRef, { title, description, type, assigneeId })`；平台差异见 `adapters/README.md` 与对应 carrier adapter。
+  4. 不修改父工作项状态，不把子任务分配给其他成员。
+  5. 创建后重新读取父工作项和子任务核对结果；失败报告原因，不用不同标题重复创建。
+  6. 创建前检查父工作项现有子任务；已有同模块 `BE` 子任务时停止创建并报告其 Key，除非用户明确要求在预览后更新现有任务。
+- 自动流程中若存在未关闭 P0：输出“当前存在 P0，默认不主动创建后端子任务”，列出对应待确认项/开放问题；用户随后明确要求时按上述受阻任务流程预览并确认；P1/P2 不阻止提示。
+
+## 7. local-file 工单实体与状态更新
+
+- 创建产品 ticket + BE/FE/QA 子任务实体：
+  `python3 scripts/ticket_ai.py plan --repo . --module <模块> --slug <需求标识> --title "<标题>" ...`
+  `python3 scripts/ticket_ai.py apply --repo . --module <模块> --slug <需求标识> --title "<标题>" --confirm`（`T-*.md` 落在团队配置的 ticket 载体目录，支持复用/回读防重复）。
+- 状态更新（核验通过 Verify→Done 等）：
+  `python3 scripts/ticket_ai.py status --repo . [--business <id|alias>] --ticket-key <T-xxx> --status Done --confirm --note "交付核验通过"`
+  （目前 `status` 仅支持 local-file 载体；多业务文档仓需 `--business`；外部载体仍由平台 adapter 更新状态）。脚本会原子改状态并回读验证，重复设置为同状态为 noop。
+- 交付核验前确保当前需求有对应 ticket 实体；不得以“local-file 无 PM adapter”为由跳过状态记录。

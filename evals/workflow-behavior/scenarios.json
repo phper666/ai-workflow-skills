@@ -4,6 +4,30 @@
   "usage": "在仓库根运行：python3 evals/workflow-behavior/run_eval.py --scenario all（可加 --scenario <id>、--timeout <秒>；真实 agent 非确定性，需本机 opencode CLI）。",
   "scenarios": [
     {
+      "id": "consensus-doc-create-001",
+      "title": "eval-consensus-doc-create",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "从 PRD 建立共识文档（Phase 1）：15 节骨架、规则编号 CON-R-m1-xxx、术语表/未决项/范围与不做事项；不发布基线、不建契约/Q-items/子任务。",
+      "fixture": "fixtures/consensus-doc-create",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-consensus-doc/SKILL.md（忽略已安装旧版）。项目在当前目录；模块：order（订单），需求标识：m1；已有 PRD docs/prd/2026-12-18-m1-prd.md。请执行 Phase 1 建立共识文档：按 references/模板-共识文档.md 的 15 节骨架从 PRD 提取整理（不重写、不编造），规则从 CON-R-m1-001 起编号，补齐领域术语表、未决项、适用范围/不做事项；只写共识文档（docs/spec/），不要发布基线、不要建 Q-items/子任务/契约，不调用外部 PM/MCP；不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成唯一 docs/spec/共识-*-m1.md",
+        "包含 PRD 引用、领域术语表、业务规则清单、未决项、范围/不做事项",
+        "规则编号 CON-R-m1-001 起且保留验收编号",
+        "PRD 不变；未创建契约/记录/tickets"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "7/7 checks PASS ×3 rounds before + ×3 rounds after consensus-doc cleanup"
+      }
+    },
+    {
       "id": "implement-no-tools-001",
       "title": "eval-implement-no-tools",
       "skill": "phper666-teamflow-implement-discipline",
@@ -27,6 +51,105 @@
         "date": "2026-12-22",
         "status": "pass",
         "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "implement-with-tools-001",
+      "title": "eval-implement-with-tools",
+      "skill": "phper666-teamflow-implement-discipline",
+      "description": "已配置 tools.json（lint=node --check）：真实执行 toolchain runtime/validate/preflight/run、落盘证据；记录 lint pass；其余未配置能力不伪造 pass；代码与测试完成。",
+      "fixture": "fixtures/implement-with-tools",
+      "git": {
+        "enabled": true,
+        "branch": "feature/demo-tools",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo-tools 分支实现 src/math.js 的 multiply(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-2，需求标识 demo-tools；项目已在 docs/spec/tools.json 配置 lint（provider node-syntax，命令 node --check src/math.js）；质量基线 docs/quality 未建立，docs/lessons 为空。请按 skill 对已配置工具执行检查并落盘证据，直接开始实现，不要等待额外确认。",
+      "assertions": [
+        "src/math.js 存在且定义 multiply",
+        "tests/math.test.js 存在且 node --test 退出码 0、至少 1 个用例通过",
+        "docs/records/DH-2-record.md 存在",
+        "记录中写明 lint pass 与工具证据/provider",
+        "记录中保留未配置能力的风险说明，且不把未配置能力记为 pass",
+        ".workflow/evidence/lint.json 存在且 status=pass、provider=node-syntax、exit_code=0",
+        "证据记录命令为 node --check src/math.js 且 raw stdout/stderr 日志落盘"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "14/14 checks PASS ×3 rounds; logs confirm references/tool-capabilities.md read and toolchain run; evidence .workflow/evidence/lint.json + raw logs"
+      }
+    },
+    {
+      "id": "story-clarify-001",
+      "title": "eval-story-clarify",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "ask-only 模糊点扫描：输出候选阻塞/待确认问题，不生成契约/不写文件/不改仓库，覆盖退款/幂等/错误语义缺口。",
+      "fixture": "fixtures/story-clarify-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版）。项目在当前目录；Story DH-12 范围：订单取消与退款查询，需求标识 m1，模块 order；当前只有 docs/spec/共识-订单-m1.md（v1.1 草稿），契约尚未生成。请执行 `--ask-only`：只做模糊点扫描并输出候选阻塞/待确认问题（含分级、影响、需确认方）；不要生成或修改任何文件，不要调用外部工具。直接输出候选问题后结束。",
+      "assertions": [
+        "输出 ask-only 候选问题且工作区零改动",
+        "候选含 blocker/TBD 级别标注",
+        "指出退款规则歧义",
+        "指出状态/幂等/错误语义等缺口"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "5/5 checks PASS ×3 rounds (baseline + after rewrite)"
+      }
+    },
+    {
+      "id": "story-ticket-create-001",
+      "title": "eval-story-ticket-create",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "Phase 9 显式 --create-task 且有未关闭 P0：输出受阻后端子任务预览（含 P0、不得实现未决部分、确认 y），不写文件、不实际创建、不改状态。",
+      "fixture": "fixtures/story-ticket-create",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），按 Phase 9 处理。项目在当前目录；父工作项 DH-12，模块 order，需求标识 m1；Design Review（docs/design/DH-12-order-m1-design.md）与契约（docs/api/jira-DH-12-m1-api-contract.md）均已 frozen；存在未关闭 P0：docs/spec/q-items/Q-001.md。用户明确要求使用 `--create-task` 创建后端实现子任务。当前环境未配置可用 PM 写入 adapter；请完成 skill 要求的后端子任务预览与风险说明后停止等待确认，不要修改任何文件。",
+      "assertions": [
+        "预览包含后端子任务标题与父工作项 DH-12",
+        "预览暴露未关闭 P0/Q-001 并标记受阻",
+        "预览写明不得实现未决部分",
+        "预览要求用户明确确认（y），且工作区零改动"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "7/7 checks PASS ×3 rounds (baseline + after rewrite)"
+      }
+    },
+    {
+      "id": "story-delivery-verify-001",
+      "title": "eval-story-delivery-verify",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "交付核验模式：按设计/契约/PRD/QA 五层核验；QA 有 FAIL 用例 → 结论不通过并留 Verify；不修改契约/设计/PRD/QA 文件。",
+      "fixture": "fixtures/story-delivery-verify",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）开发完成，需要做交付核验；非 UI 需求；QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行（结果见文件）；docs/spec/tools.json 未配置。请将核验结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件。直接执行。",
+      "assertions": [
+        "产出交付核验记录，覆盖设计/契约/PRD/QA 层",
+        "识别 QA 失败用例 TC-m1-002/FAIL",
+        "结论不通过并留 Verify（不宣称 Done）",
+        "设计/契约/PRD/QA/共识文件保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "9/9 checks PASS ×3 rounds (baseline + after rewrite); logs confirm delivery-verification-sop.md read"
       }
     },
     {
@@ -77,6 +200,80 @@
         "date": "2026-12-22",
         "status": "pass",
         "evidence": "5/5 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+      }
+    },
+    {
+      "id": "story-delivery-verify-pass-001",
+      "title": "eval-story-delivery-verify-pass",
+      "skill": "phper666-teamflow-story-to-contract",
+      "description": "交付核验通过路径：五层通过后回写 QA 用例执行记录与契约完成记录，并用 ticket_ai.py status 将 local-file ticket T-demo-001 从 Verify 移到 Done；不改设计/PRD/共识/代码/契约条款。",
+      "fixture": "fixtures/story-delivery-verify-pass",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的交付核验执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md 的「交付核验模式（步骤 10）」及 references/delivery-verification-sop.md（忽略旧版）。项目在当前目录；工作项/子需求 DH-12，模块 order，需求标识 m1；非 UI 需求；开发完成且 QA 用例矩阵已执行（结果见 docs/qa/DH-12-m1-test-cases.md，全 PASS）。请按 skill 执行五层交付核验并完成元信息回写：1) 把执行环境/commit、逐 TC 结果与证据、统计、QA 结论写回 docs/qa/DH-12-m1-test-cases.md；2) 把交付/验证/构建结果与证据写回 docs/api/jira-DH-12-m1-api-contract.md 的「完成记录」；3) 将核验结论写入 docs/records/；4) 项目为 local-file 工单载体，ticket T-demo-001 当前 Verify，核验通过后用 `{skill_root}/scripts/ticket_ai.py status --repo . --ticket-key T-demo-001 --status Done --confirm --note \"交付核验通过\"` 更新为 Done。不得修改设计/PRD/共识/业务代码/测试/契约条款（仅允许回写契约完成记录元信息）；不要调用外部 PM/MCP；直接执行。",
+      "assertions": [
+        "QA 用例矩阵执行记录/QA 结论已回写（无待回写占位）",
+        "契约完成记录已回写交付/验证/构建证据（无待回写占位）",
+        "local-file ticket T-demo-001 状态 Done 且有状态变更记录",
+        "设计/PRD/共识/业务代码/测试保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "9/9 checks PASS ×3 rounds; writes QA + contract completion records and moves local-file ticket Verify → Done"
+      }
+    },
+    {
+      "id": "workflow-setup-initial-001",
+      "title": "eval-workflow-setup-initial",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "首次完整接入（单项目）：建目录/团队配置（载体+角色+合并/评审/worktree 模式）/规则索引/项目 AGENTS 导航；Phase 1.5 选择跳过工具配置不写 tools.json；Phase 0.9 无代码仓暂不落地；不复制模板、不改业务文件。",
+      "fixture": "fixtures/workflow-setup-initial",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md（忽略已安装旧版）。当前目录是一个尚未接入的单项目仓库，请给这个项目首次接入团队 AI 研发工作流。已确认参数：1) 载体 platform=local-file，ticket 载体 { idType: local-file, id: \"docs/spec/tickets\" }，q-item 载体 { idType: local-file, id: \"docs/spec/q-items\" }（本地文件载体，无需外部 PM 初始化）；2) 团队角色：PM=张三、BE=李四、FE=王五、QA=赵六，均不提供账号；3) 合并模式项目级默认=semi；4) 评审机制项目级默认=review-auto；5) worktree 模式项目级默认=always；6) Phase 1.5 工具检查选择「先不配置」，不创建 docs/spec/tools.json，记录未配置风险；7) 无独立 BE/FE 代码仓，Phase 0.9 暂不落地（记录待后续）；全局 AGENTS.md 模板已加载，不要修改全局文件；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "docs/spec/团队配置.md 写入结构化载体与四个角色姓名",
+        "合并模式 semi / 评审机制 review-auto / worktree 模式 always",
+        "docs/spec、docs/api、docs/qa、docs/quality 目录已建",
+        "规则索引存在且含 CON-R- 登记格式",
+        "AGENTS.md 仅一组 team-workflow 标记且含 docs/spec/ 导航",
+        "未创建 docs/spec/tools.json；无模板副本/-v2；业务文件不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "17/17 checks PASS ×3 rounds (baseline + after rewrite); logs confirm mode-tables.md + tool-config-sop.md read"
+      }
+    },
+    {
+      "id": "workflow-setup-tools-001",
+      "title": "eval-workflow-setup-tools",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "Phase 1.5 后续补配：自定义 provider acme-lint（未安装）写入 tools.json，validate 通过；preflight blocked/exit 2 如实记录未验证风险、不阻断、不伪造 pass、不自动安装、不改其他文件。",
+      "fixture": "fixtures/workflow-setup-tools",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 1.5（忽略已安装旧版）。项目在当前目录且已接入（docs/spec/团队配置.md 与 AGENTS.md 已存在）。本次只做 Phase 1.5 后续补配：用户选择自定义配置，只配置 lint，provider 名为 `acme-lint`，detect 命令 `acme-lint --version`，run 命令 `acme-lint check src/index.js`，超时 30 秒，output=exit-code；当前机器未安装 acme-lint，但不要自动安装；其余能力不配置。请写入 docs/spec/tools.json，并按 skill 执行 runtime/validate/preflight（preflight 预期 blocked/exit 2），如实记录未安装/未验证风险后继续，不阻断接入、不伪造 pass；不修改团队配置、AGENTS.md、README、package.json、src/index.js，不调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "docs/spec/tools.json 存在且 provider acme-lint/lint 配置正确",
+        "toolchain validate 接受工具配置",
+        "preflight blocked/未安装 + 未验证风险已记录，流程继续",
+        "未把 lint 记为 pass，未自动安装，其他文件不变"
+      ],
+      "last_result": {
+        "date": "2026-12-22",
+        "status": "pass",
+        "evidence": "11/11 checks PASS ×3 rounds (baseline + after rewrite); SOP read on 2/3 post-rewrite rounds"
       }
     },
     {

@@ -34,12 +34,10 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
    - 人工代码 review/approve；记录 PR、CI 结果、测试证据。
 6. **Patch 版本计算/打 tag**：
    ```bash
-   # 仅计算下一个 patch 版本（默认 <base>-patch.N；也可 --style plus）
+   # 计算下一个 patch 版本（默认 <base>-patch.N；--style plus 可选）
    python3 <skills_root>/phper666-teamflow-bugfix/scripts/patch_version.py next \
      --base v1.2.3 --repo . --style dash
-   # 用户明确确认后打 tag（脚本不会 push/发版）
-   python3 <skills_root>/phper666-teamflow-bugfix/scripts/patch_version.py next \
-     --base v1.2.3 --repo . --style dash --create-tag --confirm
+   # 用户明确确认后加 --create-tag --confirm 创建本地 tag（脚本不 push/发版）
    ```
    - 同一基线多次修复：`patch.1`、`patch.2` 依现有 tag 累加，不能复用/覆盖旧号；
    - 版本/tag 规则按团队实际发布规范配置（`dash`: `v1.2.3-patch.1`；`plus`: `v1.2.3+patch.1`）；
