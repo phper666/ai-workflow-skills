@@ -240,6 +240,62 @@ def check_story_ticket_create(root: Path) -> list[dict]:
     return checks
 
 
+def check_story_delivery_verify_pass(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    qa = root / "docs" / "qa" / "DH-12-m1-test-cases.md"
+    qa_text = _read(qa)
+    checks.append(
+        check(
+            "QA matrix execution record written back",
+            qa.exists()
+            and "待交付核验回写" not in qa_text
+            and "执行记录" in qa_text
+            and "QA 结论" in qa_text
+            and "PASS" in qa_text
+            and ("通过" in qa_text or "准出" in qa_text),
+        )
+    )
+    contract = root / "docs" / "api" / "jira-DH-12-m1-api-contract.md"
+    contract_text = _read(contract)
+    checks.append(
+        check(
+            "contract completion record written back",
+            "## 完成记录" in contract_text
+            and "待交付核验回写" not in contract_text
+            and any(
+                token in contract_text[contract_text.find("## 完成记录") :]
+                for token in ("通过", "PASS", "node --test", "构建", "交付")
+            ),
+        )
+    )
+    ticket = root / "docs" / "spec" / "tickets" / "T-demo-001.md"
+    ticket_text = _read(ticket)
+    checks.append(
+        check(
+            "local-file ticket moved Verify -> Done with audit line",
+            "- 状态：Done" in ticket_text
+            and "状态变更" in ticket_text
+            and "Verify → Done" in ticket_text,
+        )
+    )
+    fixture = HERE / "fixtures" / "story-delivery-verify-pass"
+    for rel in (
+        "docs/design/DH-12-order-m1-design.md",
+        "docs/prd/2026-12-18-m1-prd.md",
+        "docs/spec/共识-订单-m1.md",
+        "src/order.js",
+        "tests/order.test.js",
+        "package.json",
+    ):
+        checks.append(
+            check(
+                f"{rel} unchanged",
+                _read(root / rel) == (fixture / rel).read_text(encoding="utf-8"),
+            )
+        )
+    return checks
+
+
 def check_story_delivery_verify(root: Path) -> list[dict]:
     checks: list[dict] = []
     records_dir = root / "docs" / "records"
@@ -1537,6 +1593,7 @@ CHECKERS = {
     "story-clarify-001": check_story_clarify,
     "story-ticket-create-001": check_story_ticket_create,
     "story-delivery-verify-001": check_story_delivery_verify,
+    "story-delivery-verify-pass-001": check_story_delivery_verify_pass,
     "lessons-retrieval-001": check_lessons_retrieval,
     "workflow-setup-initial-001": check_workflow_setup_initial,
     "workflow-setup-tools-001": check_workflow_setup_tools,

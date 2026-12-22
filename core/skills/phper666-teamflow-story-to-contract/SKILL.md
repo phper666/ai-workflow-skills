@@ -120,6 +120,7 @@ FE/QA 复核契约**必须**按 `references/review-feqa.md`（`review-feqa.md`�
 - **QA 用例矩阵**：产出 `docs/qa/<id>-<slug>-test-cases.md`（旧 `docs/qa/<id>-test-cases.md` 兼容；模板 `references/qa-test-cases-template.md`），按模板含 `TC-{需求标识}-{序号}`、需求/共识版本/验收/规则/契约场景绑定、结果证据、覆盖矩阵与缺口；复核时草稿，**通过/冻结时定稿**。
 - **复核记录**：轮次/角色/结论/意见/关闭写 `docs/records/<id>-<slug>-contract-review.md`（旧 `<id>-contract-review.md` 兼容；简单需求并入 `<id>-record.md` 核验记录节）。
 - **结论**：通过（接口清单全行已冻结+CONS-02 一致 → 契约已冻结）/退回（意见清单，BE 重审）/阻断登记开放问题。
+- **冻结回写（必须）**：复核通过/冻结时同步更新 ① 契约状态=`已冻结`、接口清单全部行=`已冻结`、清理需求追踪/协调事项等处的“草案/待评审”残留；② QA 用例矩阵定稿并更新元信息“契约冻结状态=已冻结”；③ 复核记录写通过结论与关闭项；**不得只改复核记录而留下契约/QA 元信息滞后**。
 - **通过后衔接**：所有产品需求按 `phper666-teamflow-tech-design` 产出 `docs/design/<id>-<module>-{prd_slug}-design.md`（旧 `docs/design/<id>-<module>-design.md` 兼容）。**Design-first**：契约可先草案，Design Review 通过/`frozen` 后收敛契约+OpenAPI、FE/QA 复核 → `已冻结` → 开发；**Contract-first**：外部接口锁定先冻结契约 → 再产出并 `frozen` Design → 开发。**硬门禁**：进入开发前 Design Review 文档与契约必须均为 frozen/已冻结（缺一不得拆实现子任务/开发）；未满足不得进入实现子任务创建；共识/契约/QA 四件套完整。
 
 ## Phase 8：交付与可选 PM 回写
@@ -140,7 +141,9 @@ FE/QA 复核契约**必须**按 `references/review-feqa.md`（`review-feqa.md`�
 
 用户报告开发完成要求核验（“DH-12 开发完了，核验”/“提测，按契约核验”）时，**必须**按 [交付核验 SOP](references/delivery-verification-sop.md) 依次执行五层：① 设计（design 文档缺失或 draft 阻断）；② 契约（代码+migration + QA 按 `docs/qa/<id>-test-cases.md` 执行，偏差修实现/走变更）；③ PRD/业务（复杂 PRD/原型缺失阻断；核对判级、`docs/records/<id>-record.md` 实现记录、`docs/spec/tools.json`/`security_scan` 风险；语义偏差走 `phper666-teamflow-consensus-scan`，经验走 `phper666-teamflow-lesson-deposit`）；④ UI（`docs/ui/UI规范.md`，缺失跳过记风险）；⑤ QA 执行（`docs/qa/<id>-<slug>-test-cases.md`，旧 `<id>-test-cases.md` 兼容；PASS/FAIL/BLOCKED+证据；失败→修复→重跑；无 open blocker/major 且 blocker TC 全 PASS 才通过；未通过留 Verify）。
 
-核验前 **lessons（P0）**按 SOP 运行 `lessons_tool.py find` 并读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（`promoted_to` 非空优先读目标规则/测试）。五层均满足才可宣称完成；**工具未配置/未安装/无 runtime 不阻断 Done**，仅记未验证风险；通过后 Verify→Done（按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）并提示 `phper666-git-pr` 提 PR（顺序 A）；不通过留 Verify+缺口。
+核验前 **lessons（P0）**按 SOP 运行 `lessons_tool.py find` 并读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（`promoted_to` 非空优先读目标规则/测试）。
+- **交付元信息回写（必须）**：QA 执行结果（环境/构建号或 commit、每条 TC 的 PASS/FAIL/BLOCKED+证据、统计、QA 结论/日期）写回 QA 用例矩阵 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）；契约“完成记录”补齐交付/验证/构建/发布结果与证据；不得让 QA 保持“未执行”或契约完成记录停留在“草案/未填写”。local-file 工单在核验通过后用 `scripts/ticket_ai.py status --ticket-key <T-xxx> --status Done --confirm` 落 Done；其他载体按 adapter 更新。
+五层均满足才可宣称完成；**工具未配置/未安装/无 runtime 不阻断 Done**，仅记未验证风险；通过后 Verify→Done（按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）并提示 `phper666-git-pr` 提 PR（顺序 A）；不通过留 Verify+缺口。
 
 ## 范围收缩门禁
 

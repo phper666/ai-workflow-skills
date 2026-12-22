@@ -144,3 +144,13 @@ adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON
   5. 创建后重新读取父工作项和子任务核对结果；失败报告原因，不用不同标题重复创建。
   6. 创建前检查父工作项现有子任务；已有同模块 `BE` 子任务时停止创建并报告其 Key，除非用户明确要求在预览后更新现有任务。
 - 自动流程中若存在未关闭 P0：输出“当前存在 P0，默认不主动创建后端子任务”，列出对应待确认项/开放问题；用户随后明确要求时按上述受阻任务流程预览并确认；P1/P2 不阻止提示。
+
+## 7. local-file 工单实体与状态更新
+
+- 创建产品 ticket + BE/FE/QA 子任务实体：
+  `python3 scripts/ticket_ai.py plan --repo . --module <模块> --slug <需求标识> --title "<标题>" ...`
+  `python3 scripts/ticket_ai.py apply --repo . --module <模块> --slug <需求标识> --title "<标题>" --confirm`（`T-*.md` 落在团队配置的 ticket 载体目录，支持复用/回读防重复）。
+- 状态更新（核验通过 Verify→Done 等）：
+  `python3 scripts/ticket_ai.py status --repo . --ticket-key <T-xxx> --status Done --confirm --note "交付核验通过"`
+  （目前 `status` 仅支持 local-file 载体；外部载体仍由平台 adapter 更新状态）。脚本会原子改状态并回读验证，重复设置为同状态为 noop。
+- 交付核验前确保当前需求有对应 ticket 实体；不得以“local-file 无 PM adapter”为由跳过状态记录。

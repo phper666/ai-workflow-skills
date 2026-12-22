@@ -462,5 +462,48 @@ class TicketAiTests(BusinessFixture):
         self.assertEqual(data["error"], "CREATED_TARGET_MISMATCH")
 
 
+    def status(self, *args: str) -> tuple[int, dict]:
+        return self.run_cmd(TICKET_SCRIPT, "status", "--repo", str(self.tmp), *args)
+
+    def test_local_file_status_update_requires_confirm_and_reads_back(self) -> None:
+        common = [
+            "--business", "internal",
+            "--module", "coupon", "--slug", "coupon-m1",
+            "--title", "优惠券自动选券",
+        ]
+        code, applied = self.apply(*common, "--confirm")
+        self.assertEqual(code, 0, applied)
+        code, blocked = self.status(
+            "--business", "internal", "--ticket-key", "T-internal-002", "--status", "Verify"
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(blocked["error"], "CONFIRM_REQUIRED")
+        code, updated = self.status(
+            "--business", "internal", "--ticket-key", "T-internal-002",
+            "--status", "Verify", "--confirm", "--note", "交付核验通过"
+        )
+        self.assertEqual(code, 0, updated)
+        self.assertEqual(updated["mode"], "updated")
+        self.assertEqual(updated["to"], "Verify")
+        text = (
+            self.tmp / "internal/docs/spec/tickets/T-internal-002.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("- 状态：Verify", text)
+        self.assertIn("状态变更：Todo → Verify", text)
+        self.assertIn("交付核验通过", text)
+        code, noop = self.status(
+            "--business", "internal", "--ticket-key", "T-internal-002",
+            "--status", "Verify", "--confirm"
+        )
+        self.assertEqual(code, 0, noop)
+        self.assertEqual(noop["mode"], "noop")
+        code, missing = self.status(
+            "--business", "internal", "--ticket-key", "T-internal-999",
+            "--status", "Done", "--confirm"
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(missing["error"], "TICKET_NOT_FOUND")
+
+
 if __name__ == "__main__":
     unittest.main()
