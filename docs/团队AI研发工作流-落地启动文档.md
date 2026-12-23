@@ -83,14 +83,14 @@ docs/
 | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` skill（git 工具四件套） | 提交 / 多需求并行 / 回滚 / PR 合并 | 已定义，全员按需触发 |
 | `phper666-teamflow-bugfix` skill（staging BUG 修复，含 `patch_version.py`） | BUG 独立支线 | 已提供，staging/预发 bug 修复；不强制四件套，不自动关单/发版 |
 | BE/FE 代码仓开发规范（`后端开发规范模板.md` / `前端开发规范模板.md`） | 项目接入初始化 | `workflow-setup` Phase 0.9 落到各自代码仓 `docs/development/` + 仓根 `AGENTS.md` 链接；不复制进 docs 仓 |
-| UI 规范（`docs/ui/UI规范.md`，模板 `templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已定义，随第一批 UI 类需求落地时启用 |
-| 可选工具检查配置（`docs/spec/tools.json`，模板 `templates/tools.json`；合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；缺失/未装/无 runtime 记录未验证风险后继续；不自动安装（安装需用户确认）；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
+| UI 规范（`docs/ui/UI规范.md`，模板 `core/templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已定义，随第一批 UI 类需求落地时启用 |
+| 可选工具检查配置（`docs/spec/tools.json`，模板 `core/templates/tools.json`；合约 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；缺失/未装/无 runtime 记录未验证风险后继续；不自动安装（安装需用户确认）；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
 | TDD 测试框架 + lint/typecheck（项目既有栈；默认 eslint/tsc，可换等价 provider） | 12 | 工程基线三问核验；已配置则运行并记证据 |
 | code_review（默认 ocr，可换 SonarQube/团队 review wrapper） | 12 | 可选；配置则运行并记录 findings 处置 |
 | security_scan（默认 Semgrep，可换 gitleaks/trivy/依赖扫描/CodeQL） | 12 | 可选；配置则发现问题不得静默忽略；未配置记录“安全未本地验证风险”；整体不阻断流程 |
-| QA 验收用例矩阵（`docs/qa/<id>-<slug>-test-cases.md`，模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
+| QA 验收用例矩阵（`docs/qa/<id>-<slug>-test-cases.md`，模板 `core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
 | 质量知识库（`docs/quality` CQ-S/CR；`docs/lessons` 升级去向 promoted_to） | 12/沉淀 | 实现前按需读取；重复经验升级为 CQ/CR/工具规则/测试 |
-| 扫描 Prompt Pack（三角色） | 3 | 已提供：`phper666-teamflow-consensus-scan/references/prompts/`（wrapper + role-be/fe/qa + merge + adjudicate；扫描前加载规则库，强制覆盖清单/证据字段） |
+| 扫描 Prompt Pack（三角色） | 3 | 已提供：`core/skills/phper666-teamflow-consensus-scan/references/prompts/`（wrapper + role-be/fe/qa + merge + adjudicate；扫描前加载规则库，强制覆盖清单/证据字段） |
 | 共识文档模板 | 1 | 需自建 |
 | 变更传播流程 | 14 | 需定义（当前靠重跑 skill 收敛） |
 

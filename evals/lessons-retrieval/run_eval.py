@@ -30,7 +30,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TOOL = ROOT / "phper666-teamflow-lesson-deposit" / "scripts" / "lessons_tool.py"
+TOOL = ROOT / "core" / "skills" / "phper666-teamflow-lesson-deposit" / "scripts" / "lessons_tool.py"
 GOLDEN = HERE / "golden_queries.json"
 FIXTURE = HERE / "fixtures" / "project"
 

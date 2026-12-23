@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D1 平台分层不变量测试（布局 / 兼容路径 / 核心去平台化 / 适配器可达 / mock 平台接入）。"""
+"""D1 平台分层不变量测试（core 布局 / 核心去平台化 / 适配器可达 / mock 平台接入）。"""
 
 from __future__ import annotations
 
@@ -61,34 +61,28 @@ def platform_neutral_lines(text: str) -> list[tuple[int, str]]:
 
 
 class D1LayoutTests(unittest.TestCase):
-    def test_core_layout_and_compat_paths(self) -> None:
+    def test_core_layout_paths(self) -> None:
         skills = sorted(p.parent.name for p in CORE_SKILLS.glob("*/SKILL.md"))
         self.assertEqual(len(skills), 14)
         for skill in skills:
-            root_link = REPO_ROOT / skill
-            self.assertTrue(
-                root_link.is_symlink(), f"missing root compat symlink {skill}"
+            self.assertTrue((CORE_SKILLS / skill / "SKILL.md").is_file())
+            self.assertFalse(
+                (REPO_ROOT / skill).exists(), f"legacy root path must be gone: {skill}"
             )
-            self.assertEqual(root_link.resolve(), (CORE_SKILLS / skill).resolve())
-            self.assertTrue((root_link / "SKILL.md").is_file())
 
-        templates_link = REPO_ROOT / "templates"
-        self.assertTrue(templates_link.is_symlink())
-        self.assertEqual(
-            templates_link.resolve(), (REPO_ROOT / "core/templates").resolve()
-        )
-        self.assertTrue((templates_link / "AGENTS.global.md").is_file())
+        self.assertTrue((REPO_ROOT / "core/templates/AGENTS.global.md").is_file())
+        self.assertFalse((REPO_ROOT / "templates").exists())
 
-        compat_paths = [
-            *[f"{s}/SKILL.md" for s in skills],
-            "templates/AGENTS.global.md",
-            "templates/orchestrator-append.md",
-            "phper666-teamflow-story-to-contract/adapters/interface.md",
-            "phper666-teamflow-story-to-contract/adapters/jira.md",
-            "phper666-teamflow-story-to-contract/agents/openai.yaml",
+        core_paths = [
+            *[f"core/skills/{s}/SKILL.md" for s in skills],
+            "core/templates/AGENTS.global.md",
+            "core/templates/orchestrator-append.md",
+            "core/skills/phper666-teamflow-story-to-contract/adapters/interface.md",
+            "core/skills/phper666-teamflow-story-to-contract/adapters/jira.md",
+            "core/skills/phper666-teamflow-story-to-contract/agents/openai.yaml",
         ]
-        for rel in compat_paths:
-            self.assertTrue((REPO_ROOT / rel).exists(), f"compat path missing: {rel}")
+        for rel in core_paths:
+            self.assertTrue((REPO_ROOT / rel).exists(), f"core path missing: {rel}")
         orch = (REPO_ROOT / "adapters/platform/opencode/orchestrator-append.md").read_text(
             encoding="utf-8"
         )

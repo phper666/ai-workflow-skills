@@ -77,7 +77,7 @@ def run_checks(root: Path) -> dict:
 
     # V0-1 skill 清单一致
     v0_1: list[str] = []
-    actual_skills = sorted(p.parent.name for p in root.glob("phper666-*/SKILL.md"))
+    actual_skills = sorted(p.parent.name for p in root.glob("core/skills/phper666-*/SKILL.md"))
     m = re.search(r"(?m)^SKILLS=\(([^)]*)\)", install_text, re.S)
     install_skills = sorted(m.group(1).split()) if m else []
     section = re.search(r"(?ms)^##\s*包含的 Skills\s*$(.*?)(?=^##\s)", readme_text)
@@ -87,7 +87,7 @@ def run_checks(root: Path) -> dict:
         else []
     )
     if not actual_skills:
-        v0_1.append("未找到 phper666-*/SKILL.md")
+        v0_1.append("未找到 core/skills/phper666-*/SKILL.md")
     if actual_skills != install_skills:
         v0_1.append(
             f"install.sh SKILLS 与仓库 skill 不一致: missing={sorted(set(actual_skills) - set(install_skills))} extra={sorted(set(install_skills) - set(actual_skills))}"
@@ -100,7 +100,7 @@ def run_checks(root: Path) -> dict:
 
     # V0-2 适配器清单一致
     v0_2: list[str] = []
-    adapter_dir = root / "phper666-teamflow-story-to-contract" / "adapters"
+    adapter_dir = root / "core/skills/phper666-teamflow-story-to-contract" / "adapters"
     adapter_files = sorted(
         p.stem
         for p in adapter_dir.glob("*.md")
@@ -122,7 +122,7 @@ def run_checks(root: Path) -> dict:
         v0_2.append(
             f"adapters/README.md 表格与适配器文件不一致: missing={sorted(set(adapter_files) - table_files)} extra={sorted(table_files - set(adapter_files))}"
         )
-    story_text = read_text(root / "phper666-teamflow-story-to-contract" / "SKILL.md")
+    story_text = read_text(root / "core/skills/phper666-teamflow-story-to-contract" / "SKILL.md")
     story_desc = frontmatter_description(story_text)
     desc_enumerates_platforms = all(
         label in story_desc for _, label in ADAPTER_LABELS.values()
@@ -147,7 +147,7 @@ def run_checks(root: Path) -> dict:
     # V0-3 共识章节口径一致
     v0_3: list[str] = []
     template_text = read_text(
-        root / "phper666-teamflow-consensus-doc" / "references" / "模板-共识文档.md"
+        root / "core/skills/phper666-teamflow-consensus-doc" / "references" / "模板-共识文档.md"
     )
     section_nums = re.findall(r"(?m)^##\s+(\d+)\.", template_text)
     if len(section_nums) != 15 or section_nums != [str(i) for i in range(1, 16)]:

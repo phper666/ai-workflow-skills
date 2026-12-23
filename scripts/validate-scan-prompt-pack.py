@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCAN_DIR = ROOT / "phper666-teamflow-consensus-scan"
+SCAN_DIR = ROOT / "core/skills/phper666-teamflow-consensus-scan"
 PROMPTS = SCAN_DIR / "references" / "prompts"
 FIXTURE_DIR = ROOT / "evals" / "scan-prompt-pack"
 

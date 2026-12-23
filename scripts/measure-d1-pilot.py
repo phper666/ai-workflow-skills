@@ -63,11 +63,11 @@ def main() -> int:
 
     compatibility_paths = [
         *[f"{s}/SKILL.md" for s in skills],
-        "templates/AGENTS.global.md",
-        "templates/orchestrator-append.md",
-        "phper666-teamflow-story-to-contract/adapters/interface.md",
-        "phper666-teamflow-story-to-contract/adapters/jira.md",
-        "phper666-teamflow-story-to-contract/agents/openai.yaml",
+        "core/templates/AGENTS.global.md",
+        "core/templates/orchestrator-append.md",
+        "core/skills/phper666-teamflow-story-to-contract/adapters/interface.md",
+        "core/skills/phper666-teamflow-story-to-contract/adapters/jira.md",
+        "core/skills/phper666-teamflow-story-to-contract/agents/openai.yaml",
     ]
     compat_ok = [p for p in compatibility_paths if (ROOT / p).exists()]
     compat_fail = [p for p in compatibility_paths if p not in compat_ok]

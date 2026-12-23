@@ -13,7 +13,7 @@
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
 | worktree 模式 | 分支开发怎么建工作区 | ✅ 3 模式 | git-worktree |
-| 工具检查配置（可选） | `docs/spec/tools.json`：可只配部分能力或完全不配；不阻断流程；模板 `templates/tools.json` | — | implement-discipline / workflow-setup |
+| 工具检查配置（可选） | `docs/spec/tools.json`：可只配部分能力或完全不配；不阻断流程；模板 `core/templates/tools.json` | — | implement-discipline / workflow-setup |
 | `ticket_automation`（可选） | 产品 ticket/子任务自动创建确认策略：`product_ticket` / `subtasks` = `confirm`（默认）或 `auto`（显式授权）；`close_ticket` 固定 `never`（不自动关单/改父状态） | 2 值（close 固定） | ticket_ai / story-to-contract |
 | 多业务文档仓（方案 A，可选） | 文档仓根 `workflow.config.json`（`businesses` → docs_root/aliases/code_repos 等路由元信息）+ 各业务 `<docs_root>/docs/spec/团队配置.md` 唯一载体源；校验脚本用 `--scope <business>` | — | workflow_config / 各校验脚本 |
 
@@ -25,7 +25,7 @@
   - 使用推荐默认配置（eslint/tsc/ocr/semgrep；先检测项目已有工具/脚本复用；缺失再问是否安装，安装需用户确认；不自动安装）
   - 自定义（逐项用默认/填项目已有命令/暂不配置；可只配 1–2 项）
   - 先不配置，继续流程
-- 合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`；provider/安装提示见 `references/tool-providers.md`；
+- 合约见 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`；provider/安装提示见 `references/tool-providers.md`；
 - 能力槽位（四个都可选）：`lint`（规范/语法/风格/低级错误）、`typecheck`（类型/字段/空值）、`code_review`（质量/可维护性/明显逻辑缺陷）、`security_scan`（密钥/漏洞/危险依赖）；默认 provider：eslint / tsc / ocr / semgrep；任意 provider 可替换为项目已有工具（`capability`/`detect`/`run`/`output`/`parse`；SaaS 用 wrapper + 环境变量 token）；
 - `fallback` 同 capability；已配置能力 detect 失败/退出码等由 helper 报 `blocked`，**流程只记录不阻断**；未配置能力输出 `not_configured`；
 - `tools.json` 视为受信项目配置：`detect`/`run` 经系统 shell 在项目根执行（等价 `package.json` scripts），须像代码一样评审后再合入；同一 evidence 目录按单写者使用（固定 `<capability>` 文件名，并发跑用不同 `--evidence-dir`）；
@@ -33,10 +33,10 @@
 - 不需要/不适用某项能力时直接从 `capabilities` 中省略（未配置=未验证风险）；
 - 校验/执行（best-effort；无 runtime 记录“未运行”继续）：
   ```bash
-  sh phper666-teamflow-implement-discipline/scripts/toolchain runtime
-  sh phper666-teamflow-implement-discipline/scripts/toolchain validate --config docs/spec/tools.json
-  sh phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level <级别>
-  sh phper666-teamflow-implement-discipline/scripts/toolchain run --config docs/spec/tools.json --level <级别> --capability <能力>
+  sh core/skills/phper666-teamflow-implement-discipline/scripts/toolchain runtime
+  sh core/skills/phper666-teamflow-implement-discipline/scripts/toolchain validate --config docs/spec/tools.json
+  sh core/skills/phper666-teamflow-implement-discipline/scripts/toolchain preflight --config docs/spec/tools.json --level <级别>
+  sh core/skills/phper666-teamflow-implement-discipline/scripts/toolchain run --config docs/spec/tools.json --level <级别> --capability <能力>
   ```
 - 运行时：分发器按 `node → bun → python3` 任一可用；都没有时记录未运行；具体实现 `toolchain.mjs` / `toolchain.py` 零第三方依赖；测试 `sh tests/run-tests.sh`（测试驱动需 Python 3）。
 - 改工具/扩展：新增/修改 provider → 改 `docs/spec/tools.json` → validate/preflight（仅已配置项）；不改 skill 代码。
@@ -123,7 +123,7 @@ review-auto 交互：方案 draft → AI 问用户 [A]通过 [B]要改 [C]跳过
 
 ## 评审指南
 
-（从 tech-design 的「评审指南」节引用，见 phper666-teamflow-tech-design/SKILL.md）
+（从 tech-design 的「评审指南」节引用，见 core/skills/phper666-teamflow-tech-design/SKILL.md）
 
 ---
 

@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFORMANCE = Path(__file__).resolve().parent
 FIXTURES = CONFORMANCE / "fixtures"
 VALIDATE_DIR = REPO_ROOT / "scripts" / "validate"
-LESSONS_TOOL = REPO_ROOT / "phper666-teamflow-lesson-deposit/scripts/lessons_tool.py"
+LESSONS_TOOL = REPO_ROOT / "core/skills/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py"
 
 _spec = importlib.util.spec_from_file_location(
     "workflow_behavior_checks",

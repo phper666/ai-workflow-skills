@@ -11,7 +11,7 @@ from pathlib import Path
 
 from subcase_checks import FIXTURES, REPO_ROOT, VALIDATE_DIR, read, run_cmd
 
-LESSONS_TOOL = REPO_ROOT / "phper666-teamflow-lesson-deposit/scripts/lessons_tool.py"
+LESSONS_TOOL = REPO_ROOT / "core/skills/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py"
 
 
 def _node_test(root: Path, rel: str) -> bool:
