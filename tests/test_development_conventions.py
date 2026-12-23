@@ -80,6 +80,11 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn(kw, quality)
         for cid in tuple(f"CQ-S{i:03d}" for i in range(5, 13)):
             self.assertIn(cid, quality)
+        self.assertIn("单一源", quality)
+        for ref in ("CQ-S002", "CQ-S003", "CQ-S005", "CQ-S006", "CQ-S007", "CQ-S008", "CQ-S009", "CQ-S010", "CQ-S011", "CQ-S012"):
+            self.assertIn(ref, backend)
+        for ref in ("CQ-S004", "CQ-S005", "CQ-S011", "CQ-S012"):
+            self.assertIn(ref, frontend)
         for kw in ("Parse, don't validate", "fencing", "partial unique index", "payload_hash", "指标 label", "CQ-S008", "CQ-S011"):
             self.assertIn(kw, quality)
         cr = (REPO_ROOT / "core/templates/代码审查清单模板.md").read_text(encoding="utf-8")
