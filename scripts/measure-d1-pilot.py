@@ -64,7 +64,6 @@ def main() -> int:
     compatibility_paths = [
         *[f"{s}/SKILL.md" for s in skills],
         "core/templates/AGENTS.global.md",
-        "core/templates/orchestrator-append.md",
         "core/skills/phper666-teamflow-story-to-contract/adapters/interface.md",
         "core/skills/phper666-teamflow-story-to-contract/adapters/jira.md",
         "core/skills/phper666-teamflow-story-to-contract/agents/openai.yaml",

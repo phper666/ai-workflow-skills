@@ -1,1 +1,0 @@
-../../adapters/platform/opencode/orchestrator-append.md
