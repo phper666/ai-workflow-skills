@@ -107,6 +107,17 @@ class DevelopmentConventionsTests(unittest.TestCase):
         ):
             self.assertIn(kw, frontend)
         for kw in (
+            "TypeScript 类型边界",
+            "unknown",
+            "discriminated union",
+            "branded type",
+            "exhaustive",
+            "satisfies",
+            "as const",
+            "schema",
+        ):
+            self.assertIn(kw, frontend)
+        for kw in (
             "XSS 直插 HTML",
             "开放重定向/危险跳转",
             "竞态覆盖旧数据",
