@@ -129,6 +129,37 @@ class AcceptanceGateTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertTrue(any("unknown=['mcp']" in e for e in report["errors"]))
 
+    def _enable_trigger_waiver(self, current_total: int = 34, actual_evals: int = 34) -> None:
+        (self.tmp / "evals").mkdir(exist_ok=True)
+        (self.tmp / "evals/evals.json").write_text(
+            json.dumps({"evals": [{"id": f"case-{i}"} for i in range(actual_evals)]}),
+            encoding="utf-8",
+        )
+        self.config["trigger_total_waiver"] = {
+            "current_total": current_total,
+            "accepted_total": 19,
+            "reason": "demo waiver",
+            "owner": "tester",
+            "expires": "2027-01-31",
+        }
+        (self.tmp / "config.json").write_text(
+            json.dumps(self.config), encoding="utf-8"
+        )
+
+    def test_trigger_total_waiver_accepts_legacy_results_and_warns(self) -> None:
+        self._enable_trigger_waiver()
+        rc, report = self.run_gate()
+        self.assertEqual(rc, 0, report)
+        self.assertTrue(any("trigger_total_waiver" in w for w in report["warnings"]))
+
+    def test_trigger_total_waiver_current_total_mismatch_fails(self) -> None:
+        self._enable_trigger_waiver(current_total=34, actual_evals=33)
+        rc, report = self.run_gate()
+        self.assertEqual(rc, 1, report)
+        self.assertTrue(
+            any("trigger_total_waiver current_total=34, evals.json=33" in e for e in report["errors"])
+        )
+
     def test_manifest_tier_mismatch(self) -> None:
         manifest = self.tmp / "platforms/demo/manifest.yml"
         manifest.write_text(

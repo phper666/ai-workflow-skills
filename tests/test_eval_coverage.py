@@ -41,9 +41,17 @@ class EvalCoverageTests(unittest.TestCase):
         ids = [s["id"] for s in scenarios]
         self.assertEqual(len(ids), len(set(ids)), "duplicate behavior scenario id")
         required = {
+            "consensus-doc-create-001",
             "implement-no-tools-001",
+            "implement-with-tools-001",
+            "story-clarify-001",
+            "story-ticket-create-001",
+            "story-delivery-verify-001",
             "qa-contract-review-001",
             "lessons-retrieval-001",
+            "story-delivery-verify-pass-001",
+            "workflow-setup-initial-001",
+            "workflow-setup-tools-001",
             "workflow-setup-rerun-001",
             "tech-design-complex-001",
             "workflow-setup-phase09-001",

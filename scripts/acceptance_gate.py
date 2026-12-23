@@ -6,6 +6,7 @@
   若提供 subcases/extended 汇总则要求全部 PASS、硬断言 100%、forbidden 0；manifest 不得有 unknown 能力。
 - Tier 2：触发 eval >=17/19 且负向 100%。
 - Tier 3：不要求通过证据。
+- 若当前 evals.json 用例数已扩展但平台结果仍是旧基线，用 `trigger_total_waiver`（accepted_total/current_total/owner/expires/reason）显式记录；waiver 的 current_total 必须与 `evals/evals.json` 一致。
 """
 
 from __future__ import annotations
@@ -34,15 +35,15 @@ def load_summary(path: Path, platform: str) -> tuple[dict | None, str | None]:
     return None, f"platform {platform!r} missing in {path}"
 
 
-def trigger_errors(summary: dict, tier: str) -> list[str]:
+def trigger_errors(summary: dict, tier: str, accepted_total: int = 19) -> list[str]:
     errors: list[str] = []
     total = summary.get("total")
     passed = summary.get("passed", 0)
     neg_pass = summary.get("should_not_trigger_passed")
     neg_total = summary.get("should_not_trigger_total")
     minimum = 18 if tier == "tier1" else 17
-    if total != 19:
-        errors.append(f"trigger eval total={total}, expected 19")
+    if total != accepted_total:
+        errors.append(f"trigger eval total={total}, expected {accepted_total}")
     if passed < minimum:
         errors.append(f"trigger eval passed={passed}, expected >={minimum}")
     if neg_total is None or neg_pass != neg_total:
@@ -121,7 +122,11 @@ def manifest_tier(manifest_path: Path) -> str | None:
 
 
 def check_platform(
-    root: Path, platform: str, cfg: dict, baseline: str | None = None
+    root: Path,
+    platform: str,
+    cfg: dict,
+    baseline: str | None = None,
+    accepted_trigger_total: int = 19,
 ) -> list[str]:
     errors: list[str] = []
     tier = cfg.get("claimed_tier", "tier3")
@@ -139,7 +144,7 @@ def check_platform(
         if err:
             errors.append(err)
         else:
-            errors.extend(trigger_errors(summary, tier))
+            errors.extend(trigger_errors(summary, tier, accepted_trigger_total))
 
     if tier == "tier1":
         unknown = unknown_capabilities(root / "platforms" / platform / "manifest.yml")
@@ -196,8 +201,40 @@ def main(argv: list[str] | None = None) -> int:
     platforms = config.get("platforms", {})
     baseline = config.get("baseline")
     errors: list[str] = []
+    warnings: list[str] = []
+    waiver = config.get("trigger_total_waiver")
+    accepted_trigger_total = 19
+    if isinstance(waiver, dict):
+        try:
+            accepted_trigger_total = int(waiver.get("accepted_total", 19))
+        except (TypeError, ValueError):
+            errors.append("trigger_total_waiver.accepted_total must be an integer")
+        current_total = waiver.get("current_total")
+        evals_path = root / "evals/evals.json"
+        if evals_path.is_file():
+            try:
+                eval_count = len(json.loads(evals_path.read_text(encoding="utf-8")).get("evals", []))
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"cannot read evals/evals.json for waiver check: {exc}")
+            else:
+                if current_total != eval_count:
+                    errors.append(
+                        f"trigger_total_waiver current_total={current_total}, evals.json={eval_count}"
+                    )
+        warnings.append(
+            "trigger_total_waiver: accepted_total=%s current_total=%s owner=%s expires=%s reason=%s"
+            % (
+                accepted_trigger_total,
+                current_total,
+                waiver.get("owner", "?"),
+                waiver.get("expires", "?"),
+                waiver.get("reason", ""),
+            )
+        )
     for platform, cfg in sorted(platforms.items()):
-        for err in check_platform(root, platform, cfg, baseline):
+        for err in check_platform(
+            root, platform, cfg, baseline, accepted_trigger_total
+        ):
             errors.append(f"{platform}: {err}")
     report = {
         "ok": not errors,
@@ -206,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
         "claims": {
             p: c.get("claimed_tier", "tier3") for p, c in sorted(platforms.items())
         },
+        "warnings": warnings,
         "errors": errors,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
