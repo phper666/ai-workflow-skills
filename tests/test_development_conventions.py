@@ -55,6 +55,8 @@ class DevelopmentConventionsTests(unittest.TestCase):
         self.assertIn("failed_count", backend)
         for kw in ("幂等键", "outbox", "expand/contract", "Argon2id", "CSRF", "死信", "readiness", "lockfile", "超时"):
             self.assertIn(kw, backend)
+        for kw in ("长事务", "并发下重复写", "缓存当作事实源", "出站调用无超时"):
+            self.assertIn(kw, backend)
         self.assertIn("状态变化白名单", backend)
         self.assertIn("日志与错误上报基线", frontend)
         self.assertIn("首次必报", frontend)
