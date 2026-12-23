@@ -111,7 +111,7 @@ lark-cli api GET "/open-apis/task/v2/comments" --params '{"resource_id":"{guid}"
 lark-cli api DELETE "/open-apis/task/v2/comments/{comment_id}" --as user
 ```
 
-- 评论带 content/creator/created_at，AI 按 content【】前缀解析（信封格式见 `templates/comment.md`）
+- 评论带 content/creator/created_at，AI 按 content【】前缀解析（信封格式见 `core/templates/comment.md`）
 - 不再降级描述追加
 
 ### 5. getCurrentUser — 当前用户

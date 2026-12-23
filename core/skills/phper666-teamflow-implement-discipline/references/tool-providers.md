@@ -1,6 +1,6 @@
 # 工具检查 Provider 参考（默认推荐 + 自定义 + 安装/补装）
 
-> 配置落点：`docs/spec/tools.json`（模板 `templates/tools.json`）；能力合约见 `tool-capabilities.md`。
+> 配置落点：`docs/spec/tools.json`（模板 `core/templates/tools.json`）；能力合约见 `tool-capabilities.md`。
 > **工具检查是可选质量检查，不是流程门禁。** 只配 1–2 项、甚至不配，都不影响流程；未配置/未安装如实记录“未验证风险”。
 
 ## 1. 默认推荐处方（四项都可选，可只配一部分）

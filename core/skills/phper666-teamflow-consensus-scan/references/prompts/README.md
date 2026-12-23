@@ -33,7 +33,7 @@
 ## 与现有产物的关系
 
 - 扫描报告：按 `wrapper.md` 的输出格式（覆盖清单 / 发现表 / 待确认问题 / 规则命中 / 汇总）；
-- Q-item：仍按 `templates/q-item.md` + `templates/comment.md` 落载体，核心字段与回读校验按 `SKILL.md` Phase 4 执行；
+- Q-item：仍按 `core/templates/q-item.md` + `core/templates/comment.md` 落载体，核心字段与回读校验按 `SKILL.md` Phase 4 执行；
 - 扫描报告里的证据、置信度、建议测试场景在落 Q-item 时写入问题描述或【补充】评论（不改变 Q-item 核心 schema）。
 
 ## 测试

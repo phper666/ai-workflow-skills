@@ -23,8 +23,8 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 缺失则询问后加载（**写入全局配置前必须询问用户**）：
 
 1. **全局 AGENTS.md**（canonical `~/.agents/AGENTS.md`，无则创建；各平台入口由同步工具/安装器维护为 symlink）：
-   - 无 `<!-- team-workflow` 段 → 询问「加载团队流程全局模板？（Y/n）」→ 追加 `ai-workflow-skills/templates/AGENTS.global.md` 全文（或写空文件）；
-   - 有段但版本号 < `templates/AGENTS.global.md` begin 版本 → 提示模板已更新并询问是否替换段内容；
+   - 无 `<!-- team-workflow` 段 → 询问「加载团队流程全局模板？（Y/n）」→ 追加 `ai-workflow-skills/core/templates/AGENTS.global.md` 全文（或写空文件）；
+   - 有段但版本号 < `core/templates/AGENTS.global.md` begin 版本 → 提示模板已更新并询问是否替换段内容；
    - 有平台同步工具：改 canonical 后按平台适配说明同步入口（缺失自动建链/修链）。
 2. **平台专属调度层（可选增强）**：按 `../../adapters/platform/<平台>.md` 检查/安装；通用平台跳过本步。
 3. **通用平台**：仅 1 生效——通用路由/守卫已在全局 AGENTS.md，平台专属调度层不进通用流程。
@@ -68,7 +68,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 > 可选质量检查，不是流程门禁；不配置/不安装/无 runtime 不影响接入，只记“未配置/未验证风险”。完整选项、安装确认、补配/补装细节见 `references/tool-config-sop.md`；合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 见 `phper666-teamflow-implement-discipline/references/tool-providers.md`；客户硬门禁可调 `phper666-teamflow-implement-discipline/scripts/toolchain` 退出码（不接 CI）。
 
 1. **三选项**：`[1] 推荐默认`（eslint/tsc/ocr/semgrep，非 JS/TS 换等价；检测已有 `npm run lint` 等复用；写 `docs/spec/tools.json`；缺工具再问安装/跳过）/ `[2] 自定义`（逐项默认/已有命令/暂不配置，可只配部分；只问命令，0 通过/非 0 有问题）/ `[3] 先不配置`（默认；不写/不改 `tools.json`，记录风险，后续可补）。安装仅在用户确认后；**不得自动安装、sudo 或循环重试**；失败给手动命令/替代工具；装后 detect 记 provider/version。
-2. **写 `docs/spec/tools.json`**：模板 `templates/tools.json`；已有只更新变化项，**保留用户自定义**；只写已配置能力；`security_scan` 若配置须绑定可用 provider；密钥走环境变量；外部 CI 只在 `团队配置.md` 或记录备注，不接 CI API。
+2. **写 `docs/spec/tools.json`**：模板 `core/templates/tools.json`；已有只更新变化项，**保留用户自定义**；只写已配置能力；`security_scan` 若配置须绑定可用 provider；密钥走环境变量；外部 CI 只在 `团队配置.md` 或记录备注，不接 CI API。
 3. **校验/冒烟（有配置时 best-effort）**：`sh <skill>/scripts/toolchain runtime`、`sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`、`sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / not_required / not_configured`）；exit2/3/缺工具/runtime/未配置 → 如实记原因/风险，**不阻断接入、不要求清零、不得伪造 pass**；配置 `security_scan` 发现不得静默忽略。补配/补装只重跑本 Phase（保留自定义/旧记录）；产出 `tools.json`（若配置）+ 状态摘要；未配置也可完成接入。
 
 ### Phase 2：目录与模板来源
@@ -81,7 +81,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 | 变更摘要 | `phper666-teamflow-change-propagation/references/模板-变更摘要.md` |
 | 契约文档 | `phper666-teamflow-story-to-contract/references/api-contract-template.md` |
 | QA 验收用例矩阵 | `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md` |
-| 代码质量标准/审查清单 | `templates/代码质量标准模板.md`、`templates/代码审查清单模板.md` |
+| 代码质量标准/审查清单 | `core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md` |
 | 代码仓 BE/FE 开发规范（放各自代码仓，不在 docs 仓） | `core/templates/后端开发规范模板.md`、`core/templates/前端开发规范模板.md` |
 
 ```
@@ -133,7 +133,7 @@ roles:
 
 ### Phase 6：导航与实现管道落地
 
-在项目 `AGENTS.md`（无则创建）写工作流段，**必须用 `<!-- team-workflow:begin/end -->` 标记包裹**；项目段只写接入标记+项目专属信息，**不得复制管道全文**（单一源=`templates/AGENTS.global.md` / 全局 `AGENTS.global.md`，安装时加载到全局 AGENTS.md）：
+在项目 `AGENTS.md`（无则创建）写工作流段，**必须用 `<!-- team-workflow:begin/end -->` 标记包裹**；项目段只写接入标记+项目专属信息，**不得复制管道全文**（单一源=`core/templates/AGENTS.global.md` / 全局 `AGENTS.global.md`，安装时加载到全局 AGENTS.md）：
 
 ```markdown
 <!-- team-workflow:begin -->

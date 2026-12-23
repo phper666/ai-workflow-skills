@@ -20,7 +20,7 @@
 
 ## 2. 配置文件：`docs/spec/tools.json`（可选存在、可选子集）
 
-- 模板：`templates/tools.json`（默认处方 eslint/tsc/ocr/semgrep；按项目栈替换 provider）。
+- 模板：`core/templates/tools.json`（默认处方 eslint/tsc/ocr/semgrep；按项目栈替换 provider）。
 - 写入时机：`workflow-setup` Phase 1.5 可选配置（可跳过；可后续补装/补配置，幂等保留自定义）。
 - 配置文件被视为仓库受信配置；密钥/Token 走环境变量，禁止写入 JSON/证据日志。`detect`/`run` 在项目根通过系统 shell 执行（等价于 `package.json` scripts），务必像代码一样评审后再合入；不要把不可信外部输入拼进命令。
 
@@ -128,5 +128,5 @@ sh <skill>/scripts/toolchain run --config docs/spec/tools.json --level <级别> 
 
 - 改 schema/输出解析：**同时改 `toolchain.py` 与 `toolchain.mjs`**，保持相同 CLI/退出码/JSON 字段；在下节测试加用例。
 - 测试：`sh tests/run-tests.sh`（需 Python 3 驱动测试），对可用 runtime（`TOOLCHAIN_RUNTIME=node|bun|python3`）各跑同一套 `tests/test_toolchain.py`，防行为漂移。
-- 模板更新：新项目从 `templates/tools.json` 生成；已有项目按需合并字段（幂等，不重建凭证/工具配置）。
+- 模板更新：新项目从 `core/templates/tools.json` 生成；已有项目按需合并字段（幂等，不重建凭证/工具配置）。
 - 质量规范/经验升级：`docs/quality/` 标准 `CQ-Sxxx`、审查清单 `CR-xxx`；经验在 `docs/lessons/`，升级去向写 `promoted_to`（不新建工具门禁 skill）。
