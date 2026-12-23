@@ -54,7 +54,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
   - **同仓（BE+FE 或代码+docs 同一仓）**：同一个本地目录 → 在 `docs/development/` 同时/分别落适用侧的 `backend-development-conventions.md`、`frontend-development-conventions.md`，仓根 `AGENTS.md` 同时链接适用的一份或两份；只存在一侧则只落该侧，另一侧标 N/A。
   - **分仓**：分别确认 BE、FE 本地目录 → 各仓只落对应规范（`backend-development-conventions.md` / `frontend-development-conventions.md`）并只建对应链接；不存在的一侧标 N/A。
   - **仅远程 URL/未 clone/用户无法提供路径**：记录“开发规范未建（缺本地路径/未 clone）”风险并继续后续流程，不阻断、不凭空写远程仓。
-- **每仓**：① 按上述侧别，从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该仓 `docs/development/`，按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，已有增量更新不覆盖定制；② 仓根 `AGENTS.md` 增/改链接指向已落地的开发规范文件（不覆盖已有其它链接/约定），无则建最小导航；③ 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。可选：方案 A 将确认后的**仓库标识/相对信息**回填 `workflow.config.json` 的 `code_repos`（不要提交机器相关本地绝对路径）。
+- **每仓**：① 按上述侧别，从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该仓 `docs/development/`，按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑及“代码质量/审查清单”链接（指向本仓 `docs/quality/` 或可访问的 docs 仓路径；多仓用可访问相对路径/链接，不写死个人绝对路径），已有增量更新不覆盖定制；② 仓根 `AGENTS.md` 增/改链接指向已落地的开发规范文件（不覆盖已有其它链接/约定），无则建最小导航；③ 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。可选：方案 A 将确认后的**仓库标识/相对信息**回填 `workflow.config.json` 的 `code_repos`（不要提交机器相关本地绝对路径）。
 
 ### Phase 1：环境检测
 
@@ -84,7 +84,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 ### Phase 2：目录与模板来源
 
-**不复制模板到项目**（模板单一源 = skill 仓库）。只建目录，生成文档时从对应 skill references 读取：
+**除下方代码质量基线 seed 与 Phase 0.9 代码仓开发规范外，其余模板不复制到项目**（模板单一源 = skill 仓库）；只建目录，生成文档时从对应 skill references 读取：
 
 | 生成什么 | 模板来源（只读，不复制） |
 |:---|:---|
@@ -92,14 +92,15 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 | 变更摘要 | `phper666-teamflow-change-propagation/references/模板-变更摘要.md` |
 | 契约文档 | `phper666-teamflow-story-to-contract/references/api-contract-template.md` |
 | QA 验收用例矩阵 | `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md` |
-| 代码质量标准/审查清单 | `core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md` |
+| 代码质量标准/审查清单 | `core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md`（不存在时复制生成到 docs 仓 `docs/quality/代码质量标准.md`、`docs/quality/代码审查清单.md`，已存在不覆盖） |
 | 代码仓 BE/FE 开发规范（放各自代码仓，不在 docs 仓） | `core/templates/后端开发规范模板.md`、`core/templates/前端开发规范模板.md` |
 
 ```
 mkdir -p docs/spec docs/api docs/qa docs/quality
 ```
 
-团队自定义模板 → 改对应 skill 的 references（git 推送即同步），项目内不维护副本；存量旧复制模板可删除。项目已有文档约定（`docs/`/wiki）→ 遵循已有约定，只补缺失文件，不重构已有结构。
+- **代码质量基线 seed**：各业务/项目 docs_root 下 `docs/quality/代码质量标准.md`、`docs/quality/代码审查清单.md` 不存在时，分别从 `core/templates/代码质量标准模板.md` / `core/templates/代码审查清单模板.md` 复制生成（已有保留不覆盖；多业务各业务 `<docs_root>/docs/quality/` 各自维护）；供 `implement-discipline` 质量基线、`tech-design` 质量约束、`lesson-deposit` 升级引用。
+- 其余模板按需从 references 读取，不复制；团队自定义模板改对应 skill references（git 推送即同步）；存量旧复制模板可删除。项目已有文档约定（`docs/`/wiki）→ 遵循已有约定，只补缺失文件，不重构已有结构。
 
 ### Phase 3：规则索引
 

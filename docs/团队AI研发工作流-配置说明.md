@@ -9,6 +9,7 @@
 | 项目载体 | 项目用哪个 PM 平台 + 载体标识 | 6 平台（lark-task/jira/tapd/linear/github/openproject） | story-to-contract |
 | Q-items 载体 | 待确认项存哪 | 同上 | consensus-scan |
 | status_map | 抽象状态 → 载体实际状态 | 平台映射不同 | scan / story-to-contract |
+| 代码质量基线（docs/quality/） | `docs/quality/代码质量标准.md`（CQ-Sxxx）与 `docs/quality/代码审查清单.md`（CR-xxx）；初始化从模板 seed（已存在不覆盖） | — | implement-discipline / tech-design / lesson-deposit |
 | 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.local_path`（本机路径 / 相对 docs 仓根 / `${ENV}` 占位；缺失或本机未检出=N/A） | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
 | 角色映射 | 角色 → 账号 | 谁负责谁 | scan / change-propagation |
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
