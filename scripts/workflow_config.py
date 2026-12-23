@@ -33,6 +33,12 @@ POLICY_RE = re.compile(
 KV_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*[:：]\s*(\"[^\"]*\"|'[^']*'|[^,}]+)")
 TICKET_KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)-(\d+)$")
 URL_KEY_RE = re.compile(r"/(?:browse|issues?)/([A-Za-z][A-Za-z0-9_]*)-(\d+)")
+CODE_REPO_SECTION_RE = re.compile(
+    r"(?ms)^##\s*代码仓(?:本地路径)?[ \t]*\r?$\n?(.*?)(?=^##\s|\Z)"
+)
+CODE_REPO_LINE_RE = re.compile(
+    r"(?m)^\s*[-*]?\s*(be|fe)\s*[:：]\s*\{(.+?)\}\s*(?:#.*)?$", re.IGNORECASE
+)
 
 
 class ConfigError(Exception):
@@ -70,6 +76,18 @@ def load_registry(root: Path) -> dict | None:
     if not data["businesses"]:
         raise ConfigError("INVALID_WORKFLOW_CONFIG", "businesses 不能为空")
     return data
+
+
+def parse_code_repos(text: str) -> dict[str, dict[str, str]]:
+    match = CODE_REPO_SECTION_RE.search(text)
+    if not match:
+        return {}
+    repos: dict[str, dict[str, str]] = {}
+    for role, body in CODE_REPO_LINE_RE.findall(match.group(1)):
+        kv = parse_kv_body(body)
+        if kv:
+            repos[role.lower()] = {key: value for key, value in kv.items() if value}
+    return repos
 
 
 def parse_team_config(path: Path) -> dict:
@@ -121,6 +139,7 @@ def parse_team_config(path: Path) -> dict:
         "q_item": carriers["q-item"],
         "roles": roles,
         "ticket_automation": policy,
+        "code_repos": parse_code_repos(text),
     }
 
 

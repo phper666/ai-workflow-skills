@@ -43,7 +43,14 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
 - **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**。
-- **先确认本地仓路径（不猜、不自动 clone）**：优先从 `workflow.config.json` 的 `code_repos` 取其登记值；只有值是本机可访问目录时才直接使用（remote URL/仓库标识/未登记/目录不存在 → 问用户本地 checkout 路径）。按实际情况分同仓/分仓：
+- **先确认本地仓路径（不猜、不自动 clone）**：优先级 ① `docs/spec/团队配置.md` 的 `## 代码仓本地路径` 中对应 `be/fe.local_path`（支持 `~`、`${ENV_VAR}`/`$ENV_VAR` 与相对 docs 仓根路径）；② `workflow.config.json` 的 `code_repos` 登记值（仅本机可访问目录才用）；③ 缺失/不可访问 → 问用户本地 checkout 路径。**按当前机器实际可用性处理**：只检出/只存在本侧仓（如前端的机器没有后端仓、后端没有前端仓）时，另一侧缺失或目录不存在直接标 N/A 跳过，不报错、不阻断、不要求同机双仓；同仓可用同一个路径填两处。
+  - **团队配置字段（`docs/spec/团队配置.md` 新增/保留）**：
+    ```yaml
+    ## 代码仓本地路径
+    - be: { local_path: "${BE_REPO_PATH}" }
+    - fe: { local_path: "${FE_REPO_PATH}" }
+    ```
+    `local_path` 可为本机绝对路径、相对 docs 仓根路径或 `${ENV}` 占位（共享文档仓推荐环境变量/相对路径，避免提交个人机器绝对路径）；无该侧/未检出留空或省略；同仓两侧填同一路径；初始化确认到本地路径后可回填空字段，不覆盖已有非空/用户自定义值。
   - **同仓（BE+FE 或代码+docs 同一仓）**：同一个本地目录 → 在 `docs/development/` 同时/分别落适用侧的 `backend-development-conventions.md`、`frontend-development-conventions.md`，仓根 `AGENTS.md` 同时链接适用的一份或两份；只存在一侧则只落该侧，另一侧标 N/A。
   - **分仓**：分别确认 BE、FE 本地目录 → 各仓只落对应规范（`backend-development-conventions.md` / `frontend-development-conventions.md`）并只建对应链接；不存在的一侧标 N/A。
   - **仅远程 URL/未 clone/用户无法提供路径**：记录“开发规范未建（缺本地路径/未 clone）”风险并继续后续流程，不阻断、不凭空写远程仓。
