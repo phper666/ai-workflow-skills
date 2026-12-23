@@ -42,8 +42,12 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
-- **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**；方案 A 从 `workflow.config.json` 的 `code_repos` 取列表，单项目/未登记时问用户路径。
-- **每仓**：① 仓根 `AGENTS.md` 增/改链接指向 `docs/development/backend-development-conventions.md`（BE）或 `docs/development/frontend-development-conventions.md`（FE），无则建最小导航；② 从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该仓 `docs/development/`，按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，已有增量更新不覆盖定制；③ 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。
+- **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**。
+- **先确认本地仓路径（不猜、不自动 clone）**：优先从 `workflow.config.json` 的 `code_repos` 取其登记值；只有值是本机可访问目录时才直接使用（remote URL/仓库标识/未登记/目录不存在 → 问用户本地 checkout 路径）。按实际情况分同仓/分仓：
+  - **同仓（BE+FE 或代码+docs 同一仓）**：同一个本地目录 → 在 `docs/development/` 同时/分别落适用侧的 `backend-development-conventions.md`、`frontend-development-conventions.md`，仓根 `AGENTS.md` 同时链接适用的一份或两份；只存在一侧则只落该侧，另一侧标 N/A。
+  - **分仓**：分别确认 BE、FE 本地目录 → 各仓只落对应规范（`backend-development-conventions.md` / `frontend-development-conventions.md`）并只建对应链接；不存在的一侧标 N/A。
+  - **仅远程 URL/未 clone/用户无法提供路径**：记录“开发规范未建（缺本地路径/未 clone）”风险并继续后续流程，不阻断、不凭空写远程仓。
+- **每仓**：① 按上述侧别，从 `core/templates/后端开发规范模板.md` / `前端开发规范模板.md` 复制到该仓 `docs/development/`，按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，已有增量更新不覆盖定制；② 仓根 `AGENTS.md` 增/改链接指向已落地的开发规范文件（不覆盖已有其它链接/约定），无则建最小导航；③ 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。可选：方案 A 将确认后的**仓库标识/相对信息**回填 `workflow.config.json` 的 `code_repos`（不要提交机器相关本地绝对路径）。
 
 ### Phase 1：环境检测
 
