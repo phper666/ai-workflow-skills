@@ -53,6 +53,8 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn("不记 token/cookie", text)
         self.assertIn("日志与链路排障基线", backend)
         self.assertIn("failed_count", backend)
+        for kw in ("幂等键", "outbox", "expand/contract", "Argon2id", "CSRF", "死信", "readiness", "lockfile", "超时"):
+            self.assertIn(kw, backend)
         self.assertIn("状态变化白名单", backend)
         self.assertIn("日志与错误上报基线", frontend)
         self.assertIn("首次必报", frontend)
