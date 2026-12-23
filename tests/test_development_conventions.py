@@ -57,6 +57,11 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn(kw, backend)
         for kw in ("长事务", "并发下重复写", "缓存当作事实源", "出站调用无超时"):
             self.assertIn(kw, backend)
+        quality = (REPO_ROOT / "core/templates/代码质量标准模板.md").read_text(
+            encoding="utf-8"
+        )
+        for kw in ("PaymentFailed", "items is empty", "decreaseStockIfEnough", "user_id_hash"):
+            self.assertIn(kw, quality)
         self.assertIn("状态变化白名单", backend)
         self.assertIn("日志与错误上报基线", frontend)
         self.assertIn("首次必报", frontend)
