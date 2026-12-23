@@ -66,6 +66,27 @@ class DevelopmentConventionsTests(unittest.TestCase):
         self.assertIn("日志与错误上报基线", frontend)
         self.assertIn("首次必报", frontend)
         self.assertIn("source map", frontend)
+        for kw in (
+            "AbortController",
+            "dangerouslySetInnerHTML",
+            "postMessage",
+            "HttpOnly",
+            "Error Boundary",
+            "竞态",
+            "XSS",
+            "CSRF",
+            "包体积",
+        ):
+            self.assertIn(kw, frontend)
+        for kw in (
+            "XSS 直插 HTML",
+            "开放重定向/危险跳转",
+            "竞态覆盖旧数据",
+            "重复提交/自动重试写接口",
+            "SSR 水合不一致",
+            "前端环境变量泄密",
+        ):
+            self.assertIn(kw, frontend)
 
     def test_skills_reference_code_repo_conventions(self) -> None:
         setup = (
