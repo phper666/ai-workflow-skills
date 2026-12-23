@@ -43,10 +43,10 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 2. **有脚手架？**（package.json 等）无则按技术栈搭最小骨架。
 3. **有测试框架？** 无则按测试分层搭最小框架（单测必选；集成测试跨模块/外部依赖时必选；e2e 可选）。
 
-- **可选工具/质量（不阻断判级/方案/实现）**：方案写质量约束/验收点；实现读 `docs/quality/`（CQ-Sxxx/CR-xxx，若有）与按模块检索 lessons；`docs/spec/tools.json`（模板 `templates/tools.json`）可只配部分/不配，缺工具/未配置/无 runtime 只记未验证风险；缺能力回 `phper666-teamflow-workflow-setup` Phase 1.5 补配/补装（合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）。
+- **可选工具/质量（不阻断判级/方案/实现）**：方案写质量约束/验收点；实现读 `docs/quality/`（CQ-Sxxx/CR-xxx，若有）与按模块检索 lessons；`docs/spec/tools.json`（模板 `core/templates/tools.json`）可只配部分/不配，缺工具/未配置/无 runtime 只记未验证风险；缺能力回 `phper666-teamflow-workflow-setup` Phase 1.5 补配/补装（合约见 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`）。
 - **技术栈决策**：推荐候选 1-2 个 + 理由，客户选择落进方案并搭脚手架；未选 → 评审收敛；存量跟随现有栈，新栈从候选/参考（Electron/Tauri、React/Vue、Node/Python/Rust）选择。
 - **测试分层**：单元必选（核心路径）；集成测试跨模块/外部依赖真实协作（DB/API/文件系统/子进程）必选；e2e 可选；框架参考 vitest/pytest/JUnit/cargo/go test。
-- **代码仓开发规范**：BE/FE 各自仓根 `AGENTS.md` 指向 `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md`（不放 docs 仓；`phper666-teamflow-workflow-setup` Phase 0.9 落地；模板 `templates/后端开发规范模板.md` / `templates/前端开发规范模板.md`）。
+- **代码仓开发规范**：BE/FE 各自仓根 `AGENTS.md` 指向 `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md`（不放 docs 仓；`phper666-teamflow-workflow-setup` Phase 0.9 落地；模板 `core/templates/后端开发规范模板.md` / `core/templates/前端开发规范模板.md`）。
 - Design §3.8 引用规范与构建/测试/lint/PR review 命令；缺失先回 setup 补，暂不能补则记风险，不阻断。
 
 ## 产出、模板与校验

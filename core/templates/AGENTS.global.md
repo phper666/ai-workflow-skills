@@ -1,7 +1,7 @@
 <!-- team-workflow:begin v25 -->
 ## 团队 AI 研发工作流（已接入）
 
-> 本段由 ai-workflow-skills 模板生成（templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
+> 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
 
 ### 工作流导航（按需求触发对应 skill）
 
