@@ -118,6 +118,19 @@ platform_instructions_file() {
 # agents-sync 检测：显式 AGENTS_SYNC_BIN > 仓库内置 scripts/agents-sync > PATH > ~/.local/bin/agents-sync
 # 显式 AGENTS_SYNC_BIN=none 可禁用 agents-sync 镜像（legacy 回退）
 AGENTS_SYNC=""
+find_slim_sync() {
+  local candidate
+  for candidate in \
+    "$SCRIPT_DIR/adapters/platform/opencode/sync_orchestrator_append.py" \
+    "$SRC_DIR/adapters/platform/opencode/sync_orchestrator_append.py"; do
+    if [ -f "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 detect_agents_sync() {
   AGENTS_SYNC=""
   if [ -n "${AGENTS_SYNC_BIN:-}" ]; then
@@ -182,6 +195,11 @@ if [ "$UNINSTALL" -eq 1 ]; then
     fi
   done
   strip_team_workflow "$AGENTS"
+  if [ -z "$PLATFORM" ] || [ "$PLATFORM" = "opencode" ]; then
+    if SLIM_SYNC="$(find_slim_sync)"; then
+      python3 "$SLIM_SYNC" --uninstall || echo "   ⚠️ opencode+slim orchestrator append 卸载同步失败（继续）" >&2
+    fi
+  fi
   if [ "$PLATFORM" = "pi" ]; then
     PI_AGENTS="$(platform_instructions_file pi)"
     PI_APPEND="$(dirname "$PI_AGENTS")/APPEND_SYSTEM.md"
@@ -290,6 +308,16 @@ else:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"   已补齐 Pi 默认思考级别 high：{path}")
 PY
+fi
+echo "== 3.5/4 opencode+slim orchestrator append（自动）"
+if [ -z "$PLATFORM" ] || [ "$PLATFORM" = "opencode" ]; then
+  if SLIM_SYNC="$(find_slim_sync)"; then
+    python3 "$SLIM_SYNC" || echo "   ⚠️ opencode+slim orchestrator append 同步失败（继续安装）" >&2
+  else
+    echo "   未找到 sync_orchestrator_append.py，跳过"
+  fi
+else
+  echo "   非 opencode 平台，跳过"
 fi
 echo "== 4/4 平台镜像同步（agents-sync）"
 if [ -n "$AGENTS_SYNC" ]; then

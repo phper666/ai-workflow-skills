@@ -88,8 +88,10 @@ class D1LayoutTests(unittest.TestCase):
         self.assertFalse(orch_path.is_symlink())
         orch = orch_path.read_text(encoding="utf-8")
         self.assertNotIn("/role", orch)
-        self.assertNotIn("v1", orch)
+        self.assertNotIn("旧版 v1", orch)
         self.assertNotIn("task()", orch)
+        self.assertIn("<!-- team-workflow:orchestrator-append:begin v1 -->", orch)
+        self.assertIn("<!-- team-workflow:orchestrator-append:end v1 -->", orch)
         for token in ("subagent", "task_status", "task_cancel", "task_reply", "task_report"):
             self.assertIn(token, orch)
 
