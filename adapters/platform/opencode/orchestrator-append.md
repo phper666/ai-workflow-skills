@@ -1,3 +1,4 @@
+<!-- team-workflow:orchestrator-append:begin v1 -->
 ## OpenCode + slim 调度增强（可选）
 
 > 仅 `opencode + oh-my-opencode-slim`（3.0.9 / OpenCode v2）使用；通用规则（团队模式判定、守卫、版本嗅探、需求分类、并行三问、管道定义）在全局 AGENTS.md `team-workflow` 段，本文件只补 slim 原生调度。
@@ -9,3 +10,4 @@
 - 用 `task_status` / `task_cancel` / `task_reply` / `task_report` 跟踪、补充与收口；结果由主 agent 统一校验汇总。
 - 专家：`fixer`（实现/修复/测试/文档，不可嵌套再派）；`explorer`（只读检索）；`oracle`（架构/复杂方案/评审/调试升级）；`designer`（UI/原型/交互）；`council`（多模型共识/评审，可选）。
 - 流程门禁（共识/契约/设计/分支/tag/发布/外部 PM 写操作）与人工确认操作由主 agent 保留，不交子 agent 越权。
+<!-- team-workflow:orchestrator-append:end v1 -->

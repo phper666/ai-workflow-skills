@@ -26,7 +26,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
    - 无 `<!-- team-workflow` 段 → 询问「加载团队流程全局模板？（Y/n）」→ 追加 `ai-workflow-skills/core/templates/AGENTS.global.md` 全文（或写空文件）；
    - 有段但版本号 < `core/templates/AGENTS.global.md` begin 版本 → 提示模板已更新并询问是否替换段内容；
    - 有平台同步工具：改 canonical 后按平台适配说明同步入口（缺失自动建链/修链）。
-2. **平台专属调度层（可选增强）**：按 `../../adapters/platform/<平台>.md` 检查/安装；通用平台跳过本步。
+2. **平台专属调度层（可选增强）**：按 `../../adapters/platform/<平台>.md` 检查/安装；适配器文档声明了幂等同步脚本时按其执行（缺失复制/无模板内容追加/已有忽略，细节以适配器为准）；通用平台跳过本步。
 3. **通用平台**：仅 1 生效——通用路由/守卫已在全局 AGENTS.md，平台专属调度层不进通用流程。
 
 > 模板单一源 = `ai-workflow-skills/templates/`（git 版本化）；只加载/替换，不改模板本体。仓库未 clone → 先 `git clone git@github.com:phper666/ai-workflow-skills.git`（或按 README 安装）。
