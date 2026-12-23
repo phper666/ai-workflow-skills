@@ -43,8 +43,8 @@ docs/
 │   ├── jira-<item>-api-contract.md
 │   ├── jira-<item>-openapi.yaml
 │   └── 模板-契约文档.md    # 12 节骨架（与 skill 模板一致）
-├── design/                # 技术方案（复杂/高风险必产，draft→frozen）
-│   └── <id>-<module>-design.md
+├── design/                # Design Review 技术方案（所有产品需求必产：常规精简版/复杂完整版；draft→frozen）
+│   └── <id>-<module>-{prd_slug}-design.md
 ├── ui/                    # 项目级 UI 规范（复杂 UI 原型后提取/更新）
 │   └── UI规范.md
 ├── prd/                   # 需求文档

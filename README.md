@@ -138,7 +138,7 @@ bash install.sh --platform opencode --uninstall
 | `docs/api/` | 契约双文件：叙事契约（追踪/规则/状态转换/测试场景）+ OpenAPI（字段结构唯一事实源）；状态三态：草案/待评审/已冻结；复核通过后才冻结 | `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml` | story-to-contract，每工作项一份 |
 | `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；模板 `core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
 | `docs/quality/` | 项目代码质量标准（`CQ-Sxxx`）+ 代码审查清单（`CR-xxx`）；团队经验/规范沉淀，实现前按需读取、质量审查引用依据 | `代码质量标准.md`、`代码审查清单.md`（模板 `core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md`） | implement-discipline / lesson-deposit |
-| `docs/design/` | 技术方案（架构决策/模块划分/关键机制/工程基线），状态 draft→frozen | `<id>-<模块>-{prd_slug}-design.md`（id 优先用 BE 子任务 key） | tech-design，仅复杂/高风险；未 frozen 不得进实现 |
+| `docs/design/` | Design Review 技术方案（架构决策/模块划分/关键机制/工程基线/API 草案/评审问题闭环），状态 draft→frozen | `<id>-<模块>-{prd_slug}-design.md`（id 优先用 BE 子任务 key） | tech-design，所有产品需求必产（常规精简版/复杂完整版）；未 frozen 不得进实现 |
 | `docs/prd/` | 需求文档（需求可回溯的权威文档） | `<date>-<slug>-prd.md` | 复杂需求前置（consensus-doc Phase 0） |
 | `docs/prototype/` | 交互原型 | `<date>-<slug>-prototype`（与 PRD 同 slug） | 复杂 UI 类需求 |
 | `docs/records/` | 实现记录（判级结论 + 测试 + 工具检查状态/证据（未配置/未运行风险也记录）+ 可选质量审查处置）+ 核验记录（设计/契约/PRD/UI + QA 执行摘要/结论+风险项）两节；`<id>-<slug>-contract-review.md` / `<id>-<slug>-delivery-verify.md` 可存复核/核验记录（旧 `<id>-…` 兼容） | `<id>-{prd_slug}-record.md`（与 design 同 id + 同 prd_slug） | implement-discipline / story-to-contract，交付核验时核对 |
@@ -219,20 +219,20 @@ bash install.sh --platform opencode --uninstall
 
 ## 流程对应
 
-15 环节流程 → skill 映射：
+15 环节流程 → skill 映射（默认 **Design-first**；外部接口已固定时可 **Contract-first**）：
 
 ```
-前置0 需求探索 ─1 建共识 ─2 发基线 ─3 扫描 ─4 PM闭环 ─5 评审 ─6 拆解 ─7 契约 ─8 复核 ─9 澄清
-  [phper666-teamflow-consensus-doc]  [phper666-teamflow-consensus-doc]   [phper666-teamflow-consensus-scan]  [phper666-teamflow-consensus-doc]  [phper666-teamflow-story-to-contract]
-  （PRD+原型必产，复杂）
-
-★技术方案 ─●实现纪律 ─10 交付核验(三层) ─11 传播 ─12 沉淀
-  [phper666-teamflow-tech-design]  [phper666-teamflow-        [phper666-teamflow-story-to-contract]   [change-     [phper666-teamflow-lesson-deposit]
-   判级+工程基线]  implement-discipline]       ①设计 ②契约 ③PRD     propagation]  + phper666-teamflow-consensus-scan
+前置0 需求探索 → 1 建共识 → 2 发基线 → 3 扫描 → 4 PM闭环 → 5 评审(Gate A) → 6 拆解
+  → ★ Design Review 技术方案（所有产品需求必产；draft → frozen）
+  → 7 契约（Design-first：评审/frozen 后收敛冻结；Contract-first：契约先冻结再产出实现设计）
+  → 8 复核(Gate B) → 9 澄清 → ⛔ 实现前置 Gate C
+  → ● 实现纪律 → 10 交付核验（设计/契约/PRD/UI + QA 用例）→ 11 变更传播 → 12 沉淀
+  [consensus-doc] [consensus-scan] [story-to-contract] [tech-design] [implement-discipline] [change-propagation] [lesson-deposit]
 ```
 
 - 前置 0（复杂需求）：需求探索——PRD + 交互原型（UI 类）必产，回溯链起点
-- 契约复核（步骤 8）后：phper666-teamflow-tech-design 判级（复杂/常规/安全敏感）+ 工程基线三问（git/脚手架/测试框架）+ 技术栈决策（选择题+填空，评审兜底）
-- 实现（●）：phper666-teamflow-implement-discipline 分级执行——按需读 `docs/quality` 代码质量标准/审查清单 + 用 `lessons_tool.py find` 按模块+标签/代码锚点读 0–3 条 `docs/lessons`（需求标识只做追溯）；TDD 核心路径 + 测试；**可选**工具检查（`docs/spec/tools.json` 可只配部分/不配；有 runtime+已配置则运行并记证据；未配置/缺工具/无 runtime/异常如实记“未验证风险”**不阻断流程**；客户 CI/hook 可自行硬卡；配置了 security_scan 时不静默忽略 findings）；复杂/安全需求可选单轴代码质量审查（引用 CQ/CR/L/工具规则，最多 2 轮，不做 Spec 审查）
-- 交付核验（步骤 10）：①设计核验（对照技术方案，无方案跳过）②契约核验（对照契约）③PRD/业务核验（PRD+原型落实 + 实现纪律/工具/质量状态核对，未配置风险可记录）④UI 核验（如有）⑤QA 用例执行（`docs/qa/<id>-test-cases.md`：TC PASS/FAIL + 证据 + 缺陷闭环 + 覆盖缺口 → QA 准出）
-- 沉淀（步骤 12）：phper666-teamflow-lesson-deposit 三硬标准入库 + frontmatter/INDEX（`lessons_tool.py index/lint`），引用计数自证（`refs`），90 天无引用 archived；重复/高风险经验升级为 `docs/quality` 的 CQ/CR、工具规则或测试并回填 `promoted_to`；phper666-teamflow-consensus-scan 复盘顺带审质量
+- Design Review（★）：`phper666-teamflow-tech-design` 判级（复杂/常规/安全敏感）+ 工程基线三问（git/脚手架/测试框架）+ 技术栈决策；所有产品需求必产 Design Review，常规/小需求精简版、复杂/高风险完整版并建议开会（团队决定）；状态 draft → frozen；**开发前 Design Review 与契约均须 frozen**
+- 实现（●）：`phper666-teamflow-implement-discipline` 分级执行——按需读 `docs/quality` 质量基线/审查清单 + `docs/lessons`（`lessons_tool.py find`，0–3 条）；TDD/测试；可选工具检查（`docs/spec/tools.json`，未配置/缺工具记未验证风险不阻断；security_scan 已配置时不得静默忽略）；复杂/安全需求可选单轴质量审查
+- 交付核验（步骤 10）：①设计核验（对照 Design Review 文档）②契约核验 ③PRD/业务核验（含判级匹配/实现纪律状态核对）④UI 核验（如有）⑤QA 用例执行（`docs/qa/<id>-<slug>-test-cases.md`：PASS/FAIL + 证据 + 缺陷闭环 + 覆盖缺口）
+- 变更传播（步骤 11）：`phper666-teamflow-change-propagation` 沿规则编号定位影响，重跑受影响产物，维护影响清单与待复核闭环
+- 沉淀（步骤 12）：`phper666-teamflow-lesson-deposit` 三硬标准 + frontmatter/INDEX（`lessons_tool.py index/lint`）+ 引用计数（`refs`），90 天无引用 archived；重复/高风险经验升级为 CQ/CR、工具规则或测试并回填 `promoted_to`
