@@ -42,13 +42,20 @@ class DevelopmentConventionsTests(unittest.TestCase):
         self.assertIn("UI 规范", frontend)
         for text in (backend, frontend):
             self.assertIn("X-Request-Id", text)
+            self.assertIn("X-Client-Request-Id", text)
+            self.assertIn("client_request_id", text)
             self.assertIn("request_id", text)
             self.assertIn("error_code", text)
             self.assertIn("error_type", text)
             self.assertIn("attempt", text)
+            self.assertIn("日志中心", text)
+            self.assertIn("staging", text)
             self.assertIn("不记 token/cookie", text)
         self.assertIn("日志与链路排障基线", backend)
+        self.assertIn("failed_count", backend)
+        self.assertIn("状态变化白名单", backend)
         self.assertIn("日志与错误上报基线", frontend)
+        self.assertIn("首次必报", frontend)
         self.assertIn("source map", frontend)
 
     def test_skills_reference_code_repo_conventions(self) -> None:
