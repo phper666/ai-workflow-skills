@@ -1,13 +1,13 @@
 # ai-workflow-skills — 仓库导航（给 AI 代理）
 
-本仓库是 **13 个 phper666-\* skills 的源码与分发仓库**（团队 AI 研发工作流 + git 工具规范）：
-consensus-doc / consensus-scan / story-to-contract / tech-design / implement-discipline / change-propagation / lesson-deposit / workflow-setup / project-overview / git-commit / git-worktree / git-rollback / git-pr
+本仓库是 **14 个 phper666-\* skills 的源码与分发仓库**（团队 AI 研发工作流 + git 工具规范）：
+consensus-doc / consensus-scan / story-to-contract / tech-design / implement-discipline / change-propagation / lesson-deposit / workflow-setup / project-overview / bugfix / git-commit / git-worktree / git-rollback / git-pr
 
 ## 当用户要求「安装 / 接入 / 弄到我的 agent 里」时
 
 执行：`bash install.sh`
 
-脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 13 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 幂等写入 `templates/AGENTS.global.md`（team-workflow 导航段）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
+脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 14 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 幂等写入 `core/templates/AGENTS.global.md`（team-workflow 导航段）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
 
 ## 其他
 

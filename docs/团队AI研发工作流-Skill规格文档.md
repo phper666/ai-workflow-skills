@@ -79,7 +79,7 @@
 5. **评审就绪（Gate A checklist 模式）**：会前验证——结构完整无自相矛盾、关键规则可唯一引用、P0 待确认项清零、版本可追踪；会后把评审结论回写正文+输出结构化变更摘要
 6. **拆解（PM 侧）**：按模块拆子需求，每个子需求绑定共识版本+规则编号+验收标准+不做事项；标注依赖；**只建 PM 侧子需求**，各角色子任务由各角色自己的 skill 建
 
-**UI 规范联动**：UI 类需求原型后 → 提取/更新项目级 UI 规范（`docs/ui/UI规范.md`，模板见 `templates/UI规范模板.md`），写入版本记录（绑定共识版本）——供前端实现做视觉基准、变更传播定位受影响前端实现（见 §12）。
+**UI 规范联动**：UI 类需求原型后 → 提取/更新项目级 UI 规范（`docs/ui/UI规范.md`，模板见 `core/templates/UI规范模板.md`），写入版本记录（绑定共识版本）——供前端实现做视觉基准、变更传播定位受影响前端实现（见 §12）。
 
 **模板**：`docs/spec/模板-共识文档.md`（15 节）+ `docs/spec/模板-变更摘要.md`
 
@@ -222,7 +222,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 - 常规：必要测试 +（若已配置）lint 等结果记录 + 工程基线三问复核
 - 安全敏感：若配置 security_scan 必须运行并记录/处置 findings（不得静默忽略）；未配置记录“安全未本地验证风险”，不阻断流程（客户 CI 可强制）
 
-**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。
+**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `core/templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。
 
 **质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点读 0–3 条 `docs/lessons/`（需求标识只做来源追溯）；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 
@@ -347,7 +347,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **定位**：项目级视觉规范，跨需求共享。复杂 UI 原型后提取/更新，前端实现必读做视觉基准，交付核验对照。
 
-**模板**：`templates/UI规范模板.md`（复制到项目 `docs/ui/UI规范.md` 后按项目填写）——视觉主题 / 配色 / 字体 / 组件样式 / 布局 / Do & Don'ts，含版本记录（版本/日期/变更/来源需求）。
+**模板**：`core/templates/UI规范模板.md`（复制到项目 `docs/ui/UI规范.md` 后按项目填写）——视觉主题 / 配色 / 字体 / 组件样式 / 布局 / Do & Don'ts，含版本记录（版本/日期/变更/来源需求）。
 
 **五处联动**（贯穿全流程）：
 | 环节 | Skill | 联动 |
@@ -375,5 +375,5 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 *规格版本：v1.7 · 日期：2026-12-22 · 同步方案 A 多业务文档仓、ticket_ai 工单拆解、workflow-index 索引、workflow-setup Phase 0.9 代码仓开发规范、phper666-teamflow-bugfix（14 skill 计数）*
 *历史：v1.6（2026-12-17）：同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*
 *历史：v1.5（2026-08-22）：新增 git PR 合并模式（phper666-git-pr：full/semi/manual 三模式 + 检测合并 + 合并 gate + 团队配置合并模式两级表）· git 三件套 → 四件套*
-*历史：v1.4（2026-08-22）：新增 git 工具三件套（phper666-git-commit/worktree/rollback）、UI 规范（docs/ui/UI规范.md）、验证基线（evals/）章节 · 需求标识机制同步最新（共识-{模块}-{需求标识}.md + CON-R-{需求标识} 编号域）*
-*历史：v1.3（2026-08-16）：决策记录：4+1 边界确认 · 步骤 10 归入契约核验 · Q-items 多平台适配 · 扫描双模式（结果一致）· 新增 phper666-teamflow-tech-design/phper666-teamflow-lesson-deposit/phper666-teamflow-implement-discipline 环节 · 交付核验三层（设计/契约/PRD）· 变更摘要升级（版本分组+取代链）· 15 环节流程（需求探索前置 + 实现纪律）· 判级矩阵（复杂/常规/安全敏感）· 工程基线三问 · 术语表章节 · 多 agent 共识评审（吸收 2.5 项）· 实现前置 Gate（判级+方案冻结+工程基线三问+核验回查，缺一不进实现）· 方案状态机（draft→frozen+评审留痕，重大偏离回 draft）· 契约防漂移（单一事实源/三态锁定/CONS-02/同生同步）· docs/records/ 实现留痕*
+*历史：v1.4（2026-08-22）：新增 git 工具三件套（core/skills/phper666-git-commit/worktree/rollback）、UI 规范（docs/ui/UI规范.md）、验证基线（evals/）章节 · 需求标识机制同步最新（共识-{模块}-{需求标识}.md + CON-R-{需求标识} 编号域）*
+*历史：v1.3（2026-08-16）：决策记录：4+1 边界确认 · 步骤 10 归入契约核验 · Q-items 多平台适配 · 扫描双模式（结果一致）· 新增 core/skills/phper666-teamflow-tech-design/phper666-teamflow-lesson-deposit/phper666-teamflow-implement-discipline 环节 · 交付核验三层（设计/契约/PRD）· 变更摘要升级（版本分组+取代链）· 15 环节流程（需求探索前置 + 实现纪律）· 判级矩阵（复杂/常规/安全敏感）· 工程基线三问 · 术语表章节 · 多 agent 共识评审（吸收 2.5 项）· 实现前置 Gate（判级+方案冻结+工程基线三问+核验回查，缺一不进实现）· 方案状态机（draft→frozen+评审留痕，重大偏离回 draft）· 契约防漂移（单一事实源/三态锁定/CONS-02/同生同步）· docs/records/ 实现留痕*

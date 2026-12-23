@@ -2,7 +2,7 @@
 
 团队 AI 研发工作流（共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付核验 → 变更传播 → 沉淀）的 skill 源码与分发仓库。另含 4 个 git 工具 skill（commit/worktree/rollback/pr），给 AI 固化 git 操作规范。
 
-> 本项目**仍在持续优化**——流程规则随团队实践不断迭代（版本见 `templates/AGENTS.global.md` 的 team-workflow 段），Skills 也随新教训/新需求持续演进。欢迎使用、反馈与贡献。
+> 本项目**仍在持续优化**——流程规则随团队实践不断迭代（版本见 `core/templates/AGENTS.global.md` 的 team-workflow 段），Skills 也随新教训/新需求持续演进。欢迎使用、反馈与贡献。
 
 > **流程可视化**：[点此查看工作流总览图](https://phper666.github.io/ai-workflow-skills/ai-team-workflow.html)（GitHub Pages 渲染）
 
@@ -51,7 +51,7 @@
 | `phper666-teamflow-project-overview` | 全体 | 项目概览扫描：先概览后详情（读索引/摘要防全量扫爆上下文），新人/AI 进项目定位状态 | "分析项目" / "项目做到哪" |
 | `phper666-teamflow-bugfix` | BE/FE/QA | staging/预发 BUG 修复独立流程：按 bug ticket 从 staging tag 拉 fix 分支 → 复现/TDD/回归 → PR CI → 计算/打 `patch.x` tag（人工发版）→ 产品/QA 验证关单；规则/契约问题回变更传播 | "修 staging bug" / "patch 发版" |
 
-依赖：本仓库同时是**共享扫描规则库**的分发渠道——经验升级为扫描规则后提交到 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区，团队成员 pull 即同步生效。
+依赖：本仓库同时是**共享扫描规则库**的分发渠道——经验升级为扫描规则后提交到 `core/skills/phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区，团队成员 pull 即同步生效。
 
 ## 平台接入
 
@@ -134,10 +134,10 @@ bash install.sh --platform opencode --uninstall
 
 | 目录 | 装什么 | 文件命名 | 产出 skill / 时机 |
 |:-----|:-------|:---------|:------------------|
-| `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（CON-R001 起登记表）、团队配置（载体+角色映射+status_map）、可选工具检查配置 `tools.json`（可只配部分能力或不存在；模板 `templates/tools.json`）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`tools.json`（可选）、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置/可选工具配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
+| `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（CON-R001 起登记表）、团队配置（载体+角色映射+status_map）、可选工具检查配置 `tools.json`（可只配部分能力或不存在；模板 `core/templates/tools.json`）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`tools.json`（可选）、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置/可选工具配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
 | `docs/api/` | 契约双文件：叙事契约（追踪/规则/状态转换/测试场景）+ OpenAPI（字段结构唯一事实源）；状态三态：草案/待评审/已冻结；复核通过后才冻结 | `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml` | story-to-contract，每工作项一份 |
-| `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；模板 `phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
-| `docs/quality/` | 项目代码质量标准（`CQ-Sxxx`）+ 代码审查清单（`CR-xxx`）；团队经验/规范沉淀，实现前按需读取、质量审查引用依据 | `代码质量标准.md`、`代码审查清单.md`（模板 `templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`） | implement-discipline / lesson-deposit |
+| `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；模板 `core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
+| `docs/quality/` | 项目代码质量标准（`CQ-Sxxx`）+ 代码审查清单（`CR-xxx`）；团队经验/规范沉淀，实现前按需读取、质量审查引用依据 | `代码质量标准.md`、`代码审查清单.md`（模板 `core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md`） | implement-discipline / lesson-deposit |
 | `docs/design/` | 技术方案（架构决策/模块划分/关键机制/工程基线），状态 draft→frozen | `<id>-<模块>-{prd_slug}-design.md`（id 优先用 BE 子任务 key） | tech-design，仅复杂/高风险；未 frozen 不得进实现 |
 | `docs/prd/` | 需求文档（需求可回溯的权威文档） | `<date>-<slug>-prd.md` | 复杂需求前置（consensus-doc Phase 0） |
 | `docs/prototype/` | 交互原型 | `<date>-<slug>-prototype`（与 PRD 同 slug） | 复杂 UI 类需求 |
@@ -154,13 +154,13 @@ bash install.sh --platform opencode --uninstall
 ## 维护约定
 
 - **单一源**：本仓库是 14 个 skill 的唯一源码位置，平台侧只放符号链接或副本
-- **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
-- **适配器**：`phper666-teamflow-story-to-contract/adapters/` 按 6 个 PM 载体映射（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，清单见 `adapters/README.md`），换平台只改映射，不动 skill 主体
+- **共享规则升级**：跨项目验证有效的扫描规则 → 提交 `core/skills/phper666-teamflow-consensus-scan/references/扫描规则库.md` 共享区 → 全员 pull
+- **适配器**：`core/skills/phper666-teamflow-story-to-contract/adapters/` 按 6 个 PM 载体映射（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，清单见 `adapters/README.md`），换平台只改映射，不动 skill 主体
 - **确定性校验器**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh`（非 LLM，JSON 报告；约定见 `scripts/validate/README.md`）；T0 文档一致性 `scripts/validate-docs-consistency.py` + CI（`.github/workflows/ci.yml`）
-- **工作流辅助脚本**（确定性，stdlib）：`scripts/workflow-check.py`（一键校验+证据 JSON，含跨产物一致性/测试/lessons lint/git diff check）、`scripts/validate-workflow-consistency.py`（规则索引/变更摘要版本/Q-item 双证/影响清单待复核）、`scripts/workflow-metrics.py`（轻量度量）、`scripts/pr-slug-gate.py`（PR slug 合并 gate）——均支持方案 A `--scope <business>`；`scripts/workflow_config.py`（业务解析/团队配置校验）、`scripts/ticket_ai.py`（产品 ticket + BE/FE/QA 子任务 plan/apply，local-file 或 `--adapter-command`）、`scripts/workflow-index.py`（`_index/` 生成/漂移校验）；local-file Q-item CLI：`phper666-teamflow-consensus-scan/scripts/qitem_local.py`（`--id-prefix`/`--business` 业务前缀）；shell wrapper 统一经 `scripts/run-python.sh` 做 Python 3.10+ 前置检查；详见 `scripts/validate/README.md`
-- **载体模板**（Q-item/Ticket/评论）：见 `templates/q-item.md`、`templates/ticket.md`、`templates/comment.md`——统一跨载体信息结构（Summary 正则 + 字段 + 评论信封【】协议），AI 可统一解析
-- **可选工具检查扩展**：配置模板 `templates/tools.json`（可只配部分/不配）、能力合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`、默认/自定义 provider + 安装提示 `references/tool-providers.md`、校验/执行器 `phper666-teamflow-implement-discipline/scripts/toolchain`（分发器：node → bun → python3 任一即可；`toolchain.mjs` / `toolchain.py` 零第三方依赖）；**未配置/未安装/无 runtime 不阻断流程，只在记录里写未验证风险；客户 CI/hook 可自行使用退出码做硬门禁**；真实集成测试：`sh tests/run-tests.sh`
-- **质量知识库 / 开发规范 / QA 模板**：`templates/代码质量标准模板.md`、`templates/代码审查清单模板.md`、`templates/后端开发规范模板.md`、`templates/前端开发规范模板.md`（放各自 BE/FE 代码仓 `docs/development/`，**不复制进 docs 仓**；接入时 workflow-setup Phase 0.9 落地）、`phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）
+- **工作流辅助脚本**（确定性，stdlib）：`scripts/workflow-check.py`（一键校验+证据 JSON，含跨产物一致性/测试/lessons lint/git diff check）、`scripts/validate-workflow-consistency.py`（规则索引/变更摘要版本/Q-item 双证/影响清单待复核）、`scripts/workflow-metrics.py`（轻量度量）、`scripts/pr-slug-gate.py`（PR slug 合并 gate）——均支持方案 A `--scope <business>`；`scripts/workflow_config.py`（业务解析/团队配置校验）、`scripts/ticket_ai.py`（产品 ticket + BE/FE/QA 子任务 plan/apply，local-file 或 `--adapter-command`）、`scripts/workflow-index.py`（`_index/` 生成/漂移校验）；local-file Q-item CLI：`core/skills/phper666-teamflow-consensus-scan/scripts/qitem_local.py`（`--id-prefix`/`--business` 业务前缀）；shell wrapper 统一经 `scripts/run-python.sh` 做 Python 3.10+ 前置检查；详见 `scripts/validate/README.md`
+- **载体模板**（Q-item/Ticket/评论）：见 `core/templates/q-item.md`、`core/templates/ticket.md`、`core/templates/comment.md`——统一跨载体信息结构（Summary 正则 + 字段 + 评论信封【】协议），AI 可统一解析
+- **可选工具检查扩展**：配置模板 `core/templates/tools.json`（可只配部分/不配）、能力合约 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`、默认/自定义 provider + 安装提示 `references/tool-providers.md`、校验/执行器 `core/skills/phper666-teamflow-implement-discipline/scripts/toolchain`（分发器：node → bun → python3 任一即可；`toolchain.mjs` / `toolchain.py` 零第三方依赖）；**未配置/未安装/无 runtime 不阻断流程，只在记录里写未验证风险；客户 CI/hook 可自行使用退出码做硬门禁**；真实集成测试：`sh tests/run-tests.sh`
+- **质量知识库 / 开发规范 / QA 模板**：`core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md`、`core/templates/后端开发规范模板.md`、`core/templates/前端开发规范模板.md`（放各自 BE/FE 代码仓 `docs/development/`，**不复制进 docs 仓**；接入时 workflow-setup Phase 0.9 落地）、`core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`；`docs/quality`（CQ-S/CR）+ `docs/lessons`（三硬标准；重复经验升级 CQ/CR/工具规则/测试）+ `docs/qa`（TC-xxx）
 - **上游跟踪**：方法论吸收点见「与 Matt Pocock 流水线的关系」映射表；上游 release 时人工评估同步，无自动更新链路
 - **配套文档**（`docs/`）：
   - `docs/ai-team-workflow.html` — 流程可视化（浏览器打开）
@@ -194,7 +194,7 @@ bash install.sh --platform opencode --uninstall
 |:---------|:---------|:-----|:-----|
 | **ZCF**（github.com/UfoMiao/zcf） | git 三件套（commit/worktree/rollback）+ PR 合并模式（full/semi/manual）+ 冲突检测 | `phper666-git-*`（4 个） | 参考其 git 工具 skill 思路，绑定我们的分支模型（feature/<需求标识>） |
 | **anthropics/skills**（github.com/anthropics/skills） | skill 验证基线（测试用例 + should_trigger/should_not_trigger + 断言） | `evals/` | 借鉴 skill-creator 的 eval 机制，验证触发准确性与产出 |
-| **Google Stitch DESIGN.md** | 设计系统文档格式（视觉主题/配色/字体/组件/布局/Do&Don'ts） | `templates/UI规范模板.md`、docs/ui/ 约定 | 借鉴 9 节结构，作为项目级 UI 规范骨架 |
+| **Google Stitch DESIGN.md** | 设计系统文档格式（视觉主题/配色/字体/组件/布局/Do&Don'ts） | `core/templates/UI规范模板.md`、docs/ui/ 约定 | 借鉴 9 节结构，作为项目级 UI 规范骨架 |
 | **Matt Pocock 流水线** | brainstorming → PRD → implement/tdd 思想 | 见上表「吸收点映射」 | 已记录，内化为原生实现 |
 | **DeepSeek Harness**（github.com/deepseek-ai/deepseek-harness） | push 前检查纪律（选最小相关测试 + 修复再 push + 禁 raw force 用 force-with-lease） | `phper666-git-pr` 第零步 | 借鉴 dsh-pre-push-checks 思路，补「push 前最小检查」一环（有 CI 则 PR 后查 CI，无 CI 跳过） |
 

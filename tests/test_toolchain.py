@@ -26,7 +26,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TOOLCHAIN = (
-    REPO_ROOT / "phper666-teamflow-implement-discipline" / "scripts" / "toolchain"
+    REPO_ROOT / "core/skills/phper666-teamflow-implement-discipline" / "scripts" / "toolchain"
 )
 
 
@@ -166,7 +166,7 @@ class ValidateTests(ToolchainTestCase):
         proc = self.run_cli(
             "validate",
             "--config",
-            str(REPO_ROOT / "templates" / "tools.json"),
+            str(REPO_ROOT / "core/templates" / "tools.json"),
             cwd=REPO_ROOT,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
@@ -760,34 +760,34 @@ exit 0
 class DocContractTests(unittest.TestCase):
     def test_required_assets_exist(self) -> None:
         paths = [
-            "templates/tools.json",
-            "templates/代码质量标准模板.md",
-            "templates/代码审查清单模板.md",
-            "phper666-teamflow-implement-discipline/references/tool-capabilities.md",
-            "phper666-teamflow-implement-discipline/references/tool-providers.md",
-            "phper666-teamflow-implement-discipline/scripts/toolchain",
-            "phper666-teamflow-implement-discipline/scripts/toolchain.mjs",
-            "phper666-teamflow-implement-discipline/scripts/toolchain.py",
-            "phper666-teamflow-story-to-contract/references/qa-test-cases-template.md",
+            "core/templates/tools.json",
+            "core/templates/代码质量标准模板.md",
+            "core/templates/代码审查清单模板.md",
+            "core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md",
+            "core/skills/phper666-teamflow-implement-discipline/references/tool-providers.md",
+            "core/skills/phper666-teamflow-implement-discipline/scripts/toolchain",
+            "core/skills/phper666-teamflow-implement-discipline/scripts/toolchain.mjs",
+            "core/skills/phper666-teamflow-implement-discipline/scripts/toolchain.py",
+            "core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md",
         ]
         for rel in paths:
             self.assertTrue((REPO_ROOT / rel).is_file(), f"missing {rel}")
 
     def test_skills_are_wired_to_capability_toolchain(self) -> None:
         impl = (
-            REPO_ROOT / "phper666-teamflow-implement-discipline" / "SKILL.md"
+            REPO_ROOT / "core/skills/phper666-teamflow-implement-discipline" / "SKILL.md"
         ).read_text(encoding="utf-8")
-        setup = (REPO_ROOT / "phper666-teamflow-workflow-setup" / "SKILL.md").read_text(
+        setup = (REPO_ROOT / "core/skills/phper666-teamflow-workflow-setup" / "SKILL.md").read_text(
             encoding="utf-8"
         )
-        tech = (REPO_ROOT / "phper666-teamflow-tech-design" / "SKILL.md").read_text(
+        tech = (REPO_ROOT / "core/skills/phper666-teamflow-tech-design" / "SKILL.md").read_text(
             encoding="utf-8"
         )
         story = (
-            REPO_ROOT / "phper666-teamflow-story-to-contract" / "SKILL.md"
+            REPO_ROOT / "core/skills/phper666-teamflow-story-to-contract" / "SKILL.md"
         ).read_text(encoding="utf-8")
         lesson = (
-            REPO_ROOT / "phper666-teamflow-lesson-deposit" / "SKILL.md"
+            REPO_ROOT / "core/skills/phper666-teamflow-lesson-deposit" / "SKILL.md"
         ).read_text(encoding="utf-8")
         for token in (
             "docs/spec/tools.json",
@@ -829,7 +829,7 @@ class DocContractTests(unittest.TestCase):
 
     def test_template_declares_four_capabilities(self) -> None:
         data = json.loads(
-            (REPO_ROOT / "templates" / "tools.json").read_text(encoding="utf-8")
+            (REPO_ROOT / "core/templates" / "tools.json").read_text(encoding="utf-8")
         )
         self.assertEqual(
             set(data["capabilities"]),

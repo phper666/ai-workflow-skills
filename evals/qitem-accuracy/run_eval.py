@@ -43,9 +43,20 @@ def build_prompt(skill_text, template_text, fixture_text):
 
 
 def git_show(ref, path):
-    return subprocess.check_output(
-        ["git", "-C", str(ROOT), "show", f"{ref}:{path}"], text=True
-    )
+    candidates = [path]
+    if path.startswith("core/skills/"):
+        candidates.append(path[len("core/skills/"):])
+    elif path.startswith("core/templates/"):
+        candidates.append("templates/" + path[len("core/templates/"):])
+    proc = None
+    for candidate in candidates:
+        proc = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{candidate}"],
+            capture_output=True, text=True,
+        )
+        if proc.returncode == 0:
+            return proc.stdout
+    raise subprocess.CalledProcessError(proc.returncode, proc.args, proc.stdout, proc.stderr)
 
 
 def extract_answer(stdout):
@@ -81,8 +92,8 @@ def parse_json_answer(text):
 def run_one(task):
     arm, ref, fixture, run_idx, args = task
     fixture_text = (HERE / "fixtures" / fixture / "consensus.md").read_text()
-    skill_text = git_show(ref, "phper666-teamflow-consensus-scan/SKILL.md")
-    template_text = git_show(ref, "templates/q-item.md")
+    skill_text = git_show(ref, "core/skills/phper666-teamflow-consensus-scan/SKILL.md")
+    template_text = git_show(ref, "core/templates/q-item.md")
     prompt = build_prompt(skill_text, template_text, fixture_text)
 
     tmp = Path(tempfile.mkdtemp(prefix=f"qitem-eval-{arm}-{fixture}-"))

@@ -17,7 +17,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VALIDATE_DIR = REPO_ROOT / "scripts" / "validate"
 LESSONS_TOOL = (
-    REPO_ROOT / "phper666-teamflow-lesson-deposit" / "scripts" / "lessons_tool.py"
+    REPO_ROOT / "core/skills/phper666-teamflow-lesson-deposit" / "scripts" / "lessons_tool.py"
 )
 LESSONS_FIXTURE = (
     REPO_ROOT / "evals/workflow-behavior/fixtures/lessons-retrieval/docs/lessons"

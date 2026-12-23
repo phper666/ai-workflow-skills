@@ -14,7 +14,7 @@
 - git-pr 工具降级链：gh → GitHub MCP → 显式报告（**禁静默本地 merge**，修复 gh 401 时 AI 自行绕过 PR）——`73aae1a`
 
 **载体体系**：
-- 载体模板方案：`templates/q-item.md` + `ticket.md` + `comment.md`（评论信封【】协议，回答/补充走原生评论）——`d3b1fd3`
+- 载体模板方案：`core/templates/q-item.md` + `ticket.md` + `comment.md`（评论信封【】协议，回答/补充走原生评论）——`d3b1fd3`
 - 飞书评论能力确认（写/读/删全支持：`lark-cli task +comment` 写、`lark-cli api GET /open-apis/task/v2/comments` 读；旧「降级描述追加」已废弃）
 - 载体无关「项目任务盘点」（story-to-contract Phase 0，读团队配置拿载体，不全量扫）——`66ae8c8`
 - Q-items 创建后全字段回读校验（平台感知：assignee/共识版本/编号等）——`1089057`/`d442fb5`/`91826ae`

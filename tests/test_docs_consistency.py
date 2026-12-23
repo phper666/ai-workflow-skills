@@ -19,22 +19,22 @@ def copy_minimal_repo(dst: Path) -> None:
     dst.mkdir(parents=True, exist_ok=True)
     for name in ("README.md", "install.sh"):
         shutil.copy2(REPO_ROOT / name, dst / name)
-    for skill in sorted(REPO_ROOT.glob("phper666-*/SKILL.md")):
-        target = dst / skill.parent.name / "SKILL.md"
+    for skill in sorted(REPO_ROOT.glob("core/skills/phper666-*/SKILL.md")):
+        target = dst / "core" / "skills" / skill.parent.name / "SKILL.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(skill, target)
     shutil.copytree(
-        REPO_ROOT / "phper666-teamflow-story-to-contract" / "adapters",
-        dst / "phper666-teamflow-story-to-contract" / "adapters",
+        REPO_ROOT / "core/skills/phper666-teamflow-story-to-contract" / "adapters",
+        dst / "core/skills/phper666-teamflow-story-to-contract" / "adapters",
     )
     template = (
         REPO_ROOT
-        / "phper666-teamflow-consensus-doc"
+        / "core/skills/phper666-teamflow-consensus-doc"
         / "references"
         / "模板-共识文档.md"
     )
     target_template = (
-        dst / "phper666-teamflow-consensus-doc" / "references" / "模板-共识文档.md"
+        dst / "core/skills/phper666-teamflow-consensus-doc" / "references" / "模板-共识文档.md"
     )
     target_template.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(template, target_template)
@@ -85,7 +85,7 @@ class DocsConsistencyTests(unittest.TestCase):
 
     def test_negative_adapter_drift_fails(self) -> None:
         readme = (
-            self.root / "phper666-teamflow-story-to-contract" / "adapters" / "README.md"
+            self.root / "core/skills/phper666-teamflow-story-to-contract" / "adapters" / "README.md"
         )
         readme.write_text(
             readme.read_text(encoding="utf-8").replace(
@@ -100,7 +100,7 @@ class DocsConsistencyTests(unittest.TestCase):
     def test_negative_consensus_section_drift_fails(self) -> None:
         template = (
             self.root
-            / "phper666-teamflow-consensus-doc"
+            / "core/skills/phper666-teamflow-consensus-doc"
             / "references"
             / "模板-共识文档.md"
         )

@@ -45,7 +45,7 @@ inject_team_workflow() {
   mkdir -p "$(dirname "$target")"
   if [ -f "$target" ] && grep -q "team-workflow:begin" "$target"; then
     cp "$target" "$target.bak.$(date +%Y%m%d-%H%M%S)"
-    python3 - "$target" "$SRC_DIR/templates/AGENTS.global.md" <<'PY'
+    python3 - "$target" "$SRC_DIR/core/templates/AGENTS.global.md" <<'PY'
 import re, sys
 path, tpl_path = sys.argv[1], sys.argv[2]
 text = open(path, encoding='utf-8').read()
@@ -61,7 +61,7 @@ m = re.search(r'<!-- team-workflow:begin v\d+ -->', tpl)
 print('   已替换 team-workflow 段：' + (m.group(0) if m else '模板缺标记'))
 PY
   else
-    cat "$SRC_DIR/templates/AGENTS.global.md" >> "$target"
+    cat "$SRC_DIR/core/templates/AGENTS.global.md" >> "$target"
     echo "   已追加到 $target"
   fi
 }
@@ -160,9 +160,9 @@ resolve_targets() {
 }
 
 if [ "$UNINSTALL" -eq 1 ]; then
-  if [ -f "templates/AGENTS.global.md" ] && ls phper666-teamflow-*/SKILL.md >/dev/null 2>&1; then
+  if [ -f "core/templates/AGENTS.global.md" ] && ls core/skills/phper666-teamflow-*/SKILL.md >/dev/null 2>&1; then
     SRC_DIR="$(pwd)"
-  elif [ -f "$SCRIPT_DIR/templates/AGENTS.global.md" ]; then
+  elif [ -f "$SCRIPT_DIR/core/templates/AGENTS.global.md" ]; then
     SRC_DIR="$SCRIPT_DIR"
   fi
   if [ -n "$PLATFORM" ] && ! manifest_path_for "$PLATFORM" >/dev/null 2>&1; then
@@ -194,7 +194,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
 fi
 
 echo "== 1/4 克隆/更新仓库"
-if [ -f "templates/AGENTS.global.md" ] && ls phper666-teamflow-*/SKILL.md >/dev/null 2>&1; then
+if [ -f "core/templates/AGENTS.global.md" ] && ls core/skills/phper666-teamflow-*/SKILL.md >/dev/null 2>&1; then
   SRC_DIR="$(pwd)"   # 已在仓库内运行（AI 直接安装场景），跳过克隆
   echo "   已在仓库内（${SRC_DIR}），跳过克隆"
 elif [ -d "${SRC_DIR}/.git" ]; then
@@ -240,7 +240,7 @@ for s in "${SKILLS[@]}"; do
     echo "   ❌ $dest 是实体目录（非 symlink），为避免覆盖已中止；请先归档或迁移后重跑" >&2
     exit 1
   fi
-  ln -sfn "${SRC_DIR}/$s" "$dest"
+  ln -sfn "${SRC_DIR}/core/skills/$s" "$dest"
 done
 echo "   linked ${#SKILLS[@]} 个 skill -> $TARGET_DIR"
 echo "== 2.5/4 冲突检测（git skills 同类冲突）"
