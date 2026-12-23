@@ -9,71 +9,65 @@ description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共�
 以工作项为范围锚点、共识为业务事实源、代码/migration 为实现证据，生成前后端与测试共用的接口契约。
 
 ## 固定边界
-
-- 工作项只负责范围、导航、验收，不得覆盖共识；`TBD`、开放问题、建议基线不得固化为契约。
-- 默认只读 PM、只写本地文档；扫描阶段发现模糊点并登记 Q-items，本技能消费当前共识/待确认/决策，不重复建同一项。
-- 无未关闭 P0 且契约验证完成时主动询问后端是否建子任务；P1/P2 不阻止提示；有未关闭 P0 默认不主动提示，先报告对应待确认项/开放问题。
-- 用户明确要求创建（含 `--create-task`）可越过 P0 提示门禁：先展示 P0 风险/受阻范围，再独立确认；创建不代表 P0 关闭，不得固化待确认内容。
-- 仅预览后用户明确确认才调用 PM 写操作；经办人=当前已认证用户，不改父工作项状态，不自动建成员账号或分配给父工作项经办人/其他成员，不替 FE/QA 等角色创建子任务。
-- 仅用户明确要求 `--sync-pm` 或回写 PM 时，预览评论并确认后再写。
+- 工作项只管范围/导航/验收，不得覆盖共识；`TBD`、开放问题、建议基线不得固化。
+- 默认只读 PM、只写本地文档；模糊点登记 Q-items，本技能消费当前共识/待确认/决策，不重复建项。
+- 无未关闭 P0 且验证完成 → 主动询问是否建后端子任务；P1/P2 不阻止提示；有未关闭 P0 不主动提示，先报告待确认项/开放问题。
+- 用户明确要求创建（含 `--create-task`）可越过 P0 门禁：先展示 P0 风险/受阻范围并独立确认；创建不代表 P0 关闭，不得固化待确认内容。
+- 仅预览+用户明确确认才调用 PM 写操作；经办人=当前已认证用户；不改父状态，不自动建成员/分配给父经办人/其他成员，不替 FE/QA 建子任务。
+- 仅用户明确要求 `--sync-pm`/回写 PM 时，预览评论并确认后写。
 - 不执行 `git commit`/`git push`、分支操作或部署，除非用户单独明确要求并完成风险确认。
 
 ## 参数语义
-
-- **工作项 URL/Key**：平台 URL/Key（如 `DH-12`）；识别规则与环境变量见 `adapters/README.md` 与对应 carrier adapter。
+- **工作项 URL/Key**：平台 URL/Key（如 `DH-12`）；识别规则见 `adapters/README.md` 与 carrier adapter。
 - `--dry-run`：分析并预览，不写文件、不回写 PM。
 - `--ask-only`：只扫描模糊点/阻塞项，不生成契约。
-- `--sync-pm`：契约后预览确认，再写文档路径/摘要/阻塞项到工作项评论。
-- `--create-task`：明确要求创建后端子任务；无论有无 P0 先预览+风险说明并请求明确确认，不能跳过。
-- 未传该参数但无未关闭 P0 且验证完成，也在末尾主动询问；用户拒绝或未明确确认时不调用 PM 写操作。
+- `--sync-pm`：契约后预览确认，再写文档路径/摘要/阻塞项到评论。
+- `--create-task`：要求创建后端子任务；有无 P0 均先预览+风险说明并请求明确确认，不能跳过。
+- 未传该参数但无未关闭 P0 且验证完成，也末尾主动询问；拒绝/未明确确认不调用 PM 写操作。
 
 ## 重复执行语义（幂等当前态收敛）
-
 1. 固定输出路径定位已有契约；禁止 `-v2`、`-final`、日期副本或第二份同工作项契约。
 2. 先读已有契约，再重读工作项/评论/Q-items/共识/决策/代码/测试/Flyway/OpenAPI/相关契约；不得用缓存替代当前事实。
 3. 计算变化：Q-items 关闭/新增/优先级、接口增删改、字段/枚举、错误语义、实现与契约冲突。
-4. 已关闭项核对可引用决策/共识来源，合入 Schema/接口/状态/错误/测试并删除关联 `TBD`/开放问题行。
-5. 仍开放项保留优先级/影响，不因代码先行实现视为已回答；**代码不能覆盖更高优先级共识**。
+4. 已关闭项核对来源后合入 Schema/接口/状态/错误/测试，删关联 `TBD`/开放问题行。
+5. 仍开放项保留优先级/影响；代码先行实现不视为已回答；**代码不能覆盖更高优先级共识**。
 6. 代码/Flyway/OpenAPI 新增未记录行为按事实优先级更新或报冲突；破坏兼容单独提示。
-7. 只保留当前有效契约；变更记录一行摘要，不累积旧审查/删除线/已关闭清单。
-8. 所有来源未变时再次执行不得有语义或格式 diff。
-9. 已有对应 `BE` 子任务不重复建；需同步新路径/阻塞项/范围时先预览 PM 更新并独立确认。
+7. 只留当前有效契约；变更记录一行摘要，不累积旧审查/删除线/已关闭清单。
+8. 来源未变时重复执行不得有语义或格式 diff。
+9. 已有 `BE` 子任务不重复建；同步路径/阻塞项/范围时先预览 PM 更新并独立确认。
 
 ## Phase 0：项目任务盘点（无 URL/Key 时）
 
-触发：「分析项目」「看看看板有什么任务」「列出当前任务」「识别看板任务」等，未给具体 URL/Key。
+触发：「分析项目」「看看看板有什么任务」「列出当前任务」「识别看板任务」等。
 
-1. 读仓根 `AGENTS.md` 导航找载体位置（通常 `docs/spec/团队配置.md`）；读「项目载体」得 `platform` + ticket 载体标识 `{idType, id}`（作用域必须取自此处）。
-2. 按 platform 加载 carrier adapter（`adapters/README.md`），调 `adapter.listItems(载体标识, filter)` 只列该看板任务——**禁止无过滤全量查用户所有任务**（各载体禁止项见 `adapters/README.md`）。
-3. 输出任务清单摘要（key/title/status/type），不修改 PM。
-
+1. 读仓根 `AGENTS.md` 找载体位置（通常 `docs/spec/团队配置.md`）；读「项目载体」得 `platform` + ticket 载体标识 `{idType, id}`（作用域必须取自此处）。
+2. 按 platform 加载 carrier adapter，`adapter.listItems(载体标识, filter)` 只列该看板任务——**禁止无过滤全量查用户所有任务**（禁止项见 `adapters/README.md`）。
+3. 输出任务清单摘要（key/title/status/type），不改 PM。
 
 ## Phase 0.5：ticket 收尾检查（主动扫描未收尾 ticket）
 
 触发：「检查收尾」「收尾检查」「哪些 ticket 没收尾」「扫一下看板收尾情况」等。A+C 两路：
-
-1. 复用 Phase 0：团队配置→载体标识→`adapter.listItems` 列**所有非 Done**（Backlog/Todo/In Progress/Verify/Blocked，排除 Done）。
-2. **A 类（自动收尾）**：有交付核验通过证据（`docs/records/<模块>-<需求标识>-record.md` 实现/核验记录，或 `M2-交付核验.md`/变更摘要的明确「核验通过/验收通过」）→ 调 adapter 移 Done；不能因「代码存在」臆断。
+1. 复用 Phase 0：团队配置→载体标识→`adapter.listItems` 列**所有非 Done**（Backlog/Todo/In Progress/Verify/Blocked）。
+2. **A 类（自动收尾）**：有交付核验通过证据（`docs/records/<模块>-<需求标识>-record.md`，或 `M2-交付核验.md`/变更摘要明确「核验通过/验收通过」）→ 调 adapter 移 Done；不能因「代码存在」臆断。
 3. **C 类（列清单确认）**：其余非 Done 列清单（key/title/状态/缺失），标注「**开发完成但缺核验**」（停 Todo/In Progress 但代码/契约已落地）→ 提示需交付核验；不擅自移 Done。
-4. 输出收尾清单（A 类已移 Done）+ 待确认清单（C 类含分类）+ 正常清单；只移 A 类到 Done，不改未确认 ticket。
+4. 输出收尾清单（A 已移 Done）+ 待确认清单（C 含分类）+ 正常清单；只移 A。
 
 ## Phase 1：定位工作项
 
-1. 按 URL/Key 识别 PM 平台并加载 carrier adapter（URL 规则/环境变量见 `adapters/README.md` 与 adapter）；`adapter.parseUrl(url)` → `ItemRef { workspaceId?, projectKey?, itemId, itemKey, itemType }`，仅 Key 时从对话/项目配置取平台上下文。
+1. 按 URL/Key 识别 PM 平台并加载 carrier adapter（规则见 `adapters/README.md`）；`adapter.parseUrl(url)` → `ItemRef { workspaceId?, projectKey?, itemId, itemKey, itemType }`；仅 Key 时从对话/项目配置取平台上下文。
 2. `adapter.readItem(ref)` → `ItemDetail { key, url, title, description, status, type, assignee, parent, children, comments, labels }`。
 3. `adapter.getCurrentUser()` → `{ id, name }`；**不得用父工作项经办人代替当前用户**。
-4. 类型优先 Story；Task/Epic/Bug 说明差异，范围/验收足够明确仍可继续。
+4. 类型优先 Story；Task/Epic/Bug 说明差异，范围/验收明确仍可继续。
 5. 记录 `ItemRef`+当前用户；输出工作项摘要与文档引用清单，不改 PM。
 
 ## Phase 2：读取仓库治理与共识
 
 先读仓根 `AGENTS.md` 及入口文档（无则 README/索引/开发规范），解析 Story 的仓库路径/网页链接、业务域/规则/场景/验收编号、契约、开放问题、决策、非功能规范、原型/附件/外部链接。逐项：
-
 1. 验证文件存在且引用有效；读当前版本，**不用历史聊天或旧 RSD 覆盖当前共识**。
 2. 建追踪表：`Story 范围 -> 共识规则 -> 验收标准 -> 开放问题`。
 3. 查变更摘要：grep/ctx_search 按版本/规则号定点读 `docs/spec/变更摘要-<模块>.md`，**禁全文加载**。
-4. 记待确认项优先级与契约影响：**P0**=自动提示创建子任务的阻塞项；**P1/P2**=不阻止提示/创建，但写入依赖/限制/验收风险；**未标优先级**=按 P0 处理到 scan 补齐；**Blocker**=会改字段/状态机/鉴权/幂等/事务/数据隔离/外部契约；**Major**=可搭框架但不能宣告验收通过；**Minor**=用既有约定且不改业务语义。
-5. 引用 Q-items 时读当前工作项/模块记录并按编号去重；仅本地相对路径且环境不可访问仓库 → 停止并要求仓库/文档链接，不得凭摘要生成正式契约。
+4. 记待确认项优先级与契约影响：**P0**=自动提示创建子任务的阻塞项；**P1/P2**=不阻止提示/创建，写入依赖/限制/验收风险；**未标优先级**=按 P0 处理到 scan 补齐；**Blocker**=改字段/状态机/鉴权/幂等/事务/数据隔离/外部契约；**Major**=可搭框架但不能宣告验收通过；**Minor**=既有约定且不改业务语义。
+5. 引用 Q-items 时读当前工作项/模块记录并按编号去重；仅本地相对路径且环境不可访问 → 停止并要求仓库/文档链接，不得凭摘要生成正式契约。
 
 ## Phase 3：提取用户操作与数据流
 
@@ -93,35 +87,42 @@ description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共�
 ## Phase 5：分析现有代码与契约
 
 目标：增量契约，不重复定义已存在能力。
-
-1. 用 `rg` 定位模块/Controller/DTO/领域模型/外部适配器/Repository/migration/已有 OpenAPI；先定位字段/业务对象宿主模块再反推接口，不按按钮名猜 Controller。
-2. 记录已有接口真实路径/方法/字段/校验/错误映射/调用方；DB 行为读 Flyway 或实际 migration，不用 H2/旧 schema 快照替代 PostgreSQL 证据。
-3. 扫其他模块契约，识别共享 Schema/可复用接口/跨模块冲突；分类**必须**使用 `UNCHANGED` / `NEW` / `MODIFIED` / `REMOVED`，删除/破坏兼容须单独提示。
-4. 已有契约逐项对比路径/请求响应字段/公共与特有异常/状态/权限/事务/外部调用/测试场景，形成仅用于本次更新的差异清单。
-
+1. 用 `rg` 定位模块/Controller/DTO/领域模型/外部适配器/Repository/migration/已有 OpenAPI；按字段/业务对象宿主模块反推接口，不按按钮名猜 Controller。
+2. 记已有接口路径/方法/字段/校验/错误映射/调用方；DB 读 Flyway/实际 migration，不用 H2/旧 schema 快照替代 PostgreSQL 证据。
+3. 扫其他模块契约，识别共享 Schema/可复用接口/冲突；分类**必须**用 `UNCHANGED` / `NEW` / `MODIFIED` / `REMOVED`，删除/破坏兼容单独提示。
+4. 已有契约逐项对比路径/请求响应字段/异常/状态/权限/事务/外部调用/测试场景，形成本次差异清单。
 任何“参照/复用/沿用现有模式”结论必须附 `文件:行号` 证据；入库/状态转换/权限至少核对代码与 migration/配置两层证据。
 
 ## Phase 6：生成契约
 
-**契约前 lessons 检索（P0）**：按 `references/generation-rules.md` 运行 `lessons_tool.py find`；只读 0–3 条 active（查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标规则/测试）；**必须**写 `参考 lessons: L-xxxx` 到契约追踪/兼容说明或 `lessons_checked: 0`（无命中）；禁全量加载。
-
-参考：[接口契约模板](references/api-contract-template.md)、[生成规则](references/generation-rules.md)、[审查规约](references/review-rubric.md)、[复核 SOP](references/contract-review-sop.md)、[工单 SOP](references/ticket-ai-sop.md)。生成**必须**覆盖追踪矩阵、前后端接口/Schema/枚举/状态/错误、鉴权/事务/幂等/外部调用/持久化、可执行测试场景、示例/兼容与协调事项；DB 变更仅附录，不暴露 Entity/表结构；OpenAPI 同步生成/更新且不与 Markdown 字段漂移。
-命名：优先既有规则；否则 `docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md`（item_id 小写；示例 `docs/api/{platform}-scrum-5-m1-api-contract.md`）。`{prd_slug}`=需求标识（如复杂 `2026-08-14-m1-prd.md`→`m1`，常规 `login`），**必填不留空**；共识用 `共识-{模块}-{需求标识}.md`。**跨期**：item_id 必须含期维度，多期禁止跨期复用；链路示例 `{platform}-b1-m2-api-contract.md`/`B1-看板-m2-design.md`/`B1-m2-record.md`/`2026-08-16-b1-xxx-m2-lesson.md`；`{platform}` 必须保留。已有文档按「重复执行语义」原路径更新。
+**契约前 lessons 检索（P0）**：按 `references/generation-rules.md` 运行 `lessons_tool.py find`；只读 0–3 条 active（查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标规则/测试）；**必须**写 `参考 lessons: L-xxxx` 到契约追踪/兼容说明或 `lessons_checked: 0`；禁全量加载。
+参考（按阶段读）：[接口契约模板](references/api-contract-template.md)、[生成规则](references/generation-rules.md)、[审查规约](references/review-rubric.md)、[复核 SOP](references/contract-review-sop.md)、[工单 SOP](references/ticket-ai-sop.md)。
+生成**必须**覆盖追踪矩阵、接口/Schema/枚举/状态/错误、鉴权/事务/幂等/外部调用/持久化、可执行测试场景、示例/兼容与协调；DB 变更仅附录，不暴露 Entity/表结构；OpenAPI 同步更新且不与 Markdown 字段漂移。
+命名：
+- 优先既有规则；否则 `docs/api/{platform}-{item_id}-{prd_slug}-api-contract.md`（小写；示例 `docs/api/{platform}-scrum-5-m1-api-contract.md`）。
+- `{prd_slug}`=需求标识（复杂 `2026-08-14-m1-prd.md`→`m1`，常规 `login`），**必须填写、不留空**；共识 `共识-{模块}-{需求标识}.md`。
+- **跨期**：item_id 含期维度、多期禁复用；链路示例 `{platform}-b1-m2-api-contract.md`/`B1-看板-m2-design.md`/`B1-m2-record.md`/`2026-08-16-b1-xxx-m2-lesson.md`；`{platform}` 必须保留。已有文档按「重复执行语义」原路径更新。
 
 ## Phase 7：验证
 
-按 `references/review-rubric.md` 最多两轮：① 修正问题；② 复核旧/新 Blocker，仍有则停止报告（Blocker ≠ P0，不禁止创建受阻子任务）。必须验证追踪链、失败场景、CONS-02 双文件一致（md 接口清单行与 yaml paths 双向相等，含完整前缀）、Schema 无模糊 `Map<String,Object>`/占位、错误/分页/时间/幂等、敏感字段、`TBD` 关联、链接与 `git diff --check`；纯文档不要求 Maven，改代码/OpenAPI 按仓库规范。**非 HTTP 契约**：library/CLI 写 `- 接口形态：library` 或 `cli`，接口清单用 `接口标识 | 入口/导出`，OpenAPI 可省略（`validate-contract.sh <md>` 单参数），不得伪造 `POST /xxx`。
+按 `references/review-rubric.md` 最多两轮：① 修正问题；② 复核旧/新 Blocker，仍有则停止报告（Blocker ≠ P0，不禁止创建受阻子任务）。必须验证：
+- 追踪链、失败场景；CONS-02 双文件一致（md 接口清单行与 yaml paths 双向相等，含完整前缀）；
+- 必须校验：Schema 无模糊 `Map<String,Object>`/占位；错误/分页/时间/幂等；敏感字段；`TBD` 关联；链接与 `git diff --check`。
+
+纯文档不要求 Maven，改代码/OpenAPI 按仓库规范。**非 HTTP 契约**：library/CLI 写 `- 接口形态：library` 或 `cli`，接口清单用 `接口标识 | 入口/导出`，OpenAPI 可省略（`validate-contract.sh <md>` 单参数），不得伪造 `POST /xxx`。
 
 ## 复核模式：FE/QA 契约复核（步骤 8）
 
-FE/QA 复核契约**必须**按 `references/review-feqa.md`（`review-feqa.md`）与 `references/contract-review-sop.md`；只查实现契约，**不重猜产品规则**，疑点转 `phper666-teamflow-consensus-scan`。
+FE/QA 复核**必须**按 `references/review-feqa.md`（`review-feqa.md`）与 `references/contract-review-sop.md`；只查实现契约，**不重猜产品规则**，疑点转 `phper666-teamflow-consensus-scan`。
 
 - **QA 复核前 lessons（P0）**：生成用例前运行 `lessons_tool.py find --repo . --module <模块> --text "<需求/验收摘要>" --tags testing,api-contract,ui,error-handling --limit 10 --json`，读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`，失败模式写入用例/缺口。
-- **QA 用例矩阵**：产出 `docs/qa/<id>-<slug>-test-cases.md`（旧 `docs/qa/<id>-test-cases.md` 兼容；模板 `references/qa-test-cases-template.md`），按模板含 `TC-{需求标识}-{序号}`、需求/共识版本/验收/规则/契约场景绑定、结果证据、覆盖矩阵与缺口；复核时草稿，**通过/冻结时定稿**。
-- **复核记录**：轮次/角色/结论/意见/关闭写 `docs/records/<id>-<slug>-contract-review.md`（旧 `<id>-contract-review.md` 兼容；简单需求并入 `<id>-record.md` 核验记录节）。
-- **结论**：通过（接口清单全行已冻结+CONS-02 一致 → 契约已冻结）/退回（意见清单，BE 重审）/阻断登记开放问题。
-- **冻结回写（必须）**：复核通过/冻结时同步更新 ① 契约状态=`已冻结`、接口清单全部行=`已冻结`、清理需求追踪/协调事项等处的“草案/待评审”残留；② QA 用例矩阵定稿并更新元信息“契约冻结状态=已冻结”；③ 复核记录写通过结论与关闭项；**不得只改复核记录而留下契约/QA 元信息滞后**。
-- **通过后衔接**：所有产品需求按 `phper666-teamflow-tech-design` 产出 `docs/design/<id>-<module>-{prd_slug}-design.md`（旧 `docs/design/<id>-<module>-design.md` 兼容）。**Design-first**：契约可先草案，Design Review 通过/`frozen` 后收敛契约+OpenAPI、FE/QA 复核 → `已冻结` → 开发；**Contract-first**：外部接口锁定先冻结契约 → 再产出并 `frozen` Design → 开发。**硬门禁**：进入开发前 Design Review 文档与契约必须均为 frozen/已冻结（缺一不得拆实现子任务/开发）；未满足不得进入实现子任务创建；共识/契约/QA 四件套完整。
+- **QA 用例矩阵**：产出 `docs/qa/<id>-<slug>-test-cases.md`（旧 `docs/qa/<id>-test-cases.md` 兼容；模板 `references/qa-test-cases-template.md`），含 `TC-{需求标识}-{序号}`、需求/共识版本/验收/规则/契约场景绑定、证据、覆盖矩阵与缺口；复核时草稿，**通过/冻结时定稿**。
+- **复核记录**：`docs/records/<id>-<slug>-contract-review.md`（旧 `<id>-contract-review.md` 兼容；简单需求并入 `<id>-record.md`）。
+- **结论**：通过（接口清单全行已冻结+CONS-02 一致）→ 契约已冻结 / 退回（意见清单，BE 重审）/ 阻断登记开放问题。
+- **冻结回写（必须）**：通过/冻结时同步契约状态与接口清单全行=`已冻结`、清追踪/协调“草案/待评审”残留；QA 矩阵定稿并更新“契约冻结状态=已冻结”；记录写通过结论/关闭项；**不得只改记录而让契约/QA 元信息滞后**。
+- **通过后衔接**：按 `phper666-teamflow-tech-design` 产出 `docs/design/<id>-<module>-{prd_slug}-design.md`（旧 `docs/design/<id>-<module>-design.md` 兼容）。
+  - **Design-first**：契约可先草案，Design Review 通过/`frozen` 后**必须**收敛契约+OpenAPI、FE/QA 复核→`已冻结`→开发；**Contract-first**：先冻结契约→产出并 `frozen` Design→开发。
+  - **硬门禁**：开发前 Design Review 文档与契约必须均为 frozen/已冻结；未满足不得进入实现子任务创建；共识/契约/QA 四件套完整。
 
 ## Phase 8：交付与可选 PM 回写
 
@@ -130,20 +131,25 @@ FE/QA 复核契约**必须**按 `references/review-feqa.md`（`review-feqa.md`�
 
 ## Phase 9：提示或按明确要求创建后端实现子任务
 
-> 细则/模板/prompt 见 `references/ticket-ai-sop.md` §6；自动入口 `scripts/ticket_ai.py`（方案 A/白名单/回读/防重复/确认策略见 SOP）；本技能保留单 BE 子任务预览/确认。
-
-自动提示条件：范围/共识规则/验收可追溯；未关闭 P0=0（P1/P2 保留）；Markdown/OpenAPI 两轮内验证；**Design Review 文档已 frozen 且契约已冻结（Design-first 先设计评审冻结契约；Contract-first 先冻结契约再产出并 frozen Design；缺一不得提示创建实现子任务/开发）**；父工作项支持子任务（见 `adapters/README.md` 与 adapter）。Design 未通过/frozen → 停留评审/设计，不进入实现子任务创建。
-
-用户明确要求创建（“创建子任务”/`--create-task`/同义）时即使有 P0 也进入：必须把任务标记受阻，顶部列未关闭 P0、受影响接口/字段和“不得实现未决部分”限制；创建不代表 P0 关闭。标题**必须**为 `后端：<模块能力>`（最小完整后端范围：API/应用领域/持久化/外部适配/安全/后端测试；契约是输入与交付物，不另拆“契约”任务）；描述按 `core/templates/ticket.md`、评论协议 `core/templates/comment.md`，含父 Key+契约路径、范围/非目标、接口/场景、规则/验收、DoD/验证、依赖与全部 P0/P1/P2 影响。
-执行：预览（标题/类型/当前已认证用户经办人/摘要/依赖/待确认；有 P0 标“任务可创建但当前受阻”）→ 危险操作确认要求明确回复 `y` → `adapter.createItem(parentRef, { title, description, type, assigneeId })`（差异见 adapters）→ 不改父状态/不分配他人 → 创建后重读核对（失败报原因，不换标题重试）→ 创建前查同模块 `BE`（有则停止报 Key，除非用户要求更新）。有 P0 的自动流程输出“当前存在 P0，默认不主动创建后端子任务”并列待确认项/开放问题；P1/P2 不阻止提示。
+> 细则/模板/prompt/执行步骤见 `references/ticket-ai-sop.md` §6；自动入口 `scripts/ticket_ai.py`；本技能保留单 BE 子任务预览/确认。
+- **自动提示**：范围/共识/验收可追溯；未关闭 P0=0（P1/P2 保留）；Markdown/OpenAPI 两轮内验证；**Design Review 已 frozen 且契约已冻结**；父工作项支持子任务（`adapters/README.md`）。Design 未通过/frozen 不进入实现子任务创建。
+- **用户明确要求**（“创建子任务”/`--create-task`/同义）：即使有 P0 也进入并标受阻，顶部列未关闭 P0、受影响接口/字段与“不得实现未决部分”限制；创建不代表 P0 关闭。标题**必须**为 `后端：<模块能力>`（最小完整后端范围；不另拆“契约”任务）；描述按 `core/templates/ticket.md`、`core/templates/comment.md`，含父 Key+契约路径、范围/接口/规则/验收/DoD/P0/P1/P2。
+- **执行**：预览（标题/类型/当前认证用户经办人/摘要/依赖/待确认；有 P0 标“任务可创建但当前受阻”）→ 确认 `y` → `adapter.createItem(parentRef, { title, description, type, assigneeId })` → 不分配他人 → 回读核对（失败报原因，不换标题重试）；创建前查同模块 `BE`（有则停止报 Key，除非用户要求更新）。有 P0 自动流程只输出“当前存在 P0，默认不主动创建后端子任务”并列待确认项/开放问题；P1/P2 不阻止提示。
 
 ## 交付核验模式（步骤 10）
 
-用户报告开发完成要求核验（“DH-12 开发完了，核验”/“提测，按契约核验”）时，**必须**按 [交付核验 SOP](references/delivery-verification-sop.md) 依次执行五层：① 设计（design 文档缺失或 draft 阻断）；② 契约（代码+migration + QA 按 `docs/qa/<id>-test-cases.md` 执行，偏差修实现/走变更）；③ PRD/业务（复杂 PRD/原型缺失阻断；核对判级、`docs/records/<id>-record.md` 实现记录、`docs/spec/tools.json`/`security_scan` 风险；语义偏差走 `phper666-teamflow-consensus-scan`，经验走 `phper666-teamflow-lesson-deposit`）；④ UI（`docs/ui/UI规范.md`，缺失跳过记风险）；⑤ QA 执行（`docs/qa/<id>-<slug>-test-cases.md`，旧 `<id>-test-cases.md` 兼容；PASS/FAIL/BLOCKED+证据；失败→修复→重跑；无 open blocker/major 且 blocker TC 全 PASS 才通过；未通过留 Verify）。
-
-核验前 **lessons（P0）**按 SOP 运行 `lessons_tool.py find` 并读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（`promoted_to` 非空优先读目标规则/测试）。
-- **交付元信息回写（必须）**：QA 执行结果（环境/构建号或 commit、每条 TC 的 PASS/FAIL/BLOCKED+证据、统计、QA 结论/日期）写回 QA 用例矩阵 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；未通过也写回 FAIL/BLOCKED）；**核验通过时**契约“完成记录”补齐交付/验证/构建/发布结果与证据并清理草案残留，不得让通过时的 QA 保持“未执行”或契约完成记录停留在“草案/未填写”。local-file 工单仅在核验通过后用 `scripts/ticket_ai.py status --ticket-key <T-xxx> --status Done --confirm` 落 Done；其他载体按 adapter 更新。
-五层均满足才可宣称完成；**工具未配置/未安装/无 runtime 不阻断 Done**，仅记未验证风险；通过后 Verify→Done（按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）并提示 `phper666-git-pr` 提 PR（顺序 A）；不通过留 Verify+缺口。
+用户报告开发完成要求核验（“DH-12 开发完了，核验”/“提测，按契约核验”）时，**必须**按 [交付核验 SOP](references/delivery-verification-sop.md) 执行五层：
+1. **设计**：design 缺失/draft → 阻断。
+2. **契约**：核对代码+migration 与 `docs/qa/<id>-test-cases.md`；偏差修实现或走变更。
+3. **PRD/业务（必须核对）**：复杂 PRD/原型缺失阻断；核对判级、`docs/records/<id>-record.md`、`docs/spec/tools.json`/`security_scan` 风险；语义偏差→`phper666-teamflow-consensus-scan`，经验→`phper666-teamflow-lesson-deposit`。
+4. **UI**：核对 `docs/ui/UI规范.md`；缺失跳过记风险。
+5. **QA 执行**：按 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）记 PASS/FAIL/BLOCKED+证据；无 open blocker/major 且 blocker TC 全 PASS 才通过，否则留 Verify。
+核验前按 SOP 运行 `lessons_tool.py find`，读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（`promoted_to` 非空优先读目标规则/测试）。
+- **交付元信息回写（必须）**：
+  - QA 结果（环境/构建号或 commit、TC 结果+证据、统计、结论/日期）写回 QA 矩阵（旧路径兼容；未通过也写 FAIL/BLOCKED）。
+  - 通过时补齐契约“完成记录”的交付/验证/构建/发布结果与证据并清理草案残留（不得留“未执行/草案/未填写”）。
+  - local-file 工单通过后**必须**用 `scripts/ticket_ai.py status --ticket-key <T-xxx> --status Done --confirm` 落 Done，其他载体按 adapter。
+- **完成判定**：五层均满足才可宣称完成；**工具未配置/未安装/无 runtime 不阻断 Done**，仅记未验证风险；通过后 Verify→Done（按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）并提示 `phper666-git-pr` 提 PR（顺序 A）；不通过留 Verify+缺口。
 
 ## 范围收缩门禁
 
