@@ -78,6 +78,13 @@ class DevelopmentConventionsTests(unittest.TestCase):
         )
         for kw in ("PaymentFailed", "items is empty", "decreaseStockIfEnough", "user_id_hash"):
             self.assertIn(kw, quality)
+        for cid in tuple(f"CQ-S{i:03d}" for i in range(5, 13)):
+            self.assertIn(cid, quality)
+        for kw in ("Parse, don't validate", "fencing", "partial unique index", "payload_hash", "指标 label", "CQ-S008", "CQ-S011"):
+            self.assertIn(kw, quality)
+        cr = (REPO_ROOT / "core/templates/代码审查清单模板.md").read_text(encoding="utf-8")
+        for kw in ("CQ-S005", "CQ-S008", "CQ-S010", "CQ-S011"):
+            self.assertIn(kw, cr)
         self.assertIn("状态变化白名单", backend)
         self.assertIn("日志与错误上报基线", frontend)
         self.assertIn("首次必报", frontend)
