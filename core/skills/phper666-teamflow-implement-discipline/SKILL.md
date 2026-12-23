@@ -15,7 +15,7 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 
 知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）、`docs/lessons/`（三硬标准经验）。
 
-1. 读上述两份质量文件（小文件；不存在记“质量基线未建”，继续）。
+1. 读上述两份质量文件（小文件；同仓直接读 `docs/quality/`，多仓/文档分离优先取代码仓 `docs/development/*-conventions.md` 的代码质量链接或用户提供的 docs 仓路径；不存在记“质量基线未建”，继续）。
 2. **查 lessons（P0）**：运行 `phper666-teamflow-lesson-deposit/scripts/lessons_tool.py find --repo . --module <模块> --text "<需求/问题摘要>" [--paths <变更文件>] [--deps <依赖>] --limit 10`（键=模块+标签/keywords+代码锚点，**需求标识只做来源追溯**；不全量加载）；只读命中 0–3 条 active，检查 `applies_to/not_applicable`；`promoted_to` 非空优先读目标 CR/CQ/工具规则/测试。
 3. 实现记录写明引用 `CQ-Sxxx` / `CR-xxx` / lesson（`参考 lessons: L-xxxx`）；无命中写 `lessons_checked: 0`，禁止硬凑。
 4. **读代码仓规范**：BE/FE 仓根 `AGENTS.md` + `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md`（`phper666-teamflow-workflow-setup` **Phase 0.9** 接入落地；模板 `core/templates/后端开发规范模板.md` / `core/templates/前端开发规范模板.md`；规范不放 docs 仓）；按规范声明的构建/测试/lint/PR CI 自动 review 命令执行，失败修复后再提交；缺失记“开发规范未建”与风险，不阻断，提示回 setup Phase 0.9 补。

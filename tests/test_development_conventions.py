@@ -60,6 +60,15 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn(code, backend)
         self.assertIn("\"code\": \"INSUFFICIENT_STOCK\"", backend)
         self.assertIn("{code,message,data}", frontend)
+        setup_text = (
+            REPO_ROOT / "core/skills/phper666-teamflow-workflow-setup/SKILL.md"
+        ).read_text(encoding="utf-8")
+        for kw in ("代码质量基线 seed", "docs/quality/代码质量标准.md", "docs/quality/代码审查清单.md", "已存在不覆盖", "代码质量/审查清单"):
+            self.assertIn(kw, setup_text)
+        impl = (
+            REPO_ROOT / "core/skills/phper666-teamflow-implement-discipline/SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("代码仓 `docs/development/*-conventions.md` 的代码质量链接", impl)
         for kw in ("幂等键", "outbox", "expand/contract", "Argon2id", "CSRF", "死信", "readiness", "lockfile", "超时"):
             self.assertIn(kw, backend)
         for kw in ("长事务", "并发下重复写", "缓存当作事实源", "出站调用无超时"):
