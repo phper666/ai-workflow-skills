@@ -9,6 +9,7 @@
 | 项目载体 | 项目用哪个 PM 平台 + 载体标识 | 6 平台（lark-task/jira/tapd/linear/github/openproject） | story-to-contract |
 | Q-items 载体 | 待确认项存哪 | 同上 | consensus-scan |
 | status_map | 抽象状态 → 载体实际状态 | 平台映射不同 | scan / story-to-contract |
+| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.local_path`（本机路径 / 相对 docs 仓根 / `${ENV}` 占位；缺失或本机未检出=N/A） | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
 | 角色映射 | 角色 → 账号 | 谁负责谁 | scan / change-propagation |
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
@@ -64,6 +65,20 @@
 - 每个业务 `<docs_root>/docs/spec/团队配置.md` 是唯一载体事实源（平台/载体标识/角色/状态映射/模式/`ticket_automation` 均在此）；
 - 解析与校验：`scripts/workflow_config.py resolve --repo <docs-repo> --business <id|alias>`（或 `--ticket-key CXG-123`）、`validate`；校验脚本加 `--scope <business>`；未知/歧义/跨业务前缀不一致直接拒绝，禁止全局默认项目；
 - 目录结构与示例见 [多项目共享文档仓目录建议](process/ai-embedded/多项目文档仓目录建议.md)。
+
+## 代码仓本地路径（`docs/spec/团队配置.md`）
+
+用于 Phase 0.9 定位本机 BE/FE 代码仓并落开发规范；前后端可由不同人负责，**不要求同一台机器同时检出两边**：
+
+```yaml
+## 代码仓本地路径
+- be: { local_path: "${BE_REPO_PATH}" }   # 本机路径 / 相对 docs 仓根 / ${ENV} 占位；没有留空
+- fe: { local_path: "../fe-repo" }         # 同仓可与 be 填同一路径
+```
+
+- 解析支持 `~`、`${ENV_VAR}`/`$ENV_VAR`、相对 docs 仓根路径；值为空或目录不存在 → 该侧在本机标 N/A 跳过，不报错不阻断（前端同学可只初始化 FE，后端同学可只初始化 BE）。
+- 共享文档仓推荐环境变量占位或相对路径，不要提交个人机器绝对路径；本机初始化可回填空字段，不覆盖已有值。
+- 读取优先级：`团队配置.md` 的 `代码仓本地路径` > `workflow.config.json` 的 `code_repos`（仅本机可用目录）> 询问用户本地路径；不会自动 clone。
 
 ## 有模式的配置
 

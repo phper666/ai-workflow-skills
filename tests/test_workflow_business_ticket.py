@@ -65,7 +65,10 @@ class BusinessFixture(unittest.TestCase):
             "  fe: { name: 王五, account: wangwu }\n"
             "  qa: { name: 赵六, account: zhaoliu }\n\n"
             "## 工单自动创建\n"
-            "- product_ticket: confirm\n- subtasks: confirm\n- close_ticket: never\n",
+            "- product_ticket: confirm\n- subtasks: confirm\n- close_ticket: never\n\n"
+            "## 代码仓本地路径\n"
+            "- be: { local_path: \"${BE_REPO_PATH}\" }\n"
+            "- fe: { local_path: \"../cxg-fe\" }\n",
         )
         self.write(
             "saas-mall/docs/spec/团队配置.md",
@@ -122,6 +125,10 @@ class WorkflowConfigTests(BusinessFixture):
         self.assertEqual(data["team_config"]["ticket"]["site"], "cxg.atlassian.net")
         self.assertEqual(data["team_config"]["q_item"]["id"], "CXG")
         self.assertEqual(data["team_config"]["ticket_automation"]["close_ticket"], "never")
+        self.assertEqual(
+            data["team_config"]["code_repos"],
+            {"be": {"local_path": "${BE_REPO_PATH}"}, "fe": {"local_path": "../cxg-fe"}},
+        )
 
         code, data = self.resolve("--business", "saas-mall")
         self.assertEqual(code, 0)
@@ -133,6 +140,7 @@ class WorkflowConfigTests(BusinessFixture):
         code, data = self.resolve("--ticket-key", "https://x.atlassian.net/browse/SAAS-9")
         self.assertEqual(code, 0)
         self.assertEqual(data["business_id"], "saas-mall")
+        self.assertEqual(data["team_config"]["code_repos"], {})
 
         code, data = self.resolve("--business", "internal")
         self.assertEqual(code, 0)

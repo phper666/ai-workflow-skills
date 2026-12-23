@@ -112,7 +112,17 @@ class DevelopmentConventionsTests(unittest.TestCase):
         for text in (setup, design, tech, impl):
             self.assertIn("后端开发规范模板.md", text)
             self.assertIn("前端开发规范模板.md", text)
-        for kw in ("同仓", "分仓", "本地 checkout 路径", "不自动 clone", "同时链接", "N/A"):
+        for kw in (
+            "同仓",
+            "分仓",
+            "本地 checkout 路径",
+            "不自动 clone",
+            "同时链接",
+            "N/A",
+            "代码仓本地路径",
+            "local_path",
+            "${BE_REPO_PATH}",
+        ):
             self.assertIn(kw, setup)
         for text in (design, tech, impl):
             self.assertIn("backend-development-conventions.md", text)
