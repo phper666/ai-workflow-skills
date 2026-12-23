@@ -11,6 +11,13 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 - **UI 类需求**前端实现前必读 `docs/ui/UI规范.md`（模板 `core/templates/UI规范模板.md`），视觉以规范为基准；缺失提示先建/更新（phper666-teamflow-consensus-doc / phper666-teamflow-tech-design），不静默自造。
 - 工具合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`；配置 `docs/spec/tools.json`（模板 `core/templates/tools.json`）。
 
+## 实现原则（精简自 ub-mode，配合 CQ/TDD 使用）
+
+- **先减后加（Subtract Before Add）**：加代码前先删/简化不必要的复杂度、重复与配置；不新增未要求的抽象来绕开旧混乱。
+- **先跑通再做好（First Make It Work → Make It Right）**：以最小可验证切片完成 red→green，再做重构；不得以“先跑通”为由跳过核心路径 TDD 或放宽断言。
+- **攻击前提（Attack the Premise）**：同一前提连续两次修复仍撞同一门禁/故障时，停止叠补丁；先写出该前提与证据，核对方向/约束是否错误（必要时升级评审/共识）。
+- **根因修复（Fix Root Cause）**：复现 → 根因 → 修复；只在表面遮住崩溃的 guard 不是修复；保留复现证据与回归测试。
+
 ## 质量基线（实现前按需读）
 
 知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）、`docs/lessons/`（三硬标准经验）。

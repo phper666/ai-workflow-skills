@@ -84,6 +84,9 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn(kw, bugfix)
         self.assertIn("按预期原因失败", impl)
         self.assertIn("既有断言", impl)
+        for kw in ("先减后加", "先跑通再做好", "攻击前提", "根因修复"):
+            self.assertIn(kw, impl)
+        self.assertIn("同一前提连续两次修复", bugfix)
         for kw in ("PaymentFailed", "items is empty", "decreaseStockIfEnough", "user_id_hash"):
             self.assertIn(kw, quality)
         for cid in tuple(f"CQ-S{i:03d}" for i in range(5, 13)):
