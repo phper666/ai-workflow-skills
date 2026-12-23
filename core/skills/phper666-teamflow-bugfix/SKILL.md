@@ -23,6 +23,7 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
 3. **复现与定位**：
    - 在本地/测试环境按 ticket 复现；保存最小复现步骤/日志；
    - 记录根因（代码 bug / 遗漏边界 / 并发/数据问题）；
+   - 同一前提连续两次修复仍失败同一门禁时，停止叠补丁：写出该前提并核对（必要时升级评审/共识），先减复杂度再修；
    - 如果发现是规则/契约问题，停止“只改代码”：先走 `phper666-teamflow-consensus-scan` 建/更新 Q-item → 回写共识 → `phper666-teamflow-change-propagation` 更新契约/QA/Design（必要时 Design Review），再继续修复。
 4. **TDD 修复 + 回归**：
    - 先写能复现 bug 的失败回归测试（非平凡逻辑必须 TDD），修复前运行并确认按预期原因失败（保存测试名/失败输出）；
