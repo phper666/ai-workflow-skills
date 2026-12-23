@@ -48,12 +48,12 @@
 | phper666-git-pr | should_trigger ×2 + should_not_trigger | 读合并模式走流程 + 检测合并（semi/manual 场景） |
 | consensus-doc 需求标识 | 有 PRD + 无 PRD 两例 | 产出 共识-{模块}-{需求标识}.md + CON-R-{需求标识} |
 
-> 上表为历史首批核心用例；当前触发用例已扩至 **34 条覆盖全部 14 个 skill**（每条均有 should_trigger + should_not_trigger），行为场景扩至 **10 个**，基线见 `trigger-eval/results/opencode-expanded-baseline.json` 与 `workflow-behavior/results/baseline-20261222.json`。
+> 上表为历史首批核心用例；当前触发用例已扩至 **34 条覆盖全部 14 个 skill**（每条均有 should_trigger + should_not_trigger），行为场景已定义 **18 个**（最新真实基线覆盖 10 个），基线见 `trigger-eval/results/opencode-expanded-baseline.json` 与 `workflow-behavior/results/baseline-20261222.json`。
 
 ## 专项评测
 
 - `trigger-eval`：见 `evals/trigger-eval/README.md`（真实 fresh session 执行 `evals/evals.json` 的 34 条触发用例，覆盖全部 14 个 skill 的 should_trigger / should_not_trigger，按 `skill` 工具实际加载判定；支持 opencode 与 dsh headless）
-- `workflow-behavior`：见 `evals/workflow-behavior/README.md`（真实 `opencode run` fresh session 执行 10 个行为场景，覆盖 implement 无工具/lessons、story QA 复核/契约生成、workflow-setup 重跑/Phase 0.9、tech-design 复杂/常规、bugfix、change-propagation）
+- `workflow-behavior`：见 `evals/workflow-behavior/README.md`（真实 `opencode run` fresh session；已定义 18 个行为场景，最新基线覆盖 10 个，覆盖 implement 无工具/lessons、story QA 复核/契约生成、workflow-setup 重跑/Phase 0.9、tech-design 复杂/常规、bugfix、change-propagation 等）
 - `consensus-scan` prompt pack：见 `evals/scan-prompt-pack/README.md`（合成 fixture 6 个种子缺陷 + 真实案例 `dsh-hull-desktop` 备份共识回归与 3 轮复测报告 + `scripts/validate-scan-prompt-pack.py` / `scripts/summarize-scan-reports.py`）
 - `lessons-retrieval`：见 `evals/lessons-retrieval/README.md`（项目 27 条 + 共享 4 条 `SL-xxxx` lessons、36 条 golden queries 分 5 轮；确定性 `lessons_tool.py find` + 真实 `opencode run` LLM 精排 3 次重复共 15 次调用）
 

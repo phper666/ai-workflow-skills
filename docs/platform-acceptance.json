@@ -44,5 +44,12 @@
     "cursor": {
       "claimed_tier": "tier3"
     }
+  },
+  "trigger_total_waiver": {
+    "current_total": 34,
+    "accepted_total": 19,
+    "reason": "expanded 34-case trigger eval only re-run on opencode; tier1/tier2 platform evidence still 19-case baseline",
+    "owner": "liyuzhao",
+    "expires": "2027-01-31"
   }
 }

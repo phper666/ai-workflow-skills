@@ -54,7 +54,9 @@ class InstallTests(unittest.TestCase):
         )
 
     def skill_names(self) -> list[str]:
-        return sorted(p.parent.name for p in REPO_ROOT.glob("phper666-*/SKILL.md"))
+        return sorted(
+            p.parent.name for p in (REPO_ROOT / "core/skills").glob("phper666-*/SKILL.md")
+        )
 
     def test_platform_install_idempotent_and_uninstall(self) -> None:
         for platform, (skills_rel, agents_rel) in PLATFORM_PATHS.items():
@@ -66,10 +68,14 @@ class InstallTests(unittest.TestCase):
 
                 proc = self.run_install("--platform", platform)
                 self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-                for name in self.skill_names():
+                names = self.skill_names()
+                self.assertEqual(len(names), 14)
+                for name in names:
                     link = skills_dir / name
                     self.assertTrue(link.is_symlink(), f"missing symlink {link}")
-                    self.assertEqual(link.resolve(), (REPO_ROOT / name).resolve())
+                    self.assertEqual(
+                        link.resolve(), (REPO_ROOT / "core/skills" / name).resolve()
+                    )
                 text = agents_file.read_text(encoding="utf-8")
                 self.assertIn("项目自定义行", text)
                 self.assertEqual(text.count("<!-- team-workflow:begin"), 1)
@@ -92,7 +98,7 @@ class InstallTests(unittest.TestCase):
 
                 proc3 = self.run_install("--platform", platform, "--uninstall")
                 self.assertEqual(proc3.returncode, 0, proc3.stderr + proc3.stdout)
-                for name in self.skill_names():
+                for name in names:
                     self.assertFalse((skills_dir / name).exists())
                 after = agents_file.read_text(encoding="utf-8")
                 self.assertNotIn("team-workflow:begin", after)
