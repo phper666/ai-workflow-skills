@@ -9,7 +9,7 @@
 2. `workflow.config.json` 的 `code_repos` 登记值（仅本机可访问目录才用）。
 3. 缺失/不可访问 → 问用户本地 checkout 路径。
 
-字段示例：
+**团队配置字段（`docs/spec/团队配置.md` 新增/保留）**：
 
 ```yaml
 ## 代码仓本地路径
@@ -24,7 +24,7 @@
 ## 按当前机器实际可用性处理
 
 - 只检出/存在一侧仓（如前端机器无后端仓）时，另一侧缺失或目录不存在直接标 N/A 跳过，不报错、不阻断、不要求同机双仓。
-- **同仓**（BE+FE 或代码+docs 同一仓）：同一个本地目录 → 在 `docs/development/` 同时/分别落适用侧的 `backend-development-conventions.md`、`frontend-development-conventions.md`，仓根 `AGENTS.md` 同时链接适用的一份或两份；只存在一侧则只落该侧。
+- **同仓**（BE+FE 或代码+docs 同一仓）：同一个本地目录 → 在 `docs/development/` 同时/分别落适用侧的 `backend-development-conventions.md`、`frontend-development-conventions.md`，仓根 `AGENTS.md` 同时链接适用的一份或两份；只存在一侧则只落该侧，另一侧标 N/A。
 - **分仓**：分别确认 BE、FE 本地目录 → 各仓只落对应规范并只建对应链接；不存在的一侧标 N/A。
 - **仅远程 URL/未 clone/用户无法提供路径**：记录“开发规范未建（缺本地路径/未 clone）”风险并继续，不阻断、不凭空写远程仓。
 
