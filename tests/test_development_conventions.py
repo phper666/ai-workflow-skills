@@ -35,6 +35,9 @@ class DevelopmentConventionsTests(unittest.TestCase):
                 self.assertIn("PR CI", text)
         self.assertIn("backend-development-conventions.md", backend)
         self.assertIn("frontend-development-conventions.md", frontend)
+        self.assertIn("代码纪律", backend)
+        self.assertIn("体量阈值", backend)
+        self.assertIn("formatter + lint + tests", backend)
         self.assertIn("契约", backend)
         self.assertIn("UI 规范", frontend)
 
