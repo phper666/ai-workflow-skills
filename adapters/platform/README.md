@@ -43,5 +43,5 @@ Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、D
 
 ## 平台专属引导
 
-- opencode + slim 可选调度层模板：真实源文件 `adapters/platform/opencode/orchestrator-append.md`（`core/templates/orchestrator-append.md` 为同文件 symlink；复制/重命名为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md` 生效）；提供 slim 原生 `subagent`/`task_*` 并发派发，不含旧 `/role` 命令
+- opencode + slim 可选调度层模板：源文件 `adapters/platform/opencode/orchestrator-append.md`（复制/重命名为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md` 生效）；提供 slim 原生 `subagent`/`task_*` 并发派发，不含旧 `/role` 命令
 - Codex/OpenAI 元数据：`adapters/platform/codex/openai.yaml`（兼容旧路径 `phper666-teamflow-story-to-contract/agents/openai.yaml`）

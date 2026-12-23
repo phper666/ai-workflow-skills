@@ -76,16 +76,17 @@ class D1LayoutTests(unittest.TestCase):
         core_paths = [
             *[f"core/skills/{s}/SKILL.md" for s in skills],
             "core/templates/AGENTS.global.md",
-            "core/templates/orchestrator-append.md",
             "core/skills/phper666-teamflow-story-to-contract/adapters/interface.md",
             "core/skills/phper666-teamflow-story-to-contract/adapters/jira.md",
             "core/skills/phper666-teamflow-story-to-contract/agents/openai.yaml",
         ]
         for rel in core_paths:
             self.assertTrue((REPO_ROOT / rel).exists(), f"core path missing: {rel}")
-        orch = (REPO_ROOT / "adapters/platform/opencode/orchestrator-append.md").read_text(
-            encoding="utf-8"
-        )
+        self.assertFalse((REPO_ROOT / "core/templates/orchestrator-append.md").exists())
+        orch_path = REPO_ROOT / "adapters/platform/opencode/orchestrator-append.md"
+        self.assertTrue(orch_path.is_file())
+        self.assertFalse(orch_path.is_symlink())
+        orch = orch_path.read_text(encoding="utf-8")
         self.assertNotIn("/role", orch)
         self.assertNotIn("v1", orch)
         self.assertNotIn("task()", orch)

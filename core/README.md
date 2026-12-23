@@ -9,4 +9,4 @@ core/
 - 核心流程规则与门禁只放在这里；新增平台不应修改 core skill。
 - 平台专属内容放 `adapters/platform/` 与 `platforms/<name>/manifest.yml`；PM/SCM 载体适配放 `adapters/carrier/`。
 - 仓库根目录不再保留 `phper666-*` 与 `templates` 符号链接；安装器、agents-sync、docs、evals 统一引用 `core/skills` 与 `core/templates`。
-- 平台专属文件 `orchestrator-append.md`（opencode+slim；安装为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md`）与 `openai.yaml`（Codex）已移到 `adapters/platform/`；`core/templates/orchestrator-append.md` 是指向源文件的 symlink，仓库根不再保留旧路径 symlink。
+- 平台专属文件 `orchestrator-append.md`（opencode+slim；安装为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md`）与 `openai.yaml`（Codex）归 `adapters/platform/`，其中 orchestrator append 源文件为 `adapters/platform/opencode/orchestrator-append.md`；`core/templates/` 与仓库根均不放旧路径 symlink。

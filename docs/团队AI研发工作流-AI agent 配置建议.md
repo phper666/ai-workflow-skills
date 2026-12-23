@@ -56,4 +56,4 @@
 ## 5. 与其他文档的关系
 
 - **角色使用手册**（docs/团队AI研发工作流-角色使用手册.md）：讲**人的业务角色**（PM/后端/前端/QA）怎么用流程。本文讲 **AI agent 的配置**。对象不同，互补不重复。
-- **orchestrator-append 模板**（`core/templates/orchestrator-append.md` → 安装为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md`）：只放 slim 原生 `subagent`/`task_*` 并发派发 + 专家分工（不含已废弃的 `/role` 命令）；工具层 skill 路由见本文第 2/3 节。
+- **orchestrator-append 模板**（`adapters/platform/opencode/orchestrator-append.md` → 安装为 `~/.config/opencode/oh-my-opencode-slim/orchestrator_append.md`）：只放 slim 原生 `subagent`/`task_*` 并发派发 + 专家分工（不含已废弃的 `/role` 命令）；工具层 skill 路由见本文第 2/3 节。
