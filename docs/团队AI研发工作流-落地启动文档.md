@@ -12,7 +12,7 @@
 
 | # | 步骤 | 负责人 | 门禁 |
 |:--|:-----|:-------|:-----|
-| 1 | PM 建立项目共识文档（规则编号 CON-Rxxx） | PM | — |
+| 1 | PM 建立项目共识文档（规则编号 `CON-R-{需求标识}-{序号}`；存量 `CON-Rxxx` 兼容） | PM | — |
 | 2 | 发布共识基线版本（绑定原型/Epic，通知扫描） | PM·文档仓库 | Gate A 前 |
 | 3 | BE/FE/QA 分角色扫描共识（AI 查重聚类） | BE·FE·QA | Gate A：共识就绪 |
 | 4 | 创建并闭环 PM 待确认项（回答→回写→复核） | PM | Gate A：阻断项清零 |
@@ -35,35 +35,42 @@
 
 ```
 docs/
-├── spec/                  # 共识/规则索引/团队配置/变更摘要（L1 索引+ L2 模块详情）/影响清单
-│   ├── <模块名>-共识文档.md
+├── spec/                  # 共识/规则索引/团队配置/变更摘要/影响清单/Q-items/tickets
+│   ├── 共识-<模块>-<需求标识>.md
 │   ├── 规则索引.md
-│   └── 模板-共识文档.md    # 15 节骨架模板（见下）
-├── api/                   # 契约文档（双文件：md + OpenAPI yaml 单一事实源）
-│   ├── jira-<item>-api-contract.md
-│   ├── jira-<item>-openapi.yaml
-│   └── 模板-契约文档.md    # 12 节骨架（与 skill 模板一致）
+│   ├── 团队配置.md         # 载体/角色/status_map/模式/tools.json/ticket_automation
+│   ├── 变更摘要.md + 变更摘要-<模块>.md
+│   ├── 影响清单-<编号>.md
+│   ├── q-items/            # local-file Q-item 载体（可选）
+│   └── tickets/            # local-file ticket 载体（可选）
+├── api/                   # 契约文档（双文件：叙事 md + OpenAPI yaml 单一事实源）
+│   ├── <platform>-<item>-<prd_slug>-api-contract.md
+│   └── <platform>-<item>-<prd_slug>-openapi.yaml
 ├── design/                # Design Review 技术方案（所有产品需求必产：常规精简版/复杂完整版；draft→frozen）
 │   └── <id>-<module>-{prd_slug}-design.md
 ├── ui/                    # 项目级 UI 规范（复杂 UI 原型后提取/更新）
 │   └── UI规范.md
 ├── prd/                   # 需求文档
 ├── prototype/             # 原型
-├── records/               # 实现/核验记录 <id>-record.md
-└── lessons/               # 经验沉淀
+├── quality/               # 代码质量标准.md + 代码审查清单.md（模板 seed）
+├── qa/                    # QA 用例矩阵 <id>-<slug>-test-cases.md
+├── records/               # 实现/核验记录 <id>-<prd_slug>-record.md
+└── lessons/               # 经验沉淀 + INDEX.md
+# 注：`docs/development/{backend,frontend}-development-conventions.md` 落在 BE/FE 各自代码仓，
+# 不复制进共享 docs 仓；模板全文留在 skill references，生成时读取，不复制到项目。
 ```
 
 **要求**：
 - 固定路径 + 固定命名，禁止 `-v2`/`-final`/日期副本（幂等更新前提）
-- 模板先行：新人照着填空，不靠理解写散文
+- 模板按需读：生成时读取对应 skill references / 模板（不复制到项目），按固定骨架填写，不靠理解写散文
 - 共识文档 15 节：元信息 / 结构总览 / 领域术语表 / 模块概述 / 流程与状态机 / 角色权限矩阵 / 字段定义 / 业务规则清单 / 枚举常量 / 第三方对接 / 未决项登记 / 页面交互规范 / 后端任务规范 / 端差异汇总 / 附录（规则索引+版本记录）
 - 契约双文件：md 给人读 + OpenAPI yaml 单一事实源，状态三态，CONS-02 一致性硬检查
 
-### 1.2 PM 工具配置（Jira / TAPD / 飞书任选，原则不变）
+### 1.2 PM 工具配置（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject 任选；无凭据可先用 local-file）
 
 | 配置项 | 内容 |
 |:-------|:-----|
-| 待确认项载体 | q-item 子任务（或飞书多维表格），字段：共识版本、章节、规则编号、优先级 |
+| 待确认项载体 | 六类载体适配器（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject）或 `docs/spec/q-items/` local-file，字段：共识版本、章节、规则编号、优先级 |
 | 待确认项证据 | 问题描述附证据锚点（规则编号 / 文档路径 / 接口字段 / 复现场景）；无证据不得标 BLOCKER（不新增字段） |
 | 优先级体系 | P0（阻断）/ P1 / P2；契约影响：Blocker / Major / Minor；未标按 P0 保守处理，人工分诊可降级 |
 | 强制字段 | 关闭待确认项必填"已回写位置" — 把回写做成表单约束，不靠自觉 |
@@ -71,19 +78,19 @@ docs/
 
 ### 1.3 规则编号规范
 
-- `CON-R001` 起，全局唯一；规则集中登记在共识文档附录"规则索引"
+- `CON-R-{需求标识}-{序号}` 起（如 `CON-R-m1-001`；各需求独立编号域），规则集中登记在 `docs/spec/规则索引.md`；存量 `CON-R001` 历史编号不重排
 - 第一天就建，成本≈0，是整个变更传播机制（步骤 11）的锚点
 
 ### 1.4 工具链
 
 | 工具 | 对应步骤 | 状态 |
 |:-----|:---------|:-----|
-| `phper666-teamflow-story-to-contract` skill | 6/7/8/9/14 的核心 | 已有，合规评估见附录 A |
-| `phper666-teamflow-tech-design` skill（判级/技术方案） | 10/11 | 已定义，随第一批复杂需求落地时启用 |
-| `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` skill（git 工具四件套） | 提交 / 多需求并行 / 回滚 / PR 合并 | 已定义，全员按需触发 |
+| `phper666-teamflow-story-to-contract` skill | 6/7/8/9/14 的核心 | 已提供，合规评估见附录 A（历史快照） |
+| `phper666-teamflow-tech-design` skill（判级/技术方案） | 10/11 | 已提供，所有产品需求按判级产出精简/完整 Design Review |
+| `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` skill（git 工具四件套） | 提交 / 多需求并行 / 回滚 / PR 合并 | 已提供，全员按需触发 |
 | `phper666-teamflow-bugfix` skill（staging BUG 修复，含 `patch_version.py`） | BUG 独立支线 | 已提供，staging/预发 bug 修复；不强制四件套，不自动关单/发版 |
 | BE/FE 代码仓开发规范（`后端开发规范模板.md` / `前端开发规范模板.md`） | 项目接入初始化 | `workflow-setup` Phase 0.9 落到各自代码仓 `docs/development/` + 仓根 `AGENTS.md` 链接；不复制进 docs 仓 |
-| UI 规范（`docs/ui/UI规范.md`，模板 `core/templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已定义，随第一批 UI 类需求落地时启用 |
+| UI 规范（`docs/ui/UI规范.md`，模板 `core/templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已提供，随 UI 类需求落地启用 |
 | 可选工具检查配置（`docs/spec/tools.json`，模板 `core/templates/tools.json`；合约 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；缺失/未装/无 runtime 记录未验证风险后继续；不自动安装（安装需用户确认）；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
 | TDD 测试框架 + lint/typecheck（项目既有栈；默认 eslint/tsc，可换等价 provider） | 12 | 工程基线三问核验；已配置则运行并记证据 |
 | code_review（默认 ocr，可换 SonarQube/团队 review wrapper） | 12 | 可选；配置则运行并记录 findings 处置 |
@@ -91,8 +98,8 @@ docs/
 | QA 验收用例矩阵（`docs/qa/<id>-<slug>-test-cases.md`，模板 `core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | 8/10 | QA 复核时生成、契约冻结时定稿；交付核验在集成构建执行 PASS/FAIL/证据/缺陷回归 |
 | 质量知识库（`docs/quality` CQ-S/CR；`docs/lessons` 升级去向 promoted_to） | 12/沉淀 | 实现前按需读取；重复经验升级为 CQ/CR/工具规则/测试 |
 | 扫描 Prompt Pack（三角色） | 3 | 已提供：`core/skills/phper666-teamflow-consensus-scan/references/prompts/`（wrapper + role-be/fe/qa + merge + adjudicate；扫描前加载规则库，强制覆盖清单/证据字段） |
-| 共识文档模板 | 1 | 需自建 |
-| 变更传播流程 | 14 | 需定义（当前靠重跑 skill 收敛） |
+| 共识文档模板 | 1 | 已提供：`core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`（按需读，不复制） |
+| 变更传播流程 | 14 | 已提供：`phper666-teamflow-change-propagation`（变更摘要 → `ref_scan.py` 影响清单 → 待复核闭环） |
 
 ---
 
@@ -193,6 +200,7 @@ docs/
 
 ---
 
-*文档版本：v2.3 · 日期：2026-12-22 · 补 phper666-teamflow-bugfix、git 工具四件套、workflow-setup Phase 0.9 代码仓开发规范、方案 A 多业务文档仓 + 14 skill 计数 · 配套：ai-team-workflow.html + phper666-teamflow-story-to-contract skill*
+*文档版本：v2.4 · 日期：2026-12-24 · 同步最新 14 skill（10 teamflow + 4 git）、规则编号 `CON-R-{需求标识}-{序号}`、模板按需读不复制 + `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、workflow-setup Phase 0.9 · 配套：ai-team-workflow.html + phper666-teamflow-story-to-contract skill*
+*历史：v2.3（2026-12-22）：补 phper666-teamflow-bugfix、git 工具四件套、workflow-setup Phase 0.9 代码仓开发规范、方案 A 多业务文档仓 + 14 skill 计数*
 *历史：v2.2（2026-12-17）：同步 consensus-scan Prompt Pack v1（扫描 prompt 已提供）+ 13 skill 计数*
 *历史：v2.1（2026-08-22）：工具链补 git 三件套 + UI 规范*

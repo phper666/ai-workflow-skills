@@ -1,7 +1,7 @@
-# 会话交接（2026-09-10）
+# 历史会话交接（2026-09-10，已过期）
 
-> 新会话先读本文件接上讨论。仓库：/Users/liyuzhao/AI/project/ai-workflow-skills
-> 接续方式：新会话说 **「读 docs/session-handoff.md 继续」** 或 **「recall 上次 ai-workflow-skills 讨论」**（后者搜 agentmemory）。
+> ⚠️ **仅存档**：本文内容反映 2026-09-10 当天的会话状态、skill 数量（当时 13 个）与环境/待办；后续已多次迭代（当前 14 个 skill、workflow-setup `setup.py`/`template_sync.py`、24 场景行为基线等），不再作为操作指引。
+> 当前状态请以 `README.md`、`docs/快速上手.md`、`docs/平台支持矩阵` 与 `evals/` 结果为准；下方原文保留用于历史追溯。
 
 ## 当前状态（本会话全部完成 + 已推送）
 

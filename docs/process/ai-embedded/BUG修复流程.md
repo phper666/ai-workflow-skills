@@ -4,7 +4,7 @@
 > 本支线独立于需求主流程，不强制四件套；若 bug 暴露业务规则/接口契约问题，反向走共识/契约变更。
 > **谁做修复**：bug ticket 仍按现有流程**指派给对应前端/后端开发负责人（人）**，不是直接指派给 AI。AI 是开发负责人内的辅助工具（分析日志、搜代码、补失败测试、给修复草案、跑测试）；代码修改与提交由开发 review 确认，patch 发版/验证/关单仍人工。
 >
-> **已落地 skill**：`phper666-teamflow-bugfix`（`core/skills/phper666-teamflow-bugfix/SKILL.md`）封装本流程；`scripts/patch_version.py next --base <staging tag> [--style dash|plus] [--create-tag --confirm]` 只计算下一个 `patch.x`（显式确认后创建本地 tag），**不 push、不部署、不关单**。
+> **已落地 skill**：`phper666-teamflow-bugfix`（`core/skills/phper666-teamflow-bugfix/SKILL.md`）封装本流程；`core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <staging tag> [--style dash|plus] [--create-tag --confirm]` 只计算下一个 `patch.x`（显式确认后创建本地 tag），**不 push、不部署、不关单**。
 
 ```mermaid
 flowchart TD

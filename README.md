@@ -36,7 +36,7 @@
 
 | Skill | 角色 | 一句话 | 触发示例 |
 |:------|:-----|:-------|:---------|
-| `phper666-teamflow-workflow-setup` | 初始化者 | 接入胶水：模板落地、规则索引、Q-items 载体配置、角色账号登记、AGENTS.md 导航 | "给这个项目接入研发工作流" |
+| `phper666-teamflow-workflow-setup` | 初始化者 | 接入胶水：目录/质量基线 seed、规则索引、Q-items 载体配置、角色账号登记、AGENTS.md 导航（模板按需读 references，不复制） | "给这个项目接入研发工作流" |
 | `phper666-teamflow-consensus-doc` | PM | 共识生命周期：建文档 → 发布基线 → 评审检查（Gate A）→ 拆解子需求 | "建立订单模块的共识文档" |
 | `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 三角色扫描（Prompt Pack v1：覆盖清单/证据/merge/adjudicate）+ 待确认项创建/闭环 + 复盘升级扫描规则 | "扫描共识文档" / "处理待确认项" |
 | `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付核验（设计/契约/PRD 三层核验） | "为 DH-12 生成契约" |
@@ -134,7 +134,7 @@ bash install.sh --platform opencode --uninstall
 
 | 目录 | 装什么 | 文件命名 | 产出 skill / 时机 |
 |:-----|:-------|:---------|:------------------|
-| `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（CON-R001 起登记表）、团队配置（载体+角色映射+status_map）、可选工具检查配置 `tools.json`（可只配部分能力或不存在；模板 `core/templates/tools.json`）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`tools.json`（可选）、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置/可选工具配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
+| `docs/spec/` | 共识文档（15 节骨架，版本化；替换式大变更才归档）、规则索引（`CON-R-{需求标识}-{序号}` 起登记表，存量 `CON-R001` 兼容）、团队配置（载体+角色映射+status_map）、可选工具检查配置 `tools.json`（可只配部分能力或不存在；模板 `core/templates/tools.json`）、变更摘要（三层：L1 索引 `变更摘要.md` + L2 模块详情 `变更摘要-<模块>.md` + L3 归档 `变更摘要-<模块>-<年份>.md`）、影响清单 | `{模块}-共识文档.md`、`规则索引.md`、`团队配置.md`、`tools.json`（可选）、`变更摘要.md`、`变更摘要-<模块>.md`、`影响清单-<编号>.md` | workflow-setup（索引/配置/可选工具配置）、consensus-doc（共识）、change-propagation（摘要/清单） |
 | `docs/api/` | 契约双文件：叙事契约（追踪/规则/状态转换/测试场景）+ OpenAPI（字段结构唯一事实源）；状态三态：草案/待评审/已冻结；复核通过后才冻结 | `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml` | story-to-contract，每工作项一份 |
 | `docs/qa/` | QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 契约复核生成、冻结时定稿、交付核验执行 | `<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；模板 `core/skills/phper666-teamflow-story-to-contract/references/qa-test-cases-template.md`） | story-to-contract（QA 复核 + 交付核验） |
 | `docs/quality/` | 项目代码质量标准（`CQ-Sxxx`）+ 代码审查清单（`CR-xxx`）；团队经验/规范沉淀，实现前按需读取、质量审查引用依据 | `代码质量标准.md`、`代码审查清单.md`（模板 `core/templates/代码质量标准模板.md`、`core/templates/代码审查清单模板.md`） | implement-discipline / lesson-deposit |
