@@ -2,11 +2,11 @@
   "date": "2026-12-24",
   "platform": "opencode v2.6.7",
   "model": "opencode-go/deepseek-v4.1-flash",
-  "skills_commit": "757a7f0",
-  "note": "18 个行为场景真实 opencode fresh session 全量基线（18/18 通过）；场景 prompt 修正为 core/skills 路径；phase09 Vitest 断言大小写兼容；重跑 5 个场景（3 个干净工作区重新执行、1 个 checker 大小写兼容、1 个瞬时错误重试）。",
+  "skills_commit": "9c8d830",
+  "note": "24 个行为场景真实 opencode fresh session 全量基线（24/24 通过）；新增 git-commit/git-rollback/git-pr/git-worktree/consensus-scan/project-overview 6 场景，并重跑受 workflow-setup scripts/template 改动影响的 workflow-setup 场景；结果不伪造。",
   "summary": {
-    "total": 18,
-    "passed": 18
+    "total": 24,
+    "passed": 24
   },
   "results": [
     {
@@ -107,7 +107,7 @@
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/workflow-setup-initial-001"
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/workflow-setup-initial-001"
     },
     {
       "scenario": "workflow-setup-tools-001",
@@ -117,7 +117,7 @@
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/workflow-setup-tools-001"
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch2/workspaces/workflow-setup-tools-001"
     },
     {
       "scenario": "workflow-setup-rerun-001",
@@ -127,7 +127,7 @@
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/workflow-setup-rerun-001"
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/workflow-setup-rerun-001"
     },
     {
       "scenario": "tech-design-complex-001",
@@ -147,7 +147,7 @@
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/rerun2/workspaces/workflow-setup-phase09-001"
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/workflow-setup-phase09-001"
     },
     {
       "scenario": "bugfix-staging-001",
@@ -188,6 +188,66 @@
       "agent_exit": 0,
       "agent_timed_out": false,
       "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/change-propagation-001"
+    },
+    {
+      "scenario": "git-commit-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/git-commit-001"
+    },
+    {
+      "scenario": "git-rollback-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/git-rollback-001"
+    },
+    {
+      "scenario": "git-pr-001",
+      "pass": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/git-pr-001"
+    },
+    {
+      "scenario": "git-worktree-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/git-worktree-001"
+    },
+    {
+      "scenario": "consensus-scan-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/consensus-scan-001"
+    },
+    {
+      "scenario": "project-overview-001",
+      "pass": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/project-overview-001"
     }
   ]
 }

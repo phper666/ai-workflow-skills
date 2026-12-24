@@ -144,3 +144,11 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   - 首轮并行运行中 3 个场景因残留工作区 `git commit` 失败、1 个场景瞬时 `Failed to execute statement`、1 个场景 `tech-design-regular-001` 未引用 `共识-订单-m2.md`，均在干净工作区重跑并通过（最终 tech-design-regular 11/11）。
 - 各场景断言：consensus-doc-create 7/7、implement-no-tools 9/9、implement-with-tools 14/14、story-clarify 5/5、story-ticket-create 7/7、story-delivery-verify 9/9、qa-contract-review 11/11、lessons-retrieval 5/5、story-delivery-verify-pass 9/9、workflow-setup-initial 17/17、workflow-setup-tools 11/11、workflow-setup-rerun 13/13、tech-design-complex 10/10、workflow-setup-phase09 11/11、bugfix-staging 10/10、contract-generate 12/12、tech-design-regular 11/11、change-propagation 9/9。
 - 注意：真实模型输出非确定性；本轮为单次全量基线（断言只查关键行为/字段）。
+
+## 2026-12-24 扩展全量基线（24 场景，全部 PASS）
+
+- 结果文件：`results/baseline-20261224.json` 已升级为 24 场景全量基线；skills 基线 `9c8d830`；opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`。
+- 汇总：**24/24 场景 PASS**，**225/225 断言 PASS**，所有场景 agent exit=0。
+- 新增覆盖 6 个 skill 的行为场景：`git-commit-001`（9/9）、`git-rollback-001`（8/8）、`git-pr-001`（6/6）、`git-worktree-001`（8/8）、`consensus-scan-001`（8/8）、`project-overview-001`（6/6）。
+- 因 `workflow-setup` 新增 `setup.py` / `template_sync.py` 与模板 provenance 元数据，重跑 4 个 workflow-setup 场景：initial 17/17、tools 11/11、rerun 13/13、phase09 11/11（`tools` 首跑遇 provider 503001 瞬时错误，重跑通过）。
+- 静态测试同时新增 `test_behavior_scenarios_cover_all_skills`（行为场景必须覆盖全部 14 个 skill）与 `test_latest_behavior_baseline_covers_all_scenarios`（最新 baseline 必须覆盖全部场景且 summary 一致）。

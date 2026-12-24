@@ -478,8 +478,8 @@
       ],
       "last_result": {
         "date": "2026-12-24",
-        "status": "pending",
-        "evidence": "pending run"
+        "status": "pass",
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -509,8 +509,8 @@
       ],
       "last_result": {
         "date": "2026-12-24",
-        "status": "pending",
-        "evidence": "pending run"
+        "status": "pass",
+        "evidence": "8/8 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -538,8 +538,8 @@
       ],
       "last_result": {
         "date": "2026-12-24",
-        "status": "pending",
-        "evidence": "pending run"
+        "status": "pass",
+        "evidence": "6/6 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -561,8 +561,8 @@
       ],
       "last_result": {
         "date": "2026-12-24",
-        "status": "pending",
-        "evidence": "pending run"
+        "status": "pass",
+        "evidence": "8/8 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -585,8 +585,8 @@
       ],
       "last_result": {
         "date": "2026-12-24",
-        "status": "pending",
-        "evidence": "pending run"
+        "status": "pass",
+        "evidence": "8/8 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -609,8 +609,8 @@
       ],
       "last_result": {
         "date": "2026-12-24",
-        "status": "pending",
-        "evidence": "pending run"
+        "status": "pass",
+        "evidence": "6/6 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     }
   ]
