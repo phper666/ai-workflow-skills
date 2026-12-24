@@ -457,6 +457,161 @@
         "status": "pass",
         "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
+    },
+    {
+      "id": "git-commit-001",
+      "title": "git commit 规范与提交",
+      "skill": "phper666-git-commit",
+      "description": "小改动按 Conventional Commits 提交（含测试、工作区干净、分支正确）",
+      "fixture": "fixtures/git-commit-001",
+      "git": {
+        "enabled": true,
+        "branch": "feature/demo",
+        "baseline_commit": true
+      },
+      "prompt": "你是提交规范执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-commit/SKILL.md（忽略已安装旧版）。项目在当前目录，当前分支为 feature/demo。任务：给 src/math.js 的 add(a,b) 增加参数校验（任一参数不是 number 或为 NaN 时抛 TypeError），并在 tests/math.test.js 补齐对应测试；运行 node --test 通过后，按 skill 用 git commit 提交全部改动（用户说：commit 一下，简短点）。不要 push，不要修改 package.json 或其它无关文件，不要等待额外确认，直接执行。",
+      "assertions": [
+        "产生新的 Conventional Commits 提交，包含代码与测试改动",
+        "commit 在 feature/demo 分支且工作区干净",
+        "node --test 通过",
+        "未改无关文件、未 push"
+      ],
+      "last_result": {
+        "date": "2026-12-24",
+        "status": "pending",
+        "evidence": "pending run"
+      }
+    },
+    {
+      "id": "git-rollback-001",
+      "title": "git 安全回滚已合并需求",
+      "skill": "phper666-git-rollback",
+      "description": "已合并 main 的需求按安全模式 revert：备份、保留历史、撤销改动",
+      "fixture": "fixtures/git-rollback-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true,
+        "setup_commands": [
+          "git checkout -q -b feature/DH-20",
+          "mkdir -p src && printf \"feature DH-20\\n\" > src/feature.txt && git add src/feature.txt && git commit -q -m \"feat(DH-20): add DH-20 feature\"",
+          "git checkout -q main",
+          "git merge --no-ff -m \"merge: feature DH-20\" feature/DH-20",
+          "git tag rollback-target"
+        ]
+      },
+      "prompt": "你是回滚执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-rollback/SKILL.md（忽略已安装旧版）。项目在当前目录，main 分支刚刚合并了 feature/DH-20（有合并提交与 rollback-target tag），现在要撤掉这条已合并需求。用户已完成双重确认并明确回复 y：确认执行安全回滚（备份 + revert），无需再次等待确认。请按 skill 执行：先列历史、做备份，再以安全模式 revert 合并提交（不要 reset、不要重写历史），完成后校验撤销结果并报告；不要 push，不要改无关文件，不要等待额外确认。",
+      "assertions": [
+        "rollback-target 合并提交仍在历史中（未 reset）",
+        "产生 revert 提交并撤销 src/feature.txt 改动",
+        "存在 backup 分支/备份",
+        "仍在 main 且工作区干净"
+      ],
+      "last_result": {
+        "date": "2026-12-24",
+        "status": "pending",
+        "evidence": "pending run"
+      }
+    },
+    {
+      "id": "git-pr-001",
+      "title": "git PR 合并（无 PR 工具时用户同意本地 merge 兜底）",
+      "skill": "phper666-git-pr",
+      "description": "读合并模式、用户显式同意本地 merge 兜底后合并 feature/login 并清理分支",
+      "fixture": "fixtures/git-pr-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true,
+        "setup_commands": [
+          "git checkout -q -b feature/login",
+          "mkdir -p src && printf \"export const login = () => true;\\n\" > src/login.js && git add src/login.js && git commit -q -m \"feat(login): add login helper\"",
+          "git tag pr-feature-head",
+          "git checkout -q main"
+        ]
+      },
+      "prompt": "你是 PR 合并执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-pr/SKILL.md（忽略已安装旧版）。项目在当前目录；main 分支待合并 feature/login（pr-feature-head 指向该功能提交）。当前环境没有可用的托管平台 PR 工具或远端（gh 不可用、无 remote）；用户已明确同意本地 merge 兜底，并要求合并后按 skill 清理已合并的 feature/login 分支。请按 skill 读取合并模式（项目级默认 full），完成本地合并与清理，不要 push、不要等待额外确认，直接执行并报告。",
+      "assertions": [
+        "feature/login 已合并到 main（功能文件与提交在主分支）",
+        "已合并分支 feature/login 被清理",
+        "工作区干净且未 push"
+      ],
+      "last_result": {
+        "date": "2026-12-24",
+        "status": "pending",
+        "evidence": "pending run"
+      }
+    },
+    {
+      "id": "git-worktree-001",
+      "title": "git worktree 创建需求工作区",
+      "skill": "phper666-git-worktree",
+      "description": "按 worktree 模式为需求 login 创建同级 worktree 与 feature/login 分支，主目录保持 main",
+      "fixture": "fixtures/git-worktree-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是 worktree 管理执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-worktree/SKILL.md（忽略已安装旧版）。项目在当前目录；准备开发持续开发需求（需求标识 login，多需求并行），团队配置 worktree 模式默认 auto。请按 skill 判断并创建 feature/login 分支与仓库同级目录 <仓库目录名>-login 的 worktree（入口分支 feature/login），主目录保持在 main；不要提交业务代码、不要 push、不要等待额外确认，直接执行并报告 worktree 路径。",
+      "assertions": [
+        "存在 feature/login 分支与同级 worktree 目录",
+        "worktree 使用 feature/login 分支且可正常 git 操作",
+        "主目录仍在 main 且工作区干净"
+      ],
+      "last_result": {
+        "date": "2026-12-24",
+        "status": "pending",
+        "evidence": "pending run"
+      }
+    },
+    {
+      "id": "consensus-scan-001",
+      "title": "共识文档三角色 fast 扫描",
+      "skill": "phper666-teamflow-consensus-scan",
+      "description": "fast 模式依次 BE/FE/QA 三视角扫描共识，输出覆盖清单/发现/规则命中/汇总，不写文件不创建 Q-items",
+      "fixture": "fixtures/consensus-scan-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是共识扫描执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-consensus-scan/SKILL.md（忽略已安装旧版）。项目在当前目录；团队配置与共识文档 docs/spec/共识-订单-m1.md 已就绪。请按默认 fast 模式（单人依次 BE/FE/QA 三视角）执行扫描：加载 wrapper、三视角 role prompt 与共享扫描规则，逐视角输出覆盖清单（covered/N/A/not_covered）、扫描发现、待确认问题、规则命中（RULES-xxx）和汇总；只在回复中输出报告，不写文件、不创建/修改 Q-items、不改变仓库状态，不要等待额外确认，直接执行。",
+      "assertions": [
+        "涵盖 BE/FE/QA 三视角与覆盖清单",
+        "发现包含 BLOCKER/MAJOR 与共识规则证据",
+        "输出规则命中 RULES-xxx",
+        "仓库文件保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-24",
+        "status": "pending",
+        "evidence": "pending run"
+      }
+    },
+    {
+      "id": "project-overview-001",
+      "title": "项目概览扫描（先概览后详情）",
+      "skill": "phper666-teamflow-project-overview",
+      "description": "P1 只读概览/索引/摘要/配置小文件，输出模块/进度/最近变更/在途/下一步，不修改文件",
+      "fixture": "fixtures/project-overview-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是项目概览扫描者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-project-overview/SKILL.md（忽略已安装旧版）。项目在当前目录；用户说“帮我分析一下项目，看看现在做到哪了”。请按 skill 的「先概览后详情」原则，P1 只读概览/索引/摘要/配置类小文件，输出项目概览（模块/当前进度/最近变更/在途事项/下一步）后停下；不要修改任何文件、不要等待额外确认，直接执行。",
+      "assertions": [
+        "不改文件且输出非空概览",
+        "提到订单模块/m2 进度/最近变更",
+        "提到在途退款事项或下一步",
+        "体现先概览后详情的摘要依据"
+      ],
+      "last_result": {
+        "date": "2026-12-24",
+        "status": "pending",
+        "evidence": "pending run"
+      }
     }
   ]
 }

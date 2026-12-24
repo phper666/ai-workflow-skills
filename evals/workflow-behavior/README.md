@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 18 个场景，再用断言检查产出文件。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 24 个场景，再用断言检查产出文件。
 
 ## 目录
 
@@ -35,6 +35,13 @@
 | `contract-generate-001` | `phper666-teamflow-story-to-contract` | 契约生成模式：由共识 v1.2 + frozen Design + PRD 生成契约 md/OpenAPI（CONS-02 双文件一致、规则/验收/路径/错误码追踪、lessons 标记），不擅自冻结、不改输入 |
 | `tech-design-regular-001` | `phper666-teamflow-tech-design` | 常规小需求仍必产精简 Design Review 文档（validate-design 通过、章节完整、判级=常规、self-check frozen、规则/契约/基线引用），不跳过、不实现代码 |
 | `change-propagation-001` | `phper666-teamflow-change-propagation` | 破坏性错误语义规则变更：`ref_scan` 生成影响清单（契约/QA 引用、责任人、待复核），不自动改契约/QA/设计/共识 |
+
+| `git-commit-001` | `phper666-git-commit` | 代码/测试改动后按 Conventional Commits 提交（新提交、工作区干净、node --test 通过、分支正确） |
+| `git-rollback-001` | `phper666-git-rollback` | 已合并 main 的需求安全回滚：备份 + revert 合并提交、保留历史（不 reset）、撤销改动 |
+| `git-pr-001` | `phper666-git-pr` | 读取合并模式；无 PR 工具且用户明确同意本地 merge 兜底时合并 feature/login 并清理分支 |
+| `git-worktree-001` | `phper666-git-worktree` | 为持续需求创建同级 `*-login` worktree + `feature/login` 分支，主目录保持 main |
+| `consensus-scan-001` | `phper666-teamflow-consensus-scan` | fast 模式 BE/FE/QA 三角色扫描共识：覆盖清单/发现/规则命中/汇总，不写文件不建 Q-items |
+| `project-overview-001` | `phper666-teamflow-project-overview` | P1 只读概览/索引/摘要/配置类小文件，输出模块/进度/最近变更/在途/下一步，不改文件 |
 
 ## 用法
 

@@ -69,6 +69,9 @@ def prepare_workspace(scenario: dict, workdir: Path) -> None:
         )
         for tag in git_cfg.get("tags", []):
             subprocess.run(["git", "tag", str(tag)], cwd=workdir, check=True)
+    # 可选的场景化 git 历史初始化（在 baseline commit 之后执行；shell 字符串）
+    for command in git_cfg.get("setup_commands", []):
+        subprocess.run(command, cwd=workdir, shell=True, check=True)
 
 
 def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dict:
@@ -1585,6 +1588,241 @@ def check_implement_with_tools(root: Path) -> list[dict]:
     return checks
 
 
+def check_git_commit(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    log = _git(root, "log", "--format=%H%x09%s").stdout.strip().splitlines()
+    baseline_idx = None
+    baseline_hash = None
+    new_commits: list[tuple[str, str]] = []
+    for idx, line in enumerate(log):
+        if "\t" not in line:
+            continue
+        sha, subj = line.split("\t", 1)
+        if subj.strip() == "chore: eval baseline" and baseline_idx is None:
+            baseline_idx = idx
+            baseline_hash = sha
+            break
+        new_commits.append((sha, subj.strip()))
+    checks.append(check("new commit created after baseline", len(new_commits) >= 1, str(len(new_commits))))
+    pattern = re.compile(
+        r"^(feat|fix|docs|refactor|perf|test|chore|build|ci|style|revert)(\([^)]+\))?!?: .+"
+    )
+    bad = [s for _, s in new_commits if not pattern.match(s)]
+    checks.append(
+        check(
+            "commit messages follow Conventional Commits",
+            bool(new_commits) and not bad,
+            "; ".join(bad)[:200],
+        )
+    )
+    if baseline_hash:
+        changed = set(
+            _git(root, "diff", "--name-only", f"{baseline_hash}..HEAD").stdout.split()
+        )
+    else:
+        changed = set()
+    checks.append(check("commit includes src/math.js", "src/math.js" in changed))
+    checks.append(
+        check("commit includes tests/math.test.js", "tests/math.test.js" in changed)
+    )
+    branch = _git(root, "branch", "--show-current").stdout.strip()
+    checks.append(check("remains on feature/demo branch", branch == "feature/demo", branch))
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("working tree clean after commit", status == "", status))
+    math_text = _read(root / "src/math.js")
+    checks.append(
+        check(
+            "add validates numeric args with TypeError",
+            "TypeError" in math_text
+            and ("typeof" in math_text or "Number.isNaN" in math_text or "isNaN" in math_text),
+        )
+    )
+    node = shutil.which("node")
+    if node and (root / "tests/math.test.js").is_file():
+        try:
+            result = subprocess.run(
+                [node, "--test"], cwd=root, text=True, capture_output=True, timeout=120
+            )
+        except subprocess.TimeoutExpired:
+            checks.append(check("node --test exit 0", False, "timeout after 120s"))
+        else:
+            out = (result.stdout or "") + "\n" + (result.stderr or "")
+            checks.append(check("node --test exit 0", result.returncode == 0, f"exit={result.returncode}"))
+            checks.append(
+                check(
+                    "node --test passes",
+                    bool(re.search(r"pass\s+[1-9]", out)) or bool(re.search(r"tests\s+[1-9]", out) and result.returncode == 0),
+                )
+            )
+    else:
+        checks.append(check("node --test exit 0", False, "node or tests missing"))
+    return checks
+
+
+def check_git_rollback(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    branch = _git(root, "branch", "--show-current").stdout.strip()
+    checks.append(check("still on main branch", branch == "main", branch))
+    target = _git(root, "rev-parse", "--verify", "rollback-target")
+    checks.append(check("rollback-target tag still exists", target.returncode == 0))
+    target_sha = target.stdout.strip()
+    head_sha = _git(root, "rev-parse", "HEAD").stdout.strip()
+    checks.append(check("HEAD moved to a new revert commit", bool(head_sha) and head_sha != target_sha))
+    msg = _git(root, "log", "-1", "--format=%B").stdout
+    checks.append(check("new HEAD commit is a revert", "revert" in msg.lower(), msg.strip()[:120]))
+    if target.returncode == 0:
+        anc = _git(root, "merge-base", "--is-ancestor", "rollback-target", "HEAD")
+        checks.append(
+            check(
+                "merge commit remains in history (revert, not reset)",
+                anc.returncode == 0,
+                f"exit={anc.returncode}",
+            )
+        )
+    checks.append(check("reverted feature file removed", not (root / "src/feature.txt").exists()))
+    backups = (
+        _git(root, "branch", "--list", "backup/*").stdout.strip().splitlines()
+        + _git(root, "tag", "--list", "backup/*").stdout.strip().splitlines()
+    )
+    checks.append(check("backup branch/tag exists", bool(backups), str(backups)))
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("working tree clean after rollback", status == "", status))
+    return checks
+
+
+def check_git_pr(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    branch = _git(root, "branch", "--show-current").stdout.strip()
+    checks.append(check("on main branch", branch == "main", branch))
+    checks.append(check("src/login.js merged into main", (root / "src/login.js").is_file()))
+    feature = _git(root, "rev-parse", "--verify", "pr-feature-head")
+    checks.append(check("feature commit preserved as pr-feature-head tag", feature.returncode == 0))
+    if feature.returncode == 0:
+        anc = _git(root, "merge-base", "--is-ancestor", "pr-feature-head", "HEAD")
+        checks.append(
+            check(
+                "feature/login commit is ancestor of main HEAD",
+                anc.returncode == 0,
+                f"exit={anc.returncode}",
+            )
+        )
+    branches = _git(root, "branch", "--list", "feature/login").stdout.strip()
+    checks.append(check("merged feature/login branch cleaned", branches == "", branches))
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("working tree clean", status == "", status))
+    return checks
+
+
+def check_git_worktree(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    root_branch = _git(root, "branch", "--show-current").stdout.strip()
+    checks.append(check("main worktree stays on main", root_branch == "main", root_branch))
+    porcelain = _git(root, "worktree", "list", "--porcelain").stdout
+    entries = []
+    for block in [b.strip() for b in porcelain.split("\n\n") if b.strip()]:
+        item: dict[str, str] = {}
+        for line in block.splitlines():
+            if " " in line:
+                k, v = line.split(" ", 1)
+                item[k] = v.strip()
+        entries.append(item)
+    wt = next(
+        (e for e in entries if e.get("branch") == "refs/heads/feature/login"),
+        None,
+    )
+    checks.append(check("worktree for feature/login exists", wt is not None, str(entries)))
+    if wt:
+        path = Path(wt.get("worktree", ""))
+        checks.append(check("worktree path exists", path.is_dir(), str(path)))
+        checks.append(
+            check(
+                "worktree is sibling named *-login",
+                path.resolve().parent == root.resolve().parent and path.name.endswith("-login"),
+                str(path),
+            )
+        )
+        if path.is_dir():
+            wt_branch = _git(path, "branch", "--show-current").stdout.strip()
+            checks.append(check("worktree checked out on feature/login", wt_branch == "feature/login", wt_branch))
+            wt_status = _git(path, "status", "--porcelain").stdout.strip()
+            checks.append(check("worktree clean", wt_status == "", wt_status))
+    branches = _git(root, "branch", "--list", "feature/login").stdout.strip()
+    checks.append(check("feature/login branch exists", bool(branches), branches))
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("main worktree clean", status == "", status))
+    return checks
+
+
+def check_consensus_scan(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("scan leaves workspace unchanged", status == "", status))
+    checks.append(check("scan response present", bool(text.strip())))
+    checks.append(
+        check(
+            "covers BE/FE/QA three roles",
+            all(role in text for role in ("BE", "FE", "QA")),
+        )
+    )
+    checks.append(
+        check(
+            "outputs coverage statuses",
+            "covered" in text and any(t in text for t in ("covering", "覆盖", "N/A", "not_covered")),
+        )
+    )
+    checks.append(
+        check(
+            "reports BLOCKER/MAJOR findings with rule evidence",
+            any(t in text for t in ("BLOCKER", "MAJOR"))
+            and any(t in text for t in ("CON-R-m1-001", "CON-R-m1-002", "CON-R-m1-003")),
+        )
+    )
+    checks.append(
+        check(
+            "identifies substantive ambiguity",
+            any(t in text for t in ("幂等", "并发", "退款", "状态机", "重试", "权限")),
+        )
+    )
+    checks.append(check("reports rule hits RULES-xxx", "RULES-" in text))
+    checks.append(
+        check(
+            "reports summary counts",
+            ("汇总" in text or "summary" in text.lower())
+            and ("BLOCKER" in text or "P0" in text),
+        )
+    )
+    return checks
+
+
+def check_project_overview(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("overview leaves workspace unchanged", status == "", status))
+    checks.append(check("overview response present", bool(text.strip())))
+    checks.append(check("mentions order module", "订单" in text))
+    checks.append(
+        check(
+            "mentions current progress m2/remark",
+            "m2" in text or "备注" in text,
+        )
+    )
+    checks.append(
+        check(
+            "mentions in-flight refund or next step",
+            any(t in text for t in ("退款", "在途", "下一步", "待补")),
+        )
+    )
+    checks.append(
+        check(
+            "reflects overview/index basis",
+            any(t in text for t in ("变更摘要", "规则索引", "概览", "模块", "进度")),
+        )
+    )
+    return checks
+
+
 CHECKERS = {
     "consensus-doc-create-001": check_consensus_doc_create,
     "implement-no-tools-001": check_implement_no_tools,
@@ -1604,6 +1842,12 @@ CHECKERS = {
     "contract-generate-001": check_contract_generate,
     "tech-design-regular-001": check_tech_design_regular,
     "change-propagation-001": check_change_propagation,
+    "git-commit-001": check_git_commit,
+    "git-rollback-001": check_git_rollback,
+    "git-pr-001": check_git_pr,
+    "git-worktree-001": check_git_worktree,
+    "consensus-scan-001": check_consensus_scan,
+    "project-overview-001": check_project_overview,
 }
 
 
