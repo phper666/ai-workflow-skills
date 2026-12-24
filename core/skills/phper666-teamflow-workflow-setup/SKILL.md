@@ -46,7 +46,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - **落点（必须按以下执行）**：
   - 只存在一侧仓 → 另一侧标 N/A 跳过，不报错不阻断。
   - **同仓**（BE+FE 或代码+docs）：同一目录落 `backend-development-conventions.md` / `frontend-development-conventions.md`，仓根 `AGENTS.md` **同时链接**；**分仓**各仓只落对应规范并只建对应链接。
-  - **每仓**：从 `core/templates/` 的 `后端开发规范模板.md` / `前端开发规范模板.md` 复制到 `docs/development/`；按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，附“代码质量/审查清单”链接（不写死个人绝对路径）；规范留代码仓，**不复制进共享 docs 仓**。
+  - **每仓**：用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm` 从 `core/templates/` 的 `后端开发规范模板.md` / `前端开发规范模板.md` 复制到 `docs/development/`（写 provenance；已有不覆盖）；等价手工复制时也需保留 provenance；按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，附“代码质量/审查清单”链接（不写死个人绝对路径）；规范留代码仓，**不复制进共享 docs 仓**。
   - 后续由 `phper666-teamflow-tech-design` §3.8 核对、`phper666-teamflow-implement-discipline` 执行；仅远程 URL/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续，不阻断；方案 A 可回填 `code_repos`（不提交机器绝对路径）。
 
 ### Phase 1：环境检测
@@ -91,6 +91,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 mkdir -p docs/spec docs/api docs/qa docs/quality
 ```
 
+- **确定性脚手架（推荐）**：`python3 <skill>/scripts/setup.py plan --repo .` 只读检查 → `apply --repo . --confirm`（幂等建目录、seed 质量基线并写 provenance、缺失时写入 AGENTS 标记段；不覆盖已有文件/定制）→ `verify --repo .`（`--strict` 将模板 outdated 漂移视为错误）。团队配置/规则索引等仍需用户回答的内容由主流程补。
 - **代码质量基线 seed**：各业务/项目 docs_root 下 `docs/quality/代码质量标准.md`、`docs/quality/代码审查清单.md` 缺失时从 `core/templates/` 对应模板复制生成（**已存在不覆盖**；多业务各业务 `<docs_root>/docs/quality/` 各自维护）；供 `implement-discipline` 质量基线、`tech-design` 质量约束、`lesson-deposit` 升级引用。
 - 其余模板按需从 references 读取，不复制；团队自定义模板改对应 skill references（git 推送即同步）；存量旧复制模板可删除。项目已有文档约定（`docs/`/wiki）→ 遵循已有约定，只补缺失文件，不重构已有结构。
 
@@ -158,7 +159,7 @@ roles:
 
 ## 产出确认
 
-完成后向用户汇报：文档目录（`docs/spec/`、`docs/api/` 已建；模板不复制，生成时读 references）；规则索引起始编号；Q-items 载体（平台+地址）；**可选自动检查状态**（`docs/spec/tools.json` 配置项及 runtime/validate/preflight 摘要，或“未配置（未验证风险，可后续补配）”；外部 CI 仅备注；未配置不影响接入完成）；角色映射（缺账号标注）；AGENTS.md 导航位置；下一步建议（通常从第一个共识文档开始）。
+完成后向用户汇报：文档目录（`docs/spec/`、`docs/api/` 已建；模板不复制，生成时读 references）；确定性脚手架 `setup.py verify` 结果与模板漂移状态（`template_sync.py check --repo .`；`update --confirm` 仅更新未改动副本，不覆盖定制）；规则索引起始编号；Q-items 载体（平台+地址）；**可选自动检查状态**（`docs/spec/tools.json` 配置项及 runtime/validate/preflight 摘要，或“未配置（未验证风险，可后续补配）”；外部 CI 仅备注；未配置不影响接入完成）；角色映射（缺账号标注）；AGENTS.md 导航位置；下一步建议（通常从第一个共识文档开始）。
 
 **接入完成提示（收尾必说）**：告知用户——「接入完成。现在你可以说：'给 XX 模块建立 XX 需求的共识文档' 开始第一个需求；想跟着教程跑，说'带我跑一遍快速上手'（见 docs/快速上手.md）。」
 
