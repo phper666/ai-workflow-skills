@@ -48,6 +48,17 @@ class EvalCoverageTests(unittest.TestCase):
                 elif "/scripts/" in ref and not ref.endswith("/"):
                     self.assertTrue((REPO_ROOT / ref).is_file(), f"{sid}: missing {ref}")
 
+    def test_behavior_scenarios_cover_all_skills(self) -> None:
+        data = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+        skills = sorted(p.name for p in (REPO_ROOT / "core/skills").glob("phper666-*"))
+        covered: set[str] = set()
+        for scenario in data["scenarios"]:
+            for part in scenario.get("skill", "").split("+"):
+                name = part.strip()
+                if name:
+                    covered.add(name)
+        self.assertEqual(covered, set(skills))
+
     def test_latest_behavior_baseline_covers_all_scenarios(self) -> None:
         scenario_data = json.loads(SCENARIOS.read_text(encoding="utf-8"))
         required = {s["id"] for s in scenario_data["scenarios"]}
@@ -111,6 +122,12 @@ class EvalCoverageTests(unittest.TestCase):
             "contract-generate-001",
             "tech-design-regular-001",
             "change-propagation-001",
+            "git-commit-001",
+            "git-rollback-001",
+            "git-pr-001",
+            "git-worktree-001",
+            "consensus-scan-001",
+            "project-overview-001",
         }
         self.assertTrue(required.issubset(set(ids)), sorted(required - set(ids)))
         for scenario in scenarios:
