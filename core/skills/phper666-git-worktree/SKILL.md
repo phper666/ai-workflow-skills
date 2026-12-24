@@ -79,15 +79,15 @@ git worktree add --track -b feature/<需求标识> <path> origin/main
 
 ## 收尾纪律（不管什么模式都适用）
 
-- **清理主链（顺序 A）**：交付核验通过（ticket Done）→ 提 PR → 合并 → **git-pr 合并后清理**（删分支 + 删 worktree + 主目录归位 main）——正常流程走这条，无需单独清理
+- **清理主链（顺序 B）**：交付就绪核验通过（ticket 仍 Verify）→ merge-readiness + 提 PR → 合并 → **git-pr 合并后清理**（删分支 + 删 worktree + 主目录归位 main）——正常流程走这条，无需单独清理；不等上线验收/ticket Done
 - **收尾回 main**：开发完成/暂停 → 主目录切回 main（分支提交不丢，回来 checkout 接上）——防止新会话加载错分支
-- **三重门兜底清理**：合并绕过了流程（如手动 merge 没走 git-pr）→ ticket Done 时检测对应 worktree 兜底清理；不满足 → 不清理 + 报告原因：
+- **三重门兜底清理**：合并绕过了流程（如手动 merge 没走 git-pr）→ 检测对应 worktree 兜底清理；不满足 → 不清理 + 报告原因：
 
-  1. ticket 已 Done（交付核验通过）
-  2. 分支已合并主分支（`git branch --merged main` 包含该分支）
-  3. worktree 无未提交改动（`git -C <path> status`）
+  1. 分支已合并主分支（`git branch --merged main` 包含该分支）
+  2. worktree 无未提交改动（`git -C <path> status`）
+  3. 该分支已完成交付就绪核验（`docs/records/` 有对应记录；或 PR 已合并的明确依据）
 
   三重门全满足 → 清理：`git worktree remove <path>` + `git branch -d feature/<需求标识>` + `git worktree prune`
   任一不满足 → 不清理，报告具体原因（如"分支未合并"、"有未提交改动"）
 
-- **存活期 = ticket 生命周期**：验收即清，稳态下 worktree 数 = 在途需求数，防 worktree 目录爆炸
+- **存活期 = 代码分支生命周期**：PR 合并即清，稳态下 worktree 数 = 在途代码分支数，防 worktree 目录爆炸

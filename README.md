@@ -1,18 +1,18 @@
 # AI 研发工作流 Skills 仓库
 
-团队 AI 研发工作流（共识 → 扫描 → 契约 → 判级/Design Review → 实现纪律 → 交付核验 → 变更传播 → 沉淀）的 skill 源码与分发仓库；另含 4 个 git 工具 skill。共 **14 个 skill**（10 个 teamflow + 4 个 git）。
+团队 AI 研发工作流（共识 → 扫描 → 契约 → 判级/Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）的 skill 源码与分发仓库；另含 4 个 git 工具 skill。共 **14 个 skill**（10 个 teamflow + 4 个 git）。
 
-> 持续优化中：流程规则随实践迭代（版本见 `core/templates/AGENTS.global.md` 的 `team-workflow` 段）。
+> 持续优化中：流程规则随实践迭代（发布见 [CHANGELOG](CHANGELOG.md)；全局模板版本见 `core/templates/AGENTS.global.md` 的 `team-workflow` 段）。
 > 流程可视化：[GitHub Pages](https://phper666.github.io/ai-workflow-skills/ai-team-workflow.html)
 > 文档导航：[流程总览](docs/process/README.md) · [快速上手](docs/快速上手.md) · [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md) · [角色使用手册](docs/团队AI研发工作流-角色使用手册.md) · [配置说明](docs/团队AI研发工作流-配置说明.md) · [落地启动](docs/团队AI研发工作流-落地启动文档.md) · [平台支持](docs/platform-support.md) · [AI agent 配置建议](docs/团队AI研发工作流-AI%20agent%20配置建议.md)
 
 ## 快速开始（10 分钟）
 
-1. 安装（推荐）：
+1. 安装（推荐按版本锁定）：
    ```bash
-   bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/main/install.sh)
+   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.0.0/install.sh | bash -s -- --ref v1.0.0
    ```
-   也可 clone 后 `bash install.sh`；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.0.0`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
@@ -39,7 +39,7 @@
 | `phper666-teamflow-workflow-setup` | 初始化者 | 接入：目录/质量基线、模板按需读、规则索引、Q-items 载体、角色与 AGENTS.md 导航 |
 | `phper666-teamflow-consensus-doc` | PM | 共识生命周期：建文档 → 发布基线 → 评审检查（Gate A）→ 拆解子需求 |
 | `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 三角色扫描（覆盖清单/证据/merge/adjudicate）+ 待确认项创建/闭环 + 规则升级 |
-| `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付核验（设计/契约/PRD 三层） |
+| `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付就绪核验/上线验收 |
 | `phper666-teamflow-change-propagation` | AI+责任人 | 变更传播：变更摘要 → 影响定位 → 分级处理 → 影响清单 → 待复核闭环 |
 | `phper666-teamflow-tech-design` | 实现角色 | Design Review：所有产品需求必产方案（常规精简/复杂完整）；判级 + 工程基线三问 |
 | `phper666-teamflow-implement-discipline` | 实现角色 | 实现纪律：TDD/测试；按需读质量基线与 lessons；可选工具检查（缺工具记风险不阻断） |
@@ -75,7 +75,7 @@
 
 ## git 工具与 PR 合并
 
-四个 git skill 固化团队分支模型（`feature/<需求标识>`）；用户明确指定其它同类 skill 时尊重选择，否则默认本仓库四件套。
+四个 git skill 固化团队分支模型（`feature/<需求标识>`、`fix/<ticket-key>`、`hotfix/<ticket-key>`）；用户明确指定其它同类 skill 时尊重选择，否则默认本仓库四件套。
 
 - **commit**：Conventional Commits + 多逻辑 diff 拆分建议 + lint/test 前置。
 - **worktree**：一需求一工作区；收尾回 main，ticket 验收后按三重门清理。
@@ -87,13 +87,13 @@
 ## 维护约定
 
 - **单一源**：本仓库是 14 个 skill 的唯一源码位置（`core/skills/`）；平台侧只放 symlink。模板按需读 `core/templates/` / skill `references/`，不复制到项目（Phase 0.9 开发规范与质量基线 seed 除外）。
-- **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh` + `scripts/validate-docs-consistency.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
-- **验证基线**：触发 eval 34 条覆盖全部 14 skill（`opencode-expanded-baseline.json` 34/34）；行为基线 24 场景/225 断言（`baseline-20261224.json` 24/24）；详见 `evals/README.md` 与 [流程总览](docs/process/README.md)。大改动/发布跑全量，小改跑静态检查与相关 eval。
+- **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh` + `scripts/validate-docs-consistency.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/merge-readiness.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
+- **验证基线**：历史记录为顺序 B 改造前基线（触发 eval 34/34、行为基线 24 场景/225 断言 24/24，详见 `evals/README.md` 与 [流程总览](docs/process/README.md)）；2026-12-24 顺序 B 改造后场景已同步为新口径，真实 eval 基线需重跑后更新。大改动/发布跑全量，小改跑静态检查与相关 eval。
 - **配套文档**：`docs/快速上手.md`、`docs/团队AI研发工作流-落地启动文档.md`、`docs/团队AI研发工作流-Skill规格文档.md`、`docs/团队AI研发工作流-角色使用手册.md`、`docs/团队AI研发工作流-配置说明.md`、`docs/platform-support.md` 对应实际文件见上方文档导航。
 
 ## 设计来源与流程映射
 
-核心流程（共识 → 扫描 → 契约 → Design Review → 实现纪律 → 交付核验 → 变更传播 → 沉淀）沉淀自与一线开发者的交流实践。流程中的 `前置0 需求探索` 是 `consensus-doc` / `tech-design` 的一步：探索式提问 → PRD + 原型。
+核心流程（共识 → 扫描 → 契约 → Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）沉淀自与一线开发者的交流实践。流程中的 `前置0 需求探索` 是 `consensus-doc` / `tech-design` 的一步：探索式提问 → PRD + 原型。
 
 部分工具规则参考了公开实践：
 - **DeepSeek Harness**（`dsh-pre-push-checks`）：push 前最小相关检查、修复后再 push、禁止 raw force / 使用 `--force-with-lease`、PR 后查 CI（`git-pr` 第零步）。
@@ -104,7 +104,7 @@
 前置0 需求探索 → 1 建共识 → 2 发布基线 → 3 扫描 → 4 PM闭环 → 5 Gate A评审 → 6 拆解
 → Design Review 技术方案（所有产品需求必产；draft → frozen）
 → 7 契约（Design-first：文档 frozen 后收敛；Contract-first 可选）→ 8 Gate B复核 → 9 澄清
-→ 实现前置 Gate（Design Review 与契约均 frozen）→ 实现纪律 → 10 交付核验 → 11 变更传播 → 12 沉淀
+→ 实现前置 Gate（Design Review 与契约均 frozen）→ 实现纪律 → 交付就绪核验（ticket 保持 Verify）→ merge-readiness + PR 合并 → QA/test/staging 上线验收 → 变更传播 → 沉淀
 ```
 
-流程主线：共识 → 扫描 → 契约 → Design Review → 实现纪律 → 交付核验 → 变更传播 → 沉淀；完整规则与门禁以全局 AGENTS `team-workflow` 段及 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md) 为准。
+流程主线：共识 → 扫描 → 契约 → Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀；完整规则与门禁以全局 AGENTS `team-workflow` 段及 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md) 为准。

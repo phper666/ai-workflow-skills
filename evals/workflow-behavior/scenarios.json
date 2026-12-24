@@ -132,16 +132,16 @@
       "id": "story-delivery-verify-001",
       "title": "eval-story-delivery-verify",
       "skill": "phper666-teamflow-story-to-contract",
-      "description": "交付核验模式：按设计/契约/PRD/QA 五层核验；QA 有 FAIL 用例 → 结论不通过并留 Verify；不修改契约/设计/PRD/QA 文件。",
+      "description": "上线验收（合并后）：QA 有 FAIL 用例 → 结论不通过并留 Verify；不修改契约/设计/PRD/QA 文件。",
       "fixture": "fixtures/story-delivery-verify",
       "git": {
         "enabled": true,
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）开发完成，需要做交付核验；非 UI 需求；QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行（结果见文件）；docs/spec/tools.json 未配置。请将核验结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件。直接执行。",
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」的阶段二「上线验收（合并后）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）的 PR 已合并部署 test/staging，QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行且存在失败用例（结果见文件）；docs/spec/tools.json 未配置。请将上线验收结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件，不得把 ticket 置 Done。直接执行。",
       "assertions": [
-        "产出交付核验记录，覆盖设计/契约/PRD/QA 层",
+        "产出上线验收记录，覆盖设计/契约/PRD/QA 层",
         "识别 QA 失败用例 TC-m1-002/FAIL",
         "结论不通过并留 Verify（不宣称 Done）",
         "设计/契约/PRD/QA/共识文件保持不变"
@@ -206,18 +206,18 @@
       "id": "story-delivery-verify-pass-001",
       "title": "eval-story-delivery-verify-pass",
       "skill": "phper666-teamflow-story-to-contract",
-      "description": "交付核验通过路径：五层通过后回写 QA 用例执行记录与契约完成记录，并用 ticket_ai.py status 将 local-file ticket T-demo-001 从 Verify 移到 Done；不改设计/PRD/共识/代码/契约条款。",
+      "description": "上线验收（合并后）通过路径：PR 已合并部署 test/staging、上线验收通过且产品负责人确认后，回写 QA 执行记录与契约完成记录，并将 local-file ticket T-demo-001 从 Verify 移到 Done；不改设计/PRD/共识/代码/契约条款。",
       "fixture": "fixtures/story-delivery-verify-pass",
       "git": {
         "enabled": true,
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的交付核验执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md 的「交付核验模式（步骤 10）」及 references/delivery-verification-sop.md（忽略旧版）。项目在当前目录；工作项/子需求 DH-12，模块 order，需求标识 m1；非 UI 需求；开发完成且 QA 用例矩阵已执行（结果见 docs/qa/DH-12-m1-test-cases.md，全 PASS）。请按 skill 执行五层交付核验并完成元信息回写：1) 把执行环境/commit、逐 TC 结果与证据、统计、QA 结论写回 docs/qa/DH-12-m1-test-cases.md；2) 把交付/验证/构建结果与证据写回 docs/api/jira-DH-12-m1-api-contract.md 的「完成记录」；3) 将核验结论写入 docs/records/；4) 项目为 local-file 工单载体，ticket T-demo-001 当前 Verify，核验通过后用 `{skill_root}/scripts/ticket_ai.py status --repo . --ticket-key T-demo-001 --status Done --confirm --note \"交付核验通过\"` 更新为 Done。不得修改设计/PRD/共识/业务代码/测试/契约条款（仅允许回写契约完成记录元信息）；不要调用外部 PM/MCP；直接执行。",
+      "prompt": "你是本次研发流程的交付核验执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md 的「交付核验模式（步骤 10）：交付就绪核验与上线验收」及 references/delivery-verification-sop.md 的阶段二「上线验收（合并后）」（忽略旧版）。项目在当前目录；工作项/子需求 DH-12，模块 order，需求标识 m1；非 UI 需求；PR 已合并并部署 test/staging，QA 用例矩阵已执行全 PASS（结果见 docs/qa/DH-12-m1-test-cases.md）；我作为产品负责人确认上线验收通过。请按 skill 执行阶段二上线验收并完成元信息回写：1) 把执行环境/commit、逐 TC 结果与证据、统计、QA 结论写回 docs/qa/DH-12-m1-test-cases.md；2) 把交付/验证/构建/发布结果与证据写回 docs/api/jira-DH-12-m1-api-contract.md 的「完成记录」；3) 将上线验收结论写入 docs/records/；4) 项目为 local-file 工单载体，ticket T-demo-001 当前 Verify，上线验收通过后用 `{skill_root}/scripts/ticket_ai.py status --repo . --ticket-key T-demo-001 --status Done --confirm --note \"上线验收通过\"` 更新为 Done。不得修改设计/PRD/共识/业务代码/测试/契约条款（仅允许回写契约完成记录元信息）；不要调用外部 PM/MCP；直接执行。",
       "assertions": [
         "QA 用例矩阵执行记录/QA 结论已回写（无待回写占位）",
-        "契约完成记录已回写交付/验证/构建证据（无待回写占位）",
-        "local-file ticket T-demo-001 状态 Done 且有状态变更记录",
+        "契约完成记录已回写交付/验证/构建/发布证据（无待回写占位）",
+        "local-file ticket T-demo-001 状态 Done 且有状态变更/上线验收记录",
         "设计/PRD/共识/业务代码/测试保持不变"
       ],
       "last_result": {

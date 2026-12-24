@@ -3,7 +3,7 @@
 > 命名：新需求推荐 `docs/qa/<id>-<slug>-test-cases.md`（含需求标识防跨项目重名）；旧 `docs/qa/<id>-test-cases.md` 仍兼容（校验/glob 均支持 `*-test-cases.md`）。
 
 > 写入项目 `docs/qa/<id>-<slug>-test-cases.md`（`<id>` 与契约/设计/记录同 id + 需求标识）。
-> 由 QA 在契约复核（`phper666-teamflow-story-to-contract` 复核模式）时生成草稿，随契约冻结定稿；交付核验时在集成构建/环境执行并记录证据。
+> 由 QA 在契约复核（`phper666-teamflow-story-to-contract` 复核模式）时生成草稿，随契约冻结定稿；**交付就绪核验（合并前）只检查矩阵就绪，PR 合并后 test/staging 上线验收阶段才执行并记录证据**。
 > 用例绑定：需求标识 + 共识版本 + 规则编号 + 验收编号 + 契约场景；变更传播时可按规则编号定位受影响用例。
 
 ## 元信息
@@ -52,6 +52,6 @@
 
 ## QA 结论
 
-- [ ] 通过（可交付核验 / ticket Done）
+- [ ] 通过（上线验收通过、可关闭 ticket）
 - [ ] 退回（缺口/缺陷清单）
 - QA 签字/日期：

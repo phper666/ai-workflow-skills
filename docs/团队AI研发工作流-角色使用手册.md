@@ -18,7 +18,7 @@
 | 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` | 提交 / 多需求并行 / 回滚 / 提 PR 合并时 |
 | 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | staging/预发 bug 修复、patch.x 版本 |
 
-**流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付核验 → 变更传播 → 沉淀
+**流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付就绪核验 → PR 合并/QA 上线验收 → 变更传播 → 沉淀
 
 > **独立支线**：staging BUG 修复走 `phper666-teamflow-bugfix`（不强制四件套；规则/契约问题回变更传播）。
 
@@ -143,15 +143,15 @@ agent 给 2-3 个方案 → 你选 → agent 记录选择+理由 → 归类：
 - 影响产品语义（字段/状态机/权限）→ **自动升级 PM**，不得悄悄改
 - 可复用 → 写"决策与踩坑"
 
-### 3.7 交付核验
-> "DH-12 开发完了，核验"
+### 3.7 交付就绪核验（合并前）
+> "DH-12 开发完了，做交付就绪核验"
 
-agent：对照契约 diff 实现（字段/错误码/权限/幂等）→ 输出"3 项偏差，2 修 1 走变更流程"。**回查判级匹配**：实现复杂度与判级结论不符、或判级缺失 → 核验不通过。
+agent：对照设计/契约/PRD/UI + QA 用例矩阵就绪核对实现（字段/错误码/权限/幂等）→ 输出偏差清单与处理结论；**回查判级匹配**：实现复杂度与判级结论不符、或判级缺失 → 核验不通过。结论写入 `docs/records/<id>-record.md` 的「交付就绪核验（合并前）」；**ticket 保持 Verify**，通过后跑 `merge-readiness` 再提 PR。
 
-### 3.8 完成沉淀
-> "更新 DH-12 完成记录"
+### 3.8 上线验收与沉淀
+> "QA 测完了，上线验收" / "更新 DH-12 完成记录"
 
-agent：写完成记录（交付/验证/构建/发布/测试结果，要有证据）+ 决策与踩坑章节；可复用的坑走 `phper666-teamflow-lesson-deposit` **三硬标准过滤** → `docs/lessons/<date>-<slug>.md`（90 天无引用归档）。
+agent：PR 合并部署 test/staging 后，QA 按 `docs/qa/<id>-<slug>-test-cases.md` 执行并写回 PASS/FAIL/BLOCKED+证据；上线验收通过且用户/产品负责人明确确认后，将 ticket 从 Verify 移 Done，回写契约完成记录（交付/验证/构建/发布/测试结果，要有证据）+ 决策与踩坑章节；可复用的坑走 `phper666-teamflow-lesson-deposit` **三硬标准过滤** → `docs/lessons/<date>-<slug>.md`（90 天无引用归档）。
 
 ---
 
@@ -198,10 +198,10 @@ agent：按 `phper666-teamflow-story-to-contract` 复核模式，基于 PRD/原�
 - 覆盖矩阵：验收项/关键规则 → TC；缺口显式列出；
 - 契约复核通过（冻结）时**定稿**，才进入执行准备；契约退回则同步更新；产品规则疑点走 Q-items，不在用例里猜。
 
-### 5.3 交付核验（QA 执行）
-> "DH-12 提测，按契约/QA 用例核验"
+### 5.3 上线验收（QA 执行，合并后）
+> "DH-12 提测，按契约/QA 用例验收"
 
-agent：在集成后的构建/环境按 `docs/qa/<id>-<slug>-test-cases.md` 执行 → 每条 PASS/FAIL/BLOCKED + 证据（环境/构建/日志/截图）→ 失败建 Bug/Q-item → 修复后重跑失败用例 + 回归 → 覆盖缺口确认 → QA 准出（无 open blocker/major；blocker TC 全 PASS 或责任人显式接受）→ 结果写入核验记录（`docs/records/<id>-record.md`）/QA 报告。
+agent：PR 合并部署 test/staging 后，在集成后的构建/环境按 `docs/qa/<id>-<slug>-test-cases.md` 执行 → 每条 PASS/FAIL/BLOCKED + 证据（环境/构建/日志/截图）→ 失败建 Bug/Q-item → 修复后重跑失败用例 + 回归 → 覆盖缺口确认 → QA 准出（无 open blocker/major；blocker TC 全 PASS 或责任人显式接受）→ 结果写回 QA 矩阵与 `docs/records/<id>-record.md`「上线验收（合并后）」/QA 报告；上线验收通过且用户确认后 ticket Done。
 - 工具检查未配置/缺工具不阻断核验/Done，只记录未验证风险；已配置 security_scan 的 findings 不静默忽略。
 
 ---
@@ -356,7 +356,7 @@ Day 6  BE:   "为 DH-12 生成契约"                  → 契约+子任务
 Day 7  FE:   "复核 DH-12，我是 FE"                → 退回 2 项 → BE 修
 Day 7  QA:   "生成 DH-12 测试矩阵"                → 用例+验收编号
 Day 8  FE/BE: 并行开发（契约=执行依据）
-Day 10 BE:   "DH-12 交付核验"                     → 3 项偏差，2 修 1 走流程
+Day 10 BE:   "DH-12 交付就绪核验"                  → 3 项偏差，2 修 1 走流程
 Day 11 PM:   "R012 改了" → "传播一下"             → 影响清单+自动更新
 Day 12 BE:   "更新 DH-12 完成记录"                → 决策与踩坑沉淀
 ```

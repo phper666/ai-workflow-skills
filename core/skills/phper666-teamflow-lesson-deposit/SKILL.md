@@ -1,7 +1,7 @@
 ---
 name: phper666-teamflow-lesson-deposit
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: 经验沉淀（lessons）：只沉淀有用的——可复用设计决策、踩坑记录、可复用模式、代码类坑；写入 docs/lessons/，用 YAML frontmatter（稳定 ID/模块/受控 tags/keywords/代码锚点/promoted_to）供索引和检索。三硬标准过滤（可复用/非显而易见/有代价），引用计数自证（90 天无引用 archived），检索按模块+标签（需求标识只做来源追溯）。当用户说"沉淀"、"记录经验"、"踩坑记录"、"教训"、"这个坑记一下"、或交付核验通过后需要知识回写/实现前查 lessons 时使用。角色中立：不绑定任何具体 agent/平台角色。
+description: 经验沉淀（lessons）：只沉淀有用的——可复用设计决策、踩坑记录、可复用模式、代码类坑；写入 docs/lessons/，用 YAML frontmatter（稳定 ID/模块/受控 tags/keywords/代码锚点/promoted_to）供索引和检索。三硬标准过滤（可复用/非显而易见/有代价），引用计数自证（90 天无引用 archived），检索按模块+标签（需求标识只做来源追溯）。当用户说"沉淀"、"记录经验"、"踩坑记录"、"教训"、"这个坑记一下"、或上线验收通过后需要知识回写/实现前查 lessons 时使用。角色中立：不绑定任何具体 agent/平台角色。
 ---
 
 # 经验沉淀（lessons）
@@ -42,7 +42,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ### 消费阶段
 
-- **P0**：`phper666-teamflow-implement-discipline`（实现前）、`phper666-teamflow-tech-design`（方案前）、`phper666-teamflow-story-to-contract`（契约生成/复核、QA 用例/交付核验前）
+- **P0**：`phper666-teamflow-implement-discipline`（实现前）、`phper666-teamflow-tech-design`（方案前）、`phper666-teamflow-story-to-contract`（契约生成/复核、QA 用例/交付就绪核验/上线验收前）
 - **P1**：`phper666-teamflow-consensus-doc`（Phase 0/1 只读业务类）、`phper666-teamflow-change-propagation`（影响定位）、`phper666-teamflow-consensus-scan`（去重/复盘，不把已解决项再报）
 - **不读**：git 操作类（操作坑写进规则/checklist，不在每次 commit/merge 读 lessons）
 
@@ -80,7 +80,7 @@ templates → CQ/CR/工具规则/测试模板        ← 强制规则
 
 ## 触发时机
 
-- 交付核验通过后：实现决策/踩坑的候选 lessons（phper666-teamflow-story-to-contract 交付核验“决策与踩坑”章节同步候选）
+- 上线验收通过后：实现决策/踩坑的候选 lessons（phper666-teamflow-story-to-contract 交付核验“决策与踩坑”章节同步候选）
 - 踩坑当时：用户说“这个坑记一下”、“记个教训”
 - 复盘时：phper666-teamflow-consensus-scan 复盘升级顺带审 lessons 质量（重复/过时的归档）
 

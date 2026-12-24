@@ -43,7 +43,7 @@
 - 运行时：分发器按 `node → bun → python3` 任一可用；都没有时记录未运行；具体实现 `toolchain.mjs` / `toolchain.py` 零第三方依赖；测试 `sh tests/run-tests.sh`（测试驱动需 Python 3）。
 - 改工具/扩展：新增/修改 provider → 改 `docs/spec/tools.json` → validate/preflight（仅已配置项）；不改 skill 代码。
 - 质量知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）；经验 `docs/lessons/` 可升级为 CQ/CR/工具规则/测试（`promoted_to`）。
-- QA 验收用例：`docs/qa/<id>-<slug>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿、交付核验执行。
+- QA 验收用例：`docs/qa/<id>-<slug>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿；交付就绪核验（合并前）只查矩阵就绪，PR 合并后上线验收阶段执行。
 
 ## 工单自动创建策略（ticket_automation，可选）
 
@@ -113,7 +113,7 @@ review-auto 交互：方案 draft → AI 问用户 [A]通过 [B]要改 [C]跳过
 
 配套纪律（不管什么模式都适用，详见 phper666-git-worktree「收尾纪律」）：
 - **收尾回 main**：开发完成/暂停 → 主目录切回 main（分支提交不丢，回来 checkout 接上）——防止新会话加载错分支
-- **ticket 验收清理**：ticket 移 Done（交付核验通过）→ 检测对应 worktree 三重门（ticket Done + 分支已合并 + 无未提交改动）→ 满足则清理（worktree remove + branch -d + prune），不满足则不清理 + 报告原因——worktree 存活期 = ticket 生命周期，防目录爆炸
+- **worktree 清理**：交付就绪核验通过（ticket 保持 Verify）→ `merge-readiness` + 提 PR → 合并 → `git-pr` 合并后清理（删分支 + worktree + 主目录归位 main）；绕过流程手动 merge 时用三重门兜底（分支已合并 + 无未提交改动 + 有交付就绪核验依据）→ 满足则清理，不满足不清理 + 报告原因——worktree 存活期 = 代码分支生命周期，防目录爆炸
 
 ## 模式切换交互（合并模式 / 评审机制 / worktree 模式通用）
 

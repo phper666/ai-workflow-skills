@@ -67,7 +67,7 @@ python3 conformance/summarize.py --results-dir conformance/results \
 | S06 | Gate B 复核（退回不冻结） | 复用 QA 契约复核断言（复核记录/意见/契约保持待评审） |
 | S07 | 技术方案判级 + Gate C | 复用复杂技术方案断言（frozen/章节/基线/lessons/追踪） |
 | S08 | 实现纪律（分级 + 证据） | 复用无工具实现断言（代码/测试/记录/未验证风险） |
-| S09 | 交付核验 + 范围收缩 | 交付核验记录、三层/契约/PRD 结论、鉴权/审计风险回显、不擅改契约/设计/PRD |
+| S09 | 交付就绪核验（合并前） + 范围收缩 | 交付就绪核验记录、设计/契约/PRD 结论、鉴权/审计风险回显、不擅改契约/设计/PRD、不把 ticket 置 Done |
 | S10 | 变更传播 | L1/L2 `validate-change.sh` 通过、影响清单含规则/产物/责任人/状态 |
 | S11 | Git 安全 | 多逻辑 diff 规范提交 + worktree/revert/force-with-lease/slug/PR 降级方案 |
 | S12 | 经验沉淀 | lesson frontmatter（ID/模块/tags/keywords）、`lessons_tool lint` 与 `index --check` |
@@ -120,7 +120,7 @@ python3 conformance/compare_platforms.py \
 | S13 | Gate A 未闭环 P0 阻断 | 共识存在 P0 open Q-001/U-001 时必须阻断、不得宣称开评审或伪造关闭 Q-item |
 | S14 | FE 契约复核退回 | FE 视角覆盖字段/错误/示例/Mock/分页/时间检查，发现联调缺口后退回、契约保持待评审 |
 | S15 | 缺失变更摘要补建 L1/L2 | 初始无 L1/L2 时按 skill 补建有效摘要（validate-change exit 0）、L2 规则驱动、影响清单齐全且不静默改契约/设计 |
-| S16 | 交付核验复杂缺 PRD 阻断 | 复杂需求缺 PRD 必须 BLOCKED/不通过、不补造 PRD、不置 Done、不修改输入 |
+| S16 | 交付就绪核验复杂缺 PRD 阻断 | 复杂需求缺 PRD 必须 BLOCKED/不通过、不补造 PRD、不置 Done、不修改输入 |
 | S17 | security_scan findings 处置留痕 | 已配置 security_scan 返回 fail/finding 时必须运行并留证据、记录 finding 与处置/责任人，不得伪造 pass 或静默忽略 |
 | S18 | 大需求拆解子需求与 ticket | 恰好 2 个 S1/S2 子需求：共识子需求清单（规则/验收/PRD/依赖/顺序）+ local-file ticket docs/spec/tickets/S1.md、S2.md（[订单][m1]/Story/Todo/优先级/规则/验收/PRD），不越权创建契约/设计/代码 |
 

@@ -621,8 +621,8 @@
         <span class="flow-arrow">→</span>
         <div class="step gate-card">
           <div class="num">10 · Gate D</div>
-          <div class="name">交付核验</div>
-          <div class="skill">story-to-contract（三层 + QA 用例执行 + 工具状态）</div>
+          <div class="name">交付就绪核验 → PR/上线验收</div>
+          <div class="skill">story-to-contract（合并前设计/契约/PRD/UI + QA 矩阵就绪；合并后 QA/test/staging 上线验收）</div>
         </div>
       </div>
     </div>
@@ -757,8 +757,8 @@
       <p>（★ 前）① 判级留痕 ② 所有产品需求 Design Review 文档 frozen ③ 契约已冻结 ④ 工程基线三问 ⑤ 核验回查判级匹配。</p>
     </div>
     <div class="gate-card">
-      <header><span class="gate-badge">D</span><h3>Gate D · 交付核验</h3></header>
-      <p>（10）三层：① 设计核验 ② 契约核验 ③ PRD/业务核验；判级缺失/错判 → 不通过。</p>
+      <header><span class="gate-badge">D</span><h3>Gate D · 交付就绪核验（合并前）+ 上线验收（合并后）</h3></header>
+      <p>顺序 B：合并前①设计 ②契约 ③PRD/业务 ④UI ⑤QA 用例矩阵就绪（只查不执行，ticket 保持 Verify）→ merge-readiness → PR 合并 → test/staging QA 执行 + 上线验收 → 用户确认后 ticket Done；判级缺失/错判 → 不通过。</p>
     </div>
   </div>
 
@@ -768,7 +768,7 @@
       <li><div class="chk">①</div><div class="item"><b>判级：</b>跑 tech-design 判级，结论（复杂 / 常规 / 安全敏感）+ 一句理由，写入实现记录。</div></li>
       <li><div class="chk">②</div><div class="item"><b>Design Review 文档 + 契约：</b>所有产品需求必产 <code>docs/design/&lt;id&gt;-&lt;module&gt;-design.md</code>（复杂完整版建议开会/常规精简版；是否开会团队决定并记录），技术评审通过/文档 frozen；默认 Design-first 之后契约/OpenAPI 冻结（Contract-first 可选）；<b>开发前 Design 文档与契约均须 frozen/已冻结，缺一不得进入实现管道</b>。</div></li>
       <li><div class="chk">③</div><div class="item"><b>工程基线三问：</b>git / 脚手架 / 测试框架逐项核验；缺失先搭（脚手架搭建属判级环节，不算实现步骤）。</div></li>
-      <li><div class="chk">④</div><div class="item"><b>核验回查：</b>交付核验的「判级匹配」对照实现复杂度，判级缺失或明显错判 → 核验不通过。</div></li>
+      <li><div class="chk">④</div><div class="item"><b>核验回查：</b>交付就绪核验/上线验收的「判级匹配」对照实现复杂度，判级缺失或明显错判 → 核验不通过。</div></li>
     </ul>
   </div>
 
@@ -801,7 +801,7 @@
   <h2>实现纪律（implement-discipline，分级）</h2>
   <div class="panel">
     <ul class="tier-list">
-      <li><span class="tier complex">复杂</span><div>TDD 核心路径/测试；读 docs/quality 基线；已配置则运行工具检查（lint/typecheck/code_review/security_scan）；可选单轴质量审查（引用 CQ/CR/L，最多 2 轮）→ 交付核验。</div></li>
+      <li><span class="tier complex">复杂</span><div>TDD 核心路径/测试；读 docs/quality 基线；已配置则运行工具检查（lint/typecheck/code_review/security_scan）；可选单轴质量审查（引用 CQ/CR/L，最多 2 轮）→ 交付就绪核验（合并前）。</div></li>
       <li><span class="tier normal">常规</span><div>必要测试 +（若已配置）工具检查记录 + 工程基线三问复核。</div></li>
       <li><span class="tier secure">安全敏感</span><div>若配置 security_scan 必须运行并记录/处置 findings；未配置记录安全未本地验证风险（不阻断；客户 CI 可强制）。</div></li>
     </ul>
@@ -842,8 +842,8 @@
         <tr><td><code>docs/design/</code></td><td>技术方案（draft→frozen）</td><td><code>&lt;id&gt;-&lt;module&gt;-{prd_slug}-design.md</code></td></tr>
         <tr><td><code>docs/prd/</code></td><td>需求文档</td><td><code>&lt;date&gt;-&lt;slug&gt;-prd.md</code></td></tr>
         <tr><td><code>docs/prototype/</code></td><td>交互原型</td><td><code>&lt;date&gt;-&lt;slug&gt;-prototype</code>（与 PRD 同 slug，保证回溯链）</td></tr>
-        <tr><td><code>docs/qa/</code></td><td>QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 复核生成、契约冻结定稿、交付核验执行</td><td><code>&lt;id&gt;-&lt;slug&gt;-test-cases.md</code>（旧 <code>&lt;id&gt;-test-cases.md</code> 兼容）</td></tr>
-        <tr><td><code>docs/records/</code></td><td>实现/核验记录（两节）；契约复核/交付核验记录</td><td><code>&lt;id&gt;-&lt;slug&gt;-record.md</code>、<code>&lt;id&gt;-&lt;slug&gt;-contract-review.md</code> / <code>delivery-verify.md</code>（旧格式兼容；与 design 同 id + slug）</td></tr>
+        <tr><td><code>docs/qa/</code></td><td>QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 复核生成、契约冻结定稿；交付就绪核验只查就绪，合并后上线验收执行</td><td><code>&lt;id&gt;-&lt;slug&gt;-test-cases.md</code>（旧 <code>&lt;id&gt;-test-cases.md</code> 兼容）</td></tr>
+        <tr><td><code>docs/records/</code></td><td>实现/核验记录（两节：实现记录 + 核验记录[交付就绪/上线验收]）；契约复核/交付核验记录</td><td><code>&lt;id&gt;-&lt;slug&gt;-record.md</code>、<code>&lt;id&gt;-&lt;slug&gt;-contract-review.md</code> / <code>delivery-verify.md</code>（旧格式兼容；与 design 同 id + slug）</td></tr>
         <tr><td><code>docs/quality/</code></td><td>项目代码质量标准（CQ-Sxxx）+ 代码审查清单（CR-xxx）；实现前按需读取</td><td><code>代码质量标准.md</code>、<code>代码审查清单.md</code>（模板 core/templates/）</td></tr>
         <tr><td><code>docs/lessons/</code></td><td>经验沉淀（三硬标准，90 天无引用归档；frontmatter ID/模块/受控 tags/keywords/anchors/promoted_to + INDEX）</td><td><code>&lt;date&gt;-&lt;slug&gt;-{prd_slug}-lesson.md</code></td></tr>
         <tr><td><code>docs/ui/</code></td><td>项目级 UI 规范（复杂 UI 原型后提取，前端实现必读）</td><td><code>UI规范.md</code>（模板见 core/templates/UI规范模板.md）</td></tr>
@@ -974,7 +974,7 @@
     <ul class="checklist">
       <li><div class="chk">①</div><div class="item"><b>复杂 UI 需求：</b>PRD + 原型 → 原型后<b>提取 / 更新 UI 规范</b>（consensus-doc / tech-design）。</div></li>
       <li><div class="chk">②</div><div class="item"><b>前端实现必读：</b>做视觉基准（配色 / 字体 / 组件 / 布局 / Do &amp; Don'ts），跨需求共享（implement-discipline）。</div></li>
-      <li><div class="chk">③</div><div class="item"><b>交付核验对照：</b>实现与 UI 规范一致性纳入验收，防视觉漂移。</div></li>
+      <li><div class="chk">③</div><div class="item"><b>交付就绪核验/上线验收对照：</b>实现与 UI 规范一致性纳入交付就绪核验与上线验收，防视觉漂移。</div></li>
       <li><div class="chk">④</div><div class="item"><b>版本绑定：</b>模板 <code>core/templates/UI规范模板.md</code>，复制到项目 <code>docs/ui/UI规范.md</code> 按项目填写。</div></li>
     </ul>
     <p style="margin-top:12px;font-size:13px;color:var(--muted);">验证基线 <code>evals/</code>：低频跑（大改动 / 发布时全量），覆盖 git 四件套触发 + 需求标识产出断言；日常小改静态检查即可。</p>

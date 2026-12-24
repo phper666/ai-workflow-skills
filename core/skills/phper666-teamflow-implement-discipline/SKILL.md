@@ -48,6 +48,8 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 | **安全敏感**（密钥/权限/支付/资金/数据） | 在任一级之上：若已配置 `security_scan` 必须运行并记录/处置；未配置记“安全未本地验证风险”，不阻断（客户可在 CI 强制） |
 
 > 质量/安全是目标，但本地工具配置不是流程开关；没工具时说清风险，不卡死流程。
+>
+> **不可降级为轻量散任务**：改动命中 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务 任一条件 → 必须走全流程（至少判级为复杂/安全敏感，契约+Design frozen，不得以“优化/重构/小任务”跳过）；常规/轻量散任务若触碰则立即升级并按 `phper666-teamflow-change-propagation`/Q-item 回补。
 
 ## 开工现场检查（所有判级必过）
 
@@ -80,20 +82,20 @@ git status --short          # 工作区是否干净
 
 - 不自动安装工具；安装/补装在 `workflow-setup` Phase 1.5 或用户明确要求时进行（确认后执行）。
 - 外部 CI/提交后钩子已有校验 → 记录备注（如“外部校验：CI/客户钩子”）；不接入、不修改客户 CI。
-- 交付核验不因本地工具未配置拒绝 Done，但须记录未验证项/残余风险。
+- 交付就绪核验/上线验收不因本地工具未配置拒绝通过/Done，但须记录未验证项/残余风险。
 
 ## 完成标准
 
 - **复杂**：核心路径测试覆盖（单测 + 应有集成测试）+ 已配置工具结果/缺失记录 +（若执行）质量审查 blocker/major 处置 + 证据记录。
 - **常规**：必要测试 + 已配置 lint 等工具结果/缺失记录 + 三问复核。
-- 所有“未配置/未运行/失败/已接受风险”在 `docs/records/<id>-record.md` 如实记录，不伪造 pass；完成后进入交付核验（phper666-teamflow-story-to-contract：设计/契约/PRD/UI + QA 用例执行 + 工具/质量状态核对）。
+- 所有“未配置/未运行/失败/已接受风险”在 `docs/records/<id>-record.md` 如实记录，不伪造 pass；完成后进入**交付就绪核验**（`phper666-teamflow-story-to-contract`：设计/契约/PRD/UI + QA 用例矩阵就绪；不执行 QA、不置 Done），合并后 QA/test/staging + 上线验收再 Done。
 
 ## 纪律
 
 - **原生实现**：不调用外部编排体系（如 feature-pipeline）；工具（tdd、ocr 等）只作等价 provider 引用。
 - 不设多轮强制循环：工具/审查 findings 修到处置完成；质量审查最多 2 轮；同一问题 2 次未决 → 人工。
 - 检查结果（判级结论 + 工具状态/证据 + 质量审查处置 + 测试）记 `docs/records/<id>-record.md`（两节：实现记录 + 核验记录）；`<id>` 与技术方案（docs/design/）同 id——优先后端实现子任务 key，无 ticket 用子需求编号。
-- **散任务留痕**：复杂/有价值散任务（复杂 Bug/重构/优化）→ `docs/records/[模块][类型]-<描述slug>-record.md`（判级+改动+验证）；调研 → ADR（`docs/spec/decisions/`）+ 结论回写共识；常规散任务 → git commit + tracker 状态。
+- **散任务留痕**：复杂/有价值散任务（复杂 Bug/重构/优化）→ `docs/records/[模块][类型]-<描述slug>-record.md`（判级+改动+验证）；调研 → ADR（`docs/spec/decisions/`）+ 结论回写共识；常规散任务 → git commit（影响说明/测试证据/回滚说明）+ tracker 状态；命中上述不可降级条件 → 立即升级走全流程。
 - 实现中发现契约/共识语义问题 → 走闭环（契约 `phper666-teamflow-story-to-contract` 更新流程；共识 `phper666-teamflow-consensus-scan` Q-items），不静默绕过。
 - 可复用实现决策/踩坑 → 候选 lessons（`phper666-teamflow-lesson-deposit` 三硬标准）；重复问题升级 `docs/quality` 审查清单/标准或工具规则。
 - 上下文纪律：不内联 provider 目录/原始日志，不把工具原始输出倒进上下文；质量基线/lessons 用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点检索（需求标识只做来源追溯），最多读 0–3 条命中项，不全量加载。

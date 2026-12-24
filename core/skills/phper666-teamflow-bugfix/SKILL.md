@@ -1,7 +1,7 @@
 ---
 name: phper666-teamflow-bugfix
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 对应 tag 拉 fix 分支 → 复现并记录证据 → TDD/回归修复 → PR CI review → 计算/创建 version+patch.x 版本 tag（人工发版到 staging）→ 产品/QA 验证关单。不强制共识/契约/Design 四件套，不影响需求主流程；若 bug 暴露规则/契约问题反向走 Q-item/变更传播。当用户说"修 staging bug"、"bugfix"、"patch 发版"、"patch.x"、"staging 验证失败"时使用。角色中立。
+description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 对应 tag 拉 fix 分支 → 复现并记录证据 → TDD/回归修复 → PR CI review → 计算/创建 version+patch.x 版本 tag（人工发版到 staging）→ 产品/QA 验证关单；另含团队启用时的生产 hotfix 最小 runbook。不强制共识/契约/Design 四件套，不影响需求主流程；若 bug 暴露规则/契约问题反向走 Q-item/变更传播。当用户说"修 staging bug"、"bugfix"、"patch 发版"、"patch.x"、"staging 验证失败"、"生产 hotfix" 时使用。角色中立。
 ---
 
 # 独立 BUG 修复流程（staging / 预发）
@@ -14,6 +14,7 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
 - BUG ticket 仍指派给对应**后端/前端开发负责人（人）**；AI 是开发辅助，不自动接管 ticket、不自动关闭 ticket、不自动发版生产。
 - **发版/发布 staging 仍人工操作**；脚本只帮助计算/创建补丁 tag（需显式确认）、生成发布说明/检查清单。
 - 修复分支必须从 **staging 对应版本 tag** 拉出，不混入未发布代码；禁止基于 main 修复后直接 patch。
+- **PR 目标分支**：默认 `main`（若团队在 `团队配置.md` 明确启用 release 维护分支，则合到该分支并同步回 main）；合并仍遵循团队合并模式（full/semi/manual），合并后清理 `fix/<ticket-key>` 分支/worktree。
 - 质量门禁：复现证据 + 回归测试 + PR CI 自动 review 通过 + 人工代码 review；修复不通过不得 patch 发版。
 
 ## 标准流程
@@ -31,7 +32,7 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
    - 最小修复，补回归/边界测试；禁止改/放宽既有断言迁就实现（需求/契约变更除外并注明依据）；
    - 运行受影响测试/本地校验；检查是否回归影响同模块其他行为；flaky 尽量确定性并记录信号。
 5. **PR + CI review**：
-   - 提交到修复分支并提 PR（目标按团队 staging/发布分支约定）；
+   - 提交到修复分支并提 PR（目标按上条 PR 目标分支约定）；
    - 触发仓库 PR CI/自动代码 review 脚本，修复所有 blocker/major；
    - 人工代码 review/approve；记录 PR、CI 结果、测试证据。
 6. **Patch 版本计算/打 tag**：
@@ -52,6 +53,17 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
    - 验证通过后由产品/QA 人工关闭 bug ticket；
    - 修复记录（ticket/PR/commit/tag/测试证据/根因/影响/验证结果）写入 bug ticket 评论或 `docs/records/<ticket>-bugfix-record.md`（如团队需要）；
    - 若发现可复用经验，按 `phper666-teamflow-lesson-deposit` 三硬标准沉淀。
+
+## 生产 hotfix（团队启用时，最小 runbook）
+
+> 原团队流程未定义正式环境紧急 hotfix；团队启用生产事故修复时按以下最小流程，不改变 staging bugfix 主线。
+
+1. **止血判断**：优先 `phper666-git-rollback` revert 最近引入问题的合并提交（保留历史）；无法 revert 或需前向修复才走 hotfix。
+2. **拉分支**：从生产对应 tag 拉 `hotfix/<ticket-key>`，记录基线 commit；不混入未发布改动。
+3. **最小修复 + 回归证据**：同上 TDD/复现证据、回归测试、受影响检查；涉及权限/数据/资金必须人工评审确认。
+4. **PR + CI/review**：目标分支默认 main（+ 已启用的发布维护分支），按团队合并模式合并；不绕过 PR。
+5. **发布与 tag**：人工发布并验证生产；补 `patch.x`/发布 tag（脚本仅计算/确认后打本地 tag，不自动 push/部署）；ticket 由负责人确认后关闭。
+6. **复盘**：根因、止血/回滚、监控/测试缺口写入记录；可复用经验按 lesson-deposit 沉淀。
 
 ## 契约/文档更新判断
 

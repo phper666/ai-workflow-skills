@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v25 -->
+<!-- team-workflow:begin v26 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
@@ -34,14 +34,15 @@
 
 ### 分支模型（共享文档 vs 需求专属）
 
-- **主分支 = 共享文档**（PRD/原型/共识/规则索引/团队配置，单一事实源）
-- **feature 分支 = 需求专属**（`feature/<需求标识>`：代码 + 契约/设计/记录；需求标识隔离，合并不冲突）；需求不做→分支留着，下次继续
+- **主分支 main = 共享文档 + 发布稳定线**（PRD/原型/共识/规则索引/团队配置，单一事实源；发布打 tag）
+- **feature 分支 = 需求专属**（`feature/<需求标识>`：代码 + 契约/设计/记录/QA；需求标识隔离，合并不冲突）；需求不做→分支留着，下次继续
+- **fix/hotfix 分支**：`fix/<ticket-key>` 从 staging tag 拉出；`hotfix/<ticket-key>`（启用生产热修时）从生产 tag 拉出；均由 `phper666-teamflow-bugfix` 管理，PR 合回 main（如启用 release 维护分支则按团队配置并同步回 main）
 - **改共享文档前**先 merge 主分支最新；**固定时序**：共识定稿（主分支直推）→ 开 `feature/<需求标识>` → 契约/设计/记录在 feature 分支生成 → 代码实现 → 完成合并/不做留分支；契约/设计/记录不直接写主分支
 
 ### PR 合并模式（feature → 主分支，走 PR）
 
-feature 分支完成 → 提 PR 合主分支（`phper666-git-pr` 自动按合并模式走流程；三模式区别只在 merge 按钮谁按）：
-- **full（全自主）**：AI 提 PR → 合并 gate → AI 自己 merge → 清理分支
+feature 分支完成 → 交付就绪核验通过（ticket 保持 Verify）→ `merge-readiness.py` + slug gate → 提 PR 合主分支（`phper666-git-pr` 自动按合并模式走流程；三模式区别只在 merge 按钮谁按）：
+- **full（全自主）**：AI 提 PR → 合并 gate → AI 自己 merge → 清理分支（合并后 QA/staging 上线验收再移 Done）
 - **semi（半自主）**：AI 提 PR → 等人工 approve → merge（AI/人工按）→ AI 检测合并
 - **manual（人工）**：AI 提 PR → 人工全权 merge → AI 检测合并
 
@@ -62,15 +63,15 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 1. **判级**：`phper666-teamflow-tech-design` 判级（复杂/常规/安全敏感）+ 一句理由写入实现记录
 2. **Design Review + 契约冻结**：所有产品需求必产 `docs/design/<id>-<module>-{prd_slug}-design.md`（复杂/高风险完整版并建议开会、常规精简版；是否开会团队决定并记录）；默认 **Design-first**（评审通过/`frozen` 后收敛冻结契约）；外部接口已固定可用 **Contract-first**；**开发前 Design Review 文档与契约文档必须均 `frozen/已冻结`，缺失/未冻结不得进入实现管道或创建实现子任务**
 3. **工程基线三问**：git/脚手架/测试框架逐项核验，缺失先搭（脚手架属判级环节）
-4. **核验回查**：交付核验的「判级匹配」对照实现复杂度，缺失/明显错判→不通过
+4. **核验回查**：交付就绪核验/上线验收的「判级匹配」对照实现复杂度，缺失/明显错判→不通过
 
 ### 实现与质量核验（门禁与工具检查分开）
 
 子需求实现按序执行（**工具检查是可选项，不是流程开关**：未配置/未安装/无 runtime 记风险后继续；客户 CI/提交后钩子可用 `scripts/toolchain` 退出码硬卡，本流程不接 CI）：
 
 1. **实现** → `phper666-teamflow-implement-discipline`：复杂需求 TDD 核心路径（非平凡逻辑不得跳过）；按需读 `docs/quality/`（`CQ/CR`）与 lessons（`lessons_tool.py find` 0–3 条）；按 `docs/spec/tools.json` 运行已配置 `lint`/`typecheck`/`code_review`/`security_scan` 并留证，缺工具记“未验证风险”不阻断；配置 `security_scan` 问题不得静默忽略；质量审查可选（单轴/最多 2 轮/只处置 blocker/major/依据引 CQ/CR/L/工具规则）；产出 `docs/records/<id>-record.md`。
-2. **QA 用例执行** → `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）：集成环境执行，记 PASS/FAIL/BLOCKED+证据；失败→Bug/Q-item→修复→重跑+回归；QA 准出。
-3. **交付核验** → `phper666-teamflow-story-to-contract`：设计/契约/PRD/UI + QA 执行 + 工具/质量状态（未配置风险已记，不阻断 Done）。
+2. **交付就绪核验（合并前）** → `phper666-teamflow-story-to-contract`：设计/契约/PRD/UI + QA 用例矩阵就绪（不执行 QA、不写发布结果、不移 Done）；记录 `### 交付就绪核验（合并前）`；通过后运行 `merge-readiness.py` 再走 `phper666-git-pr`；ticket 保持 Verify。
+3. **合并后 QA + 上线验收** → PR 合并部署 test/staging：QA 按 `docs/qa/<id>-<slug>-test-cases.md` 执行并写回 PASS/FAIL/BLOCKED+证据；上线验收回写契约“完成记录”（构建/发布证据）与记录 `### 上线验收（合并后）`；仅在用户/产品负责人明确确认后 ticket Verify→Done。
 4. **沉淀** → `phper666-teamflow-lesson-deposit`（三硬标准；重复/高风险升级为 `CQ`/`CR`/工具规则/测试，回填 `promoted_to`）。
 
 ### 需求分类路由（团队流程入口）
@@ -79,9 +80,10 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 |:--|:--|
 | **模糊新需求** | 复杂：需求探索 → PRD+原型（UI 类）→ `phper666-teamflow-consensus-doc` 建共识（绑 PRD/原型+术语表）；常规：直接建共识 → 拆子需求 →（Design-first）`phper666-teamflow-tech-design` 出 Design Review（契约可先草案）→ frozen → `phper666-teamflow-story-to-contract` 冻结契约/OpenAPI → 实现 → 变更传播 → 沉淀 |
 | **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§14 附录）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
-| **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付核验 |
+| **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付就绪核验 → PR 合并 → 上线验收 |
 | **契约/规则变更** | `phper666-teamflow-change-propagation` 检测 + 契约/QA/Design 同步更新 → 重新判级 → 实现管道 |
-| **明确小任务/散任务**（Bug/优化/调研/测试/文档/重构，无共识无契约） | **不走全流程**：判级 → 轻量实现（常规直接实现；复杂先技术方案；安全敏感有 `security_scan` 则运行记录，未配置记风险）；有专用执行 agent 按平台映射；规则歧义→升级 Q-item，触 API→变更传播 |
+| **明确小任务/散任务**（Bug/优化/调研/测试/文档/重构，无共识无契约） | **仅限低风险改动，不走全流程**：判级 → 轻量实现（常规直接实现；复杂先技术方案；安全敏感有 `security_scan` 则运行记录，未配置记风险）；最小留痕 = 变更影响说明 + 测试证据 + 回滚说明（提交信息/记录）；规则歧义→升级 Q-item，触 API→变更传播 |
+| **不可走轻量通道的硬条件**（命中任一 → 必须全流程，禁止归散任务/小优化） | 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务、外部系统集成；按 `tech-design` 判级（至少复杂/安全敏感），契约+Design frozen 后开发 |
 | **术语打磨/方案审查** | 共识术语表 + 对照规则编号逐项拷问（`domain-modeling` / `grill-with-docs` 兜底） |
 
 ### 文档地图
@@ -110,7 +112,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 
 ### git 工具优先级（默认强制）
 
-- **commit** → `phper666-git-commit`（Conventional Commits+拆分建议+lint/test 前置）；**worktree** → `phper666-git-worktree`（多需求并行，一需求一 worktree，绑定 `feature/<需求标识>`）；**rollback** → `phper666-git-rollback`（已合并主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份+双重确认）；**PR 合并** → `phper666-git-pr`（按团队配置 full/semi/manual + 合并 gate slug 冲突检测）。
+- **commit** → `phper666-git-commit`（Conventional Commits+拆分建议+lint/test 前置）；**worktree** → `phper666-git-worktree`（多需求并行，一需求一 worktree，绑定 `feature/<需求标识>`）；**rollback** → `phper666-git-rollback`（已合并主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份+双重确认）；**PR 合并** → `phper666-git-pr`（按团队配置 full/semi/manual + 合并前 merge-readiness 与 slug gate）。
 - 其他第三方 git skill（commitizen/其他 commit 风格/worktree/rollback/PR 类）保留但不默认触发，仅用户显式指定；用户显式指定某 skill（如 `/caveman-commit`）→ 尊重选择，不覆盖。
 - **冲突双保险**：本优先级（AGENTS 层）+各 skill description 声明；同类冲突见 install.sh 提示。
 
@@ -121,4 +123,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
 - **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v25 -->
+<!-- team-workflow:end v26 -->

@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
 # ai-workflow-skills 一键安装：克隆 + 链接 14 个 skill + 全局 AGENTS.md 导航段
 # 用法：
-#   bash install.sh [--platform <name>] [--uninstall]（平台清单见 platforms/*/manifest.yml，如 opencode / pi / dsh-harness）
-# 可覆盖：SKILLS_DIR=...（legacy 平台目录）；AGENTS_FILE=...；AGENTS_SKILLS_DIR=...；AGENTS_SYNC_BIN=...；REPO_URL=...；SKILLS_SRC_DIR=...
+#   bash install.sh [--platform <name>] [--ref <tag|branch|commit>] [--uninstall]（平台清单见 platforms/*/manifest.yml，如 opencode / pi / dsh-harness）
+# 可覆盖：SKILLS_DIR=...（legacy 平台目录）；AGENTS_FILE=...；AGENTS_SKILLS_DIR=...；AGENTS_SYNC_BIN=...；REPO_URL=...；SKILLS_SRC_DIR=...；WORKFLOW_REF=...
 set -euo pipefail
 REPO_URL="${REPO_URL:-https://github.com/phper666/ai-workflow-skills.git}"
 SRC_DIR="${SKILLS_SRC_DIR:-$HOME/ai-workflow-skills}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 AGENTS_SKILLS_DIR="${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}"
 PLATFORM=""
+REF="${WORKFLOW_REF:-}"
 UNINSTALL=0
 
 usage() {
   cat <<'EOF'
 用法：bash install.sh [选项]
   --platform <name>  指定平台（读取 platforms/<name>/manifest.yml：skills_dir / instructions_file）
+  --ref <ref>        锁定安装版本（tag / branch / commit；默认跟随当前 clone/pull 的 main）
   --uninstall        移除本仓库 skill 链接与 AGENTS.md 中的 team-workflow 段
   -h, --help         显示帮助
-环境变量：SKILLS_DIR / AGENTS_FILE / AGENTS_SKILLS_DIR / AGENTS_SYNC_BIN / REPO_URL / SKILLS_SRC_DIR
+环境变量：SKILLS_DIR / AGENTS_FILE / AGENTS_SKILLS_DIR / AGENTS_SYNC_BIN / REPO_URL / SKILLS_SRC_DIR / WORKFLOW_REF
 EOF
 }
 
@@ -27,6 +29,10 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || { echo "--platform 需要参数" >&2; exit 2; }
       PLATFORM="$2"; shift 2 ;;
     --platform=*) PLATFORM="${1#*=}"; shift ;;
+    --ref)
+      [ $# -ge 2 ] || { echo "--ref 需要参数" >&2; exit 2; }
+      REF="$2"; shift 2 ;;
+    --ref=*) REF="${1#*=}"; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数: $1" >&2; usage >&2; exit 2 ;;
@@ -216,10 +222,23 @@ if [ -f "core/templates/AGENTS.global.md" ] && ls core/skills/phper666-teamflow-
   SRC_DIR="$(pwd)"   # 已在仓库内运行（AI 直接安装场景），跳过克隆
   echo "   已在仓库内（${SRC_DIR}），跳过克隆"
 elif [ -d "${SRC_DIR}/.git" ]; then
-  echo "   已存在 ${SRC_DIR}，git pull 更新"
-  git -C "${SRC_DIR}" pull --ff-only
+  if [ -n "$REF" ]; then
+    echo "   已存在 ${SRC_DIR}，fetch 并检出 ${REF}"
+    git -C "${SRC_DIR}" fetch --tags --force origin
+    git -C "${SRC_DIR}" checkout "$REF"
+  else
+    echo "   已存在 ${SRC_DIR}，git pull 更新"
+    git -C "${SRC_DIR}" pull --ff-only
+  fi
 else
   git clone "$REPO_URL" "$SRC_DIR"
+  if [ -n "$REF" ]; then
+    echo "   检出指定版本 ${REF}"
+    git -C "${SRC_DIR}" checkout "$REF"
+  fi
+fi
+if [ -d "${SRC_DIR}/.git" ]; then
+  echo "   installed ref: $(git -C "${SRC_DIR}" describe --tags --always --dirty 2>/dev/null || echo "${REF:-unknown}") (requested: ${REF:-default})"
 fi
 
 if [ -n "$PLATFORM" ] && [ ! -f "$SRC_DIR/platforms/$PLATFORM/manifest.yml" ]; then
