@@ -42,6 +42,8 @@ Reconcile rules:
       * orphan live symlink to non-skill target -> mirror link removed (target untouched)
   - --fix --prune additionally removes dangling orphan symlinks (canonical skill deleted)
   - SKIP names (per-mirror) are never touched
+  - optional local skip file ~/.agents/agents-sync-skip.json maps mirror labels
+    (e.g. ".config/opencode") to extra skill names that are never synced
 
 Reconcile rules (instructions):
   - every installed agent's global rules file becomes a symlink -> ~/.agents/AGENTS.md
@@ -93,6 +95,31 @@ MIRRORS = [
     (os.path.join(HOME, ".qoder", "skills"), os.path.join(HOME, ".qoder")),
     (os.path.join(HOME, ".cursor", "skills"), os.path.join(HOME, ".cursor")),
 ]
+
+SKIP_CONFIG = os.path.join(HOME, ".agents", "agents-sync-skip.json")
+
+
+def local_skip_config():
+    """Extra per-mirror skip names from the optional local config file."""
+    if not os.path.exists(SKIP_CONFIG):
+        return {}
+    try:
+        with open(SKIP_CONFIG) as f:
+            raw = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"warn: ignoring invalid local skip config {SKIP_CONFIG}: {e}", file=sys.stderr)
+        return {}
+    if not isinstance(raw, dict):
+        print(f"warn: ignoring local skip config {SKIP_CONFIG}: expected an object", file=sys.stderr)
+        return {}
+    out = {}
+    for label, names in raw.items():
+        if not isinstance(label, str) or not isinstance(names, list):
+            print(f"warn: ignoring local skip config entry {label!r}: expected a list", file=sys.stderr)
+            continue
+        out[label] = frozenset(n for n in names if isinstance(n, str))
+    return out
+
 
 # per-mirror names never synced: platform-local variants kept untouched (not linked, not orphan-reported)
 SKIP = {
@@ -368,6 +395,7 @@ def reconcile(fix=False, prune=False):
 
     canon_skills = canonical_skills()
     names = set(canon_skills)
+    local_skip = local_skip_config()
 
     for m, host in MIRRORS:
         label = mirror_label(m)
@@ -381,7 +409,7 @@ def reconcile(fix=False, prune=False):
                 os.makedirs(m, exist_ok=True)
             else:
                 continue
-        skip = SKIP.get(m, frozenset())
+        skip = SKIP.get(m, frozenset()) | local_skip.get(label, frozenset())
         added = fixed = dup = ok = ignored = pruned = adopted = archived = unlinked = 0
         for n in canon_skills:
             if n in skip:
