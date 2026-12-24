@@ -220,6 +220,75 @@ class WorkflowSetupScriptsTests(unittest.TestCase):
         self.assertEqual(actions["docs/quality/代码质量标准.md"], "conflict_customized")
         self.assertEqual(actions["docs/quality/代码审查清单.md"], "updated")
 
+    def test_adopt_migrates_legacy_unmanaged_copies(self) -> None:
+        templates = self.tmp / "templates"
+        shutil.copytree(TEMPLATES, templates)
+        # 模拟旧版（无 provenance 且无新模板元数据行）的精确副本
+        legacy_quality = self.project / "docs/quality/代码质量标准.md"
+        legacy_quality.parent.mkdir(parents=True)
+        source_quality = (templates / "代码质量标准模板.md").read_text(encoding="utf-8")
+        legacy_body = "\n".join(
+            line for line in source_quality.splitlines()
+            if not line.startswith("<!-- ai-workflow-template:")
+        ) + "\n"
+        legacy_quality.write_text(legacy_body, encoding="utf-8")
+        # 模拟已定制旧副本
+        custom_checklist = self.project / "docs/quality/代码审查清单.md"
+        custom_checklist.write_text("# 旧项目定制审查清单\n", encoding="utf-8")
+
+        rc, check_before = run_json(
+            SYNC, "check", "--repo", str(self.project), "--templates-dir", str(templates)
+        )
+        self.assertEqual(rc, 0, check_before)
+        self.assertEqual(check_before["summary"].get("unmanaged"), 2)
+
+        rc, dry = run_json(
+            SYNC, "adopt", "--repo", str(self.project), "--templates-dir", str(templates)
+        )
+        self.assertEqual(rc, 0, dry)
+        self.assertFalse(dry["applied"])
+        self.assertEqual(dry["summary"].get("unmanaged"), 2)
+        self.assertNotIn("provenance", legacy_quality.read_text(encoding="utf-8"))
+
+        rc, adopted = run_json(
+            SYNC, "adopt", "--repo", str(self.project),
+            "--templates-dir", str(templates), "--confirm",
+        )
+        self.assertEqual(rc, 0, adopted)
+        self.assertTrue(adopted["applied"])
+        self.assertTrue(adopted["changed"])
+        actions = {a["path"]: a["action"] for a in adopted["actions"]}
+        self.assertEqual(actions["docs/quality/代码质量标准.md"], "adopt_as_current")
+        self.assertEqual(actions["docs/quality/代码审查清单.md"], "adopt_as_customized")
+
+        rc, check_after = run_json(
+            SYNC, "check", "--repo", str(self.project), "--templates-dir", str(templates)
+        )
+        self.assertEqual(rc, 0, check_after)
+        statuses = {e["path"]: e["status"] for e in check_after["entries"]}
+        self.assertEqual(statuses["docs/quality/代码质量标准.md"], "up_to_date")
+        self.assertEqual(statuses["docs/quality/代码审查清单.md"], "customized")
+        self.assertIn("旧项目定制审查清单", custom_checklist.read_text(encoding="utf-8"))
+        self.assertIn("ai-workflow-template-provenance:", custom_checklist.read_text(encoding="utf-8"))
+
+        # 源模板更新后，已 adopt 的定制副本应变为 outdated_customized 且 update 不覆盖
+        (templates / "代码审查清单模板.md").write_text(
+            (templates / "代码审查清单模板.md").read_text(encoding="utf-8") + "\n新增规则\n",
+            encoding="utf-8",
+        )
+        rc, check_drift = run_json(
+            SYNC, "check", "--repo", str(self.project), "--templates-dir", str(templates)
+        )
+        self.assertEqual(rc, 0, check_drift)
+        statuses = {e["path"]: e["status"] for e in check_drift["entries"]}
+        self.assertEqual(statuses["docs/quality/代码审查清单.md"], "outdated_customized")
+        rc, upd = run_json(
+            SYNC, "update", "--repo", str(self.project),
+            "--templates-dir", str(templates), "--confirm",
+        )
+        self.assertEqual(rc, 1, upd)
+        self.assertIn("旧项目定制审查清单", custom_checklist.read_text(encoding="utf-8"))
+
     def test_unmanaged_and_existing_seed_are_not_overwritten(self) -> None:
         legacy = self.project / "docs/quality/代码质量标准.md"
         legacy.parent.mkdir(parents=True)

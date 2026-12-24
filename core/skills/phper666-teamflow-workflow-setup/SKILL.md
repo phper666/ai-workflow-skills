@@ -91,7 +91,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 mkdir -p docs/spec docs/api docs/qa docs/quality
 ```
 
-- **确定性脚手架（推荐）**：`python3 <skill>/scripts/setup.py plan --repo .` 只读检查 → `apply --repo . --confirm`（幂等建目录、seed 质量基线并写 provenance、缺失时写入 AGENTS 标记段；不覆盖已有文件/定制）→ `verify --repo .`（`--strict` 将模板 outdated 漂移视为错误）。团队配置/规则索引等仍需用户回答的内容由主流程补。
+- **确定性脚手架（推荐）**：`python3 <skill>/scripts/setup.py plan --repo .` 只读检查 → `apply --repo . --confirm`（幂等建目录、seed 质量基线并写 provenance、缺失时写入 AGENTS 标记段；不覆盖已有文件/定制）→ `verify --repo .`（`--strict` 将模板 outdated 漂移视为错误）。旧无 provenance 副本用 `python3 <skill>/scripts/template_sync.py adopt --repo .` 预览、`--confirm` 迁入受管（只补 provenance；与当前模板一致→up_to_date，有定制保留正文→customized，不覆盖）。团队配置/规则索引等仍需用户回答的内容由主流程补。
 - **代码质量基线 seed**：各业务/项目 docs_root 下 `docs/quality/代码质量标准.md`、`docs/quality/代码审查清单.md` 缺失时从 `core/templates/` 对应模板复制生成（**已存在不覆盖**；多业务各业务 `<docs_root>/docs/quality/` 各自维护）；供 `implement-discipline` 质量基线、`tech-design` 质量约束、`lesson-deposit` 升级引用。
 - 其余模板按需从 references 读取，不复制；团队自定义模板改对应 skill references（git 推送即同步）；存量旧复制模板可删除。项目已有文档约定（`docs/`/wiki）→ 遵循已有约定，只补缺失文件，不重构已有结构。
 

@@ -233,6 +233,8 @@ def build_verify(repo: Path, templates_dir: Path, strict: bool) -> dict:
     for entry in entries:
         if entry["status"] != "up_to_date":
             msg = f"template drift: {entry['path']} ({entry['status']})"
+            if entry["status"] == "unmanaged":
+                msg += "；旧副本可用 template_sync.py adopt --repo . --confirm 迁入受管"
             if entry["status"] in {"outdated", "outdated_customized", "missing_source"}:
                 if strict:
                     errors.append(msg)

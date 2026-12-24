@@ -13,6 +13,7 @@
   python3 template_sync.py check --repo <project> [--templates-dir <dir>] [--strict]
   python3 template_sync.py update --repo <project> [--templates-dir <dir>] [--confirm]
   python3 template_sync.py seed --template <id> --dest <path> [--templates-dir <dir>] [--confirm]
+  python3 template_sync.py adopt --repo <project> [--path <relfile>] [--templates-dir <dir>] [--confirm]
 
 退出码：
   check: 0（默认）或 --strict 且有 outdated/outdated_customized/missing_source 时 1
@@ -150,6 +151,12 @@ def render_copy(
     if not info or not info["exists"]:
         raise FileNotFoundError(f"template not found: {template_id} in {templates_dir}")
     return provenance_line(info, templates_dir, copied_at) + info["text"]
+
+
+def normalize_for_compare(text: str) -> str:
+    lines = text.replace("\r\n", "\n").splitlines()
+    lines = [l.strip() for l in lines if not TEMPLATE_META_RE.match(l.strip())]
+    return "\n".join(lines).strip()
 
 
 def strip_provenance(text: str) -> tuple[dict[str, str] | None, str]:
@@ -420,6 +427,79 @@ def cmd_seed(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_adopt(args: argparse.Namespace) -> int:
+    """把无 provenance 的旧副本迁入受管：不覆盖本地正文，只补 provenance。
+
+    - legacy 与当前源模板（忽略模板元数据行/首尾空白）一致 → 升级为当前源 + provenance（up_to_date）；
+    - 否则保留原正文并记录当前源版本/hash → 进入 customized 状态（后续源更新变 outdated_customized）；
+    - 默认 dry-run；--confirm 才写入。
+    """
+    templates_dir = Path(args.templates_dir)
+    repo = Path(args.repo)
+    templates = load_templates(templates_dir)
+    entries = scan_repo(repo, templates_dir)
+    targets = [e for e in entries if e["status"] == "unmanaged"]
+    if getattr(args, "path", None):
+        wanted = Path(args.path).as_posix().lstrip("./")
+        targets = [e for e in targets if e["path"] == wanted]
+    actions: list[dict] = []
+    changed = False
+    errors: list[str] = []
+    for entry in targets:
+        rel = entry["path"]
+        template_id = entry.get("template_id")
+        info = templates.get(template_id) if template_id else None
+        if not info or not info["exists"]:
+            errors.append(f"{rel}: no matching source template")
+            actions.append({"path": rel, "action": "skip_no_template"})
+            continue
+        path = repo / rel
+        text = path.read_text(encoding="utf-8")
+        equal_to_current = normalize_for_compare(text) == normalize_for_compare(info["text"])
+        if equal_to_current:
+            new_text = render_copy(info["id"], templates_dir)
+            action = "adopt_as_current"
+        else:
+            new_text = provenance_line(info, templates_dir) + text
+            action = "adopt_as_customized"
+        if args.confirm:
+            path.write_text(new_text, encoding="utf-8")
+            changed = True
+            actions.append(
+                {
+                    "path": rel,
+                    "action": action,
+                    "template_id": info["id"],
+                    "version": info["version"],
+                    "written": True,
+                }
+            )
+        else:
+            actions.append(
+                {
+                    "path": rel,
+                    "action": "would_" + action,
+                    "template_id": info["id"],
+                    "version": info["version"],
+                    "written": False,
+                    "differs_from_current_source": not equal_to_current,
+                }
+            )
+    result_entries = scan_repo(repo, templates_dir) if args.confirm else entries
+    payload = {
+        "ok": not errors,
+        "repo": str(repo),
+        "templates_dir": str(templates_dir),
+        "applied": bool(args.confirm),
+        "changed": changed,
+        "actions": actions,
+        "errors": errors,
+        "summary": report(result_entries)["summary"],
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0 if not errors else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -449,6 +529,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_seed.add_argument("--confirm", action="store_true", help="实际写入；否则仅报告")
     p_seed.add_argument("--templates-dir", default=argparse.SUPPRESS)
     p_seed.set_defaults(func=cmd_seed)
+
+    p_adopt = sub.add_parser(
+        "adopt", help="把旧的无 provenance 副本迁入受管（不覆盖正文，仅补 provenance）"
+    )
+    p_adopt.add_argument("--repo", default=".", help="项目根目录")
+    p_adopt.add_argument("--path", help="仅处理指定相对路径（可选）")
+    p_adopt.add_argument("--confirm", action="store_true", help="实际写入；否则仅报告")
+    p_adopt.add_argument("--templates-dir", default=argparse.SUPPRESS)
+    p_adopt.set_defaults(func=cmd_adopt)
     return parser
 
 
