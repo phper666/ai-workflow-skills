@@ -85,7 +85,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
             (d / "SKILL.md").write_text(f"---\nname: {name}\n---\n", encoding="utf-8")
         skip_config = self.home / ".agents/agents-sync-skip.json"
         skip_config.write_text(
-            json.dumps({".config/opencode": sorted(names)}), encoding="utf-8"
+            json.dumps({".config/opencode": ["local-skill-*"]}), encoding="utf-8"
         )
         fixed = self.run_sync("--fix")
         self.assertEqual(fixed.returncode, 0, fixed.stdout + fixed.stderr)
@@ -96,7 +96,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
             self.assertFalse(mirror.is_symlink(), mirror)
             self.assertTrue((mirror / "SKILL.md").is_file(), mirror)
             self.assertFalse((self.home / ".agents/skills" / name).exists(), name)
-        self.assertIn("local_skip=2", fixed.stdout)
+        self.assertIn("local_skip=1", fixed.stdout)
 
     def test_bundled_agents_sync_warns_on_invalid_local_skip_config(self) -> None:
         skip_config = self.home / ".agents/agents-sync-skip.json"

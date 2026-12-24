@@ -43,7 +43,7 @@ Reconcile rules:
   - --fix --prune additionally removes dangling orphan symlinks (canonical skill deleted)
   - SKIP names (per-mirror) are never touched
   - optional local skip file ~/.agents/agents-sync-skip.json maps mirror labels
-    (e.g. ".config/opencode") to extra skill names that are never synced
+    (e.g. ".config/opencode") to extra skill names or glob patterns that are never synced
 
 Reconcile rules (instructions):
   - every installed agent's global rules file becomes a symlink -> ~/.agents/AGENTS.md
@@ -51,6 +51,7 @@ Reconcile rules (instructions):
            missing link created; if canonical AGENTS.md is missing, first existing real target file is adopted as canonical
   - agent dirs that don't exist are skipped (no empty dirs created on fresh machines)
 """
+import fnmatch
 import hashlib
 import json
 import os
@@ -97,6 +98,10 @@ MIRRORS = [
 ]
 
 SKIP_CONFIG = os.path.join(HOME, ".agents", "agents-sync-skip.json")
+
+
+def is_skipped(name, patterns):
+    return any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns)
 
 
 def local_skip_config():
@@ -412,7 +417,7 @@ def reconcile(fix=False, prune=False):
         skip = SKIP.get(m, frozenset()) | local_skip.get(label, frozenset())
         added = fixed = dup = ok = ignored = pruned = adopted = archived = unlinked = 0
         for n in canon_skills:
-            if n in skip:
+            if is_skipped(n, skip):
                 continue
             cp = os.path.join(CANON, n)
             p = os.path.join(m, n)
@@ -467,7 +472,7 @@ def reconcile(fix=False, prune=False):
 
         # orphans: skill-like entries in mirror absent from canonical
         for n in sorted(os.listdir(m)):
-            if n.startswith(".") or n in names or n in skip:
+            if n.startswith(".") or n in names or is_skipped(n, skip):
                 continue
             p = os.path.join(m, n)
             cp = os.path.join(CANON, n)
