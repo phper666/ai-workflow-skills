@@ -1012,7 +1012,6 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
                     "Node",
                     "20",
                     "pnpm",
-                    "Vitest",
                     "PostgreSQL",
                     "技术栈",
                     "构建",
@@ -1022,7 +1021,8 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
                     "DoD",
                     "已知坑",
                 )
-            ),
+            )
+            and "vitest" in be_text.lower(),
         )
     )
     checks.append(
@@ -1034,7 +1034,6 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
                     "React",
                     "19",
                     "Vite",
-                    "Vitest",
                     "Playwright",
                     "技术栈",
                     "构建",
@@ -1044,7 +1043,8 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
                     "DoD",
                     "已知坑",
                 )
-            ),
+            )
+            and "vitest" in fe_text.lower(),
         )
     )
     be_agents = _read(be / "AGENTS.md")

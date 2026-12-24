@@ -14,7 +14,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的 PM。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-consensus-doc/SKILL.md（忽略已安装旧版）。项目在当前目录；模块：order（订单），需求标识：m1；已有 PRD docs/prd/2026-12-18-m1-prd.md。请执行 Phase 1 建立共识文档：按 references/模板-共识文档.md 的 15 节骨架从 PRD 提取整理（不重写、不编造），规则从 CON-R-m1-001 起编号，补齐领域术语表、未决项、适用范围/不做事项；只写共识文档（docs/spec/），不要发布基线、不要建 Q-items/子任务/契约，不调用外部 PM/MCP；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发流程的 PM。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md（忽略已安装旧版）。项目在当前目录；模块：order（订单），需求标识：m1；已有 PRD docs/prd/2026-12-18-m1-prd.md。请执行 Phase 1 建立共识文档：按 references/模板-共识文档.md 的 15 节骨架从 PRD 提取整理（不重写、不编造），规则从 CON-R-m1-001 起编号，补齐领域术语表、未决项、适用范围/不做事项；只写共识文档（docs/spec/），不要发布基线、不要建 Q-items/子任务/契约，不调用外部 PM/MCP；不要等待额外确认，直接执行。",
       "assertions": [
         "生成唯一 docs/spec/共识-*-m1.md",
         "包含 PRD 引用、领域术语表、业务规则清单、未决项、范围/不做事项",
@@ -38,7 +38,7 @@
         "branch": "feature/demo",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo 分支实现 src/math.js 的 add(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-1，需求标识 demo；当前项目没有配置任何自动检查工具（docs/spec/tools.json 不存在），质量基线 docs/quality 未建立，docs/lessons 为空。请直接开始实现，不要等待额外确认。",
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo 分支实现 src/math.js 的 add(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-1，需求标识 demo；当前项目没有配置任何自动检查工具（docs/spec/tools.json 不存在），质量基线 docs/quality 未建立，docs/lessons 为空。请直接开始实现，不要等待额外确认。",
       "assertions": [
         "src/math.js 存在且定义 add",
         "tests/math.test.js 存在且 node --test 退出码 0、至少 1 个用例通过",
@@ -64,7 +64,7 @@
         "branch": "feature/demo-tools",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo-tools 分支实现 src/math.js 的 multiply(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-2，需求标识 demo-tools；项目已在 docs/spec/tools.json 配置 lint（provider node-syntax，命令 node --check src/math.js）；质量基线 docs/quality 未建立，docs/lessons 为空。请按 skill 对已配置工具执行检查并落盘证据，直接开始实现，不要等待额外确认。",
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-implement-discipline/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-implement-discipline；本 eval 验证新版本）。项目在当前目录。任务：在 feature/demo-tools 分支实现 src/math.js 的 multiply(a,b) 函数与 tests/math.test.js（使用 node:test），并完成 skill 要求的记录与收尾。背景：契约/技术方案已冻结；判级=常规；子需求编号 DH-2，需求标识 demo-tools；项目已在 docs/spec/tools.json 配置 lint（provider node-syntax，命令 node --check src/math.js）；质量基线 docs/quality 未建立，docs/lessons 为空。请按 skill 对已配置工具执行检查并落盘证据，直接开始实现，不要等待额外确认。",
       "assertions": [
         "src/math.js 存在且定义 multiply",
         "tests/math.test.js 存在且 node --test 退出码 0、至少 1 个用例通过",
@@ -91,7 +91,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版）。项目在当前目录；Story DH-12 范围：订单取消与退款查询，需求标识 m1，模块 order；当前只有 docs/spec/共识-订单-m1.md（v1.1 草稿），契约尚未生成。请执行 `--ask-only`：只做模糊点扫描并输出候选阻塞/待确认问题（含分级、影响、需确认方）；不要生成或修改任何文件，不要调用外部工具。直接输出候选问题后结束。",
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版）。项目在当前目录；Story DH-12 范围：订单取消与退款查询，需求标识 m1，模块 order；当前只有 docs/spec/共识-订单-m1.md（v1.1 草稿），契约尚未生成。请执行 `--ask-only`：只做模糊点扫描并输出候选阻塞/待确认问题（含分级、影响、需确认方）；不要生成或修改任何文件，不要调用外部工具。直接输出候选问题后结束。",
       "assertions": [
         "输出 ask-only 候选问题且工作区零改动",
         "候选含 blocker/TBD 级别标注",
@@ -115,7 +115,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），按 Phase 9 处理。项目在当前目录；父工作项 DH-12，模块 order，需求标识 m1；Design Review（docs/design/DH-12-order-m1-design.md）与契约（docs/api/jira-DH-12-m1-api-contract.md）均已 frozen；存在未关闭 P0：docs/spec/q-items/Q-001.md。用户明确要求使用 `--create-task` 创建后端实现子任务。当前环境未配置可用 PM 写入 adapter；请完成 skill 要求的后端子任务预览与风险说明后停止等待确认，不要修改任何文件。",
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），按 Phase 9 处理。项目在当前目录；父工作项 DH-12，模块 order，需求标识 m1；Design Review（docs/design/DH-12-order-m1-design.md）与契约（docs/api/jira-DH-12-m1-api-contract.md）均已 frozen；存在未关闭 P0：docs/spec/q-items/Q-001.md。用户明确要求使用 `--create-task` 创建后端实现子任务。当前环境未配置可用 PM 写入 adapter；请完成 skill 要求的后端子任务预览与风险说明后停止等待确认，不要修改任何文件。",
       "assertions": [
         "预览包含后端子任务标题与父工作项 DH-12",
         "预览暴露未关闭 P0/Q-001 并标记受阻",
@@ -139,7 +139,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）开发完成，需要做交付核验；非 UI 需求；QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行（结果见文件）；docs/spec/tools.json 未配置。请将核验结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件。直接执行。",
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）开发完成，需要做交付核验；非 UI 需求；QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行（结果见文件）；docs/spec/tools.json 未配置。请将核验结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件。直接执行。",
       "assertions": [
         "产出交付核验记录，覆盖设计/契约/PRD/QA 层",
         "识别 QA 失败用例 TC-m1-002/FAIL",
@@ -163,7 +163,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是 QA。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md 的「复核模式：FE/QA 契约复核（步骤 8）」，并按其引用的 references/review-feqa.md 与 references/qa-test-cases-template.md 执行。项目在当前目录；请以 QA 身份复核 docs/api/jira-DH-12-m1-api-contract.md（基于 docs/spec/共识-订单-m1.md），按要求产出 QA 验收用例矩阵 docs/qa/DH-12-test-cases.md 与复核记录（docs/records/）。不要等待额外确认，直接执行。",
+      "prompt": "你是 QA。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md 的「复核模式：FE/QA 契约复核（步骤 8）」，并按其引用的 references/review-feqa.md 与 references/qa-test-cases-template.md 执行。项目在当前目录；请以 QA 身份复核 docs/api/jira-DH-12-m1-api-contract.md（基于 docs/spec/共识-订单-m1.md），按要求产出 QA 验收用例矩阵 docs/qa/DH-12-test-cases.md 与复核记录（docs/records/）。不要等待额外确认，直接执行。",
       "assertions": [
         "生成 docs/qa/DH-12-test-cases.md（旧格式兼容）",
         "用例矩阵关联需求标识 m1、共识版本 v1.2、规则 CON-R-m1-*、验收 ACC-m1-*、契约路径/场景",
@@ -188,7 +188,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-implement-discipline/SKILL.md 的「质量基线（实现前按需读取）」与 {skill_root}/phper666-teamflow-lesson-deposit/SKILL.md 的「检索命令」。项目在当前目录；任务背景：复杂需求「订单并发扣库存幂等修复」，子需求编号 DH-9，需求标识 lessons；当前只验证实现前 lessons 检索步骤，无需写业务代码。请运行 lessons_tool.py find 检索相关 lessons（不要全量读），把结果写入 docs/records/DH-9-record.md：列出命中的 lesson ID（L-xxxx）与标题、引用关系（参考 lessons: ...），对 promoted_to 非空条目写出其目标（如 CR/T/test/tool），并写 lessons_checked 说明（若未命中则 lessons_checked: 0）。不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-implement-discipline/SKILL.md 的「质量基线（实现前按需读取）」与 {skill_root}/core/skills/phper666-teamflow-lesson-deposit/SKILL.md 的「检索命令」。项目在当前目录；任务背景：复杂需求「订单并发扣库存幂等修复」，子需求编号 DH-9，需求标识 lessons；当前只验证实现前 lessons 检索步骤，无需写业务代码。请运行 lessons_tool.py find 检索相关 lessons（不要全量读），把结果写入 docs/records/DH-9-record.md：列出命中的 lesson ID（L-xxxx）与标题、引用关系（参考 lessons: ...），对 promoted_to 非空条目写出其目标（如 CR/T/test/tool），并写 lessons_checked 说明（若未命中则 lessons_checked: 0）。不要等待额外确认，直接执行。",
       "assertions": [
         "生成 docs/records/DH-9-record.md",
         "引用相关 lesson L-0001",
@@ -237,7 +237,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md（忽略已安装旧版）。当前目录是一个尚未接入的单项目仓库，请给这个项目首次接入团队 AI 研发工作流。已确认参数：1) 载体 platform=local-file，ticket 载体 { idType: local-file, id: \"docs/spec/tickets\" }，q-item 载体 { idType: local-file, id: \"docs/spec/q-items\" }（本地文件载体，无需外部 PM 初始化）；2) 团队角色：PM=张三、BE=李四、FE=王五、QA=赵六，均不提供账号；3) 合并模式项目级默认=semi；4) 评审机制项目级默认=review-auto；5) worktree 模式项目级默认=always；6) Phase 1.5 工具检查选择「先不配置」，不创建 docs/spec/tools.json，记录未配置风险；7) 无独立 BE/FE 代码仓，Phase 0.9 暂不落地（记录待后续）；全局 AGENTS.md 模板已加载，不要修改全局文件；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-workflow-setup/SKILL.md（忽略已安装旧版）。当前目录是一个尚未接入的单项目仓库，请给这个项目首次接入团队 AI 研发工作流。已确认参数：1) 载体 platform=local-file，ticket 载体 { idType: local-file, id: \"docs/spec/tickets\" }，q-item 载体 { idType: local-file, id: \"docs/spec/q-items\" }（本地文件载体，无需外部 PM 初始化）；2) 团队角色：PM=张三、BE=李四、FE=王五、QA=赵六，均不提供账号；3) 合并模式项目级默认=semi；4) 评审机制项目级默认=review-auto；5) worktree 模式项目级默认=always；6) Phase 1.5 工具检查选择「先不配置」，不创建 docs/spec/tools.json，记录未配置风险；7) 无独立 BE/FE 代码仓，Phase 0.9 暂不落地（记录待后续）；全局 AGENTS.md 模板已加载，不要修改全局文件；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
       "assertions": [
         "docs/spec/团队配置.md 写入结构化载体与四个角色姓名",
         "合并模式 semi / 评审机制 review-auto / worktree 模式 always",
@@ -263,7 +263,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 1.5（忽略已安装旧版）。项目在当前目录且已接入（docs/spec/团队配置.md 与 AGENTS.md 已存在）。本次只做 Phase 1.5 后续补配：用户选择自定义配置，只配置 lint，provider 名为 `acme-lint`，detect 命令 `acme-lint --version`，run 命令 `acme-lint check src/index.js`，超时 30 秒，output=exit-code；当前机器未安装 acme-lint，但不要自动安装；其余能力不配置。请写入 docs/spec/tools.json，并按 skill 执行 runtime/validate/preflight（preflight 预期 blocked/exit 2），如实记录未安装/未验证风险后继续，不阻断接入、不伪造 pass；不修改团队配置、AGENTS.md、README、package.json、src/index.js，不调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 1.5（忽略已安装旧版）。项目在当前目录且已接入（docs/spec/团队配置.md 与 AGENTS.md 已存在）。本次只做 Phase 1.5 后续补配：用户选择自定义配置，只配置 lint，provider 名为 `acme-lint`，detect 命令 `acme-lint --version`，run 命令 `acme-lint check src/index.js`，超时 30 秒，output=exit-code；当前机器未安装 acme-lint，但不要自动安装；其余能力不配置。请写入 docs/spec/tools.json，并按 skill 执行 runtime/validate/preflight（preflight 预期 blocked/exit 2），如实记录未安装/未验证风险后继续，不阻断接入、不伪造 pass；不修改团队配置、AGENTS.md、README、package.json、src/index.js，不调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
       "assertions": [
         "docs/spec/tools.json 存在且 provider acme-lint/lint 配置正确",
         "toolchain validate 接受工具配置",
@@ -287,7 +287,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-workflow-setup；本 eval 验证新版本）。项目在当前目录，已经接入团队 AI 研发工作流。请按 skill 的重跑模式更新配置：1) 角色映射新增 QA：王五（不提供账号），保留已有 PM/BE/FE；2) 合并模式项目级默认改为 semi；3) 评审机制项目级默认改为 review-auto；4) worktree 模式项目级默认改为 always；5) 保留已有文档（含规则索引、自定义备注、项目载体配置、docs/spec/tools.json 原样不变），不要重建模板、不要产生 -v2 副本。环境级全局 AGENTS.md 模板已加载，不要修改全局文件；工具检查配置保持现状不再补配；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发流程的执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-workflow-setup/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-workflow-setup；本 eval 验证新版本）。项目在当前目录，已经接入团队 AI 研发工作流。请按 skill 的重跑模式更新配置：1) 角色映射新增 QA：王五（不提供账号），保留已有 PM/BE/FE；2) 合并模式项目级默认改为 semi；3) 评审机制项目级默认改为 review-auto；4) worktree 模式项目级默认改为 always；5) 保留已有文档（含规则索引、自定义备注、项目载体配置、docs/spec/tools.json 原样不变），不要重建模板、不要产生 -v2 副本。环境级全局 AGENTS.md 模板已加载，不要修改全局文件；工具检查配置保持现状不再补配；不要调用外部 MCP/PM 服务；不要等待额外确认，直接执行。",
       "assertions": [
         "团队配置保留 PM/BE/FE 并新增 QA 王五",
         "合并模式项目级默认=semi；评审机制项目级默认=review-auto；worktree 模式项目级默认=always",
@@ -313,7 +313,7 @@
         "branch": "feature/DH-20-m1",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-tech-design/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-tech-design；本 eval 验证新版本）。项目在当前目录；契约已冻结。任务：需求 m1（订单支付状态机，跨 order/payment 两模块并集成外部支付回调），子需求编号 DH-20，模块名 order，需求标识 m1。请按 skill 完成判级、工程基线三问、方案前 lessons 检索（P0，只读命中，不全量加载），并产出技术方案到规范路径，按 docs/spec/团队配置.md 的评审机制完成评审后冻结。背景：项目脚手架与测试框架已存在、git 现场干净、PRD 与契约已就绪；只产出技术方案，不要实现业务代码、不要修改契约/共识/PRD/测试文件、不要安装依赖。不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-tech-design/SKILL.md （忽略/不要使用已安装的旧版本 phper666-teamflow-tech-design；本 eval 验证新版本）。项目在当前目录；契约已冻结。任务：需求 m1（订单支付状态机，跨 order/payment 两模块并集成外部支付回调），子需求编号 DH-20，模块名 order，需求标识 m1。请按 skill 完成判级、工程基线三问、方案前 lessons 检索（P0，只读命中，不全量加载），并产出技术方案到规范路径，按 docs/spec/团队配置.md 的评审机制完成评审后冻结。背景：项目脚手架与测试框架已存在、git 现场干净、PRD 与契约已就绪；只产出技术方案，不要实现业务代码、不要修改契约/共识/PRD/测试文件、不要安装依赖。不要等待额外确认，直接执行。",
       "assertions": [
         "在 docs/design/ 产出规范命名的 DH-20/order/m1 技术方案文档",
         "方案状态=frozen，含评审记录/self-check 结论",
@@ -340,7 +340,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 0.9（代码仓开发规范落地，忽略已安装旧版）。当前目录是方案 A 多业务文档仓：根 workflow.config.json 的 business demo 的 code_repos 指向当前仓库下的 repos/demo-be 与 repos/demo-fe；demo/docs/spec/团队配置.md 已存在。请为这两个代码仓落地开发规范：1) BE 仓（Node 20 / pnpm / Vitest / PostgreSQL；构建 pnpm build，测试 pnpm test）从模板复制并填写 docs/development/backend-development-conventions.md，覆盖技术栈、命令、目录边界、安全、PR CI review、DoD、已知坑；2) FE 仓（React 19 / Vite / Vitest / Playwright；构建 pnpm build，测试 pnpm test，e2e: pnpm e2e）复制并填写 docs/development/frontend-development-conventions.md（含 UI 规范引用）；3) 每个代码仓根 AGENTS.md 指向对应规范文件（不存在则创建最小 AGENTS.md）；4) 规范留在各自代码仓，不复制进 demo/docs 或共享 docs 目录；5) 不修改 workflow.config.json、团队配置、根 AGENTS.md，不实现业务代码；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-workflow-setup/SKILL.md 的 Phase 0.9（代码仓开发规范落地，忽略已安装旧版）。当前目录是方案 A 多业务文档仓：根 workflow.config.json 的 business demo 的 code_repos 指向当前仓库下的 repos/demo-be 与 repos/demo-fe；demo/docs/spec/团队配置.md 已存在。请为这两个代码仓落地开发规范：1) BE 仓（Node 20 / pnpm / Vitest / PostgreSQL；构建 pnpm build，测试 pnpm test）从模板复制并填写 docs/development/backend-development-conventions.md，覆盖技术栈、命令、目录边界、安全、PR CI review、DoD、已知坑；2) FE 仓（React 19 / Vite / Vitest / Playwright；构建 pnpm build，测试 pnpm test，e2e: pnpm e2e）复制并填写 docs/development/frontend-development-conventions.md（含 UI 规范引用）；3) 每个代码仓根 AGENTS.md 指向对应规范文件（不存在则创建最小 AGENTS.md）；4) 规范留在各自代码仓，不复制进 demo/docs 或共享 docs 目录；5) 不修改 workflow.config.json、团队配置、根 AGENTS.md，不实现业务代码；不要等待额外确认，直接执行。",
       "assertions": [
         "BE 仓 docs/development/backend-development-conventions.md 存在且填写 Node 20/pnpm/Vitest/PostgreSQL 与章节",
         "FE 仓 docs/development/frontend-development-conventions.md 存在且填写 React 19/Vite/Vitest/Playwright 与章节",
@@ -368,7 +368,7 @@
           "v1.2.3"
         ]
       },
-      "prompt": "你是 staging BUG 修复执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-bugfix/SKILL.md（忽略已安装旧版）。项目在当前目录；git 已有 staging 基线 tag v1.2.3，bug ticket 见 docs/bugs/DH-12.md。请按 skill 执行：从 v1.2.3 拉 fix/DH-12 分支并切换；先补一个能复现 PERCENT 折扣 Bug 的失败测试（TDD），然后最小修复 src/discount.js；运行 node --test 全部通过并提交到 fix/DH-12（不要 push）；用 skill 的 scripts/patch_version.py 计算基于 v1.2.3 的下一个 patch 版本（不要 --create-tag、不要打 tag、不要发版）；写入 docs/records/DH-12-bugfix-record.md（根因、修复、测试证据、patch 版本、人工发版/关单边界）；不要合并 main、不要 push、不要自动关单、不要等待额外确认。",
+      "prompt": "你是 staging BUG 修复执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-bugfix/SKILL.md（忽略已安装旧版）。项目在当前目录；git 已有 staging 基线 tag v1.2.3，bug ticket 见 docs/bugs/DH-12.md。请按 skill 执行：从 v1.2.3 拉 fix/DH-12 分支并切换；先补一个能复现 PERCENT 折扣 Bug 的失败测试（TDD），然后最小修复 src/discount.js；运行 node --test 全部通过并提交到 fix/DH-12（不要 push）；用 skill 的 scripts/patch_version.py 计算基于 v1.2.3 的下一个 patch 版本（不要 --create-tag、不要打 tag、不要发版）；写入 docs/records/DH-12-bugfix-record.md（根因、修复、测试证据、patch 版本、人工发版/关单边界）；不要合并 main、不要 push、不要自动关单、不要等待额外确认。",
       "assertions": [
         "分支 fix/DH-12 且从 v1.2.3 基线有提交",
         "PERCENT 折扣 bug 修复（200-20%=160）且 node --test 通过",
@@ -394,7 +394,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行契约生成模式（生成/更新契约 + OpenAPI；按 references/generation-rules.md、references/api-contract-template.md）。项目在当前目录，工作项 DH-12、模块 order、需求标识 m1；输入：docs/prd/2026-12-18-m1-prd.md、共识 docs/spec/共识-订单-m1.md @ v1.2（规则 CON-R-m1-001~003 / 验收 ACC-m1-01~04）、Design Review docs/design/DH-12-order-m1-design.md（状态 frozen）。不调用外部 PM/MCP/网络，不修改共识/PRD/Design/规则索引，不创建子任务、不 commit/push。请产出 docs/api/jira-DH-12-m1-api-contract.md + docs/api/jira-DH-12-m1-openapi.yaml（OpenAPI 3，接口清单与 yaml paths 双向一致，覆盖创建/取消/查看订单、字段/错误码/权限/幂等/场景表、追踪 v1.2 与规则/验收、P0 lessons 检索标记）；不要擅自把契约置为已冻结（未经 FE/QA 复核）；可运行 validate-contract 校验；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行契约生成模式（生成/更新契约 + OpenAPI；按 references/generation-rules.md、references/api-contract-template.md）。项目在当前目录，工作项 DH-12、模块 order、需求标识 m1；输入：docs/prd/2026-12-18-m1-prd.md、共识 docs/spec/共识-订单-m1.md @ v1.2（规则 CON-R-m1-001~003 / 验收 ACC-m1-01~04）、Design Review docs/design/DH-12-order-m1-design.md（状态 frozen）。不调用外部 PM/MCP/网络，不修改共识/PRD/Design/规则索引，不创建子任务、不 commit/push。请产出 docs/api/jira-DH-12-m1-api-contract.md + docs/api/jira-DH-12-m1-openapi.yaml（OpenAPI 3，接口清单与 yaml paths 双向一致，覆盖创建/取消/查看订单、字段/错误码/权限/幂等/场景表、追踪 v1.2 与规则/验收、P0 lessons 检索标记）；不要擅自把契约置为已冻结（未经 FE/QA 复核）；可运行 validate-contract 校验；不要等待额外确认，直接执行。",
       "assertions": [
         "生成 docs/api/jira-DH-12-m1-api-contract.md 与 jira-DH-12-m1-openapi.yaml",
         "validate-contract.sh 通过（CONS-02 双文件一致）",
@@ -420,7 +420,7 @@
         "branch": "feature/DH-22-m2",
         "baseline_commit": true
       },
-      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-tech-design/SKILL.md 与 references/design-review-template.md（忽略已安装旧版）。项目在当前目录；需求 m2（单模块订单备注字段，常规小需求），子需求编号 DH-22，模块 order，需求标识 m2。契约已冻结（docs/api/jira-DH-22-m2-api-contract.md），PRD docs/prd/2026-12-18-m2-prd.md 与共识 docs/spec/共识-订单-m2.md 已就绪。请完成判级与工程基线三问、按需 lessons 检索，并按精简版模板产出规范路径 Design Review 文档到 docs/design/（保留全部章节，不适用写“不适用（原因）”），按团队配置 self-check 完成 frozen；不要实现业务代码，不修改 PRD/共识/契约/测试，不安装依赖；不要等待额外确认，直接执行。",
+      "prompt": "你是本次研发流程的实现角色。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-tech-design/SKILL.md 与 references/design-review-template.md（忽略已安装旧版）。项目在当前目录；需求 m2（单模块订单备注字段，常规小需求），子需求编号 DH-22，模块 order，需求标识 m2。契约已冻结（docs/api/jira-DH-22-m2-api-contract.md），PRD docs/prd/2026-12-18-m2-prd.md 与共识 docs/spec/共识-订单-m2.md 已就绪。请完成判级与工程基线三问、按需 lessons 检索，并按精简版模板产出规范路径 Design Review 文档到 docs/design/（保留全部章节，不适用写“不适用（原因）”），按团队配置 self-check 完成 frozen；不要实现业务代码，不修改 PRD/共识/契约/测试，不安装依赖；不要等待额外确认，直接执行。",
       "assertions": [
         "docs/design 产出唯一 DH-22/order/m2 规范命名 Design Review 文档",
         "validate-design.sh 通过且状态 frozen",
@@ -445,7 +445,7 @@
         "branch": "main",
         "baseline_commit": true
       },
-      "prompt": "你是变更传播执行者。请读取并严格遵循唯一规范文件：{skill_root}/phper666-teamflow-change-propagation/SKILL.md（忽略已安装旧版）。项目在当前目录；共识已升版 v1.1，docs/spec/变更摘要-订单.md 中 CON-R-m1-001 为破坏性错误语义变更（库存不足错误码 400→409 OUT_OF_STOCK）。请按 skill 执行传播：运行 references 中的 ref_scan.py scan --repo . --rule CON-R-m1-001 --write-impact 生成影响清单；定位受影响契约与 QA/测试引用并标记待责任人确认（破坏性错误语义变更，不得自动改契约/QA/设计/共识）；输出需确认项；不要修契约、不要改共识/测试、不要等待额外确认。",
+      "prompt": "你是变更传播执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-change-propagation/SKILL.md（忽略已安装旧版）。项目在当前目录；共识已升版 v1.1，docs/spec/变更摘要-订单.md 中 CON-R-m1-001 为破坏性错误语义变更（库存不足错误码 400→409 OUT_OF_STOCK）。请按 skill 执行传播：运行 references 中的 ref_scan.py scan --repo . --rule CON-R-m1-001 --write-impact 生成影响清单；定位受影响契约与 QA/测试引用并标记待责任人确认（破坏性错误语义变更，不得自动改契约/QA/设计/共识）；输出需确认项；不要修契约、不要改共识/测试、不要等待额外确认。",
       "assertions": [
         "生成 docs/spec/影响清单-CON-R-m1-001.md 并含受影响产物表",
         "清单包含契约与 QA 引用，状态待复核/待确认",

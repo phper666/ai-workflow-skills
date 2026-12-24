@@ -71,6 +71,16 @@ class WorkflowOrderTests(unittest.TestCase):
         self.assertIn("Design-first", html)
         self.assertIn("所有产品需求", html)
 
+    def test_design_path_uses_prd_slug_everywhere(self) -> None:
+        for rel in (
+            "core/templates/AGENTS.global.md",
+            "docs/快速上手.md",
+            "core/skills/phper666-teamflow-tech-design/SKILL.md",
+        ):
+            text = read(rel)
+            self.assertIn("docs/design/<id>-<module>-{prd_slug}-design.md", text, rel)
+            self.assertNotIn("docs/design/<id>-<module>-design.md", text, rel)
+
     def test_no_legacy_order_phrase_in_active_docs_and_skills(self) -> None:
         paths = [
             "README.md",
