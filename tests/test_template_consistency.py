@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import sys
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "validate"))
+from validate_lib import validate_consensus, validate_contract  # noqa: E402
 
 
 def read(rel: str) -> str:
@@ -71,6 +74,14 @@ class TemplateConsistencyTests(unittest.TestCase):
         self.assertIn("openapi: 3.x", text)
         self.assertIn("components.schemas", text)
         self.assertIn("responses", text)
+
+    def test_s06_conformance_fixture_passes_current_validators(self) -> None:
+        fixture = REPO_ROOT / "conformance" / "fixtures" / "S06"
+        consensus = fixture / "docs/spec/共识-订单-m1.md"
+        contract = fixture / "docs/api/jira-DH-12-m1-api-contract.md"
+        yaml_path = fixture / "docs/api/jira-DH-12-m1-openapi.yaml"
+        self.assertEqual(validate_consensus(consensus), [])
+        self.assertEqual(validate_contract(contract, yaml_path), [])
 
 
 if __name__ == "__main__":

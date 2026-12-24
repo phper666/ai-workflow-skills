@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.3 — 2026-12-25（AC 强制校验 + S06 fixture 迁移）
+
+- `validate_consensus` 新增 AC 强制校验：
+  - §8 必须登记验收标准编号 `ACC-<需求标识>-<两位/三位序号>`（如 `ACC-m1-01`）
+  - 校验格式（`CONSENSUS_AC_FORMAT`）与重复（`CONSENSUS_AC_DUPLICATE`）
+  - 缺失 AC 返回 `CONSENSUS_ACCEPTANCE`
+- `conformance/fixtures/S06` 迁移到当前模板：
+  - 共识文档升级为完整 15 节 + 规则/AC 子表
+  - 契约文档补齐当前必需章节、共识/PRD 元信息与 library/http 字段
+  - 当前 `validate-consensus` / `validate-contract` 均通过
+- 新增 AC 正负例测试与 S06 fixture 校验回归测试
+
 ## v1.0.2 — 2026-12-24（模板一致性补全）
 
 - 共识模板：

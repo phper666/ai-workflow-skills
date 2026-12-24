@@ -52,7 +52,18 @@ class WorkflowCheckTests(unittest.TestCase):
         for idx, title in enumerate(titles, 1):
             consensus.append(f"## {idx}. {title}")
             if idx == 8:
-                consensus.append("| CON-R-m1-001 | 规则 | PRD | 结论 | 稳定 |")
+                consensus.extend(
+                    [
+                        "| 编号 | 规则描述 | 来源 | 当前结论 | 变更状态 |",
+                        "|:--|:--|:--|:--|:--|",
+                        "| CON-R-m1-001 | 规则 | PRD | 结论 | 稳定 |",
+                        "",
+                        "### 验收标准（AC）",
+                        "| 编号 | 验收标准（可测试） | 关联规则 | 来源 |",
+                        "|:--|:--|:--|:--|",
+                        "| ACC-m1-01 | 验收通过 | CON-R-m1-001 | PRD |",
+                    ]
+                )
         self.write("docs/spec/共识-订单-m1.md", "\n".join(consensus) + "\n")
         self.write(
             "docs/spec/规则索引.md",
@@ -173,8 +184,8 @@ class WorkflowCheckTests(unittest.TestCase):
         (repo / "cxg" / "docs" / "spec" / "团队配置.md").write_text(
             "# 团队配置\n\n## 项目载体\n"
             "- platform: local-file\n"
-            "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
-            "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n",
+            '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
+            '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n',
             encoding="utf-8",
         )
         (repo / "workflow.config.json").write_text(
@@ -211,7 +222,9 @@ class WorkflowCheckTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertEqual(data["scope"], "cxg")
         self.assertEqual(Path(data["repo"]).resolve(), (repo / "cxg").resolve())
-        self.assertIn("consensus:docs/spec/共识-订单-m1.md", {c["name"] for c in data["checks"]})
+        self.assertIn(
+            "consensus:docs/spec/共识-订单-m1.md", {c["name"] for c in data["checks"]}
+        )
 
     def test_failure_reports_violations_and_empty_repo_fails(self) -> None:
         consensus = self.tmp / "docs/spec/共识-订单-m1.md"

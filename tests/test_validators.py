@@ -67,6 +67,15 @@ class ValidatorTests(unittest.TestCase):
                 )
                 if duplicate_rule:
                     lines.append("| CON-R-m1-001 | 重复规则 | PRD | 结论 | 稳定 |")
+                lines.extend(
+                    [
+                        "",
+                        "### 验收标准（AC）",
+                        "| 编号 | 验收标准（可测试） | 关联规则 | 来源 |",
+                        "|:--|:--|:--|:--|",
+                        "| ACC-m1-01 | 库存不足返回 409 且不落库 | CON-R-m1-001 | PRD |",
+                    ]
+                )
         return "\n".join(lines) + "\n"
 
     def test_consensus_positive_and_negative(self) -> None:
@@ -84,6 +93,24 @@ class ValidatorTests(unittest.TestCase):
         codes = {v["code"] for v in data["violations"]}
         self.assertIn("CONSENSUS_SECTIONS", codes)
         self.assertIn("CONSENSUS_RULE_DUPLICATE", codes)
+
+        missing_ac = self.write(
+            "missing-ac.md",
+            self.consensus_doc().replace(
+                "| ACC-m1-01 | 库存不足返回 409 且不落库 | CON-R-m1-001 | PRD |\n", ""
+            ),
+        )
+        code, data = self.run_validator("validate-consensus.sh", str(missing_ac))
+        self.assertNotEqual(code, 0)
+        self.assertIn("CONSENSUS_ACCEPTANCE", {v["code"] for v in data["violations"]})
+
+        bad_ac = self.write(
+            "bad-ac.md",
+            self.consensus_doc().replace("ACC-m1-01", "ACC--1"),
+        )
+        code, data = self.run_validator("validate-consensus.sh", str(bad_ac))
+        self.assertNotEqual(code, 0)
+        self.assertIn("CONSENSUS_AC_FORMAT", {v["code"] for v in data["violations"]})
 
     def contract_md(self) -> str:
         sections = [

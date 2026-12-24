@@ -98,6 +98,35 @@ def validate_consensus(path: Path) -> list[dict]:
                 )
             )
         seen.add(rid)
+
+    ac_rows = re.findall(r"(?m)^\|\s*`?(ACC-[^|\s`]+)`?\s*\|", sec8)
+    if not ac_rows:
+        out.append(
+            violation(
+                "CONSENSUS_ACCEPTANCE",
+                "§8 未登记验收标准编号（ACC-<需求标识>-<两位/三位序号>）",
+                "§8 验收标准（AC）",
+            )
+        )
+    seen_ac: set[str] = set()
+    for aid in ac_rows:
+        if not re.fullmatch(r"ACC-[A-Za-z0-9][A-Za-z0-9_-]*-\d{2,3}", aid):
+            out.append(
+                violation(
+                    "CONSENSUS_AC_FORMAT",
+                    f"验收标准编号格式不合法: {aid}（应为 ACC-<需求标识>-<两位/三位序号>，如 ACC-m1-01）",
+                    "§8 验收标准（AC）",
+                )
+            )
+        if aid in seen_ac:
+            out.append(
+                violation(
+                    "CONSENSUS_AC_DUPLICATE",
+                    f"验收标准编号重复: {aid}",
+                    "§8 验收标准（AC）",
+                )
+            )
+        seen_ac.add(aid)
     return out
 
 
