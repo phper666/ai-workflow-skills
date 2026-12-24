@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -74,6 +75,35 @@ class BundledAgentsSyncTests(unittest.TestCase):
         self.assertFalse(
             (self.home / ".gemini").exists(), "不存在的 agent 宿主目录不应被创建"
         )
+
+    def test_bundled_agents_sync_respects_local_skip_config(self) -> None:
+        names = {"local-skill-a", "local-skill-b"}
+        opencode_skills = self.home / ".config/opencode/skills"
+        for name in names:
+            d = opencode_skills / name
+            d.mkdir(parents=True)
+            (d / "SKILL.md").write_text(f"---\nname: {name}\n---\n", encoding="utf-8")
+        skip_config = self.home / ".agents/agents-sync-skip.json"
+        skip_config.write_text(
+            json.dumps({".config/opencode": sorted(names)}), encoding="utf-8"
+        )
+        fixed = self.run_sync("--fix")
+        self.assertEqual(fixed.returncode, 0, fixed.stdout + fixed.stderr)
+        report = self.run_sync()
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        for name in names:
+            mirror = opencode_skills / name
+            self.assertFalse(mirror.is_symlink(), mirror)
+            self.assertTrue((mirror / "SKILL.md").is_file(), mirror)
+            self.assertFalse((self.home / ".agents/skills" / name).exists(), name)
+        self.assertIn("local_skip=2", fixed.stdout)
+
+    def test_bundled_agents_sync_warns_on_invalid_local_skip_config(self) -> None:
+        skip_config = self.home / ".agents/agents-sync-skip.json"
+        skip_config.write_text("{broken", encoding="utf-8")
+        proc = self.run_sync("--fix")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("warn: ignoring invalid local skip config", proc.stderr)
 
     def test_bundled_agents_sync_help(self) -> None:
         proc = self.run_sync("--help")
