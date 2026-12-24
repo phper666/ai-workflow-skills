@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from collections import defaultdict
 from pathlib import Path
@@ -34,6 +35,57 @@ class EvalCoverageTests(unittest.TestCase):
         for skill in skills:
             self.assertGreaterEqual(by_skill[skill]["should_trigger"], 1, skill)
             self.assertGreaterEqual(by_skill[skill]["should_not_trigger"], 1, skill)
+
+    def test_behavior_prompts_reference_existing_skill_paths(self) -> None:
+        data = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+        for scenario in data["scenarios"]:
+            sid = scenario["id"]
+            refs = re.findall(r"\{skill_root\}/([^\s`，。；（）]+)", scenario["prompt"])
+            for ref in refs:
+                if ref.endswith("SKILL.md"):
+                    self.assertTrue(ref.startswith("core/skills/"), f"{sid}: stale skill path {ref}")
+                    self.assertTrue((REPO_ROOT / ref).is_file(), f"{sid}: missing {ref}")
+                elif "/scripts/" in ref and not ref.endswith("/"):
+                    self.assertTrue((REPO_ROOT / ref).is_file(), f"{sid}: missing {ref}")
+
+    def test_latest_behavior_baseline_covers_all_scenarios(self) -> None:
+        scenario_data = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+        required = {s["id"] for s in scenario_data["scenarios"]}
+        baselines = sorted((BEHAVIOR / "results").glob("baseline-*.json"))
+        self.assertTrue(baselines, "missing behavior baseline JSON")
+        latest = baselines[-1]
+        data = json.loads(latest.read_text(encoding="utf-8"))
+        results = data.get("results", [])
+        covered = {r.get("scenario") for r in results if isinstance(r, dict)}
+        waiver = data.get("coverage_waiver") or {}
+        allowed_missing = set(waiver.get("missing_scenarios", []))
+        allowed_failed = set(waiver.get("failed_scenarios", []))
+        missing = required - covered
+        self.assertFalse(
+            missing - allowed_missing,
+            f"{latest.name}: baseline missing scenarios {sorted(missing)}",
+        )
+        self.assertFalse(
+            covered - required,
+            f"{latest.name}: baseline has unknown scenarios {sorted(covered - required)}",
+        )
+        summary = data.get("summary") or {}
+        self.assertEqual(summary.get("total"), len(results), latest.name)
+        self.assertEqual(
+            summary.get("passed"),
+            sum(1 for r in results if r.get("pass")),
+            latest.name,
+        )
+        failed = {
+            r.get("scenario") for r in results if isinstance(r, dict) and not r.get("pass")
+        }
+        self.assertFalse(
+            failed - allowed_failed,
+            f"{latest.name}: failing baseline scenarios {sorted(failed)}",
+        )
+        if waiver:
+            for key in ("owner", "expires", "reason"):
+                self.assertTrue(waiver.get(key), f"{latest.name}: waiver missing {key}")
 
     def test_behavior_scenarios_cover_critical_modes_and_fixtures(self) -> None:
         data = json.loads(SCENARIOS.read_text(encoding="utf-8"))
