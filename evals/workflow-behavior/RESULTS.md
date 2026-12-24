@@ -137,7 +137,7 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
 ## 2026-12-24 全量基线（18 场景，全部 PASS）
 
 - 原始结果：`results/baseline-20261224.json`；date 2026-12-24；opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`；skills 基线 `757a7f0`。
-- 汇总：**18/18 场景 PASS**（合计 171/171 断言，agent exit 全为 0）。
+- 汇总：**18/18 场景 PASS**（合计 180/180 断言，agent exit 全为 0）。
 - 本轮修正/运行说明：
   - 18 个场景 prompt 统一修正为 `{skill_root}/core/skills/...`（原 `{skill_root}/phper666-...` 根路径不存在），并新增 prompt 路径存在性回归测试；
   - `workflow-setup-phase09-001` 的 BE/FE 断言对 `Vitest` 大小写兼容（文档写 `vitest run`）；
