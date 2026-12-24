@@ -152,3 +152,13 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
 - 新增覆盖 6 个 skill 的行为场景：`git-commit-001`（9/9）、`git-rollback-001`（8/8）、`git-pr-001`（6/6）、`git-worktree-001`（8/8）、`consensus-scan-001`（8/8）、`project-overview-001`（6/6）。
 - 因 `workflow-setup` 新增 `setup.py` / `template_sync.py` 与模板 provenance 元数据，重跑 4 个 workflow-setup 场景：initial 17/17、tools 11/11、rerun 13/13、phase09 11/11（`tools` 首跑遇 provider 503001 瞬时错误，重跑通过）。
 - 静态测试同时新增 `test_behavior_scenarios_cover_all_skills`（行为场景必须覆盖全部 14 个 skill）与 `test_latest_behavior_baseline_covers_all_scenarios`（最新 baseline 必须覆盖全部场景且 summary 一致）。
+
+## 2026-12-24 真实远端 PR API 实跑（git-pr）
+
+- 临时私有仓库：`phper666/aiwf-git-pr-eval-20261224`（真实 GitHub remote，`gh` CLI 已认证）。
+- 场景：fixture `git-pr-001`，merge mode `full`，分支 `feature/login` 已推送（含 `feat(login): add login helper`）；真实 `opencode run` fresh session 读取 `phper666-git-pr/SKILL.md`，执行 `gh pr create` → `pr-slug-gate.py`（exit 0）→ `gh pr merge --squash` → `gh pr view` 验证 `state=MERGED` → 清理本地/远程 `feature/login`。
+- 实际结果（`gh pr list/view` 与 git 校验）：
+  - PR **#1** `https://github.com/phper666/aiwf-git-pr-eval-20261224/pull/1`，`base=main`、`head=feature/login`、`state=MERGED`、`mergedAt=2026-12-24T03:21:45Z`，merge commit `5c097e0`；
+  - `origin/main` 包含 `src/login.js`（`export const login = () => true;`）；本地/远程分支只剩 `main`，工作区干净；
+  - agent exit=0，耗时约 85.9s；未本地 merge 绕过 PR、未 force push。
+- 说明：真实远端运行依赖 `gh auth` 与网络，不纳入默认/离线行为基线；离线基线由 `git-pr-001` 覆盖本地兜底路径。
