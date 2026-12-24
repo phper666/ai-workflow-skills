@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-24",
+  "platform": "opencode v2.6.7",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "skills_commit": "757a7f0",
+  "note": "18 个行为场景真实 opencode fresh session 全量基线（18/18 通过）；场景 prompt 修正为 core/skills 路径；phase09 Vitest 断言大小写兼容；重跑 5 个场景（3 个干净工作区重新执行、1 个 checker 大小写兼容、1 个瞬时错误重试）。",
+  "summary": {
+    "total": 18,
+    "passed": 18
+  },
+  "results": [
+    {
+      "scenario": "consensus-doc-create-001",
+      "pass": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/rerun1/workspaces/consensus-doc-create-001"
+    },
+    {
+      "scenario": "implement-no-tools-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/rerun1/workspaces/implement-no-tools-001"
+    },
+    {
+      "scenario": "implement-with-tools-001",
+      "pass": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/rerun1/workspaces/implement-with-tools-001"
+    },
+    {
+      "scenario": "story-clarify-001",
+      "pass": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/story-clarify-001"
+    },
+    {
+      "scenario": "story-ticket-create-001",
+      "pass": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/story-ticket-create-001"
+    },
+    {
+      "scenario": "story-delivery-verify-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/story-delivery-verify-001"
+    },
+    {
+      "scenario": "qa-contract-review-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/qa-contract-review-001"
+    },
+    {
+      "scenario": "lessons-retrieval-001",
+      "pass": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/lessons-retrieval-001"
+    },
+    {
+      "scenario": "story-delivery-verify-pass-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/story-delivery-verify-pass-001"
+    },
+    {
+      "scenario": "workflow-setup-initial-001",
+      "pass": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/workflow-setup-initial-001"
+    },
+    {
+      "scenario": "workflow-setup-tools-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/workflow-setup-tools-001"
+    },
+    {
+      "scenario": "workflow-setup-rerun-001",
+      "pass": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/workflow-setup-rerun-001"
+    },
+    {
+      "scenario": "tech-design-complex-001",
+      "pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/tech-design-complex-001"
+    },
+    {
+      "scenario": "workflow-setup-phase09-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/rerun2/workspaces/workflow-setup-phase09-001"
+    },
+    {
+      "scenario": "bugfix-staging-001",
+      "pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/bugfix-staging-001"
+    },
+    {
+      "scenario": "contract-generate-001",
+      "pass": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/contract-generate-001"
+    },
+    {
+      "scenario": "tech-design-regular-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/rerun1/workspaces/tech-design-regular-001"
+    },
+    {
+      "scenario": "change-propagation-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline-20261224/workspaces/change-propagation-001"
+    }
+  ]
+}

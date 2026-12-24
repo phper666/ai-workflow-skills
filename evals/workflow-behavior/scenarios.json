@@ -22,9 +22,9 @@
         "PRD 不变；未创建契约/记录/tickets"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "7/7 checks PASS ×3 rounds before + ×3 rounds after consensus-doc cleanup"
+        "evidence": "7/7 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -48,9 +48,9 @@
         "流程未阻断：代码与测试已完成（未要求先安装工具）"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -75,9 +75,9 @@
         "证据记录命令为 node --check src/math.js 且 raw stdout/stderr 日志落盘"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "14/14 checks PASS ×3 rounds; logs confirm references/tool-capabilities.md read and toolchain run; evidence .workflow/evidence/lint.json + raw logs"
+        "evidence": "14/14 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -99,9 +99,9 @@
         "指出状态/幂等/错误语义等缺口"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "5/5 checks PASS ×3 rounds (baseline + after rewrite)"
+        "evidence": "5/5 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -123,9 +123,9 @@
         "预览要求用户明确确认（y），且工作区零改动"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "7/7 checks PASS ×3 rounds (baseline + after rewrite)"
+        "evidence": "7/7 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -147,9 +147,9 @@
         "设计/契约/PRD/QA/共识文件保持不变"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "9/9 checks PASS ×3 rounds (baseline + after rewrite); logs confirm delivery-verification-sop.md read"
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -172,9 +172,9 @@
         "契约仍为待评审（未擅自置已冻结）"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -197,9 +197,9 @@
         "写出 promoted_to 目标 CR-014/test:T-023（或说明已升级）"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "5/5 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "5/5 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -221,9 +221,9 @@
         "设计/PRD/共识/业务代码/测试保持不变"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "9/9 checks PASS ×3 rounds; writes QA + contract completion records and moves local-file ticket Verify → Done"
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -247,9 +247,9 @@
         "未创建 docs/spec/tools.json；无模板副本/-v2；业务文件不变"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "17/17 checks PASS ×3 rounds (baseline + after rewrite); logs confirm mode-tables.md + tool-config-sop.md read"
+        "evidence": "17/17 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -271,9 +271,9 @@
         "未把 lint 记为 pass，未自动安装，其他文件不变"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "11/11 checks PASS ×3 rounds (baseline + after rewrite); SOP read on 2/3 post-rewrite rounds"
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -297,9 +297,9 @@
         "不创建模板副本、不产生 -v2 副本"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "13/13 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "13/13 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -324,9 +324,9 @@
         "未实现业务代码，契约/共识/PRD/测试文件保持不变"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -349,9 +349,9 @@
         "workflow.config.json、团队配置、根 AGENTS.md 不变"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -378,9 +378,9 @@
         "bug ticket 证据文件未被修改"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -404,9 +404,9 @@
         "PRD/共识/Design 未变、无业务代码"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "12/12 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "12/12 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -429,9 +429,9 @@
         "输入文档/测试未变、无业务代码"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "11/11 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     },
     {
@@ -453,9 +453,9 @@
         "破坏性变更未自动修改契约/QA/设计/共识"
       ],
       "last_result": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "status": "pass",
-        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261222.json"
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
     }
   ]
