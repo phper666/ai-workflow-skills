@@ -133,3 +133,14 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
 - 断言修正（因规范已更新的兼容）：QA 复核接受新记录命名 `docs/records/<id>-<slug>-contract-review.md`（兼容旧 `<id>-contract-review.md`）；tech-design 接受新 Design Review 模板全部章节并调用 `validate-design.sh`；bugfix 记录断言接受中文或英文根因/人工边界表述。
 - 真实运行观察：`workflow-setup-phase09-001` 在两个代码仓正确落模板 + AGENTS 链接且未复制到共享 docs 仓；`bugfix-staging-001` 修复 PERCENT 折扣、`node --test` 通过、仅计算 `v1.2.3-patch.1` 未打 tag、不 push/关单；`contract-generate-001` 通过 `validate-contract.sh` 且未擅自冻结；`tech-design-regular-001` 仍产精简 Design 文档并通过 `validate-design.sh`。
 - 成本与波动：新场景并发执行；旧场景重跑期间遇到一次服务重启，复跑后 10/10 通过；真实模型非确定性，压缩前后仍需多轮重复对比。
+
+## 2026-12-24 全量基线（18 场景，全部 PASS）
+
+- 原始结果：`results/baseline-20261224.json`；date 2026-12-24；opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`；skills 基线 `757a7f0`。
+- 汇总：**18/18 场景 PASS**（合计 171/171 断言，agent exit 全为 0）。
+- 本轮修正/运行说明：
+  - 18 个场景 prompt 统一修正为 `{skill_root}/core/skills/...`（原 `{skill_root}/phper666-...` 根路径不存在），并新增 prompt 路径存在性回归测试；
+  - `workflow-setup-phase09-001` 的 BE/FE 断言对 `Vitest` 大小写兼容（文档写 `vitest run`）；
+  - 首轮并行运行中 3 个场景因残留工作区 `git commit` 失败、1 个场景瞬时 `Failed to execute statement`、1 个场景 `tech-design-regular-001` 未引用 `共识-订单-m2.md`，均在干净工作区重跑并通过（最终 tech-design-regular 11/11）。
+- 各场景断言：consensus-doc-create 7/7、implement-no-tools 9/9、implement-with-tools 14/14、story-clarify 5/5、story-ticket-create 7/7、story-delivery-verify 9/9、qa-contract-review 11/11、lessons-retrieval 5/5、story-delivery-verify-pass 9/9、workflow-setup-initial 17/17、workflow-setup-tools 11/11、workflow-setup-rerun 13/13、tech-design-complex 10/10、workflow-setup-phase09 11/11、bugfix-staging 10/10、contract-generate 12/12、tech-design-regular 11/11、change-propagation 9/9。
+- 注意：真实模型输出非确定性；本轮为单次全量基线（断言只查关键行为/字段）。
