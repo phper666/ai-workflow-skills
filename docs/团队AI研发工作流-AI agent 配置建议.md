@@ -39,7 +39,7 @@
 | 架构改进 | `codebase-design` | oracle（当前 preset 已授权；fixer 无此 skill） |
 | 非平凡逻辑（分支/循环/解析器/资金/安全） | `tdd`（必挂，不得跳过） | fixer |
 | 领域术语/方案拷问 | `domain-modeling` / `grill-with-docs` | oracle |
-| 新需求/功能想法 | `brainstorming` | orchestrator |
+| 新需求/功能想法 | `brainstorming`（外部可选 skill，非 workflow 阶段） | orchestrator |
 | 原型验证 | `prototype` | designer |
 | 通用实现 | `implement` | fixer |
 
