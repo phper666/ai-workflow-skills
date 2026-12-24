@@ -93,7 +93,15 @@
 
 ## 设计来源与流程映射
 
-本仓库**不依赖、不安装任何外部 skills**；部分方法内化吸收自外部实践（Matt Pocock 流水线 brainstorming→PRD→implement/tdd、ZCF git 工具思路、anthropics/skills eval 机制、Google Stitch `UI规范模板.md`、DeepSeek Harness push 前检查）。吸收点映射：`tech-design` 需求探索/工程基线三问、`implement-discipline` TDD/lint/Review/Semgrep、`story-to-contract` 交付核验第三层、`consensus-doc` 术语表/子需求拆解；上游 release 时人工评估，无自动更新链路。
+**核心流程与业务规则来源**：本仓库的共识、扫描、待确认闭环、契约、判级/Design Review、交付核验、变更传播与沉淀等主流程规则，来自与一线开发者的交流实践沉淀；本仓库**不依赖、不安装任何外部 skills**。流程中的 `前置0 需求探索` 是 `consensus-doc` / `tech-design` 内的步骤（探索式提问 → PRD + 原型），**不是独立的 `brainstorming` 阶段**。
+
+**外部实践对照（概念/规则层参考，不是源码、模板或脚本复制）**
+- **DeepSeek Harness**：参考 `dsh-pre-push-checks` 的 push 前检查原则，落到 `git-pr` 第零步（最小相关测试、修复后再 push、禁 raw force / 用 `--force-with-lease`、PR 后查 CI）；本地提交 `e93a2ef` 实际新增该规则，`f179c1c` 记录来源。
+- **ZCF**：参考其 `git-commit` / `git-worktree` / `git-rollback` 工具规则的组织思路（提交拆分、worktree、revert/备份/禁 force）；本地规则按团队分支模型与命令规范重写，未复制上游文件。PR 合并 `full/semi/manual` 未在当前 ZCF 上游证实，不归因 ZCF。
+- **Matt Pocock**：仅对照其公开 `tdd` / `implement` 等概念，未发现直接复制上游文件、模板或脚本；旧版 README / 提交说明中的 `brainstorming → PRD → implement/tdd`、`project-init`、需求探索、工程基线三问、PRD 回验、子需求 DAG、领域术语表等归因，核对上游仓库无对应路径或证据（`brainstorming` 实际来自 `obra/superpowers`），已移除，**不再列为吸收来源**。
+- **anthropics/skills**：仅验证思路参考；本地 `evals/` 的 schema、runner 与断言实现均自研，未复制其脚本/模板，也无直接吸收证据。
+- **Google Stitch**：仅高层设计系统文档结构灵感；当前 `core/templates/UI规范模板.md` 只有 6 个编号内容章节 + 版本记录（37 行），未发现原文或 9 节内容复制，不再列为已吸收来源。
+- **ub-mode**：`core/skills/phper666-teamflow-implement-discipline/SKILL.md:14-19` 明确标注“精简自 ub-mode”的实现原则，提交 `3c8d9a0` 落地；未记录上游 URL/版本/license，来源信息待补，且不构成代码依赖。
 
 ```
 前置0 需求探索 → 1 建共识 → 2 发布基线 → 3 扫描 → 4 PM闭环 → 5 Gate A评审 → 6 拆解
