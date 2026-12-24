@@ -30,7 +30,7 @@
 
 ## 每仓落地
 
-1. 从 `core/templates/后端开发规范模板.md` / `core/templates/前端开发规范模板.md` 复制到该仓 `docs/development/`，按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，并附“代码质量/审查清单”链接（指向本仓 `docs/quality/` 或可访问 docs 仓路径；多仓用可访问相对路径/链接，不写死个人绝对路径）；已有增量更新不覆盖定制。
+1. 从 `core/templates/后端开发规范模板.md` / `core/templates/前端开发规范模板.md` 用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm` 复制到 `docs/development/`（写 provenance；已有不覆盖），按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，并附“代码质量/审查清单”链接（指向本仓 `docs/quality/` 或可访问 docs 仓路径；多仓用可访问相对路径/链接，不写死个人绝对路径）；已有增量更新不覆盖定制。后续用 `template_sync.py check --repo <仓>` 检查源模板漂移（`update --confirm` 只更新未改动副本，不覆盖定制）。
 2. 仓根 `AGENTS.md` 增/改链接指向已落地的开发规范文件（不覆盖已有其它链接/约定），无则建最小导航。
 3. 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。
 4. 后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。
