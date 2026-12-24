@@ -81,7 +81,7 @@ adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON
 描述：
   ## 背景与目标
   ## 范围（做） / 非目标（不做）
-  ## 验收标准（AC）
+  ## 验收标准（AC；编号 ACC-<需求标识>-NN）
   ## 文档链接
   - PRD：<链接>
   - 共识：<路径 @ 版本>

@@ -73,7 +73,7 @@ class MergeReadinessTests(unittest.TestCase):
         self.write("docs/api/jira-DH-1-m1-api-contract.md", "\n".join(parts) + "\n")
         self.write(
             "docs/api/jira-DH-1-m1-openapi.yaml",
-            "openapi: 3.0.3\npaths:\n  /api/v1/orders:\n    post:\n      responses:\n        '201': {description: ok}\n",
+            "openapi: 3.0.3\ninfo: {title: Orders, version: '1.0'}\npaths:\n  /api/v1/orders:\n    post:\n      responses:\n        '201': {description: ok}\n",
         )
         self.write(
             "docs/design/DH-1-order-m1-design.md",
@@ -92,7 +92,7 @@ class MergeReadinessTests(unittest.TestCase):
             "# QA 验收用例矩阵（DH-1 / m1）\n"
             "- 需求标识：m1\n- 契约冻结状态：已冻结\n\n"
             "| 用例 | 结果 |\n|:--|:--|\n| TC-m1-001 | 待执行 |\n\n"
-            "## 覆盖矩阵\n- ACC-01 → TC-m1-001\n",
+            "## 覆盖矩阵\n- ACC-m1-01 → TC-m1-001\n",
         )
         self.write(
             "docs/records/DH-1-m1-record.md",

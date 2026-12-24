@@ -129,13 +129,35 @@ class ValidatorTests(unittest.TestCase):
 
         yaml_bad = self.write(
             "bad-openapi.yaml",
-            "openapi: 3.0.3\npaths:\n  /api/v1/other:\n    get:\n      responses:\n        '200': {description: ok}\n",
+            "openapi: 3.0.3\ninfo: {title: Orders, version: '1.0'}\npaths:\n  /api/v1/other:\n    get:\n      responses:\n        '200': {description: ok}\n",
         )
         code, data = self.run_validator("validate-contract.sh", str(md), str(yaml_bad))
         self.assertNotEqual(code, 0)
         codes = {v["code"] for v in data["violations"]}
         self.assertIn("CONS_02_MD_ONLY", codes)
         self.assertIn("CONS_02_YAML_ONLY", codes)
+
+        yaml_method_bad = self.write(
+            "method-bad.yaml",
+            "openapi: 3.0.3\ninfo: {title: Orders, version: '1.0'}\npaths:\n  /api/v1/orders:\n    get:\n      responses:\n        '200': {description: ok}\n",
+        )
+        code, data = self.run_validator(
+            "validate-contract.sh", str(md), str(yaml_method_bad)
+        )
+        self.assertNotEqual(code, 0)
+        self.assertIn(
+            "CONS_02_METHOD_MISMATCH", {v["code"] for v in data["violations"]}
+        )
+
+        yaml_missing_info = self.write(
+            "missing-info.yaml",
+            "openapi: 3.0.3\npaths:\n  /api/v1/orders:\n    post:\n      responses:\n        '201': {description: ok}\n",
+        )
+        code, data = self.run_validator(
+            "validate-contract.sh", str(md), str(yaml_missing_info)
+        )
+        self.assertNotEqual(code, 0)
+        self.assertIn("OPENAPI_INFO", {v["code"] for v in data["violations"]})
 
         md_unfrozen = self.write(
             "unfrozen-row.md",
@@ -312,9 +334,7 @@ class ValidatorTests(unittest.TestCase):
         )
         code, data = self.run_validator("validate-consensus.sh", str(bad))
         self.assertNotEqual(code, 0)
-        self.assertIn(
-            "CONSENSUS_RULE_FORMAT", {v["code"] for v in data["violations"]}
-        )
+        self.assertIn("CONSENSUS_RULE_FORMAT", {v["code"] for v in data["violations"]})
 
     def test_record_positive_and_negative(self) -> None:
         good = self.write(

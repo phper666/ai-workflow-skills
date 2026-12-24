@@ -10,9 +10,9 @@
 
 1. 安装（推荐按版本锁定）：
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.0.1/install.sh | bash -s -- --ref v1.0.1
+   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.0.2/install.sh | bash -s -- --ref v1.0.2
    ```
-   也可 clone 后 `bash install.sh --ref v1.0.1`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.0.2`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
