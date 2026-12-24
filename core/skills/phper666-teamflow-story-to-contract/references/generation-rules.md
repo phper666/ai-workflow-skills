@@ -17,6 +17,14 @@
 - md 接口清单 = 导航摘要表（方法+路径+用途+权限+幂等），行与 yaml paths 一一对应（含完整路径前缀）。
 - 同一工作项的 md 与 yaml 视为同一交付物，同一次执行内同步更新，禁止只改其一。
 
+## OpenAPI 最小结构（HTTP）
+
+- 顶层必填：`openapi: 3.x`、`info.title`、`info.version`、`paths`（`servers` 按环境需要填）。
+- 每个 path 至少一个 HTTP 方法；每个方法必须有 `responses`；方法集合须与 Markdown 接口清单逐行一致。
+- 请求/响应结构放 `components.schemas` 并用 `$ref` 引用；认证方式如适用放 `components.securitySchemes`。
+- 每个字段类型/必填/可空/枚举/约束与 Markdown Schema/接口详情一致；错误响应状态码/结构与公共异常集/接口失败响应一致。
+- 不允许 YAML 语法无法解析、空 `paths`、占位符 Schema 或未解析的本地 `$ref`（审阅时检查）。
+
 ## Schema
 
 - API DTO 与 Entity、数据库记录、第三方 SDK 对象分离。

@@ -17,7 +17,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VALIDATE_DIR = REPO_ROOT / "scripts" / "validate"
 LESSONS_TOOL = (
-    REPO_ROOT / "core/skills/phper666-teamflow-lesson-deposit" / "scripts" / "lessons_tool.py"
+    REPO_ROOT
+    / "core/skills/phper666-teamflow-lesson-deposit"
+    / "scripts"
+    / "lessons_tool.py"
 )
 LESSONS_FIXTURE = (
     REPO_ROOT / "evals/workflow-behavior/fixtures/lessons-retrieval/docs/lessons"
@@ -85,7 +88,7 @@ class WorkflowChainTests(unittest.TestCase):
         self.write("docs/api/jira-DH-1-m1-api-contract.md", "\n".join(parts) + "\n")
         self.write(
             "docs/api/jira-DH-1-m1-openapi.yaml",
-            "openapi: 3.0.3\npaths:\n  /api/v1/orders:\n    post:\n      responses:\n        '201': {description: ok}\n",
+            "openapi: 3.0.3\ninfo: {title: Orders, version: '1.0'}\npaths:\n  /api/v1/orders:\n    post:\n      responses:\n        '201': {description: ok}\n",
         )
         self.write(
             "docs/design/DH-1-order-m1-design.md",
@@ -199,7 +202,7 @@ class WorkflowChainTests(unittest.TestCase):
     def test_chain_rejects_broken_contract_cons02(self) -> None:
         yaml_path = self.tmp / "docs/api/jira-DH-1-m1-openapi.yaml"
         yaml_path.write_text(
-            "openapi: 3.0.3\npaths:\n  /api/v1/other:\n    get:\n      responses:\n        '200': {description: ok}\n",
+            "openapi: 3.0.3\ninfo: {title: Orders, version: '1.0'}\npaths:\n  /api/v1/other:\n    get:\n      responses:\n        '200': {description: ok}\n",
             encoding="utf-8",
         )
         code, data = self.run_validator(

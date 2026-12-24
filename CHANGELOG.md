@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.0.2 — 2026-12-24（模板一致性补全）
+
+- 共识模板：
+  - §8 增加 `验收标准（AC）` 子表，统一编号 `ACC-<需求标识>-<序号>`（如 `ACC-m1-01`）
+  - §8 增加 `非功能与数据合规约束（按需）` 子表（性能/容量/可用性、数据保留/删除、审计/PII/合规）
+  - §15 附录清单补充 `子需求清单`
+- 修正 §14→§15 引用错位（consensus-doc / consensus-scan qitem-lifecycle / AGENTS.global），并补全 `<需求标识>` 路径
+- 契约模板：
+  - 元信息增加 共识文档@版本、PRD/原型、兼容性/废弃策略；`Jira Story` 改为中性“工作项（Story/Task）”
+  - 完成记录注明上线验收（合并后）填写、交付就绪阶段不填发布结果
+  - 补充 library/cli 对 HTTP 列/返回形态的适配说明，联调场景列改为“预期结果（HTTP 状态/错误码/返回值）”
+- QA 模板：验收编号示例统一为 `ACC-m1-01`；ticket SOP 标注 AC 编号格式
+- OpenAPI 生成规则新增最小结构（`openapi: 3.x`、info title/version、paths、responses、components.schemas/securitySchemes、方法一致）
+- 校验器：补齐 OpenAPI 顶层/ info 基础检查、Markdown 与 YAML 的 HTTP 方法/path 组合一致性检查、`{ISSUE_URL}` 占位符检查
+- 全局 `AGENTS.global.md` 模板升级 v27；新增模板一致性测试
+
 ## v1.0.1 — 2026-12-24（严格幂等安装）
 
 - `install.sh` 严格幂等：

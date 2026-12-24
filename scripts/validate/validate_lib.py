@@ -126,6 +126,48 @@ def contract_kind(text: str, out: list[dict]) -> str:
     return kind
 
 
+def parse_openapi_ops(yaml_text: str) -> set[tuple[str, str]]:
+    ops: set[tuple[str, str]] = set()
+    in_paths = False
+    current_path: str | None = None
+    path_indent = 0
+    method_indent: int | None = None
+    for line in yaml_text.splitlines():
+        if re.match(r"^paths:\s*$", line):
+            in_paths = True
+            current_path = None
+            path_indent = 0
+            method_indent = None
+            continue
+        if (
+            in_paths
+            and line
+            and not line[0].isspace()
+            and not line.lstrip().startswith("#")
+        ):
+            break
+        if not in_paths:
+            continue
+        path_match = re.match(r"^(\s+)(/[^:]+):\s*$", line)
+        if path_match:
+            current_path = path_match.group(2).strip("'\"")
+            path_indent = len(path_match.group(1))
+            method_indent = None
+            continue
+        if current_path is None or not line.strip() or line.lstrip().startswith("#"):
+            continue
+        method_match = re.match(
+            r"^(\s+)(get|post|put|patch|delete|head|options):\s*", line
+        )
+        if method_match:
+            indent = len(method_match.group(1))
+            if method_indent is None:
+                method_indent = indent
+            if indent > path_indent and indent == method_indent:
+                ops.add((method_match.group(2).upper(), current_path))
+    return ops
+
+
 def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
     md = read(md_path)
     out: list[dict] = []
@@ -190,6 +232,7 @@ def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
         md_interface_section = m.group(1)
         break
     md_paths: list[str] = []
+    md_ops: set[tuple[str, str]] = set()
     md_identifiers: list[str] = []
     for line in md_interface_section.splitlines():
         if not line.strip().startswith("|"):
@@ -227,6 +270,7 @@ def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
                     )
                 )
             md_paths.append(path)
+            md_ops.add((method.upper(), path))
         else:
             identifier = cells[2].strip("` ")
             entry = cells[3].strip("` ")
@@ -269,6 +313,24 @@ def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
         )
 
     if kind == "http" and yaml:
+        if not re.search(r"(?m)^openapi:\s*['\"]?3(?:\.\d+)?", yaml):
+            out.append(
+                violation(
+                    "OPENAPI_VERSION",
+                    "OpenAPI yaml 缺少顶层 `openapi: 3.x` 声明",
+                    str(yaml_path),
+                )
+            )
+        info_match = re.search(r"(?ms)^info:\s*(.*?)(?=^[A-Za-z_][\w-]*:|\Z)", yaml)
+        info_block = info_match.group(1) if info_match else ""
+        if not info_match or "title" not in info_block or "version" not in info_block:
+            out.append(
+                violation(
+                    "OPENAPI_INFO",
+                    "OpenAPI yaml 缺少 info.title / info.version",
+                    str(yaml_path),
+                )
+            )
         yaml_paths: list[str] = []
         in_paths = False
         for line in yaml.splitlines():
@@ -307,7 +369,19 @@ def validate_contract(md_path: Path, yaml_path: Path | None) -> list[dict]:
                     "接口清单 vs OpenAPI paths",
                 )
             )
-    for placeholder in ("{模块名称}", "{YYYY-MM-DD}", "{ISSUE_KEY}"):
+        if not missing_in_yaml and not missing_in_md:
+            yaml_ops = parse_openapi_ops(yaml)
+            only_md = sorted(md_ops - yaml_ops)
+            only_yaml = sorted(yaml_ops - md_ops)
+            if only_md or only_yaml:
+                out.append(
+                    violation(
+                        "CONS_02_METHOD_MISMATCH",
+                        f"CONS-02 方法/路径不一致：仅 Markdown={only_md}；仅 OpenAPI={only_yaml}",
+                        "接口清单 vs OpenAPI operations",
+                    )
+                )
+    for placeholder in ("{模块名称}", "{YYYY-MM-DD}", "{ISSUE_KEY}", "{ISSUE_URL}"):
         if placeholder in md:
             out.append(
                 violation(

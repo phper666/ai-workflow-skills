@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v26 -->
+<!-- team-workflow:begin v27 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
@@ -79,7 +79,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 | 类型 | 路由 |
 |:--|:--|
 | **模糊新需求** | 复杂：需求探索 → PRD+原型（UI 类）→ `phper666-teamflow-consensus-doc` 建共识（绑 PRD/原型+术语表）；常规：直接建共识 → 拆子需求 →（Design-first）`phper666-teamflow-tech-design` 出 Design Review（契约可先草案）→ frozen → `phper666-teamflow-story-to-contract` 冻结契约/OpenAPI → 实现 → 变更传播 → 沉淀 |
-| **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§14 附录）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
+| **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§15 附录：子需求清单）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
 | **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付就绪核验 → PR 合并 → 上线验收 |
 | **契约/规则变更** | `phper666-teamflow-change-propagation` 检测 + 契约/QA/Design 同步更新 → 重新判级 → 实现管道 |
 | **明确小任务/散任务**（Bug/优化/调研/测试/文档/重构，无共识无契约） | **仅限低风险改动，不走全流程**：判级 → 轻量实现（常规直接实现；复杂先技术方案；安全敏感有 `security_scan` 则运行记录，未配置记风险）；最小留痕 = 变更影响说明 + 测试证据 + 回滚说明（提交信息/记录）；规则歧义→升级 Q-item，触 API→变更传播 |
@@ -123,4 +123,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
 - **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v26 -->
+<!-- team-workflow:end v27 -->
