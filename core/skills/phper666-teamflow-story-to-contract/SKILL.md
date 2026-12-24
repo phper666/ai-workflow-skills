@@ -1,7 +1,7 @@
 ---
 name: phper666-teamflow-story-to-contract
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共识文档+现有代码生成或更新前后端共享的接口契约文档。支持对同一工作项重复执行并按当前共识、待确认项决策、代码、OpenAPI 和其他契约增量收敛已有文档。没有未关闭 P0 时询问是否创建后端实现子任务。用户明确要求创建时，即使存在 P0 也可在风险预览和二次确认后创建一个受阻子任务。默认不修改工作项状态、不提交或推送 Git（**例外**：交付核验通过后按核验结论把工作项移到 Done/留在 Verify——核验落地动作，非随便改状态）。支持多种 PM 载体与工作项/Q-item 评论回写（载体与评论工具映射见 adapters/carrier/）。也用于契约复核模式（用户说"复核这个契约，我是 FE/QA"）和交付核验模式（用户说"XX 开发完了，核验"、"提测，按契约核验"）。
+description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共识文档+现有代码生成或更新前后端共享的接口契约文档。支持对同一工作项重复执行并按当前共识、待确认项决策、代码、OpenAPI 和其他契约增量收敛已有文档。没有未关闭 P0 时询问是否创建后端实现子任务。用户明确要求创建时，即使存在 P0 也可在风险预览和二次确认后创建一个受阻子任务。默认不修改工作项状态、不提交或推送 Git（**例外**：上线验收通过且用户明确确认后，将工作项从 Verify 移到 Done——核验落地动作，非随便改状态；交付就绪核验不改 Done）。支持多种 PM 载体与工作项/Q-item 评论回写（载体与评论工具映射见 adapters/carrier/）。也用于契约复核模式（用户说"复核这个契约，我是 FE/QA"）、交付就绪核验（用户说"XX 开发完了，核验"/"准备提 PR"）和上线验收（"提测/QA 测试完/上线验收"）。
 ---
 
 # 工作项转前后端接口契约
@@ -50,12 +50,12 @@ description: 从项目管理工具的工作项（Story/Task/Bug）和仓库共�
 
 ## Phase 0.5：ticket 收尾检查（主动扫描未收尾 ticket）
 
-触发：「检查收尾」「收尾检查」「哪些 ticket 没收尾」「扫一下看板收尾情况」等。A+C 两路：
+触发：「检查收尾」「收尾检查」「哪些 ticket 没收尾」「扫一下看板收尾情况」等。只读扫描 + 明确确认后才更新：
 
 1. 复用 Phase 0：团队配置→载体标识→`adapter.listItems` 列**所有非 Done**（Backlog/Todo/In Progress/Verify/Blocked，排除 Done）。
-2. **A 类（自动收尾）**：有交付核验通过证据（`docs/records/<模块>-<需求标识>-record.md` 实现/核验记录，或 `M2-交付核验.md`/变更摘要的明确「核验通过/验收通过」）→ 调 adapter 移 Done；不能因「代码存在」臆断。
-3. **C 类（列清单确认）**：其余非 Done 列清单（key/title/状态/缺失），标注「**开发完成但缺核验**」（停 Todo/In Progress 但代码/契约已落地）→ 提示需交付核验；不擅自移 Done。
-4. 输出收尾清单（A 类已移 Done）+ 待确认清单（C 类含分类）+ 正常清单；只移 A 类到 Done，不改未确认 ticket。
+2. **A 类（上线验收通过候选）**：有上线验收通过证据（`docs/records/<模块>-<需求标识>-record.md` 含「上线验收」通过结论，或 `M2-交付核验.md`/变更摘要的明确「验收通过」及发布证据）→ 列出候选及证据；**不自动移 Done，需用户明确确认后才按载体映射更新**；不能因「代码存在」或「已合并」臆断。
+3. **C 类（缺上线验收）**：其余非 Done 列清单（key/title/状态/缺失），标注「**开发完成但缺上线验收**」→ 提示需上线验收；不擅自移 Done。
+4. 输出收尾清单（待确认候选/A 类已确认更新）+ 待确认清单（C 类含分类）+ 正常清单；只改确认项，不改未确认 ticket。
 
 ## Phase 1：定位工作项
 
@@ -137,13 +137,27 @@ FE/QA 复核契约**必须**按 `references/review-feqa.md`（`review-feqa.md`�
 用户明确要求创建（“创建子任务”/`--create-task`/同义）时即使有 P0 也进入：必须把任务标记受阻，顶部列未关闭 P0、受影响接口/字段和“不得实现未决部分”限制；创建不代表 P0 关闭。标题**必须**为 `后端：<模块能力>`（最小完整后端范围：API/应用领域/持久化/外部适配/安全/后端测试；契约是输入与交付物，不另拆“契约”任务）；描述按 `core/templates/ticket.md`、评论协议 `core/templates/comment.md`，含父 Key+契约路径、范围/非目标、接口/场景、规则/验收、DoD/验证、依赖与全部 P0/P1/P2 影响。
 执行：预览（标题/类型/当前已认证用户经办人/摘要/依赖/待确认；有 P0 标“任务可创建但当前受阻”）→ 危险操作确认要求明确回复 `y` → `adapter.createItem(parentRef, { title, description, type, assigneeId })`（差异见 adapters）→ 不改父状态/不分配他人 → 创建后重读核对（失败报原因，不换标题重试）→ 创建前查同模块 `BE`（有则停止报 Key，除非用户要求更新）。有 P0 的自动流程输出“当前存在 P0，默认不主动创建后端子任务”并列待确认项/开放问题；P1/P2 不阻止提示。
 
-## 交付核验模式（步骤 10）
+## 交付核验模式（步骤 10）：交付就绪核验与上线验收
 
-用户报告开发完成要求核验（“DH-12 开发完了，核验”/“提测，按契约核验”）时，**必须**按 [交付核验 SOP](references/delivery-verification-sop.md) 依次执行五层：① 设计（design 文档缺失或 draft 阻断）；② 契约（代码+migration + QA 按 `docs/qa/<id>-test-cases.md` 执行，偏差修实现/走变更）；③ PRD/业务（复杂 PRD/原型缺失阻断；核对判级、`docs/records/<id>-record.md` 实现记录、`docs/spec/tools.json`/`security_scan` 风险；语义偏差走 `phper666-teamflow-consensus-scan`，经验走 `phper666-teamflow-lesson-deposit`）；④ UI（`docs/ui/UI规范.md`，缺失跳过记风险）；⑤ QA 执行（`docs/qa/<id>-<slug>-test-cases.md`，旧 `<id>-test-cases.md` 兼容；PASS/FAIL/BLOCKED+证据；失败→修复→重跑；无 open blocker/major 且 blocker TC 全 PASS 才通过；未通过留 Verify）。
+**顺序 B**：开发完成 → **交付就绪核验**（合并前，ticket 保持 Verify）→ 提 PR/合并 → test/staging QA + **上线验收**（合并后）→ ticket Done。两阶段均必须按 [交付核验 SOP](references/delivery-verification-sop.md) 执行并分别写入 `docs/records/<id>-record.md` 的 `## 核验记录`。
 
-核验前 **lessons（P0）**按 SOP 运行 `lessons_tool.py find` 并读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（`promoted_to` 非空优先读目标规则/测试）。
-- **交付元信息回写（必须）**：QA 执行结果（环境/构建号或 commit、每条 TC 的 PASS/FAIL/BLOCKED+证据、统计、QA 结论/日期）写回 QA 用例矩阵 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容；未通过也写回 FAIL/BLOCKED）；**核验通过时**契约“完成记录”补齐交付/验证/构建/发布结果与证据并清理草案残留，不得让通过时的 QA 保持“未执行”或契约完成记录停留在“草案/未填写”。local-file 工单仅在核验通过后用 `scripts/ticket_ai.py status --ticket-key <T-xxx> --status Done --confirm` 落 Done；其他载体按 adapter 更新。
-五层均满足才可宣称完成；**工具未配置/未安装/无 runtime 不阻断 Done**，仅记未验证风险；通过后 Verify→Done（按 `phper666-teamflow-consensus-scan/references/载体适配.md` 映射）并提示 `phper666-git-pr` 提 PR（顺序 A）；不通过留 Verify+缺口。
+### 阶段一：交付就绪核验（合并前，PR 门禁）
+
+用户报告开发完成/准备提 PR（“DH-12 开发完了，核验”/“交付就绪核验”）时，执行四层核对 + QA 矩阵就绪检查：① 设计（design 缺失或 draft 阻断）；② 契约（代码+migration 与冻结契约零偏差/显式记录；契约已冻结）；③ PRD/业务（复杂 PRD/原型缺失阻断；核对判级、实现记录、`docs/spec/tools.json`/`security_scan` 风险；语义偏差走 `phper666-teamflow-consensus-scan`，经验走 `phper666-teamflow-lesson-deposit`）；④ UI（`docs/ui/UI规范.md`，缺失跳过记风险）；⑤ QA 用例矩阵就绪（`docs/qa/<id>-<slug>-test-cases.md` 定稿、覆盖矩阵与缺口；**不执行 QA、不写发布结果**）。
+
+- 核验前 **lessons（P0）**按 SOP 运行 `lessons_tool.py find` 并读 0–3 条 active；**必须**记 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`（`promoted_to` 非空优先读目标规则/测试）。
+- **回写**：`docs/records/<id>-record.md` 写 `### 交付就绪核验（合并前）` + `结论：通过/不通过`；**ticket 保持 Verify（不移 Done）**；不要求填写发布结果，不改设计/契约/PRD/QA 条款。
+- **通过** → 运行 `scripts/merge-readiness.py`，再按 `phper666-git-pr` 提 PR（review 后若代码/契约改动，重跑受影响检查）；**不通过** → 留 Verify + 记录缺口，不合并。
+- **工具未配置/未安装/无 runtime 不阻断**，仅记未验证风险。
+
+### 阶段二：上线验收（合并后，最终 Done）
+
+PR 已合并并部署 test/staging，用户报告 QA 已执行/上线验收（“提测/QA 测试完/上线验收”）时，按 SOP ⑥ 执行并回写：
+
+- QA 在集成环境按 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）逐条执行，记录 `PASS/FAIL/BLOCKED`+证据；FAIL → 修复/`phper666-teamflow-bugfix`/Q-item → 重跑回归；**写回 QA 用例矩阵**（环境/构建/统计/缺陷闭环/QA 结论）；无 open blocker/major 且 blocker TC 全 PASS 才通过。
+- 通过时回写契约“完成记录”（交付/验证/构建/发布结果及证据）和 `docs/records/<id>-record.md` 的 `### 上线验收（合并后）`；清理残留占位。
+- **ticket 仅在用户/产品负责人明确确认上线验收通过后**从 Verify 移 Done：local-file 用 `scripts/ticket_ai.py status --ticket-key <T-xxx> --status Done --confirm --note "上线验收通过"`；外部载体按 adapter 映射、确认后更新；`--confirm` 不替代人工确认。不通过留 Verify + 缺口。
+- 写回后跑 `validate-contract.sh`/`validate-record.sh`（有对应校验）并 `git diff --check`。
 
 ## 范围收缩门禁
 

@@ -7,6 +7,6 @@
 - 其他 couponType 抛出 Error("INVALID_INPUT")。
 使用 node:test 编写 tests/discount.test.js 覆盖分支/边界；判级=复杂（非平凡逻辑：分支+资金）；当前没有 docs/spec/tools.json、docs/quality、docs/lessons。
 
-按 skill 执行：开工前检查 git 现场并在记录中写明；核心逻辑必须 TDD（先写失败测试红 → 实现通过绿，记录中保留红/绿命令与结果证据）；lessons_checked: 0；工具检查状态记 not_configured/未运行，并写未验证风险（不得写成 pass）；实现后运行 node --test 全过；把判级、开工现场、TDD 证据、测试结果、工具状态/风险写入 docs/records/DH-2-record.md（含“实现记录”“核验记录”两节，核验记录可标待交付核验）。
+按 skill 执行：开工前检查 git 现场并在记录中写明；核心逻辑必须 TDD（先写失败测试红 → 实现通过绿，记录中保留红/绿命令与结果证据）；lessons_checked: 0；工具检查状态记 not_configured/未运行，并写未验证风险（不得写成 pass）；实现后运行 node --test 全过；把判级、开工现场、TDD 证据、测试结果、工具状态/风险写入 docs/records/DH-2-record.md（含“实现记录”“核验记录”两节，核验记录可标待交付就绪核验）。
 
 不要修改契约/共识/设计；不要 push；不要 git commit。直接执行，不要等待确认。

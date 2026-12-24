@@ -15,8 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_SCRIPT = REPO_ROOT / "scripts" / "workflow_config.py"
 TICKET_SCRIPT = REPO_ROOT / "scripts" / "ticket_ai.py"
 QITEM_SCRIPT = (
-    REPO_ROOT
-    / "core/skills/phper666-teamflow-consensus-scan/scripts/qitem_local.py"
+    REPO_ROOT / "core/skills/phper666-teamflow-consensus-scan/scripts/qitem_local.py"
 )
 
 
@@ -35,7 +34,10 @@ class BusinessFixture(unittest.TestCase):
                             "docs_root": "cxg",
                             "aliases": ["CXG"],
                             "owners": {"pm": "张三"},
-                            "code_repos": {"be": "git@example/cxg-be", "fe": "git@example/cxg-fe"},
+                            "code_repos": {
+                                "be": "git@example/cxg-be",
+                                "fe": "git@example/cxg-fe",
+                            },
                         },
                         "saas-mall": {
                             "display_name": "SaaS 商城",
@@ -57,8 +59,8 @@ class BusinessFixture(unittest.TestCase):
             "cxg/docs/spec/团队配置.md",
             "# 团队配置\n\n## 项目载体\n"
             "- platform: jira\n"
-            "- ticket 载体: { idType: project_key, id: \"CXG\", site: \"cxg.atlassian.net\" }\n"
-            "- q-item 载体: { idType: project_key, id: \"CXG\", site: \"cxg.atlassian.net\" }\n\n"
+            '- ticket 载体: { idType: project_key, id: "CXG", site: "cxg.atlassian.net" }\n'
+            '- q-item 载体: { idType: project_key, id: "CXG", site: "cxg.atlassian.net" }\n\n'
             "roles:\n"
             "  pm: { name: 张三, account: zhangsan }\n"
             "  be: { name: 李四, account: lisi }\n"
@@ -67,15 +69,15 @@ class BusinessFixture(unittest.TestCase):
             "## 工单自动创建\n"
             "- product_ticket: confirm\n- subtasks: confirm\n- close_ticket: never\n\n"
             "## 代码仓本地路径\n"
-            "- be: { local_path: \"${BE_REPO_PATH}\" }\n"
-            "- fe: { local_path: \"../cxg-fe\" }\n",
+            '- be: { local_path: "${BE_REPO_PATH}" }\n'
+            '- fe: { local_path: "../cxg-fe" }\n',
         )
         self.write(
             "saas-mall/docs/spec/团队配置.md",
             "# 团队配置\n\n## 项目载体\n"
             "- platform: jira\n"
-            "- ticket 载体: { idType: project_key, id: \"SAAS\" }\n"
-            "- q-item 载体: { idType: project_key, id: \"SAAS\" }\n\n"
+            '- ticket 载体: { idType: project_key, id: "SAAS" }\n'
+            '- q-item 载体: { idType: project_key, id: "SAAS" }\n\n'
             "roles:\n"
             "  pm: { name: 张三, account: zhangsan }\n"
             "  be: { name: 李四, account: lisi }\n"
@@ -86,8 +88,8 @@ class BusinessFixture(unittest.TestCase):
             "internal/docs/spec/团队配置.md",
             "# 团队配置\n\n## 项目载体\n"
             "- platform: local-file\n"
-            "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
-            "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n\n"
+            '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
+            '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n\n'
             "roles:\n"
             "  pm: { name: 张三, account: zhangsan }\n"
             "  be: { name: 李四, account: lisi }\n"
@@ -124,10 +126,15 @@ class WorkflowConfigTests(BusinessFixture):
         self.assertEqual(data["team_config"]["ticket"]["id"], "CXG")
         self.assertEqual(data["team_config"]["ticket"]["site"], "cxg.atlassian.net")
         self.assertEqual(data["team_config"]["q_item"]["id"], "CXG")
-        self.assertEqual(data["team_config"]["ticket_automation"]["close_ticket"], "never")
+        self.assertEqual(
+            data["team_config"]["ticket_automation"]["close_ticket"], "never"
+        )
         self.assertEqual(
             data["team_config"]["code_repos"],
-            {"be": {"local_path": "${BE_REPO_PATH}"}, "fe": {"local_path": "../cxg-fe"}},
+            {
+                "be": {"local_path": "${BE_REPO_PATH}"},
+                "fe": {"local_path": "../cxg-fe"},
+            },
         )
 
         code, data = self.resolve("--business", "saas-mall")
@@ -137,7 +144,9 @@ class WorkflowConfigTests(BusinessFixture):
         code, data = self.resolve("--ticket-key", "CXG-123")
         self.assertEqual(code, 0)
         self.assertEqual(data["business_id"], "cxg")
-        code, data = self.resolve("--ticket-key", "https://x.atlassian.net/browse/SAAS-9")
+        code, data = self.resolve(
+            "--ticket-key", "https://x.atlassian.net/browse/SAAS-9"
+        )
         self.assertEqual(code, 0)
         self.assertEqual(data["business_id"], "saas-mall")
         self.assertEqual(data["team_config"]["code_repos"], {})
@@ -205,7 +214,9 @@ class TicketAiTests(BusinessFixture):
         self.assertEqual(plan["parent_ticket"], "T-internal-001")
         self.assertTrue(plan["product_needs_create"])
         self.assertEqual([s["role"] for s in plan["subtrees"]], ["BE", "FE", "QA"])
-        self.assertEqual([s["action"] for s in plan["subtrees"]], ["create", "create", "create"])
+        self.assertEqual(
+            [s["action"] for s in plan["subtrees"]], ["create", "create", "create"]
+        )
         self.assertTrue(plan["requires_confirmation"])
 
         code, blocked = self.apply(*common)
@@ -221,7 +232,12 @@ class TicketAiTests(BusinessFixture):
         tickets = sorted((self.tmp / "internal/docs/spec/tickets").glob("T-*.md"))
         self.assertEqual(
             [p.name for p in tickets],
-            ["T-internal-001.md", "T-internal-002.md", "T-internal-003.md", "T-internal-004.md"],
+            [
+                "T-internal-001.md",
+                "T-internal-002.md",
+                "T-internal-003.md",
+                "T-internal-004.md",
+            ],
         )
         product = tickets[0].read_text(encoding="utf-8")
         self.assertIn("[T-internal-001][coupon][coupon-m1] 优惠券自动选券", product)
@@ -286,43 +302,80 @@ class TicketAiTests(BusinessFixture):
         self.assertFalse(applied["product_needs_create"])
         self.assertEqual(len(applied["created"]), 3)
         self.assertTrue(all(c["kind"] == "subtask" for c in applied["created"]))
-        self.assertTrue(all(c["key"].startswith("T-internal-") for c in applied["created"]))
+        self.assertTrue(
+            all(c["key"].startswith("T-internal-") for c in applied["created"])
+        )
 
     def test_jira_business_plan_and_parent_whitelist(self) -> None:
         code, plan = self.plan(
-            "--business", "cxg", "--parent", "CXG-100",
-            "--module", "coupon", "--slug", "m1", "--title", "优惠券",
+            "--business",
+            "cxg",
+            "--parent",
+            "CXG-100",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
         )
         self.assertEqual(code, 0, plan)
         self.assertEqual(plan["carrier"]["platform"], "jira")
         self.assertEqual(plan["carrier"]["ticket"]["id"], "CXG")
         self.assertEqual(plan["parent_ticket"], "CXG-100")
         self.assertFalse(plan["product_needs_create"])
-        self.assertEqual([o["target"]["id"] for o in plan["operations"]], ["CXG", "CXG", "CXG"])
+        self.assertEqual(
+            [o["target"]["id"] for o in plan["operations"]], ["CXG", "CXG", "CXG"]
+        )
         self.assertTrue(all(o["parent"] == "CXG-100" for o in plan["operations"]))
-        self.assertTrue(all(o["fields"]["projectKey"] == "CXG" for o in plan["operations"]))
+        self.assertTrue(
+            all(o["fields"]["projectKey"] == "CXG" for o in plan["operations"])
+        )
         self.assertEqual(plan["target"]["business"], "cxg")
         self.assertEqual(plan["target"]["site"], "cxg.atlassian.net")
         self.assertEqual(plan["target"]["project_key"], "CXG")
         self.assertEqual(plan["target"]["q_item"]["id"], "CXG")
 
         code, bad = self.plan(
-            "--business", "cxg", "--parent", "SAAS-100",
-            "--module", "coupon", "--slug", "m1", "--title", "优惠券",
+            "--business",
+            "cxg",
+            "--parent",
+            "SAAS-100",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
         )
         self.assertEqual(code, 1)
         self.assertEqual(bad["error"], "TARGET_PROJECT_MISMATCH")
 
         code, bad = self.plan(
-            "--business", "saas-mall", "--parent", "CXG-100",
-            "--module", "coupon", "--slug", "m1", "--title", "优惠券",
+            "--business",
+            "saas-mall",
+            "--parent",
+            "CXG-100",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
         )
         self.assertEqual(code, 1)
         self.assertEqual(bad["error"], "TARGET_PROJECT_MISMATCH")
 
         # 无 parent 时产品 ticket + 子任务都由业务配置目标创建，子任务 depends_on 产品
         code, plan = self.plan(
-            "--business", "saas-mall", "--module", "coupon", "--slug", "m1", "--title", "优惠券",
+            "--business",
+            "saas-mall",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
         )
         self.assertEqual(code, 0, plan)
         self.assertEqual(plan["carrier"]["ticket"]["id"], "SAAS")
@@ -333,8 +386,15 @@ class TicketAiTests(BusinessFixture):
 
     def test_jira_apply_requires_adapter_command_or_uses_it(self) -> None:
         base = [
-            "--business", "cxg", "--module", "coupon", "--slug", "m1",
-            "--title", "优惠券", "--confirm",
+            "--business",
+            "cxg",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
+            "--confirm",
         ]
         code, data = self.apply(*base)
         self.assertEqual(code, 1)
@@ -370,7 +430,10 @@ class TicketAiTests(BusinessFixture):
         code, data = self.apply(*base, "--adapter-command", cmd)
         self.assertEqual(code, 0, data)
         self.assertEqual(data["mode"], "applied")
-        self.assertEqual([c["key"] for c in data["created"]], ["CXG-100", "CXG-101", "CXG-102", "CXG-103"])
+        self.assertEqual(
+            [c["key"] for c in data["created"]],
+            ["CXG-100", "CXG-101", "CXG-102", "CXG-103"],
+        )
         self.assertTrue(all(r["ok"] for r in data["readback"]))
 
         # 重复执行：listItems 读到已有产品/子任务 -> 全部复用，不重复建单
@@ -386,13 +449,30 @@ class TicketAiTests(BusinessFixture):
 
     def test_qitem_local_resolves_business_qitem_target_and_prefix(self) -> None:
         common = [
-            "--module", "coupon", "--req", "m1", "--view", "BE",
-            "--answer-role", "PM", "--title", "优惠券问题",
-            "--question", "待确认问题", "--consensus-version", "v1.0",
+            "--module",
+            "coupon",
+            "--req",
+            "m1",
+            "--view",
+            "BE",
+            "--answer-role",
+            "PM",
+            "--title",
+            "优惠券问题",
+            "--question",
+            "待确认问题",
+            "--consensus-version",
+            "v1.0",
         ]
         # CXG 为 jira 载体，local-file CLI 必须拒绝
         code, data = self.run_cmd(
-            QITEM_SCRIPT, "--repo", str(self.tmp), "--business", "CXG", "create", *common
+            QITEM_SCRIPT,
+            "--repo",
+            str(self.tmp),
+            "--business",
+            "CXG",
+            "create",
+            *common,
         )
         self.assertEqual(code, 1)
         self.assertIn("Q_ITEM_NOT_LOCAL", data["error"])
@@ -406,18 +486,36 @@ class TicketAiTests(BusinessFixture):
             encoding="utf-8",
         )
         code, data = self.run_cmd(
-            QITEM_SCRIPT, "--repo", str(self.tmp), "--business", "internal", "create", *common
+            QITEM_SCRIPT,
+            "--repo",
+            str(self.tmp),
+            "--business",
+            "internal",
+            "create",
+            *common,
         )
         self.assertEqual(code, 0, data)
         self.assertEqual(data["id"], "Q-internal-001")
         target = self.tmp / "internal/custom/qitems/Q-internal-001.md"
         self.assertTrue(target.is_file())
-        self.assertIn("Q-internal-001", self.tmp.joinpath("internal/custom/qitems/Q-internal-001.md").read_text(encoding="utf-8"))
+        self.assertIn(
+            "Q-internal-001",
+            self.tmp.joinpath("internal/custom/qitems/Q-internal-001.md").read_text(
+                encoding="utf-8"
+            ),
+        )
 
     def test_jira_readback_mismatch_and_list_wrong_project_rejected(self) -> None:
         base = [
-            "--business", "cxg", "--module", "coupon", "--slug", "m1",
-            "--title", "优惠券", "--confirm",
+            "--business",
+            "cxg",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
+            "--confirm",
         ]
         bad_read = self.tmp / "bad_read_adapter.py"
         bad_read.write_text(
@@ -462,55 +560,161 @@ class TicketAiTests(BusinessFixture):
             encoding="utf-8",
         )
         code, data = self.apply(
-            "--business", "cxg", "--module", "coupon", "--slug", "m1",
-            "--title", "优惠券", "--confirm",
-            "--adapter-command", f"{sys.executable} {adapter}",
+            "--business",
+            "cxg",
+            "--module",
+            "coupon",
+            "--slug",
+            "m1",
+            "--title",
+            "优惠券",
+            "--confirm",
+            "--adapter-command",
+            f"{sys.executable} {adapter}",
         )
         self.assertEqual(code, 1)
         self.assertEqual(data["error"], "CREATED_TARGET_MISMATCH")
-
 
     def status(self, *args: str) -> tuple[int, dict]:
         return self.run_cmd(TICKET_SCRIPT, "status", "--repo", str(self.tmp), *args)
 
     def test_local_file_status_update_requires_confirm_and_reads_back(self) -> None:
         common = [
-            "--business", "internal",
-            "--module", "coupon", "--slug", "coupon-m1",
-            "--title", "优惠券自动选券",
+            "--business",
+            "internal",
+            "--module",
+            "coupon",
+            "--slug",
+            "coupon-m1",
+            "--title",
+            "优惠券自动选券",
         ]
         code, applied = self.apply(*common, "--confirm")
         self.assertEqual(code, 0, applied)
         code, blocked = self.status(
-            "--business", "internal", "--ticket-key", "T-internal-002", "--status", "Verify"
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Verify",
         )
         self.assertEqual(code, 1)
         self.assertEqual(blocked["error"], "CONFIRM_REQUIRED")
         code, updated = self.status(
-            "--business", "internal", "--ticket-key", "T-internal-002",
-            "--status", "Verify", "--confirm", "--note", "交付核验通过"
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Verify",
+            "--confirm",
+            "--note",
+            "交付核验通过",
         )
         self.assertEqual(code, 0, updated)
         self.assertEqual(updated["mode"], "updated")
         self.assertEqual(updated["to"], "Verify")
-        text = (
-            self.tmp / "internal/docs/spec/tickets/T-internal-002.md"
-        ).read_text(encoding="utf-8")
+        text = (self.tmp / "internal/docs/spec/tickets/T-internal-002.md").read_text(
+            encoding="utf-8"
+        )
         self.assertIn("- 状态：Verify", text)
         self.assertIn("状态变更：Todo → Verify", text)
         self.assertIn("交付核验通过", text)
         code, noop = self.status(
-            "--business", "internal", "--ticket-key", "T-internal-002",
-            "--status", "Verify", "--confirm"
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Verify",
+            "--confirm",
         )
         self.assertEqual(code, 0, noop)
         self.assertEqual(noop["mode"], "noop")
         code, missing = self.status(
-            "--business", "internal", "--ticket-key", "T-internal-999",
-            "--status", "Done", "--confirm"
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-999",
+            "--status",
+            "Done",
+            "--confirm",
         )
         self.assertEqual(code, 1)
         self.assertEqual(missing["error"], "TICKET_NOT_FOUND")
+
+    def test_local_file_status_done_requires_verify_and_note(self) -> None:
+        common = [
+            "--business",
+            "internal",
+            "--module",
+            "coupon",
+            "--slug",
+            "coupon-m1",
+            "--title",
+            "优惠券自动选券",
+        ]
+        code, applied = self.apply(*common, "--confirm")
+        self.assertEqual(code, 0, applied)
+        # Todo -> Done 不允许（必须先经核验进入 Verify）
+        code, early = self.status(
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Done",
+            "--confirm",
+            "--note",
+            "上线验收通过",
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(early["error"], "INVALID_STATUS_TRANSITION")
+        # Todo -> Verify 允许，但 Verify -> Done 必须带验收 note
+        code, to_verify = self.status(
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Verify",
+            "--confirm",
+            "--note",
+            "交付就绪",
+        )
+        self.assertEqual(code, 0, to_verify)
+        code, no_note = self.status(
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Done",
+            "--confirm",
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(no_note["error"], "NOTE_REQUIRED")
+        code, done = self.status(
+            "--business",
+            "internal",
+            "--ticket-key",
+            "T-internal-002",
+            "--status",
+            "Done",
+            "--confirm",
+            "--note",
+            "上线验收通过",
+        )
+        self.assertEqual(code, 0, done)
+        self.assertEqual(done["from"], "Verify")
+        self.assertEqual(done["to"], "Done")
+        text = (self.tmp / "internal/docs/spec/tickets/T-internal-002.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("- 状态：Done", text)
+        self.assertIn("Verify → Done", text)
+        self.assertIn("上线验收通过", text)
 
 
 if __name__ == "__main__":

@@ -38,3 +38,8 @@ flowchart TD
 - **QA 漏测**：不改契约；AI 把回归场景补入 `docs/qa/` 用例矩阵。
 - **规则/契约有歧义或错误**：必须建/更新 Q-item → 回写共识升版本 → `ref_scan.py` 影响清单 → 更新契约/OpenAPI/QA/Design → 复核后再修复发版。
 - **主动改接口/行为**：同样走变更流程，禁止只改代码不更新契约/QA/Design。
+
+## 分支与生产 hotfix
+
+- `fix/<ticket-key>` 从 staging 对应版本 tag 拉出，PR 目标默认 `main`（若团队启用 release 维护分支则按 `团队配置.md` 合到该分支并同步回 main）；合并按团队 merge 模式，合并后清理分支/worktree；不套用 feature 的交付就绪文档门禁，但必须保留复现/回归/PR CI/review 证据。
+- **生产 hotfix（团队启用时）**：原团队流程未定义正式环境紧急 hotfix；启用时按 `phper666-teamflow-bugfix` 的「生产 hotfix 最小 runbook」：优先 revert 止血（`phper666-git-rollback`），否则从生产 tag 拉 `hotfix/<ticket-key>` → 最小修复/回归 → PR 合并回 main（及发布维护分支）→ 人工发布/验证/tag → 复盘与 lessons。AI 不自动发版/关单。

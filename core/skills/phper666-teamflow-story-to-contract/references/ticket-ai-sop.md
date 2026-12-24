@@ -21,6 +21,7 @@
    - close_ticket: never       # 固定 never，禁止自动关闭/改 Done
    ```
    未配置一律回退 `confirm/confirm/never`；`auto` 仅项目级显式配置且用户授权后生效；任何模式都不自动关闭父 ticket/子任务；
+   > 口径区分：`close_ticket: never` 约束拆单/建单自动化阶段**不得自动**关单或改父状态；上线验收通过后（合并后 QA/staging 验证 + 用户明确确认）的 Verify→Done 属于步骤 10 的独立人工确认动作，不属于 ticket automation，且必须留 `--note` 证据，不得在交付就绪核验/合并前调用。
 4. **方案 A 多业务解析（已实现）**：文档仓根 `workflow.config.json` 登记 `businesses`（`display_name/docs_root/aliases/owners/code_repos`）；载体配置留在每个业务 `docs_root/docs/spec/团队配置.md`（`platform` + `ticket 载体` + `q-item 载体`）。`ticket_ai.py` 支持 `--business <id|alias>` 或 `--parent CXG-100` 反查业务，未知/歧义/跨业务 parent 前缀直接拒绝；禁止全局默认项目；
 5. **禁止猜测负责人、优先级、标签、项目字段**——必须来自团队配置/用户确认；负责人未确定可先留空并标注；
 6. 创建前必须先查已有父/子 ticket 防重复；创建后必须回读校验；写操作失败不盲重试。
@@ -150,7 +151,7 @@ adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON
 - 创建产品 ticket + BE/FE/QA 子任务实体：
   `python3 scripts/ticket_ai.py plan --repo . --module <模块> --slug <需求标识> --title "<标题>" ...`
   `python3 scripts/ticket_ai.py apply --repo . --module <模块> --slug <需求标识> --title "<标题>" --confirm`（`T-*.md` 落在团队配置的 ticket 载体目录，支持复用/回读防重复）。
-- 状态更新（核验通过 Verify→Done 等）：
-  `python3 scripts/ticket_ai.py status --repo . [--business <id|alias>] --ticket-key <T-xxx> --status Done --confirm --note "交付核验通过"`
-  （目前 `status` 仅支持 local-file 载体；多业务文档仓需 `--business`；外部载体仍由平台 adapter 更新状态）。脚本会原子改状态并回读验证，重复设置为同状态为 noop。
-- 交付核验前确保当前需求有对应 ticket 实体；不得以“local-file 无 PM adapter”为由跳过状态记录。
+- 上线验收状态更新（仅合并后 QA/staging 上线验收通过且用户/产品负责人明确确认，Verify→Done）：
+  `python3 scripts/ticket_ai.py status --repo . [--business <id|alias>] --ticket-key <T-xxx> --status Done --confirm --note "上线验收通过"`
+  （目前 `status` 仅支持 local-file 载体；多业务文档仓需 `--business`；Done 仅允许从 Verify 流转且必须带 `--note`；`--confirm` 是执行确认标记，不替代人工确认；外部载体仍由平台 adapter 经确认后更新状态）。脚本会原子改状态并回读验证，重复设置为同状态为 noop。
+- 交付就绪核验（合并前）阶段 ticket 保持 Verify；不得以“local-file 无 PM adapter”为由跳过状态记录，也不得提前置 Done。

@@ -17,7 +17,7 @@ VALIDATOR = REPO_ROOT / "scripts" / "validate-docs-consistency.py"
 
 def copy_minimal_repo(dst: Path) -> None:
     dst.mkdir(parents=True, exist_ok=True)
-    for name in ("README.md", "install.sh"):
+    for name in ("README.md", "install.sh", "CHANGELOG.md"):
         shutil.copy2(REPO_ROOT / name, dst / name)
     for skill in sorted(REPO_ROOT.glob("core/skills/phper666-*/SKILL.md")):
         target = dst / "core" / "skills" / skill.parent.name / "SKILL.md"
@@ -34,7 +34,10 @@ def copy_minimal_repo(dst: Path) -> None:
         / "模板-共识文档.md"
     )
     target_template = (
-        dst / "core/skills/phper666-teamflow-consensus-doc" / "references" / "模板-共识文档.md"
+        dst
+        / "core/skills/phper666-teamflow-consensus-doc"
+        / "references"
+        / "模板-共识文档.md"
     )
     target_template.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(template, target_template)
@@ -42,9 +45,7 @@ def copy_minimal_repo(dst: Path) -> None:
     for doc in sorted((REPO_ROOT / "docs").glob("*.md")):
         shutil.copy2(doc, dst / "docs" / doc.name)
     if (REPO_ROOT / "docs" / "process").is_dir():
-        shutil.copytree(
-            REPO_ROOT / "docs" / "process", dst / "docs" / "process"
-        )
+        shutil.copytree(REPO_ROOT / "docs" / "process", dst / "docs" / "process")
     shutil.copytree(REPO_ROOT / "platforms", dst / "platforms")
 
 
@@ -85,7 +86,10 @@ class DocsConsistencyTests(unittest.TestCase):
 
     def test_negative_adapter_drift_fails(self) -> None:
         readme = (
-            self.root / "core/skills/phper666-teamflow-story-to-contract" / "adapters" / "README.md"
+            self.root
+            / "core/skills/phper666-teamflow-story-to-contract"
+            / "adapters"
+            / "README.md"
         )
         readme.write_text(
             readme.read_text(encoding="utf-8").replace(

@@ -34,7 +34,7 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 1. 探索式提问：目标/边界/约束/验收标准逐条确认。
 2. **产出 PRD**：`docs/prd/<date>-<slug>-prd.md`（权威需求文档）。
 3. **产出原型**（UI 类）：`docs/prototype/<date>-<slug>-prototype`（与 PRD 同 slug）；**UI 类确认/更新 `docs/ui/UI规范.md`**（配色/字体/组件/布局，前端视觉基准）。
-4. PRD+原型 → `phper666-teamflow-consensus-doc` 建共识 → 契约 → 本 Design Review 文档；回溯链闭合：PRD+原型 → 共识 → 契约 → Design → 实现 → 交付核验。
+4. PRD+原型 → `phper666-teamflow-consensus-doc` 建共识 → 契约 → 本 Design Review 文档；回溯链闭合：PRD+原型 → 共识 → 契约 → Design → 实现 → 交付就绪核验 → 上线验收。
 5. 常规可轻量 PRD；所有产品需求的共识/契约/QA/Design 四件套必须存在（本 skill 负责 Design）。
 
 ## 工程基线三问与实现前约束
@@ -87,7 +87,7 @@ python3 <skills_root>/phper666-teamflow-lesson-deposit/scripts/lessons_tool.py f
 
 ## 流程位置与评审机制
 
-PRD/共识 → 判级 →（复杂）需求探索 → Design Review 文档 + 工程基线/技术栈 → 建议开会（团队决定）→ 问题闭环 → 文档 `frozen` →（Design-first）契约/OpenAPI 冻结（FE/QA 复核）→ 双 frozen 后实现（`phper666-teamflow-implement-discipline`）→ 交付核验对照本方案（①设计核验，见 `phper666-teamflow-story-to-contract`）。
+PRD/共识 → 判级 →（复杂）需求探索 → Design Review 文档 + 工程基线/技术栈 → 建议开会（团队决定）→ 问题闭环 → 文档 `frozen` →（Design-first）契约/OpenAPI 冻结（FE/QA 复核）→ 双 frozen 后实现（`phper666-teamflow-implement-discipline`）→ 交付就绪核验对照本方案（①设计核验，见 `phper666-teamflow-story-to-contract`）→ 合并后上线验收。
 
 - **角色中立**：产出由当前实现角色完成，不绑定平台特定角色；评审按 `docs/spec/团队配置.md`「评审机制」两级表（需求级覆盖 > 项目级默认 > 默认 self-check）；评审机制只决定是否需外部评审，**Design Review 文档所有产品需求必产**。
 - **评审模式**（详见 `docs/团队AI研发工作流-配置说明.md`）：`self-check`（AI 自查通过即 frozen，默认）/ `review`（用户 review 后 frozen，不表态阻塞）/ `review-auto`（方案 draft 后问用户 A 通过 / B 要改 / C 跳过；仅明确选 C 才自查后 frozen，不默认跳过）/ `gate`（正式 Gate 留痕评审人/机制+日期+结论）；开会建议 `review`/`gate`。

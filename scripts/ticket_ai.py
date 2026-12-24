@@ -22,7 +22,7 @@ status：仅 local-file 载体，--confirm 后原子更新 T-*.md 状态、追�
     --module coupon --slug m1 --title "优惠券自动选券" --parent CXG-100 --design <path>
   python3 scripts/ticket_ai.py apply --repo docs-repo --business cxg ... --confirm
   python3 scripts/ticket_ai.py status --repo docs-repo --business cxg \
-    --ticket-key T-cxg-002 --status Done --confirm --note "交付核验通过"
+    --ticket-key T-cxg-002 --status Done --confirm --note "上线验收通过"
 退出码：0 成功/预览/状态更新；1 业务/校验/执行失败；2 用法/配置错误。
 """
 
@@ -55,10 +55,14 @@ def local_ticket_dir(info: dict) -> Path:
     carrier = team["ticket"]
     raw = Path(carrier["id"])
     if raw.is_absolute():
-        raise ConfigError("INVALID_LOCAL_TICKET_DIR", "local-file ticket 载体 id 不能是绝对路径")
+        raise ConfigError(
+            "INVALID_LOCAL_TICKET_DIR", "local-file ticket 载体 id 不能是绝对路径"
+        )
     target = (docs_root / raw).resolve()
     if not target.is_relative_to(docs_root):
-        raise ConfigError("INVALID_LOCAL_TICKET_DIR", f"ticket 目录逃逸业务 docs 根: {raw}")
+        raise ConfigError(
+            "INVALID_LOCAL_TICKET_DIR", f"ticket 目录逃逸业务 docs 根: {raw}"
+        )
     return target
 
 
@@ -66,7 +70,9 @@ def parse_ticket_file(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     title_line = next((line[2:].strip() for line in lines if line.startswith("# ")), "")
-    header = re.match(r"^\[(T(?:-[A-Za-z0-9]+)*-\d{3})\]\[([^\]]+)\]\[([^\]]+)\]\s*(.*)$", title_line)
+    header = re.match(
+        r"^\[(T(?:-[A-Za-z0-9]+)*-\d{3})\]\[([^\]]+)\]\[([^\]]+)\]\s*(.*)$", title_line
+    )
     fields: dict[str, str] = {}
     for line in lines:
         match = re.match(r"^- ([^：:]+)[：:]\s*(.*)$", line)
@@ -80,7 +86,9 @@ def parse_ticket_file(path: Path) -> dict:
         "title": fields.get("标题") or (header.group(4) if header else title_line),
         "kind": fields.get("类型", ""),
         "role": fields.get("角色", ""),
-        "parent": "" if fields.get("父 ticket", "") in ("—", "-") else fields.get("父 ticket", ""),
+        "parent": ""
+        if fields.get("父 ticket", "") in ("—", "-")
+        else fields.get("父 ticket", ""),
         "status": fields.get("状态", ""),
         "assignee": fields.get("负责人", ""),
         "text": text,
@@ -140,10 +148,14 @@ def product_description(args: argparse.Namespace) -> str:
 def subtask_description(role: str, args: argparse.Namespace) -> str:
     links = "\n".join(link_lines(args))
     if role == "BE":
-        scope = "- 后端实现：接口/数据/逻辑/错误码/鉴权/幂等/测试，按 Design/契约/共识执行"
+        scope = (
+            "- 后端实现：接口/数据/逻辑/错误码/鉴权/幂等/测试，按 Design/契约/共识执行"
+        )
         dod = "- 后端单元/接口测试通过；实现记录留痕；代码/PR CI 通过"
     elif role == "FE":
-        scope = "- 前端实现与联调：页面/状态/接口对接/错误与空态，按 Design/契约/UI规范执行"
+        scope = (
+            "- 前端实现与联调：页面/状态/接口对接/错误与空态，按 Design/契约/UI规范执行"
+        )
         dod = "- 前端测试/构建/PR CI 通过；联调通过；UI 规范检查通过"
     else:
         scope = "- QA 测试与验收：按 QA 验收用例矩阵执行场景/边界/异常测试"
@@ -199,7 +211,9 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
     parent_ticket: dict | None = None
     if args.parent:
         if not TICKET_ID_RE.fullmatch(args.parent):
-            raise ConfigError("INVALID_PARENT", f"local-file parent 编号不合法: {args.parent}")
+            raise ConfigError(
+                "INVALID_PARENT", f"local-file parent 编号不合法: {args.parent}"
+            )
         matches = [t for t in tickets if t["key"] == args.parent]
         if not matches:
             raise ConfigError("PARENT_NOT_FOUND", f"父 ticket 不存在: {args.parent}")
@@ -331,7 +345,8 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
         "product_needs_create": product_needs_create,
         "subtrees": role_items,
         "operations": operations,
-        "requires_confirmation": product_needs_create or any(o["action"] == "createItem" for o in operations),
+        "requires_confirmation": product_needs_create
+        or any(o["action"] == "createItem" for o in operations),
         "ticket_dir": str(ticket_dir),
     }
 
@@ -349,9 +364,17 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
 
     # policy + confirm gate
     if plan["product_needs_create"] and not check_policy("product_ticket"):
-        raise ConfigError("CONFIRM_REQUIRED", "ticket_automation.product_ticket=confirm，创建产品 ticket 需 --confirm")
-    if any(s["action"] == "create" for s in plan["subtrees"]) and not check_policy("subtasks"):
-        raise ConfigError("CONFIRM_REQUIRED", "ticket_automation.subtasks=confirm，创建子任务需 --confirm")
+        raise ConfigError(
+            "CONFIRM_REQUIRED",
+            "ticket_automation.product_ticket=confirm，创建产品 ticket 需 --confirm",
+        )
+    if any(s["action"] == "create" for s in plan["subtrees"]) and not check_policy(
+        "subtasks"
+    ):
+        raise ConfigError(
+            "CONFIRM_REQUIRED",
+            "ticket_automation.subtasks=confirm，创建子任务需 --confirm",
+        )
     ticket_dir.mkdir(parents=True, exist_ok=True)
 
     # create product first
@@ -360,9 +383,17 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
         path = ticket_dir / f"{key}.md"
         if path.exists():
             if op["kind"] == "product_ticket":
-                reused.append({"kind": "product_ticket", "key": key, "data": parse_ticket_file(path)})
+                reused.append(
+                    {
+                        "kind": "product_ticket",
+                        "key": key,
+                        "data": parse_ticket_file(path),
+                    }
+                )
                 continue
-            raise ConfigError("KEY_COLLISION", f"目标 ticket 文件已存在但非预期复用: {path}")
+            raise ConfigError(
+                "KEY_COLLISION", f"目标 ticket 文件已存在但非预期复用: {path}"
+            )
         if op["kind"] == "product_ticket":
             assignee = assignee_for(team, "PM")
             priority = args.priority or "待确认"
@@ -397,12 +428,19 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
                 business_id=business_id,
             )
         path.write_text(text, encoding="utf-8")
-        created.append({"kind": op["kind"], "role": op["role"], "key": key, "path": str(path)})
+        created.append(
+            {"kind": op["kind"], "role": op["role"], "key": key, "path": str(path)}
+        )
 
     for sub in plan["subtrees"]:
         if sub["action"] == "reuse":
             reused.append(
-                {"kind": "subtask", "role": sub["role"], "key": sub["key"], "parent": sub["parent"]}
+                {
+                    "kind": "subtask",
+                    "role": sub["role"],
+                    "key": sub["key"],
+                    "parent": sub["parent"],
+                }
             )
 
     # readback verification
@@ -432,7 +470,10 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
             )
         readback.append({"key": item["key"], "ok": ok, "parent": parsed["parent"]})
         if not ok:
-            raise ConfigError("READBACK_MISMATCH", f"回读校验失败: {item['key']} expected_parent={expected_parent}")
+            raise ConfigError(
+                "READBACK_MISMATCH",
+                f"回读校验失败: {item['key']} expected_parent={expected_parent}",
+            )
     return {
         **plan,
         "mode": "applied",
@@ -491,7 +532,9 @@ def _remote_is_product(item: dict) -> bool:
     return not item.get("parent") and typ == "story"
 
 
-def list_existing_remote(info: dict, args: argparse.Namespace, target: dict) -> list[dict]:
+def list_existing_remote(
+    info: dict, args: argparse.Namespace, target: dict
+) -> list[dict]:
     listing = adapter_exec(
         args.adapter_command,
         {
@@ -507,9 +550,7 @@ def list_existing_remote(info: dict, args: argparse.Namespace, target: dict) -> 
     items = listing.get("items")
     if not isinstance(items, list):
         raise ConfigError("ADAPTER_BAD_RESPONSE", "listItems 返回需包含 items 数组")
-    project_id = (
-        target["id"] if target["idType"].lower() in PROJECT_KEY_TYPES else ""
-    )
+    project_id = target["id"] if target["idType"].lower() in PROJECT_KEY_TYPES else ""
     result = []
     for item in items:
         if not isinstance(item, dict):
@@ -536,9 +577,7 @@ def plan_remote(info: dict, args: argparse.Namespace) -> dict:
     }
     policy = team["ticket_automation"]
     project_target = target["idType"].lower() in PROJECT_KEY_TYPES
-    existing = (
-        list_existing_remote(info, args, target) if args.adapter_command else []
-    )
+    existing = list_existing_remote(info, args, target) if args.adapter_command else []
 
     parent = args.parent
     if parent:
@@ -646,9 +685,7 @@ def plan_remote(info: dict, args: argparse.Namespace) -> dict:
             },
         }
         operations.append(op)
-        role_items.append(
-            {"kind": "subtask", "role": role, "action": "create"}
-        )
+        role_items.append({"kind": "subtask", "role": role, "action": "create"})
     return {
         "ok": True,
         "mode": "preview",
@@ -692,7 +729,9 @@ def adapter_exec(adapter_cmd: str, operation: dict) -> dict:
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
-        raise ConfigError("ADAPTER_BAD_RESPONSE", f"adapter 输出非 JSON: {proc.stdout[:200]}") from exc
+        raise ConfigError(
+            "ADAPTER_BAD_RESPONSE", f"adapter 输出非 JSON: {proc.stdout[:200]}"
+        ) from exc
     if not isinstance(data, dict) or not data.get("ok"):
         raise ConfigError("ADAPTER_ERROR", f"adapter 返回失败: {data}")
     return data
@@ -702,10 +741,20 @@ def apply_remote(info: dict, args: argparse.Namespace, plan: dict) -> dict:
     policy = plan["policy"]
     needs_create = bool(plan["operations"])
     if needs_create and (
-        (plan["product_needs_create"] and policy["product_ticket"] == "confirm" and not args.confirm)
-        or (any(o["role"] != "PM" for o in plan["operations"]) and policy["subtasks"] == "confirm" and not args.confirm)
+        (
+            plan["product_needs_create"]
+            and policy["product_ticket"] == "confirm"
+            and not args.confirm
+        )
+        or (
+            any(o["role"] != "PM" for o in plan["operations"])
+            and policy["subtasks"] == "confirm"
+            and not args.confirm
+        )
     ):
-        raise ConfigError("CONFIRM_REQUIRED", "ticket_automation 策略为 confirm，创建工单需 --confirm")
+        raise ConfigError(
+            "CONFIRM_REQUIRED", "ticket_automation 策略为 confirm，创建工单需 --confirm"
+        )
     if not args.adapter_command:
         return {
             **plan,
@@ -726,18 +775,31 @@ def apply_remote(info: dict, args: argparse.Namespace, plan: dict) -> dict:
         result = adapter_exec(args.adapter_command, op_payload)
         key = result.get("key")
         if not key:
-            raise ConfigError("ADAPTER_BAD_RESPONSE", f"createItem 未返回 key: {result}")
+            raise ConfigError(
+                "ADAPTER_BAD_RESPONSE", f"createItem 未返回 key: {result}"
+            )
         if op.get("kind") == "product_ticket" and plan["product_needs_create"]:
             created_product_key = key
         # target project allowlist check on returned key where applicable
-        if plan["carrier"]["ticket"]["idType"].lower() in {"project_key", "projectkey", "project"}:
+        if plan["carrier"]["ticket"]["idType"].lower() in {
+            "project_key",
+            "projectkey",
+            "project",
+        }:
             expected_prefix = plan["carrier"]["ticket"]["id"]
             if not str(key).upper().startswith(expected_prefix.upper() + "-"):
                 raise ConfigError(
                     "CREATED_TARGET_MISMATCH",
                     f"adapter 创建的 key {key} 不属于允许项目 {expected_prefix}",
                 )
-        created.append({"kind": op["kind"], "role": op["role"], "key": key, "url": result.get("url", "")})
+        created.append(
+            {
+                "kind": op["kind"],
+                "role": op["role"],
+                "key": key,
+                "url": result.get("url", ""),
+            }
+        )
         # readback
         read = adapter_exec(
             args.adapter_command,
@@ -765,9 +827,7 @@ def apply_remote(info: dict, args: argparse.Namespace, plan: dict) -> dict:
                     "READBACK_MISMATCH",
                     f"子任务 {key} 的 parent={returned_parent} 不等于 {expected_parent}",
                 )
-        readback.append(
-            {"key": key, "ok": True, "parent": item.get("parent")}
-        )
+        readback.append({"key": key, "ok": True, "parent": item.get("parent")})
     return {
         **plan,
         "mode": "applied",
@@ -797,6 +857,17 @@ def status_local(info: dict, args: argparse.Namespace) -> dict:
             "status": args.status,
             "path": item["path"],
         }
+    if args.status == "Done":
+        if old_status != "Verify":
+            raise ConfigError(
+                "INVALID_STATUS_TRANSITION",
+                f"Done 仅允许从 Verify 流转（当前 {old_status or '未知'}）；先完成交付就绪核验/上线验收",
+            )
+        if not args.note.strip():
+            raise ConfigError(
+                "NOTE_REQUIRED",
+                "改为 Done 必须提供 --note（上线验收通过/确认依据）；--confirm 不替代人工确认",
+            )
     lines = path.read_text(encoding="utf-8").splitlines()
     replaced = False
     for idx, line in enumerate(lines):
@@ -832,7 +903,9 @@ def build_args() -> argparse.ArgumentParser:
         p = sub.add_parser(action)
         p.add_argument("--repo", default=".")
         p.add_argument("--business")
-        p.add_argument("--parent", help="已有产品 ticket key（父 ticket）；省略则创建产品 ticket")
+        p.add_argument(
+            "--parent", help="已有产品 ticket key（父 ticket）；省略则创建产品 ticket"
+        )
         p.add_argument("--ticket-key", help="用于从 URL/key 反查 business")
         p.add_argument("--module", required=True)
         p.add_argument("--slug", required=True)
@@ -843,15 +916,22 @@ def build_args() -> argparse.ArgumentParser:
         p.add_argument("--contract")
         p.add_argument("--qa")
         p.add_argument("--priority", help="优先级（省略写待确认，不猜测）")
-        p.add_argument("--confirm", action="store_true", help="确认创建（policy=confirm 时必须）")
-        p.add_argument("--adapter-command", help="外部工单平台 adapter 命令（stdin JSON operation，stdout JSON）")
+        p.add_argument(
+            "--confirm", action="store_true", help="确认创建（policy=confirm 时必须）"
+        )
+        p.add_argument(
+            "--adapter-command",
+            help="外部工单平台 adapter 命令（stdin JSON operation，stdout JSON）",
+        )
     status = sub.add_parser("status")
     status.add_argument("--repo", default=".")
     status.add_argument("--business")
     status.add_argument("--ticket-key", required=True)
     status.add_argument("--status", required=True, choices=TICKET_STATUSES)
     status.add_argument("--note", default="")
-    status.add_argument("--confirm", action="store_true", help="确认更新 local-file ticket 状态")
+    status.add_argument(
+        "--confirm", action="store_true", help="确认更新 local-file ticket 状态"
+    )
     return parser
 
 
@@ -860,12 +940,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         resolved_ticket_key = None if args.action == "status" else args.ticket_key
-        info = resolve_business(Path(args.repo), business=args.business, ticket_key=resolved_ticket_key)
+        info = resolve_business(
+            Path(args.repo), business=args.business, ticket_key=resolved_ticket_key
+        )
         platform = info["team_config"]["platform"]
-        is_local = platform == "local-file" or info["team_config"]["ticket"]["idType"] == "local-file"
+        is_local = (
+            platform == "local-file"
+            or info["team_config"]["ticket"]["idType"] == "local-file"
+        )
         if args.action == "status":
             if not is_local:
-                raise ConfigError("STATUS_LOCAL_ONLY", "仅 local-file 支持 status；外部载体请用平台 adapter")
+                raise ConfigError(
+                    "STATUS_LOCAL_ONLY",
+                    "仅 local-file 支持 status；外部载体请用平台 adapter",
+                )
             result = status_local(info, args)
         elif args.action == "plan":
             result = plan_local(info, args) if is_local else plan_remote(info, args)

@@ -48,7 +48,9 @@
 | phper666-git-pr | should_trigger ×2 + should_not_trigger | 读合并模式走流程 + 检测合并（semi/manual 场景） |
 | consensus-doc 需求标识 | 有 PRD + 无 PRD 两例 | 产出 共识-{模块}-{需求标识}.md + CON-R-{需求标识} |
 
-> 上表为历史首批核心用例；当前触发用例已扩至 **34 条覆盖全部 14 个 skill**（每条均有 should_trigger + should_not_trigger），行为场景已定义 **24 个**（最新真实基线覆盖 **24/24**），基线见 `trigger-eval/results/opencode-expanded-baseline.json` 与 `workflow-behavior/results/baseline-20261224.json`。
+> 上表为历史首批核心用例；当前触发用例已扩至 **34 条覆盖全部 14 个 skill**（每条均有 should_trigger + should_not_trigger），行为场景已定义 **24 个**（历史基线覆盖 **24/24**），基线见 `trigger-eval/results/opencode-expanded-baseline.json` 与 `workflow-behavior/results/baseline-20261224.json`。
+>
+> **2026-12-24 顺序 B 改造**：`delivery-verification-sop.md`、`git-pr`、`git-worktree`、流程文档与行为场景已切换为「合并前交付就绪核验 → PR/QA → 合并后上线验收再 Done」；旧基线属于顺序 A/五层口径的历史证据，真实 eval 需按新场景重跑后更新。
 
 ## 专项评测
 

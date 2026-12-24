@@ -55,7 +55,8 @@ class InstallTests(unittest.TestCase):
 
     def skill_names(self) -> list[str]:
         return sorted(
-            p.parent.name for p in (REPO_ROOT / "core/skills").glob("phper666-*/SKILL.md")
+            p.parent.name
+            for p in (REPO_ROOT / "core/skills").glob("phper666-*/SKILL.md")
         )
 
     def test_platform_install_idempotent_and_uninstall(self) -> None:
@@ -211,6 +212,12 @@ class InstallTests(unittest.TestCase):
         proc = self.run_install("--platform", "unknown-platform")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("不支持的平台", proc.stderr)
+
+    def test_help_lists_version_pin_option(self) -> None:
+        proc = self.run_install("--help")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn("--ref", proc.stdout)
+        self.assertIn("--platform", proc.stdout)
 
 
 if __name__ == "__main__":
