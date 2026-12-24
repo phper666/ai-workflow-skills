@@ -50,25 +50,56 @@ inject_team_workflow() {
   local target="$1"
   mkdir -p "$(dirname "$target")"
   if [ -f "$target" ] && grep -q "team-workflow:begin" "$target"; then
-    cp "$target" "$target.bak.$(date +%Y%m%d-%H%M%S)"
     python3 - "$target" "$SRC_DIR/core/templates/AGENTS.global.md" <<'PY'
-import re, sys
-path, tpl_path = sys.argv[1], sys.argv[2]
-text = open(path, encoding='utf-8').read()
-tpl = open(tpl_path, encoding='utf-8').read().strip()
+import datetime, re, shutil, sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+tpl = Path(sys.argv[2]).read_text(encoding="utf-8").strip()
+text = path.read_text(encoding="utf-8")
 new, n = re.subn(
-    r'<!-- team-workflow:begin v\d+ -->[\s\S]*?<!-- team-workflow:end v\d+ -->',
-    tpl, text, count=1,
+    r"<!-- team-workflow:begin v\d+ -->[\s\S]*?<!-- team-workflow:end v\d+ -->",
+    tpl,
+    text,
+    count=1,
 )
 if n != 1:
-    sys.exit('team-workflow markers: expected 1 block, found %d' % n)
-open(path, 'w', encoding='utf-8').write(new if new.endswith('\n') else new + '\n')
-m = re.search(r'<!-- team-workflow:begin v\d+ -->', tpl)
-print('   已替换 team-workflow 段：' + (m.group(0) if m else '模板缺标记'))
+    sys.exit("team-workflow markers: expected 1 block, found %d" % n)
+if not new.endswith("\n"):
+    new += "\n"
+if new == text:
+    print("   team-workflow 段已是当前模板，跳过写入（不生成备份）")
+    raise SystemExit(0)
+stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+bak = path.with_name(f"{path.name}.bak.{stamp}")
+i = 1
+while bak.exists():
+    bak = path.with_name(f"{path.name}.bak.{stamp}-{i}")
+    i += 1
+shutil.copy2(path, bak)
+path.write_text(new, encoding="utf-8")
+m = re.search(r"<!-- team-workflow:begin v\d+ -->", tpl)
+print("   已替换 team-workflow 段：" + (m.group(0) if m else "模板缺标记") + f"（备份：{bak}）")
 PY
   else
-    cat "$SRC_DIR/core/templates/AGENTS.global.md" >> "$target"
-    echo "   已追加到 $target"
+    python3 - "$target" "$SRC_DIR/core/templates/AGENTS.global.md" <<'PY'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+tpl = Path(sys.argv[2]).read_text(encoding="utf-8").strip()
+existing = path.read_text(encoding="utf-8") if path.exists() else ""
+prefix = existing
+if prefix and not prefix.endswith("\n"):
+    prefix += "\n"
+new = prefix + tpl + "\n"
+if existing == new:
+    print(f"   {path} 已包含当前 team-workflow 模板，跳过写入")
+    raise SystemExit(0)
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text(new, encoding="utf-8")
+print(f"   已追加到 {path}")
+PY
   fi
 }
 
@@ -77,16 +108,47 @@ strip_team_workflow() {
   if [ ! -f "$target" ] || ! grep -q "team-workflow:begin" "$target"; then
     return 0
   fi
-  cp "$target" "$target.bak.$(date +%Y%m%d-%H%M%S)"
   python3 - "$target" <<'PY'
-import re, sys
-path = sys.argv[1]
-text = open(path, encoding='utf-8').read()
-new, n = re.subn(r'\n?<!-- team-workflow:begin[^>]*-->[\s\S]*?<!-- team-workflow:end[^>]*-->\n?', '\n', text)
-if n:
-    new = re.sub(r'\n{3,}', '\n\n', new).strip('\n') + '\n'
-    open(path, 'w', encoding='utf-8').write(new)
+import datetime, re, shutil, sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+new, n = re.subn(
+    r"\n?<!-- team-workflow:begin[^>]*-->[\s\S]*?<!-- team-workflow:end[^>]*-->\n?",
+    "\n",
+    text,
+)
+if not n:
+    raise SystemExit(0)
+new = re.sub(r"\n{3,}", "\n\n", new).strip("\n") + "\n"
+if new == text:
+    raise SystemExit(0)
+stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+bak = path.with_name(f"{path.name}.bak.{stamp}")
+i = 1
+while bak.exists():
+    bak = path.with_name(f"{path.name}.bak.{stamp}-{i}")
+    i += 1
+shutil.copy2(path, bak)
+path.write_text(new, encoding="utf-8")
+print(f"   已移除 team-workflow 段（备份：{bak}）")
 PY
+}
+
+checkout_ref() {
+  local repo="$1" ref="$2" target=""
+  git -C "$repo" fetch --tags --force origin
+  if git -C "$repo" rev-parse --verify --quiet "refs/remotes/origin/${ref}^{commit}" >/dev/null 2>&1; then
+    target="origin/${ref}"
+  elif git -C "$repo" rev-parse --verify --quiet "${ref}^{commit}" >/dev/null 2>&1; then
+    target="$ref"
+  else
+    echo "❌ 无法解析 --ref ${ref}（已 fetch origin 与 tags）" >&2
+    return 2
+  fi
+  git -C "$repo" checkout --detach "$target"
+  echo "   已锁定到 ${target}（$(git -C "$repo" rev-parse --short HEAD)）"
 }
 
 manifest_path_for() {
@@ -220,12 +282,25 @@ fi
 echo "== 1/4 克隆/更新仓库"
 if [ -f "core/templates/AGENTS.global.md" ] && ls core/skills/phper666-teamflow-*/SKILL.md >/dev/null 2>&1; then
   SRC_DIR="$(pwd)"   # 已在仓库内运行（AI 直接安装场景），跳过克隆
-  echo "   已在仓库内（${SRC_DIR}），跳过克隆"
+  if [ -n "$REF" ]; then
+    requested_commit="$(git -C "$SRC_DIR" rev-parse --verify "${REF}^{commit}" 2>/dev/null || true)"
+    current_commit="$(git -C "$SRC_DIR" rev-parse --verify HEAD 2>/dev/null || true)"
+    if [ -z "$requested_commit" ]; then
+      echo "❌ 无法解析 --ref ${REF}（当前在仓库内执行，不会自动 fetch/切换版本；请先 git checkout ${REF} 或使用独立目录安装）" >&2
+      exit 2
+    fi
+    if [ "$requested_commit" != "$current_commit" ]; then
+      echo "❌ 当前仓库 HEAD（${current_commit}）不等于 --ref ${REF}（${requested_commit}）；请先 git checkout ${REF}，或改用独立 SRC_DIR 让安装器检出" >&2
+      exit 2
+    fi
+    echo "   已在仓库内（${SRC_DIR}），HEAD 与 --ref ${REF} 一致"
+  else
+    echo "   已在仓库内（${SRC_DIR}），跳过克隆"
+  fi
 elif [ -d "${SRC_DIR}/.git" ]; then
   if [ -n "$REF" ]; then
-    echo "   已存在 ${SRC_DIR}，fetch 并检出 ${REF}"
-    git -C "${SRC_DIR}" fetch --tags --force origin
-    git -C "${SRC_DIR}" checkout "$REF"
+    echo "   已存在 ${SRC_DIR}，fetch 并锁定检出 ${REF}"
+    checkout_ref "$SRC_DIR" "$REF"
   else
     echo "   已存在 ${SRC_DIR}，git pull 更新"
     git -C "${SRC_DIR}" pull --ff-only
@@ -234,7 +309,7 @@ else
   git clone "$REPO_URL" "$SRC_DIR"
   if [ -n "$REF" ]; then
     echo "   检出指定版本 ${REF}"
-    git -C "${SRC_DIR}" checkout "$REF"
+    checkout_ref "$SRC_DIR" "$REF"
   fi
 fi
 if [ -d "${SRC_DIR}/.git" ]; then

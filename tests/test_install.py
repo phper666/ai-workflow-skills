@@ -219,6 +219,43 @@ class InstallTests(unittest.TestCase):
         self.assertIn("--ref", proc.stdout)
         self.assertIn("--platform", proc.stdout)
 
+    def test_strict_idempotence_no_repeated_agents_backups(self) -> None:
+        agents_file = self.home / ".config/opencode/AGENTS.md"
+        agents_file.parent.mkdir(parents=True, exist_ok=True)
+        agents_file.write_text("项目自定义行\n", encoding="utf-8")
+        proc1 = self.run_install("--platform", "opencode")
+        self.assertEqual(proc1.returncode, 0, proc1.stderr + proc1.stdout)
+        first = agents_file.read_text(encoding="utf-8")
+        proc2 = self.run_install("--platform", "opencode")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
+        second = agents_file.read_text(encoding="utf-8")
+        self.assertEqual(first, second, "二次安装 AGENTS 内容应完全一致")
+        backups = list(agents_file.parent.glob("AGENTS.md.bak.*"))
+        self.assertEqual(backups, [], f"内容未变不应新增备份: {backups}")
+        self.assertIn("跳过写入", proc2.stdout)
+
+    def test_ref_inside_repo_must_match_current_head(self) -> None:
+        head = subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True
+        ).strip()
+        proc = self.run_install("--platform", "opencode", "--ref", head)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn("HEAD 与 --ref", proc.stdout)
+        bad = self.run_install("--platform", "opencode", "--ref", "no-such-ref")
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("无法解析 --ref", bad.stderr + bad.stdout)
+        parent = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "--verify", "HEAD~1"],
+            capture_output=True,
+            text=True,
+        )
+        if parent.returncode == 0:
+            mismatch = self.run_install(
+                "--platform", "opencode", "--ref", parent.stdout.strip()
+            )
+            self.assertNotEqual(mismatch.returncode, 0)
+            self.assertIn("不等于 --ref", mismatch.stderr + mismatch.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
