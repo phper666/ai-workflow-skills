@@ -448,7 +448,7 @@
   <header>
     <div class="eyebrow">Team AI Workflow</div>
     <h1>团队 AI 研发工作流</h1>
-    <div class="sub"><strong>15 环节 · 14 skills</strong> · 更新于 2026-12-22（接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · staging BUG 修复独立支线 · git 四件套）</div>
+    <div class="sub"><strong>15 环节 · 14 skills</strong> · 更新于 2026-12-24（接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · staging BUG 修复独立支线 · git 四件套 · setup.py/template_sync.py · 模板按需读不复制）</div>
   </header>
 
   <h2>流程总览</h2>
@@ -656,6 +656,7 @@
       <h3><span class="icon">◈</span>接入与配置（Phase 0.5 / 0.8 / 1–6）</h3>
       <ul>
         <li>全局面板：canonical <code>~/.agents/AGENTS.md</code> 加载 <code>team-workflow</code> 段（版本随模板同步）</li>
+        <li>确定性脚手架：<code>setup.py plan/apply --confirm/verify</code> 建目录/seed 质量基线/写 AGENTS 标记；<code>template_sync.py seed/check/update/adopt</code> 模板 provenance 与漂移校验（模板按需读，不复制全文）</li>
         <li>项目级唯一载体事实源：<code>docs/spec/团队配置.md</code>（platform / ticket 载体 / q-item 载体 / roles / status_map / 合并模式 / 评审机制 / worktree 模式 / 可选 tools.json / ticket_automation）</li>
         <li><b>方案 A 多业务文档仓</b>：根 <code>workflow.config.json</code> 登记 <code>businesses</code>（display_name / docs_root / aliases / owners / code_repos）；每个业务 <code>&lt;docs_root&gt;/docs/spec/团队配置.md</code> 仍是唯一载体源；禁止全局默认项目；解析/校验 <code>scripts/workflow_config.py resolve|validate</code>，校验脚本加 <code>--scope &lt;business&gt;</code></li>
         <li><b>Phase 0.9 代码仓开发规范</b>：BE/FE 各自代码仓复制 <code>docs/development/{backend,frontend}-development-conventions.md</code>，仓根 <code>AGENTS.md</code> 增加链接；规范不复制进共享 docs 仓；初始化时一次，技术栈/命令变化才更新</li>
@@ -843,9 +844,9 @@
         <tr><td><code>docs/prototype/</code></td><td>交互原型</td><td><code>&lt;date&gt;-&lt;slug&gt;-prototype</code>（与 PRD 同 slug，保证回溯链）</td></tr>
         <tr><td><code>docs/qa/</code></td><td>QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 复核生成、契约冻结定稿、交付核验执行</td><td><code>&lt;id&gt;-&lt;slug&gt;-test-cases.md</code>（旧 <code>&lt;id&gt;-test-cases.md</code> 兼容）</td></tr>
         <tr><td><code>docs/records/</code></td><td>实现/核验记录（两节）；契约复核/交付核验记录</td><td><code>&lt;id&gt;-&lt;slug&gt;-record.md</code>、<code>&lt;id&gt;-&lt;slug&gt;-contract-review.md</code> / <code>delivery-verify.md</code>（旧格式兼容；与 design 同 id + slug）</td></tr>
-        <tr><td><code>docs/quality/</code></td><td>项目代码质量标准（CQ-Sxxx）+ 代码审查清单（CR-xxx）；实现前按需读取</td><td><code>代码质量标准.md</code>、<code>代码审查清单.md</code>（模板 templates/）</td></tr>
+        <tr><td><code>docs/quality/</code></td><td>项目代码质量标准（CQ-Sxxx）+ 代码审查清单（CR-xxx）；实现前按需读取</td><td><code>代码质量标准.md</code>、<code>代码审查清单.md</code>（模板 core/templates/）</td></tr>
         <tr><td><code>docs/lessons/</code></td><td>经验沉淀（三硬标准，90 天无引用归档；frontmatter ID/模块/受控 tags/keywords/anchors/promoted_to + INDEX）</td><td><code>&lt;date&gt;-&lt;slug&gt;-{prd_slug}-lesson.md</code></td></tr>
-        <tr><td><code>docs/ui/</code></td><td>项目级 UI 规范（复杂 UI 原型后提取，前端实现必读）</td><td><code>UI规范.md</code>（模板见 templates/UI规范模板.md）</td></tr>
+        <tr><td><code>docs/ui/</code></td><td>项目级 UI 规范（复杂 UI 原型后提取，前端实现必读）</td><td><code>UI规范.md</code>（模板见 core/templates/UI规范模板.md）</td></tr>
         <tr><td><code>workflow.config.json</code>（docs 仓根）</td><td>方案 A 多业务文档仓路由元信息（businesses：display_name / docs_root / aliases / owners / code_repos）；不复制载体配置</td><td><code>workflow.config.json</code>；各业务 <code>&lt;docs_root&gt;/docs/spec/团队配置.md</code> 唯一载体源</td></tr>
         <tr><td><code>docs/development/</code>（BE/FE 代码仓）</td><td>代码仓级开发规范（构建/测试/lint/PR CI/目录边界/安全/DoD/已知坑）；不放共享 docs 仓</td><td><code>backend-development-conventions.md</code> / <code>frontend-development-conventions.md</code> + 仓根 <code>AGENTS.md</code> 链接（Phase 0.9）</td></tr>
       </tbody>
@@ -974,7 +975,7 @@
       <li><div class="chk">①</div><div class="item"><b>复杂 UI 需求：</b>PRD + 原型 → 原型后<b>提取 / 更新 UI 规范</b>（consensus-doc / tech-design）。</div></li>
       <li><div class="chk">②</div><div class="item"><b>前端实现必读：</b>做视觉基准（配色 / 字体 / 组件 / 布局 / Do &amp; Don'ts），跨需求共享（implement-discipline）。</div></li>
       <li><div class="chk">③</div><div class="item"><b>交付核验对照：</b>实现与 UI 规范一致性纳入验收，防视觉漂移。</div></li>
-      <li><div class="chk">④</div><div class="item"><b>版本绑定：</b>模板 <code>templates/UI规范模板.md</code>，复制到项目 <code>docs/ui/UI规范.md</code> 按项目填写。</div></li>
+      <li><div class="chk">④</div><div class="item"><b>版本绑定：</b>模板 <code>core/templates/UI规范模板.md</code>，复制到项目 <code>docs/ui/UI规范.md</code> 按项目填写。</div></li>
     </ul>
     <p style="margin-top:12px;font-size:13px;color:var(--muted);">验证基线 <code>evals/</code>：低频跑（大改动 / 发布时全量），覆盖 git 四件套触发 + 需求标识产出断言；日常小改静态检查即可。</p>
   </div>

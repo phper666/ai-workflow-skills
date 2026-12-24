@@ -1,5 +1,7 @@
 # M2 黄金场景套件（S01–S12）
 
+> 本套件是平台验收 T3 黄金场景（12 主场景 ×3 + 子例 6 + 扩展 6）；2026-12-20 历史验收基线见 `RESULTS*.md`。最新全量触发 eval 34 条（`evals/evals.json`）与行为基线 24 场景/225 断言（`evals/workflow-behavior/results/baseline-20261224.json`）见 `evals/README.md`。
+
 对应 `docs/团队AI研发工作流-平台一致性与验收标准.md` §5.4 / D5：12 个 live 黄金场景 + fixtures + prompts + answers + runner + JSON 报告。
 
 ## 结构

@@ -7,7 +7,9 @@ consensus-doc / consensus-scan / story-to-contract / tech-design / implement-dis
 
 执行：`bash install.sh`
 
-脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 14 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 幂等写入 `core/templates/AGENTS.global.md`（team-workflow 导航段）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
+脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 14 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 把 `core/templates/AGENTS.global.md` 的 `team-workflow` 导航段幂等写入全局 `~/.agents/AGENTS.md`（无标记追加，有标记替换）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
+
+安装后在**目标业务项目**里对 AI 说「给这个项目接入研发工作流」（运行 `phper666-teamflow-workflow-setup`）；首次使用可让 AI 按 `docs/快速上手.md` 带跑。
 
 ## 其他
 

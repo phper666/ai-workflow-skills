@@ -1,5 +1,7 @@
 # 平台一致性与正式验收报告（2026-12-20）
 
+> 历史验收快照：本报告固定验收基线 `a0b7bb7` 与当时 19 条触发 eval / 12 主场景口径，不追改数字；当前全量触发 34 条（`evals/evals.json`）与行为 24 场景基线（`evals/workflow-behavior/results/baseline-20261224.json`）见 `evals/README.md`。
+
 依据：`docs/团队AI研发工作流-平台一致性与验收标准.md` §6/§7/§8。  
 验收基线：`a0b7bb7`（干净 acceptance worktree；验收期间未修改 core skill / validator / fixture）。  
 模型：`opencode-go/deepseek-v4.1-flash`（OpenCode Go，即 DeepSeek V4.1 Flash 1214）。

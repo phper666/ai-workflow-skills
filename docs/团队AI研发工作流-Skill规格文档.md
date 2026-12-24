@@ -1,7 +1,7 @@
 # 团队 AI 研发工作流 — Skill 规格文档
 
 > 配套：`ai-team-workflow.html`（流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）
-> 定位：把 15 环节流程沉淀为 10 个 teamflow skill（1 接入 + 8 运行时 + 1 项目概览）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）= 14 skill+ UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
+> 定位：把 15 环节流程沉淀为 10 个 teamflow skill（workflow-setup 接入 + 7 个核心流程 + project-overview + bugfix）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）= 14 skill + UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
 > 设计原则：每角色最多碰 2 个 teamflow skill，git 四件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 15 环节。
 
 ---
@@ -48,20 +48,17 @@
 
 **触发短语**：`给这个项目接入研发工作流` / `接入 workflow`
 
-**Phases**：
-1. **环境检测**：识别 PM 平台（Jira MCP / 飞书 MCP / TAPD 可用性）→ 决定 Q-items 适配器；识别文档仓库（git docs/ 或 wiki）
-2. **模板落地**：复制 3 份模板到项目：
-   - `docs/spec/模板-共识文档.md`（15 节）
-   - `docs/api/模板-契约文档.md`（12+ 节，含决策与踩坑、完成记录）
-   - `docs/spec/模板-变更摘要.md`（三层：L1 索引 + L2 模块详情 + L3 归档；规则编号/旧结论/新结论/影响范围）
-3. **规则编号注册**：建 `docs/spec/规则索引.md`，`CON-R001` 起
-4. **Q-items 载体配置**：按检测结果初始化（Jira q-item 子任务方案 / 飞书多维表格表结构），写载体地址到项目配置
-5. **角色账号登记（推荐）**：登记角色→账号映射（张三=BE、李四=FE、王五=QA、赵六=PM），写入项目配置。作用：Q-items 创建时自动挂载到具体人（Jira 经办人 / 飞书表负责人字段）；变更传播影响清单自动指派责任人。未登记时影响项标"无负责人"由 PM 指派
-6. **导航落地**：写/更新 `AGENTS.md` 的流程入口段（5 个触发短语 + 文档地图）
-7. **代码仓开发规范落地（Phase 0.9）**：BE/FE 各自代码仓复制对应开发规范到 `docs/development/`，仓根 `AGENTS.md` 增加链接（仓库列表取方案 A `code_repos` 或询问用户）；规范**不复制进共享 docs 仓**；接入时一次，不是每个需求重复
-8. **存量模式（--existing）**：已有项目不重写存量文档；存量文档标注"未纳入流程"，从下一个新需求开始走；已有规则从可识别处开始登记编号
+**Phases**（当前 `workflow-setup/SKILL.md`；确定性部分由 `core/skills/phper666-teamflow-workflow-setup/scripts/setup.py` 与 `template_sync.py` 辅助）：
+1. **全局就位（Phase 0.5）**：检查 canonical `~/.agents/AGENTS.md` 的 `team-workflow` 模板段（缺失/版本落后先询问再加载；平台适配层按 adapter 可选同步）
+2. **多业务文档仓 / 多仓检查（Phase 0.8）**：识别单业务/方案 A 多业务共享文档仓（`workflow.config.json` + `businesses`/`docs_root`）与 BE/FE 独立代码仓
+3. **环境检测（Phase 1）**：识别可用 PM 载体（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，或 `local-file`）→ 决定 Q-items 适配器；确认本地文档仓库
+4. **可选工具检查配置（Phase 1.5）**：可跳过；按用户选择默认/自定义/不配置写 `docs/spec/tools.json`（不自动安装；不阻断）
+5. **目录与模板（Phase 2）**：`setup.py plan/apply --confirm/verify` 幂等建目录、seed `docs/quality/` 质量基线并写 provenance、缺失时写 `AGENTS.md` 接入标记；其余模板生成时按需读 skill references，**不复制到项目**；旧无 provenance 副本用 `template_sync.py adopt` 迁移/保留定制
+6. **规则索引与载体（Phase 3–4.5）**：建 `docs/spec/规则索引.md`（`CON-R-{需求标识}-{序号}` 起，存量 `CON-R001` 兼容）；初始化 Q-items 载体地址（`docs/spec/团队配置.md`）并按 `adapters/carrier/setup.md` 做状态就绪检查/status_map
+7. **角色账号与模式配置（Phase 5–5.7）**：登记角色→账号映射（`roles`）；在 `docs/spec/团队配置.md` 写三张两级表（合并模式 full/semi/manual、评审机制 self-check/review/review-auto/gate、worktree 模式 auto/always/manual）；切模式只改配置
+8. **代码仓开发规范与导航（Phase 0.9 / Phase 6 / Phase 7）**：Phase 0.9 用 `template_sync.py seed` 把 BE/FE 开发规范落到各自代码仓 `docs/development/` 并在仓根 `AGENTS.md` 链接（不复制进共享 docs 仓）；Phase 6 写项目 `AGENTS.md` 的 `team-workflow` 接入短段（模板全文留全局）；`--existing` / 已有存量文档走 Phase 7 增量接入，不重写存量
 
-**产物**：目录结构 + 模板 + 规则索引 + Q-items 配置 + AGENTS.md 导航 +（BE/FE 代码仓）开发规范。
+**产物**：目录结构 + 质量基线 seed + 规则索引 + Q-items 配置 + 团队配置角色/模式 + AGENTS.md 导航 +（BE/FE 代码仓）开发规范；模板源只留 skill references/core templates。
 
 ---
 
@@ -81,7 +78,7 @@
 
 **UI 规范联动**：UI 类需求原型后 → 提取/更新项目级 UI 规范（`docs/ui/UI规范.md`，模板见 `core/templates/UI规范模板.md`），写入版本记录（绑定共识版本）——供前端实现做视觉基准、变更传播定位受影响前端实现（见 §12）。
 
-**模板**：`docs/spec/模板-共识文档.md`（15 节）+ `docs/spec/模板-变更摘要.md`
+**模板源**：`core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`（15 节）+ `core/skills/phper666-teamflow-change-propagation/references/模板-变更摘要.md`（按需读，不复制到项目）
 
 **门禁**：Gate A 就绪 checklist（会前/会后两段）。
 
@@ -127,7 +124,7 @@
 
 **定位**：已实现的契约生命周期执行器，本方案**保留 + 微调**。核心能力（生成/复核/澄清/幂等更新/子任务创建）不动。
 
-**微调清单**（当前缺失，对照现行流程）：
+**微调清单**（原缺口，已落地；保留作能力对照）：
 | 补什么 | 对应步骤 | 做法 |
 |:-------|:---------|:-----|
 | FE/QA 复核 checklist | 8 | references 增加 `review-feqa.md`：FE 联调可用性视角（字段覆盖/错误处理/示例自洽）+ QA 测试矩阵视角（边界/异常/权限/兼容）；补"复核通过才冻结"状态 |
@@ -153,8 +150,8 @@
 **触发短语**：`共识规则改了，传播一下` / `<R0xx> 变更了` / `影响清单`
 
 **Phases**：
-1. **变更摘要**：识别规则编号、旧结论、新结论、生效时间（复用 `docs/spec/模板-变更摘要.md`；详情写 `变更摘要-<模块>.md`，L1 索引只加一行）
-2. **影响定位**：沿规则编号用 `scripts/ref_scan.py` 扫描 `docs/` 引用（API/QA/设计/记录/共识/子需求；可 `--write-impact` 生成影响清单骨架），再补外部载体引用——子需求、契约（`docs/api/`）、测试场景；引用缺失时退化为全量通知+人工确认（不建图谱系统）
+1. **变更摘要**：识别规则编号、旧结论、新结论、生效时间（模板源 `core/skills/phper666-teamflow-change-propagation/references/模板-变更摘要.md`，按需读不复制；详情写 `docs/spec/变更摘要-<模块>.md`，L1 索引只加一行）
+2. **影响定位**：沿规则编号用 `core/skills/phper666-teamflow-change-propagation/scripts/ref_scan.py` 扫描 `docs/` 引用（API/QA/设计/记录/共识/子需求；可 `--write-impact` 生成影响清单骨架），再补外部载体引用——子需求、契约（`docs/api/`）、测试场景；引用缺失时退化为全量通知+人工确认（不建图谱系统）
 3. **重跑编排**（不复制逻辑）：
    - 受影响契约 → 按 phper666-teamflow-story-to-contract 幂等更新语义重跑收敛
    - 受影响子需求/测试 → 按 phper666-teamflow-consensus-scan 定位待确认/测试影响
@@ -167,15 +164,19 @@
 
 ## 6. Q-items 平台适配层
 
-复用 phper666-teamflow-story-to-contract 的适配器模式（`adapters/interface.md`：parseUrl / readItem / createItem / addComment / getCurrentUser / listItems）。
+复用 `phper666-teamflow-story-to-contract` 的适配器模式（接口定义 `adapters/carrier/interface.md`：parseUrl / readItem / createItem / addComment / getCurrentUser / listItems）。
 
-| 平台 | 载体 | 状态 |
+| 平台 | 载体 | adapter / 状态 |
 |:-----|:-----|:-----|
-| Jira | q-item 子任务（字段：共识版本/章节/规则编号/优先级） | 适配器已有，补 q-item 约定 |
-| 飞书多维表格 | 待确认项表（同字段 + 回写位置必填） | 需新增 adapter（lark-base MCP 现成） |
-| TAPD / Linear / GitHub | 按需后补 | 接口已定义，加 adapter 即可 |
+| Jira | q-item 子任务（字段：共识版本/章节/规则编号/优先级） | `adapters/carrier/jira.md`（已提供） |
+| 飞书任务 | Q-items 清单/任务（字段+回写位置必填） | `adapters/carrier/feishu-task.md`（已提供） |
+| TAPD | q-item 子需求 | `adapters/carrier/tapd.md`（已提供） |
+| GitHub Issues | issue / checklist | `adapters/carrier/github.md`（已提供） |
+| Linear | sub-issue | `adapters/carrier/linear.md`（已提供） |
+| OpenProject | work package | `adapters/carrier/openproject.md`（已提供） |
+| local-file | `docs/spec/q-items/` | `qitem_local.py`（本地文件兜底） |
 
-skill 主体只调抽象操作，平台差异锁在适配器内。
+skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/状态就绪检查见 `adapters/carrier/setup.md`。
 
 ---
 
@@ -222,7 +223,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 - 常规：必要测试 +（若已配置）lint 等结果记录 + 工程基线三问复核
 - 安全敏感：若配置 security_scan 必须运行并记录/处置 findings（不得静默忽略）；未配置记录“安全未本地验证风险”，不阻断流程（客户 CI 可强制）
 
-**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `core/templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。
+**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `core/templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `core/skills/phper666-teamflow-implement-discipline/scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。
 
 **质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点读 0–3 条 `docs/lessons/`（需求标识只做来源追溯）；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 
@@ -339,7 +340,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 **流程**：
 1. 从 staging 对应 tag 拉 `fix/<ticket-key>` 分支；复现并记录证据；
 2. 失败测试/TDD 修复 + 回归；提交 PR 走 CI 自动 review + 人工 review；
-3. `scripts/patch_version.py next --base <staging-tag> [--style dash|plus]` 计算下一个 `patch.x`（`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
+3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <staging-tag> [--style dash|plus]` 计算下一个 `patch.x`（`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
 4. 人工发版 staging → 产品/QA 验证通过后人工关单；不自动关单/改父状态/猜负责人。
 5. 产物：修复记录可写 `docs/records/<ticket>-bugfix-record.md`；可复用经验按 lesson-deposit 沉淀。
 
@@ -368,11 +369,12 @@ skill 主体只调抽象操作，平台差异锁在适配器内。
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：触发 eval 34 条覆盖全部 14 个 skill（should_trigger + should_not_trigger；`evals/evals.json`）+ `workflow-behavior/` 10 个真实 agent 行为场景（implement 无工具、lessons、story QA 复核/契约生成、workflow-setup 重跑/Phase 0.9、tech-design 复杂/常规、bugfix、change-propagation）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 34 条覆盖全部 14 个 skill（should_trigger 20 + should_not_trigger 14；`evals/evals.json`，最新基线 `evals/trigger-eval/results/opencode-expanded-baseline.json` 34/34）+ `workflow-behavior/` 24 个真实 agent 行为场景（最新基线 `evals/workflow-behavior/results/baseline-20261224.json` 24/24 PASS、225/225 断言；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 
-*规格版本：v1.7 · 日期：2026-12-22 · 同步方案 A 多业务文档仓、ticket_ai 工单拆解、workflow-index 索引、workflow-setup Phase 0.9 代码仓开发规范、phper666-teamflow-bugfix（14 skill 计数）*
+*规格版本：v1.8 · 日期：2026-12-24 · 同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、adopt 迁移、24 场景/225 断言行为基线、六类 PM 载体 + local-file 适配器（14 skill 计数不变）*
+*历史：v1.7（2026-12-22）：同步方案 A 多业务文档仓、ticket_ai 工单拆解、workflow-index 索引、workflow-setup Phase 0.9 代码仓开发规范、phper666-teamflow-bugfix（14 skill 计数）*
 *历史：v1.6（2026-12-17）：同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*
 *历史：v1.5（2026-08-22）：新增 git PR 合并模式（phper666-git-pr：full/semi/manual 三模式 + 检测合并 + 合并 gate + 团队配置合并模式两级表）· git 三件套 → 四件套*
 *历史：v1.4（2026-08-22）：新增 git 工具三件套（core/skills/phper666-git-commit/worktree/rollback）、UI 规范（docs/ui/UI规范.md）、验证基线（evals/）章节 · 需求标识机制同步最新（共识-{模块}-{需求标识}.md + CON-R-{需求标识} 编号域）*

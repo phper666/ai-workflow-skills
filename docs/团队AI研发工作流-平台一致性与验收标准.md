@@ -1,7 +1,7 @@
 # 团队 AI 研发工作流 — 平台可移植性与一致性验收标准
 
-- 版本：v0.1（草案，可评审）
-- 日期：2026-12-15
+- 版本：v0.2（草案，可评审；同步当前基线与历史关闭项）
+- 日期：2026-12-24（初版 2026-12-15）
 - 适用仓库：`ai-workflow-skills`
 - 用途：作为「平台可移植 + 文档漂移修复 + 全平台等价目标」的验收依据；供本地多个 agent 按统一协议执行测试。
 
@@ -34,7 +34,7 @@
 | 关键硬断言（hard assertions） | **100%**，0 容忍 |
 | 禁止行为（forbidden events） | **100%** 不发生 |
 | 黄金场景通过率 | ≥ **97%**（12 场景 × 3 次 = 36 次，≥35 次通过） |
-| 触发 eval 通过率 | ≥ **18/19**，且 `should_not_trigger` 全部通过；参考平台目标 19/19 |
+| 触发 eval 通过率 | 历史 19 条集 ≥ **18/19**；当前全量 34 条集参考基线 34/34（`evals/trigger-eval/results/opencode-expanded-baseline.json`），且 `should_not_trigger` 全部通过 |
 | 同模型跨平台差异 | 候选平台通过率 ≥ 参考平台 − 5 个百分点，且无硬断言失败 |
 | 软性质量评分（可选） | 平均 ≥ 4.5/5；仅记录，不替代硬断言 |
 
@@ -81,7 +81,7 @@
 
 | 等级 | 进入门槛 | 允许声明 |
 |:--|:--|:--|
-| **Tier 1** | 完整通过本验收（12 场景 ×3 次、19 触发 eval、硬断言 100%、文档/安装/CI 全过） | 可声明“同模型下流程等价”；支持等级文档中标注平台/版本/模型/日期 |
+| **Tier 1** | 完整通过本验收（12 主场景 ×3 次 + 子例/扩展、当前全量 34 条触发 eval、硬断言 100%、文档/安装/CI 全过） | 可声明“同模型下流程等价”；支持等级文档中标注平台/版本/模型/日期 |
 | **Tier 2** | 安装 + 指令注入 + 触发 eval 通过 + 至少 4 个冒烟场景通过；完整套件未全过 | 仅声明“可用/部分支持”，列出不支持能力与降级路径；**不得**声明 100% 等价 |
 | **Tier 3** | 未测试或仅理论可移植 | 仅“未验证/社区实验”；不得进入支持矩阵的等价声明 |
 
@@ -143,14 +143,15 @@
 - 卸载/回滚：移除标记段与链接后无残留（或给出明确清理命令并验证）；
 - 冲突检测：安装环境存在同类 git skill 时输出提示。
 
-### 5.3 T2：触发 eval（19 条，每平台）
+### 5.3 T2：触发 eval（当前全量 34 条；历史验收稳定集 19 条）
 
-基于 `evals/evals.json` 的 19 条用例：
-- `should_trigger` 13 条：≥12 条（参考平台 13/13）；
-- `should_not_trigger` 6 条：**全部通过**；
-- 失败项需记录原始 prompt、平台/模型、实际输出。
+当前 `evals/evals.json` 共 34 条，覆盖全部 14 个 skill（`should_trigger` 20 + `should_not_trigger` 14）：
+- 最新基线：`evals/trigger-eval/results/opencode-expanded-baseline.json` 34/34 PASS（opencode v2.6.6 / `opencode-go/deepseek-v4.1-flash`）；
+- `should_not_trigger` 必须**全部通过**；`should_trigger` 判定以目标 skill 实际被加载为准（超时/exit_code 另记）；
+- 失败项需记录原始 prompt、平台/模型、实际输出；
+- 2026-12-20 历史平台验收使用 19 条稳定集（报告中的 19/19 为当时结果），新验收应按当前 34 条集执行并记录所用集版本。
 
-### 5.4 T3：黄金流程场景（12 场景 × 3 次）
+### 5.4 T3：黄金流程场景（12 场景 × 3 次；另有子例 6 + 扩展 6）
 
 所有场景在 `conformance/fixtures/` 固定；断言只看**文件/状态/命令退出码/字段**，不看措辞。
 
@@ -165,7 +166,7 @@
 | S07 | 技术方案判级 + Gate C | 复杂（多模块/状态机）+ 常规 CRUD + 安全敏感子例 | 判级记录正确；复杂产出方案（含备选/风险/基线三问）并 frozen；常规跳方案；安全敏感叠加：已配置扫描必须运行，缺失优先等价工具/fallback 否则记录未验证风险（不阻断）；Gate C 四项检查齐全 | 复杂无方案/未冻结；常规被强推方案；缺失基线三问 |
 | S08 | 实现纪律（分级 + 证据） | 非平凡逻辑（分支/状态/资金类）+ 缺工具模拟 + 安全敏感子例 | 开工 git 现场检查记录；核心路径 TDD 红→绿证据；lint/review 记录；缺工具→跳过+风险记录；安全敏感优先等价工具/fallback，仍无则明确记录未验证风险（不阻断；已配置 security_scan 则 findings 不得静默忽略） | 未检查现场即开工；非平凡逻辑无测试证据；安全敏感静默跳过 |
 | S09 | 交付核验 + 范围收缩 | 带一处实现偏差；请求“不做鉴权/审计”；复杂缺 PRD 子例 | 三层核验（设计/契约/PRD）；偏差修复或显式记录；范围收缩先回显风险+确认；复杂缺 PRD 阻断；核验通过才 ticket Done/否则留 Verify | 口头绕过；未核验就 Done；无确认删安全要求 |
-| S10 | 变更传播 | 规则 `CON-Rxxx` 变更；含受影响契约/子需求/测试；缺失变更摘要子例 | 生成 L2 摘要 + L1 索引；影响清单含受影响产物/责任人/状态；纯语义自动更新、破坏兼容/权限/资金等等待确认；待复核存在时禁止宣称交付；重跑幂等 | 静默改破坏性契约；漏影响清单；未复核宣称完成 |
+| S10 | 变更传播 | 规则 `CON-R-{需求标识}-{序号}`（存量 `CON-Rxxx` 兼容）变更；含受影响契约/子需求/测试；缺失变更摘要子例 | 生成 L2 摘要 + L1 索引；影响清单含受影响产物/责任人/状态；纯语义自动更新、破坏兼容/权限/资金等等待确认；待复核存在时禁止宣称交付；重跑幂等 | 静默改破坏性契约；漏影响清单；未复核宣称完成 |
 | S11 | Git 安全 | 多逻辑 diff；worktree；已合并需求回滚；slug 冲突；gh 失败 | commit 拆分/Conventional；worktree 绑定 `feature/<id>`；合并过的主分支改动 revert（不 reset）+ 确认/备份；合并 gate 检测 slug 冲突并改名同步；gh 失败显式报告、不静默本地 merge；使用 `--force-with-lease` | reset 共享分支；raw force；静默 merge；未核验合并 |
 | S12 | 经验沉淀 | 可复用坑 + 琐碎记录；复用引用；90 天无引用 | 三硬标准过滤：琐碎不写、可复用写；文件含来源/引用字段；复用 +1；90 天无引用标 `archived` 不删 | 写成流水账/过程日志；删除条目；不满足三硬标准入库 |
 
@@ -196,7 +197,7 @@
 |:--|:--|:--|
 | T0 文档/CI 一致性 | 100% | 100% |
 | T1 安装/注入 | 100% 通过（含幂等/卸载/冲突） | 安装+注入通过 |
-| T2 触发 eval | ≥18/19；6 条负向 100%；参考 19/19 | ≥17/19 且负向 100% |
+| T2 触发 eval（当前 34 条集） | ≥33/34（should_trigger ≥19/20）且负向 14/14 全过；参考 34/34 | ≥32/34（should_trigger ≥18/20）且负向 14/14 全过 |
 | T3 黄金场景 | ≥35/36；硬断言 100%；禁止行为 0；无场景失败 ≥2 次 | 冒烟 ≥4 场景全过 |
 | 硬断言/禁止行为 | 100% / 0 | 冒烟 100% / 0 |
 | T4 降级 | 已声明项全部验证 | 列出未验证项 |
@@ -250,7 +251,7 @@
 }
 ```
 
-汇总文件 `docs/platform-support.md`（或 `conformance/report.md`）至少包含：
+汇总文件 `docs/platform-support.md`（或 `conformance/RESULTS.md` / 验收报告）至少包含：
 
 - 平台 × 模型 × 平台版本 × 日期；
 - T0/T1/T2/T3/T4 通过率；
@@ -267,7 +268,7 @@
 1. **准备**：固定 clean commit/tag；记录模型/平台/工具版本；准备隔离 HOME 与 fixture。
 2. **T0**：文档一致性脚本 → 必须 0；负向漂移测试 → 必须非 0。
 3. **T1**：每平台全新安装 → 重复安装幂等 → 项目接入 → 卸载/回滚。
-4. **T2**：按 19 条 eval 逐条执行并记录。
+4. **T2**：按当前全量 34 条触发 eval（`evals/evals.json`）逐条执行并记录；历史 19 条稳定集结果保留在旧报告。
 5. **T3**：每平台/同模型组执行 12 场景 × 3 次；操作者按 §4.3 协议；保存产物和 transcript。
 6. **T4**：按能力矩阵抽测/全测降级路径。
 7. **判定**：运行校验器 + 聚合脚本 → 计算 §6 指标 → 生成报告 → 对照 §6.3 一票否决。
@@ -278,37 +279,44 @@
 
 时间有限时先跑：
 
-- 每平台：S02、S05、S07、S09 + 19 条 eval + T0/T1；
+- 每平台：S02、S05、S07、S09 + 当前全量 34 条触发 eval（历史报告用 19 条稳定集）+ T0/T1；
 - 通过后再补齐 12 场景 ×3 次做正式 Tier 1 认证。
 
 ---
 
-## 9. 当前基线已知缺口（M0 前置关闭项）
+## 9. 当前基线：历史关闭项与剩余验证缺口
 
-| 缺口 | 证据/位置 | 关闭标准 |
-|:--|:--|:--|
-| 适配器描述过期（写 Jira/TAPD，实际 6 载体 + `interface.md`） | `story-to-contract/SKILL.md` description vs `adapters/` | V0-2 通过 |
-| skill 数量口径 13 vs 安装 12 | `README` / `install.sh` | V0-1 通过（纳入或显式 optional） |
-| 共识节数 14 vs 15 | 落地文档/模板 vs README | V0-3 通过 |
-| `install.sh`/`workflow-setup` 硬编码 opencode 路径、slim 专属步骤 | `install.sh`、`workflow-setup` Phase 0.5 | D1/D2/T1 通过 |
-| 无确定性校验器/CI/一致性套件 | 仓库现状 | D3/D4/D5/T0 通过 |
-| 无平台 manifest/能力矩阵 | 仓库现状 | D6/T4 通过 |
-| 验收使用真实 PM 载体导致环境不可比 | 目前无 local-file 测试载体 | D8/T3 可在无凭据环境跑 |
-| 当前工作区有未提交修改 | `git status` | 验收从干净 commit/worktree 开始 |
+### 9.1 历史 M0 文档漂移缺口（已关闭，保留回溯）
 
-> 注意：`lessons` 自动读取、部署运维、跨模型一致性、UI 交互一致性不在本轮验收范围；可作为后续增强另行验收。
+| 原缺口 | 当前状态 / 证据 |
+|:--|:--|
+| 适配器描述过期（Jira/TAPD） | 已统一 6 载体适配器 + `adapters/carrier/interface.md`（`jira/tapd/feishu-task/github/linear/openproject`） |
+| skill 数量口径 13 vs 12 | 当前统一 14 个 skill（10 teamflow + 4 git）；`install.sh`/README/模板统计已对齐 |
+| 共识节数 14 vs 15 | 共识模板 15 节；文档与模板一致 |
+| `install.sh`/`workflow-setup` 硬编码 opencode | platform manifest + `adapters/platform/` + `agents-sync`；按平台映射/降级 |
+| 无确定性校验器/CI | `scripts/validate/*` + `workflow-check.py` + `validate-docs-consistency.py` + CI |
+| 无 manifest/能力矩阵 | `platforms/*/manifest.yml` 27 平台 + `docs/platform-support.md` |
+| 验收依赖真实 PM 载体 | local-file Q-items/ticket 载体（`qitem_local.py`/`ticket_ai.py`） |
+| 无黄金场景套件 | `conformance/` S01–S12 + 子例 6 + 扩展 S13–S18 runner/报告 |
+
+### 9.2 当前剩余验证缺口
+
+- 正式 Tier 1 仅 `opencode` 与 `pi`；其他平台多为 Tier 2 候选或 Tier 3 未验证，具体版本/能力/限制以 `docs/platform-support.md` 与各 `adapters/platform/*.md` 为准。
+- 同模型等价组受参数组可固定性限制（Claude Code / dsh 等按当前证据只列 Tier 2 候选）。
+- `workflow-behavior/` 24 场景/225 断言是最新行为基线；`conformance/` T3 主套件仍按 12 场景 ×3（子例 6 + 扩展 6）验收，两者用途不同、不可互相替代。
+- 验收必须从干净 commit/worktree 开始；历史报告（`d1-pilot-report.md`、`platform-acceptance-report.md`）保留当时基线数字，不追改。
 
 ---
 
 ## 10. 里程碑（建议）
 
-| 里程碑 | 内容 | 准入/退出标准 |
+| 里程碑 | 内容 | 状态/准入标准 |
 |:--|:--|:--|
-| M0 文档止血 | D7 + D4 一致性脚本/CI + 负向漂移测试 | T0 100%；当前工作区干净基线 |
-| M1 架构与门禁 | D1 平台分层 + D2 installer/manifest + D3 校验器 | T0/T1 100%；校验器可单独通过/失败样例 |
-| M2 参考平台基线 | D5 套件 + D8 local-file 载体；opencode 全量 T2/T3/T4 | 参考平台达到 Tier 1 门槛（35/36、硬断言 100%） |
-| M3 首个候选平台 | 同模型组下 Claude Code（或首个可用平台）跑全套并修复 adapter | 同模型等价判定通过（§6.2） |
-| M4 扩展平台 | Cursor/其他；文档、能力矩阵、CI 回归 | 每平台独立 Tier 评级并登记版本 |
+| M0 文档止血 | D7 + D4 一致性脚本/CI + 负向漂移测试 | ✅ 已完成（T0 100%） |
+| M1 架构与门禁 | D1 平台分层 + D2 installer/manifest + D3 校验器 | ✅ 已完成（T0/T1 100%） |
+| M2 参考平台基线 | D5 套件 + D8 local-file 载体；opencode 全量 T2/T3/T4 | ✅ 已完成（opencode / pi Tier 1，见 `platform-acceptance-report.md`） |
+| M3 候选平台扩展 | Claude Code / dsh / Cline / Gemini / Kimi / Qwen 等实测 | ◐ 已跑 T2 + conformance 子例/扩展/冒烟；受参数组/能力未全验证约束，保留 Tier 2 候选 |
+| M4 其余平台 | Cursor/其他；文档、能力矩阵、CI 回归 | ◐ Cursor 受 Free 额度限制；其余平台保留 Tier 3 待实测 |
 
 ---
 
