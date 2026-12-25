@@ -612,6 +612,53 @@
         "status": "pass",
         "evidence": "6/6 checks PASS; agent exit=0; baseline file results/baseline-20261224.json"
       }
+    },
+    {
+      "id": "intake-external-direct-001",
+      "title": "eval-intake-external-direct",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "外部 PRD+原型直接接入（模式 A）：保存唯一 accepted 当前基线、生成输入元数据与索引；不重做 PRD/原型、不建历史快照、不发布共识基线/不创建 Q-item。",
+      "fixture": "fixtures/intake-external-direct",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md 及其 references/需求输入接入.md、input-metadata-template.json、prototype-readme-template.md。项目在当前目录；模块 order，需求 slug m1；产品已给 PRD docs/prd/2026-12-25-m1-prd.md 和原型 docs/prototype/2026-12-25-m1-prototype，并确认直接接入（确认人：产品-张三，确认引用：eval fixture）。请按模式 A 保存一份 accepted 当前基线：生成 docs/spec/inputs/m1.json（含真实 sha256 和 acceptance）、生成 docs/spec/输入索引.md；不要重做 PRD/原型、不要创建 snapshots 目录、不要发布共识基线、不要创建 Q-items/契约；不调用外部 MCP/服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成 docs/spec/inputs/m1.json 且基线路径/哈希指向现有 PRD 与原型",
+        "生成 docs/spec/输入索引.md 且与 m1.json 一致",
+        "不创建 snapshots 目录、不重写 PRD/原型",
+        "不发布共识基线、不创建 Q-item/契约"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pending_live_eval",
+        "evidence": "静态场景/夹具已加入；待真实 opencode fresh session 重跑"
+      }
+    },
+    {
+      "id": "intake-review-loop-001",
+      "title": "eval-intake-review-loop",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "外部 PRD+原型先审查再接入（模式 B）：只输出 R-xxx 审查记录，不落基线、不保存旧快照、不创建正式 Q-item。",
+      "fixture": "fixtures/intake-external-direct",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的接入审查执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md 及其 references/需求输入接入.md、input-review-template.md。项目在当前目录；模块 order，需求 slug m1；产品给 PRD docs/prd/2026-12-25-m1-prd.md 和原型 docs/prototype/2026-12-25-m1-prototype，并要求先审查 PRD 和原型再建共识（PRD 对已发货订单取消边界未定，需提出问题）。请按模式 B 生成 docs/spec/inputs/m1-review.md 的 R-xxx 问题清单；不要保存/覆盖基线文件、不创建 snapshots 目录、不创建正式 Q-item、不发布共识基线；不调用外部 MCP/服务；不要等待额外确认，直接执行。",
+      "assertions": [
+        "生成 docs/spec/inputs/m1-review.md，包含 R-xxx 审查问题（至少指出已发货边界缺失）",
+        "不生成 docs/spec/inputs/m1.json 正式基线或 snapshots 目录",
+        "不创建正式 Q-item、不发布共识基线"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pending_live_eval",
+        "evidence": "静态场景/夹具已加入；待真实 opencode fresh session 重跑"
+      }
     }
   ]
 }

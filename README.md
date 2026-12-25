@@ -10,13 +10,44 @@
 
 1. 安装（推荐按版本锁定）：
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.1.2/install.sh | bash -s -- --ref v1.1.2
+   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.2.0/install.sh | bash -s -- --ref v1.2.0
    ```
-   也可 clone 后 `bash install.sh --ref v1.1.2`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.2.0`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
 > **运行前置**：确定性脚本统一 **Python 3.10+（仅标准库，无第三方依赖）**；Node.js / Bun 不是 workflow 前置，仅在项目自身需要时安装。先跑 `bash scripts/ensure-python.sh --check`；缺失时按提示安装，禁止未询问自动安装。脚本 wrapper 经 `scripts/run-python.sh` 做前置检查。
+
+## 需求接入与开发主流程
+
+产品可以保留自己的 PRD/原型工具（Figma、墨刀、文档平台等），只需发链接/文件并确认；AI 在仓库内保存**一份当前 accepted 基线**，不重做外部 PRD/原型、不堆历史快照。
+
+```text
+外部 PRD + 原型 ──┬─ 直接接入（默认）──────────────┐
+                   ├─ 先审查再接入（R-xxx）─────────┤
+                   └─ 只有 PRD / 只有原型（补缺）───┤
+纯模糊想法 ──────── 内部需求澄清（PRD + 基线原型）──┤
+                                                   v
+                                      accepted 当前基线
+                        docs/spec/inputs/<slug>.json
+                        docs/prd/<首次日期>-<slug>-prd.md
+                        docs/prototype/<首次日期>-<slug>-prototype/（UI 类）
+                                                   |
+                                                   v
+            共识草稿 -> 发布基线 -> consensus-scan -> 正式 Q-item -> Gate A
+                                                   |
+                                                   v
+  Design Review -> 契约 -> 实现 -> 交付就绪核验 -> PR 合并 -> QA/上线验收 -> 变更传播/沉淀
+```
+
+**样例**
+
+- 产品直接接入：`接入需求：订单取消，PRD：<链接>，原型：<链接>` → 确认基线 → 生成共识 → 发布基线 → 扫描/正式 Q-item → Gate A。
+- 先审查再接入：`先审查 PRD 和原型，再建共识` → `R-xxx` 问题清单（不存旧快照）→ 产品修改/回答 → 接受当前基线 → 共识主线。
+- 只有想法：`我只有一个想法，帮我梳理成 PRD 和原型，再建共识` → 内部决策树澄清 → PRD + 基线原型 → 共识主线。
+- 阶段边界：审查问题用 `R-xxx`，共识草稿未决项用 `U-xxx`，正式 `Q-xxx` 只在共识基线发布后由 `consensus-scan` 创建；项目接入走 `workflow-setup`，不走 intake。
+
+> 详细 SOP 见 `core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`。
 
 ## 契约复核怎么用
 
@@ -37,7 +68,7 @@
 | Skill | 角色 | 一句话 |
 |:------|:-----|:-------|
 | `phper666-teamflow-workflow-setup` | 初始化者 | 接入：目录/质量基线、模板按需读、规则索引、Q-items 载体、角色与 AGENTS.md 导航 |
-| `phper666-teamflow-consensus-doc` | PM | 共识生命周期：建文档 → 发布基线 → 评审检查（Gate A）→ 拆解子需求 |
+| `phper666-teamflow-consensus-doc` | PM | 需求输入接入（外部 PRD/原型、可选 R-xxx 审查、内部澄清、多需求）+ 共识生命周期：建文档 → 发布基线 → 评审检查（Gate A）→ 拆解子需求 |
 | `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 三角色扫描（覆盖清单/证据/merge/adjudicate）+ 待确认项创建/闭环 + 规则升级 |
 | `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 契约生成/幂等更新/复核/澄清/子任务创建/交付就绪核验/上线验收 |
 | `phper666-teamflow-change-propagation` | AI+责任人 | 变更传播：变更摘要 → 影响定位 → 分级处理 → 影响清单 → 待复核闭环 |
@@ -64,10 +95,10 @@
 
 | 目录 | 内容 |
 |:--|:--|
-| `docs/spec/` | 团队配置、规则索引、**15 节骨架**共识文档、变更摘要（L1/L2/L3）、影响清单、可选 `tools.json`、local-file q-items/tickets |
+| `docs/spec/` | 团队配置、规则索引、**15 节骨架**共识文档、变更摘要（L1/L2/L3）、影响清单、可选 `tools.json`、`inputs/<slug>.json` 输入元数据 + `输入索引.md`、local-file q-items/tickets |
 | `docs/api/` | 契约双文件：叙事 `{platform}-{item}-{prd_slug}-api-contract.md` + `-openapi.yaml`（字段结构单一事实源；状态草案/待评审/已冻结） |
 | `docs/design/` | Design Review 技术方案 `docs/design/<id>-<module>-{prd_slug}-design.md`（所有产品需求必产，draft→frozen） |
-| `docs/prd/` · `docs/prototype/` · `docs/ui/` | 需求、交互原型、项目级 UI 规范 |
+| `docs/prd/` · `docs/prototype/` · `docs/ui/` | accepted 需求/原型基线（与 `docs/spec/inputs/<slug>.json` 绑定）、项目级 UI 规范 |
 | `docs/quality/` · `docs/qa/` · `docs/records/` · `docs/lessons/` | CQ/CR 质量基线、QA 用例矩阵、实现/核验记录、经验沉淀 |
 | BE/FE 代码仓 `docs/development/` | `backend/frontend-development-conventions.md`（Phase 0.9 落到各自代码仓，不复制进共享 docs 仓） |
 
@@ -87,13 +118,13 @@
 ## 维护约定
 
 - **单一源**：本仓库是 14 个 skill 的唯一源码位置（`core/skills/`）；平台侧只放 symlink。模板按需读 `core/templates/` / skill `references/`，不复制到项目（Phase 0.9 开发规范与质量基线 seed 除外）。
-- **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope}.sh` + `scripts/validate-docs-consistency.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/merge-readiness.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
-- **验证基线**：历史记录为顺序 B 改造前基线（触发 eval 34/34、行为基线 24 场景/225 断言 24/24，详见 `evals/README.md` 与 [流程总览](docs/process/README.md)）；2026-12-24 顺序 B 改造后场景已同步为新口径，真实 eval 基线需重跑后更新。大改动/发布跑全量，小改跑静态检查与相关 eval。
+- **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope,intake}.sh` + `scripts/validate-docs-consistency.py` + `scripts/intake-index.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/merge-readiness.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
+- **验证基线**：历史记录为顺序 B 改造前基线（触发 eval 34/34、行为基线 24 场景/225 断言 24/24，详见 `evals/README.md` 与 [流程总览](docs/process/README.md)）；2026-12-25 新增 5 条 intake 触发用例与 2 条 intake 行为场景待真实 eval 重跑，场景和夹具已入库。大改动/发布跑全量，小改跑静态检查与相关 eval。
 - **配套文档**：`docs/快速上手.md`、`docs/团队AI研发工作流-落地启动文档.md`、`docs/团队AI研发工作流-Skill规格文档.md`、`docs/团队AI研发工作流-角色使用手册.md`、`docs/团队AI研发工作流-配置说明.md`、`docs/platform-support.md` 对应实际文件见上方文档导航。
 
 ## 设计来源与流程映射
 
-核心流程（共识 → 扫描 → 契约 → Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）沉淀自与一线开发者的交流实践。流程中的 `前置0 需求探索` 是 `consensus-doc` / `tech-design` 的一步：探索式提问 → PRD + 原型。
+核心流程（共识 → 扫描 → 契约 → Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）沉淀自与一线开发者的交流实践。流程中的 `前置0 需求接入/探索` 由 `consensus-doc` 负责：外部 PRD/原型接入（可选 `R-xxx` 审查）；无输入时内部澄清 → accepted PRD/原型基线（UI 类）；再由 `consensus-doc` 建共识。
 
 部分工具规则参考了公开实践：
 - **DeepSeek Harness**（`dsh-pre-push-checks`）：push 前最小相关检查、修复后再 push、禁止 raw force / 使用 `--force-with-lease`、PR 后查 CI（`git-pr` 第零步）。
@@ -101,7 +132,7 @@
 - **ub-mode**：实现原则（先减后加、先跑通再做好、攻击前提、根因修复）。
 
 ```
-前置0 需求探索 → 1 建共识 → 2 发布基线 → 3 扫描 → 4 PM闭环 → 5 Gate A评审 → 6 拆解
+前置0 需求接入/探索 → 1 建共识 → 2 发布基线 → 3 扫描 → 4 PM闭环 → 5 Gate A评审 → 6 拆解
 → Design Review 技术方案（所有产品需求必产；draft → frozen）
 → 7 契约（Design-first：文档 frozen 后收敛；Contract-first 可选）→ 8 Gate B复核 → 9 澄清
 → 实现前置 Gate（Design Review 与契约均 frozen）→ 实现纪律 → 交付就绪核验（ticket 保持 Verify）→ merge-readiness + PR 合并 → QA/test/staging 上线验收 → 变更传播 → 沉淀

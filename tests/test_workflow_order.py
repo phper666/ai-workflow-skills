@@ -45,7 +45,7 @@ class WorkflowOrderTests(unittest.TestCase):
 
     def test_global_template_and_docs_use_design_first_order(self) -> None:
         agents = read("core/templates/AGENTS.global.md")
-        self.assertIn("team-workflow:begin v28", agents)
+        self.assertIn("team-workflow:begin v29", agents)
         self.assertIn("实现前置 Gate（Design Review + 契约冻结", agents)
         self.assertIn("开发前 Design Review 文档与契约文档必须均", agents)
         self.assertIn("Design-first", agents)

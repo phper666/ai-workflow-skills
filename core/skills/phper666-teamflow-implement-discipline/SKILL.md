@@ -8,7 +8,7 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 
 契约/技术方案就绪后的实现环节。**开发前门禁**：Design Review 文档已 frozen 且契约已冻结（Design-first 默认先设计评审后冻结契约；Contract-first 可选）；缺一不得开发/创建实现子任务。工具缺失不阻断流程：在则检查留证，不在则如实记“未检查/风险”后继续；质量/安全硬拦截交客户 CI / 提交后校验。
 
-- **UI 类需求**前端实现前必读 `docs/ui/UI规范.md`（模板 `core/templates/UI规范模板.md`），视觉以规范为基准；缺失提示先建/更新（phper666-teamflow-consensus-doc / phper666-teamflow-tech-design），不静默自造。
+- **UI 类需求**前端实现前必读 `docs/ui/UI规范.md`（模板 `core/templates/UI规范模板.md`）和 accepted 原型基线（`docs/spec/inputs/<slug>.json` 指向的原型 README/屏幕映射），视觉以它们为基准；缺失提示先建/更新（phper666-teamflow-consensus-doc / phper666-teamflow-tech-design），不静默自造。
 - 工具合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`；配置 `docs/spec/tools.json`（模板 `core/templates/tools.json`）。
 
 ## 实现原则（精简自 ub-mode，配合 CQ/TDD 使用）

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "slug": "<slug>",
+  "module": "<module>",
+  "title": "<需求标题>",
+  "source_mode": "external",
+  "ui_impact": true,
+  "review": {
+    "required": false,
+    "status": "not_required",
+    "record": null,
+    "round": 0
+  },
+  "acceptance": {
+    "accepted_by": "<产品/PM>",
+    "confirmed_at": "<YYYY-MM-DDTHH:MM:SSZ>",
+    "confirmation_ref": "<聊天/会议/评论引用>"
+  },
+  "baseline": {
+    "prd": {
+      "kind": "external",
+      "path": "docs/prd/<首次日期>-<slug>-prd.md",
+      "source_url": null,
+      "source_tool": "<feishu|product-ai|file|internal>",
+      "source_version": null,
+      "fetched_at": "<YYYY-MM-DDTHH:MM:SSZ>",
+      "sha256": "<64位小写十六进制：规范化PRD文件sha256>"
+    },
+    "prototype": {
+      "status": "provided",
+      "path": "docs/prototype/<首次日期>-<slug>-prototype",
+      "tool": "<figma|modao|instant-design|lanhu|axure|html|internal|other>",
+      "source_url": null,
+      "source_version": null,
+      "fetched_at": "<YYYY-MM-DDTHH:MM:SSZ>",
+      "sha256": "<64位小写十六进制：原型目录文件清单+内容sha256>",
+      "screens": [
+        {
+          "id": "S-01",
+          "name": "<页面/屏幕名称>",
+          "file": "screens/S-01-<name>.png",
+          "flows": ["<所属流程>"],
+          "acceptance": ["ACC-<slug>-01"]
+        }
+      ]
+    }
+  },
+  "updated_at": "<YYYY-MM-DDTHH:MM:SSZ>"
+}

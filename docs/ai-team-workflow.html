@@ -496,8 +496,8 @@
       <div class="stage-track">
         <div class="step pre">
           <div class="num">前置 0</div>
-          <div class="name">需求探索</div>
-          <div class="skill">consensus-doc（复杂：PRD+原型必产；UI 类 → 提取 UI规范）</div>
+          <div class="name">需求接入 / 探索</div>
+          <div class="skill">consensus-doc（外部 PRD/原型 → accepted 基线，可选 R-xxx 审查；无输入内部澄清；UI 类 → 提取 UI规范）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step">
@@ -838,11 +838,11 @@
         <tr><th>目录</th><th>内容</th><th>命名</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>docs/spec/</code></td><td>共识、规则索引、团队配置、变更摘要（L1 索引 + L2 模块详情 <code>变更摘要-&lt;模块&gt;.md</code>）、影响清单</td><td><code>{模块}-共识文档.md</code>、<code>规则索引.md</code>…</td></tr>
+        <tr><td><code>docs/spec/</code></td><td>共识、规则索引、团队配置、变更摘要（L1 索引 + L2 模块详情 <code>变更摘要-&lt;模块&gt;.md</code>）、影响清单、输入元数据 <code>inputs/&lt;slug&gt;.json</code> + 输入索引</td><td><code>{模块}-共识文档.md</code>、<code>规则索引.md</code>、<code>inputs/&lt;slug&gt;.json</code>、<code>输入索引.md</code>…</td></tr>
         <tr><td><code>docs/api/</code></td><td>契约双文件（叙事 + OpenAPI）</td><td><code>{platform}-{item_id}-{prd_slug}-api-contract.md</code> + <code>-openapi.yaml</code></td></tr>
         <tr><td><code>docs/design/</code></td><td>技术方案（draft→frozen）</td><td><code>&lt;id&gt;-&lt;module&gt;-{prd_slug}-design.md</code></td></tr>
-        <tr><td><code>docs/prd/</code></td><td>需求文档</td><td><code>&lt;date&gt;-&lt;slug&gt;-prd.md</code></td></tr>
-        <tr><td><code>docs/prototype/</code></td><td>交互原型</td><td><code>&lt;date&gt;-&lt;slug&gt;-prototype</code>（与 PRD 同 slug，保证回溯链）</td></tr>
+        <tr><td><code>docs/prd/</code></td><td>accepted 需求基线（同 slug 覆盖同一路径，不堆旧快照）</td><td><code>&lt;首次日期&gt;-&lt;slug&gt;-prd.md</code></td></tr>
+        <tr><td><code>docs/prototype/</code></td><td>accepted 原型基线（UI 类，README + 屏幕映射；不建 snapshots/）</td><td><code>&lt;首次日期&gt;-&lt;slug&gt;-prototype</code>（与 PRD 同 slug，保证回溯链）</td></tr>
         <tr><td><code>docs/qa/</code></td><td>QA 验收用例矩阵（TC-xxx：需求标识/共识版本/规则编号/验收编号/契约场景/覆盖矩阵/执行结果/证据）；QA 复核生成、契约冻结定稿；交付就绪核验只查就绪，合并后上线验收执行</td><td><code>&lt;id&gt;-&lt;slug&gt;-test-cases.md</code>（旧 <code>&lt;id&gt;-test-cases.md</code> 兼容）</td></tr>
         <tr><td><code>docs/records/</code></td><td>实现/核验记录（两节：实现记录 + 核验记录[交付就绪/上线验收]）；契约复核/交付核验记录</td><td><code>&lt;id&gt;-&lt;slug&gt;-record.md</code>、<code>&lt;id&gt;-&lt;slug&gt;-contract-review.md</code> / <code>delivery-verify.md</code>（旧格式兼容；与 design 同 id + slug）</td></tr>
         <tr><td><code>docs/quality/</code></td><td>项目代码质量标准（CQ-Sxxx）+ 代码审查清单（CR-xxx）；实现前按需读取</td><td><code>代码质量标准.md</code>、<code>代码审查清单.md</code>（模板 core/templates/）</td></tr>

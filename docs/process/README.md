@@ -18,6 +18,7 @@
 - [全仓重复与可合并分析报告](ai-embedded/全仓重复与可合并分析报告.md)
 - [流程自动化实现计划（已实现并验收）](待实现计划.md)
 - [多仓布局真实流程验收](ai-embedded/多仓布局真实流程验收.md)
+- [需求输入接入 SOP](../../core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md)
 - [契约复核 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md)
 - [AI 工单拆解 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/ticket-ai-sop.md)
 

@@ -1,11 +1,11 @@
-<!-- team-workflow:begin v28 -->
+<!-- team-workflow:begin v29 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
 
 ### 工作流导航（按需求触发对应 skill）
 
-- 建立/更新共识文档 → phper666-teamflow-consensus-doc
+- 需求输入接入（外部 PRD/原型、先审查再建共识、内部需求澄清）/建立或更新共识文档 → phper666-teamflow-consensus-doc
 - 扫描共识 / 处理待确认项 → phper666-teamflow-consensus-scan
 - 生成/更新/复核契约 → phper666-teamflow-story-to-contract
 - 技术方案（判级/工程基线）→ phper666-teamflow-tech-design
@@ -19,7 +19,7 @@
 
 - 当用户请求匹配任一已列出 skill 的描述时，必须先用平台提供的 skill 加载工具加载最匹配的 skill（如 Skill 工具 / 读取 `SKILL.md`），再回答或执行；不得未加载就回复空仓库/无法处理/凭记忆作答。
 - 多个 skill 描述相似或请求同时匹配通用工具类 skill（任务/评论/提交/文档等）与团队流程 skill 时，必须加载 `phper666-*` 团队 skill，不要用通用工具类 skill 替代。
-- 常见路由（仅作示例，不限于此）：提交代码/写 commit message → `phper666-git-commit`；提 PR/合并/查 PR 是否已合并 → `phper666-git-pr`；并行/工作树 → `phper666-git-worktree`；回滚已合并需求 → `phper666-git-rollback`；给任务/工作项添加评论、写子任务模板 → `phper666-teamflow-story-to-contract`；回答 Q-item、处理 Q-item 文件/扫描评论协议、把结论追加到 description → `phper666-teamflow-consensus-scan`；项目概览/最近改动 → `phper666-teamflow-project-overview`；共识/规则/模板/Q-item 创建 → 对应 `phper666-teamflow-consensus-doc` / `consensus-scan` / `workflow-setup`。
+- 常见路由（仅作示例，不限于此）：提交代码/写 commit message → `phper666-git-commit`；提 PR/合并/查 PR 是否已合并 → `phper666-git-pr`；并行/工作树 → `phper666-git-worktree`；回滚已合并需求 → `phper666-git-rollback`；给任务/工作项添加评论、写子任务模板 → `phper666-teamflow-story-to-contract`；回答 Q-item、处理 Q-item 文件/扫描评论协议、把结论追加到 description → `phper666-teamflow-consensus-scan`；项目概览/最近改动 → `phper666-teamflow-project-overview`；接入需求/外部 PRD+原型/内部需求澄清 → `phper666-teamflow-consensus-doc`（项目接入/初始化工作流走 `workflow-setup`）；共识/规则/模板/Q-item 创建 → 对应 `phper666-teamflow-consensus-doc` / `consensus-scan` / `workflow-setup`。
 - 当请求是「给工作项/任务的 Q-item 添加评论」时选 `phper666-teamflow-story-to-contract`；当请求是「回答 Q-item 并回写」或「把 Q-item 结论追加到 description」或处理 Q-item 文件/扫描评论协议时选 `phper666-teamflow-consensus-scan`。
 - 仅当请求与 skill 描述直接匹配时才加载；负向请求（仅查看 git log、闲聊、与 skill 无关）不要加载。
 - 即使仓库为空或信息不足，匹配到 skill 时也必须先加载，再按 skill 的阻塞/提示规则处理。
@@ -78,7 +78,8 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 | 类型 | 路由 |
 |:--|:--|
-| **模糊新需求** | 复杂：需求探索 → PRD+原型（UI 类）→ `phper666-teamflow-consensus-doc` 建共识（绑 PRD/原型+术语表）；常规：直接建共识 → 拆子需求 →（Design-first）`phper666-teamflow-tech-design` 出 Design Review（契约可先草案）→ frozen → `phper666-teamflow-story-to-contract` 冻结契约/OpenAPI → 实现 → 变更传播 → 沉淀 |
+| **模糊新需求** | 复杂：`phper666-teamflow-consensus-doc` 需求输入接入/内部需求澄清 → accepted PRD+原型基线（UI 类）→ 建共识（绑输入基线+术语表）；常规：直接建共识 → 拆子需求 →（Design-first）`phper666-teamflow-tech-design` 出 Design Review（契约可先草案）→ frozen → `phper666-teamflow-story-to-contract` 冻结契约/OpenAPI → 实现 → 变更传播 → 沉淀 |
+| **接入需求 / 外部 PRD+原型** | `phper666-teamflow-consensus-doc` intake SOP：外部 PRD+原型默认直接落 accepted 当前基线（不重做 PRD/原型），可选先审查输出 `R-xxx`；部分输入补缺、多需求按 slug 拆分；正式 Q-item 仅在共识基线发布后由 `consensus-scan` 创建；旧项目兼容原 PRD/原型路径 |
 | **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§15 附录：子需求清单）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
 | **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付就绪核验 → PR 合并 → 上线验收 |
 | **契约/规则变更** | `phper666-teamflow-change-propagation` 检测 + 契约/QA/Design 同步更新 → 重新判级 → 实现管道 |
@@ -88,7 +89,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 
 ### 文档地图
 
-docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要、变更摘要-<模块>.md）、docs/api/（契约）、docs/qa/（QA 验收用例矩阵 TC-xxx）、docs/quality/（代码质量标准 CQ-Sxxx / 审查清单 CR-xxx）、docs/design/（技术方案）、docs/prd/（需求）、docs/prototype/（原型）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验 + INDEX.md：frontmatter 含 ID/模块/受控 tags/keywords/anchors/promoted_to）
+docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.json、变更摘要、变更摘要-<模块>.md）、docs/spec/inputs/<slug>.json（输入元数据）、docs/spec/输入索引.md（由 inputs 生成）、docs/api/（契约）、docs/qa/（QA 验收用例矩阵 TC-xxx）、docs/quality/（代码质量标准 CQ-Sxxx / 审查清单 CR-xxx）、docs/design/（技术方案）、docs/prd/（需求基线）、docs/prototype/（原型基线）、docs/ui/（UI 规范：项目级视觉规范，配色/字体/组件/布局）、docs/lessons/（经验 + INDEX.md：frontmatter 含 ID/模块/受控 tags/keywords/anchors/promoted_to）
 
 ### lessons 检索（P0/P1）
 
@@ -123,4 +124,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **路由与测试**：不要先问用户"要不要走 spec/全流程"——按需求分类路由自动判断；非平凡逻辑（分支/循环/解析器/资金/安全路径）必须 TDD，不得跳过
 - **并行判断（通用）**：收到任务先答 3 问：可拆 ≥2 个独立子任务？子任务是否修改同一文件？不冲突 → 并行（平台支持并行工具/子 agent 时，同一轮并行发起、完成后统一收口；不支持则顺序执行）。不要分析过度；反模式：串行等 A 完成再发 B / 先发 A 等结果再发 B。
 
-<!-- team-workflow:end v28 -->
+<!-- team-workflow:end v29 -->

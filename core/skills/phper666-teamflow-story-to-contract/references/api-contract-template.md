@@ -29,7 +29,8 @@
 
 - 工作项（Story/Task）：[{ISSUE_KEY} {标题}]({ISSUE_URL})
 - 共识文档：{docs/spec/共识-<模块>-<需求标识>.md @ vX.Y；无写 无}
-- PRD / 原型：{docs/prd/<date>-<slug>-prd.md；UI 类填 docs/prototype/<...>；无写 无}
+- 输入基线：{docs/spec/inputs/<slug>.json；旧项目兼容原路径}
+- PRD / 原型：{accepted PRD docs/prd/<首次日期>-<slug>-prd.md；UI 类填 accepted 原型 docs/prototype/<首次日期>-<slug>-prototype；非 UI 原型写不涉及}
 - 契约状态：草案 / 待评审 / 已冻结
 - 接口形态：http / library / cli（缺省 http；HTTP 走 OpenAPI CONS-02；library/cli 可省略 OpenAPI）
 - 适用版本：{版本或迭代}

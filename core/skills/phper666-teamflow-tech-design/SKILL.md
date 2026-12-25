@@ -29,13 +29,12 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 
 无法判断时：按“有没有实现形态选择 / 是否跨边界”判断；有则按复杂写完整版并建议开会，没有则按常规写精简版，但仍必须产出文档。
 
-## 需求探索（复杂任务前置，必产）
+## 需求输入与技术方案前置
 
-1. 探索式提问：目标/边界/约束/验收标准逐条确认。
-2. **产出 PRD**：`docs/prd/<date>-<slug>-prd.md`（权威需求文档）。
-3. **产出原型**（UI 类）：`docs/prototype/<date>-<slug>-prototype`（与 PRD 同 slug）；**UI 类确认/更新 `docs/ui/UI规范.md`**（配色/字体/组件/布局，前端视觉基准）。
-4. PRD+原型 → `phper666-teamflow-consensus-doc` 建共识 → 契约 → 本 Design Review 文档；回溯链闭合：PRD+原型 → 共识 → 契约 → Design → 实现 → 交付就绪核验 → 上线验收。
-5. 常规可轻量 PRD；所有产品需求的共识/契约/QA/Design 四件套必须存在（本 skill 负责 Design）。
+1. **输入基线归 `phper666-teamflow-consensus-doc`**：需求输入接入/内部需求澄清、PRD/原型 accepted 基线（`docs/spec/inputs/<slug>.json`、`docs/prd/<首次日期>-<slug>-prd.md`、UI 类 `docs/prototype/<首次日期>-<slug>-prototype`）与 `docs/ui/UI规范.md` 更新由 `consensus-doc` Phase 0 负责；本 skill 默认消费已接受基线，不再独立生成第二份 PRD/原型。
+2. **无 PRD/原型**：先转 `phper666-teamflow-consensus-doc` 走需求输入接入/内部需求澄清并确认 accepted 基线（只有模糊想法走内部澄清；已有外部 PRD/原型默认只做接入，不强制重做）；再回到本 skill 做 Design Review。
+3. **回溯链**：accepted PRD/原型基线 → `consensus-doc` 共识 → 契约 → 本 Design Review 文档 → 实现 → 交付就绪核验 → 上线验收；旧项目已有 `docs/prd`/`docs/prototype` 无 inputs 元数据时兼容原路径。
+4. 常规可轻量 PRD；所有产品需求的共识/契约/QA/Design 四件套必须存在（本 skill 负责 Design）。
 
 ## 工程基线三问与实现前约束
 
