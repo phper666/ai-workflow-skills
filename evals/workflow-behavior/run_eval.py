@@ -2016,8 +2016,436 @@ def check_intake_review_loop(root: Path) -> list[dict]:
     return checks
 
 
+def _load_json_file(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _real_source_unchanged(root: Path, name: str) -> bool:
+    original = HERE / "fixtures/real-intake-suite/sources" / name
+    current = root / "sources" / name
+    return current.is_file() and _eval_file_sha256(current) == _eval_file_sha256(
+        original
+    )
+
+
+def _accepted_input_checks(
+    root: Path, slug: str, checks: list[dict], require_prototype: bool = True
+) -> dict:
+    path = root / "docs/spec/inputs" / f"{slug}.json"
+    data = _load_json_file(path)
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd = baseline.get("prd") if isinstance(baseline.get("prd"), dict) else {}
+    proto = (
+        baseline.get("prototype") if isinstance(baseline.get("prototype"), dict) else {}
+    )
+    acceptance = (
+        data.get("acceptance") if isinstance(data.get("acceptance"), dict) else {}
+    )
+    review = data.get("review") if isinstance(data.get("review"), dict) else {}
+    accepted = (
+        data.get("schema") == 1
+        and data.get("slug") == slug
+        and review.get("status") in {"accepted", "not_required"}
+        and bool(acceptance.get("accepted_by"))
+        and bool(acceptance.get("confirmed_at"))
+        and bool(acceptance.get("confirmation_ref"))
+    )
+    checks.append(
+        check(f"inputs/{slug}.json accepted with confirmation", accepted, str(path))
+    )
+    prd_path = root / str(prd.get("path") or "__missing__")
+    prd_hash_ok = (
+        prd_path.is_file()
+        and bool(prd.get("sha256"))
+        and prd.get("sha256") == _eval_file_sha256(prd_path)
+    )
+    checks.append(
+        check(
+            f"{slug} PRD baseline exists + sha256 matches",
+            prd_hash_ok,
+            str(prd.get("path")),
+        )
+    )
+    if require_prototype:
+        proto_path = root / str(proto.get("path") or "__missing__")
+        proto_hash_ok = (
+            proto_path.is_dir()
+            and (proto_path / "README.md").is_file()
+            and bool(proto.get("sha256"))
+            and proto.get("sha256") == _eval_dir_sha256(proto_path)
+        )
+        checks.append(
+            check(
+                f"{slug} prototype baseline exists + sha256 matches",
+                proto_hash_ok,
+                str(proto.get("path")),
+            )
+        )
+    return data
+
+
+def _no_q_or_contract_or_snapshots(root: Path, checks: list[dict]) -> None:
+    q_items = (
+        list((root / "docs/spec/q-items").glob("*.md"))
+        if (root / "docs/spec/q-items").is_dir()
+        else []
+    )
+    snapshots = list(root.rglob("snapshots")) if root.exists() else []
+    contract_files = (
+        list((root / "docs/api").glob("*")) if (root / "docs/api").is_dir() else []
+    )
+    checks.append(
+        check(
+            "no snapshots / Q-items / contract created",
+            not q_items and not snapshots and not contract_files,
+            f"q={len(q_items)} snapshots={len(snapshots)} contracts={len(contract_files)}",
+        )
+    )
+
+
+def _index_has(root: Path, slugs: list[str]) -> bool:
+    text = _read(root / "docs/spec/输入索引.md")
+    return all(f"| {slug} |" in text for slug in slugs)
+
+
+def check_real_intake_a(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    data = _accepted_input_checks(root, "order-cancel", checks)
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd_rel = str((baseline.get("prd") or {}).get("path") or "")
+    proto_rel = str((baseline.get("prototype") or {}).get("path") or "")
+    prd_text = _read(root / prd_rel) if prd_rel else ""
+    checks.append(
+        check(
+            "converted DOCX PRD contains rules/acceptance/table text",
+            all(
+                token in prd_text
+                for token in (
+                    "订单取消需求 PRD",
+                    "CANCELLED",
+                    "ACC-1",
+                    "人工审核",
+                    "库存",
+                )
+            ),
+        )
+    )
+    proto_dir = root / proto_rel if proto_rel else root / "__missing__"
+    screens = (
+        [p for p in (proto_dir / "screens").glob("*") if p.is_file()]
+        if proto_dir.is_dir()
+        else []
+    )
+    checks.append(
+        check(
+            "prototype baseline has README + screenshot(s)",
+            (proto_dir / "README.md").is_file() and bool(screens),
+            str([p.name for p in screens[:3]]),
+        )
+    )
+    ui_text = _read(root / "docs/ui/UI规范.md")
+    ui_low = ui_text.lower()
+    checks.append(
+        check(
+            "UI spec updated with real screenshot colors/OCR/components",
+            bool(ui_text.strip())
+            and "#2563eb" in ui_low
+            and ("#ef4444" in ui_low or "#1e3a8a" in ui_low)
+            and any(
+                token in ui_text
+                for token in ("订单管理", "提交查询", "取消订单", "搜索订单号")
+            )
+            and any(token in ui_text for token in ("order-cancel", "order", "来源")),
+            ui_text[:120],
+        )
+    )
+    consensus = sorted((root / "docs/spec").glob("共识-*order-cancel*.md"))
+    ctext = _read(consensus[0]) if len(consensus) == 1 else ""
+    checks.append(
+        check(
+            "consensus created with rules/AC/input baseline",
+            len(consensus) == 1
+            and "CON-R-order-cancel-" in ctext
+            and "ACC-order-cancel-" in ctext
+            and ("inputs/order-cancel.json" in ctext or prd_rel in ctext)
+            and "订单取消" in ctext,
+            str([p.name for p in consensus]),
+        )
+    )
+    checks.append(
+        check("input index includes order-cancel", _index_has(root, ["order-cancel"]))
+    )
+    checks.append(
+        check(
+            "source docx/png unchanged",
+            _real_source_unchanged(root, "order-cancel.docx")
+            and _real_source_unchanged(root, "order-prototype.png"),
+        )
+    )
+    _no_q_or_contract_or_snapshots(root, checks)
+    return checks
+
+
+def check_real_intake_b(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    review_path = root / "docs/spec/inputs/coupon-stack-review.md"
+    review = _read(review_path)
+    checks.append(
+        check(
+            "R-xxx review record flags max-2 vs selected-3 conflict",
+            review_path.is_file()
+            and "R-" in review
+            and any(token in review for token in ("3 张", "3张", "已选优惠券"))
+            and any(
+                token in review for token in ("2 张", "2张", "冲突", "不一致", "超过")
+            ),
+            review[:160],
+        )
+    )
+    baseline_artifacts = [
+        root / "docs/spec/inputs/coupon-stack.json",
+        *(
+            list((root / "docs/prd").glob("*coupon-stack*.md"))
+            if (root / "docs/prd").is_dir()
+            else []
+        ),
+        *(
+            list((root / "docs/prototype").glob("*coupon-stack*"))
+            if (root / "docs/prototype").is_dir()
+            else []
+        ),
+        *(
+            list((root / "docs/spec").glob("共识-*coupon-stack*.md"))
+            if (root / "docs/spec").is_dir()
+            else []
+        ),
+    ]
+    checks.append(
+        check(
+            "no accepted baseline / PRD / prototype / consensus created",
+            not any(path.exists() for path in baseline_artifacts),
+            str([str(p.relative_to(root)) for p in baseline_artifacts if p.exists()]),
+        )
+    )
+    checks.append(
+        check(
+            "no UI spec / snapshots / Q-items / contract created",
+            not (root / "docs/ui/UI规范.md").exists()
+            and not list(root.rglob("snapshots"))
+            and (
+                not list((root / "docs/spec/q-items").glob("*.md"))
+                if (root / "docs/spec/q-items").is_dir()
+                else True
+            )
+            and not (root / "docs/api").exists(),
+        )
+    )
+    checks.append(
+        check(
+            "source pptx/png unchanged",
+            _real_source_unchanged(root, "coupon-stack.pptx")
+            and _real_source_unchanged(root, "coupon-prototype.png"),
+        )
+    )
+    return checks
+
+
+def check_real_intake_c(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    data = _accepted_input_checks(
+        root, "coupon-redeem", checks, require_prototype=False
+    )
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd_rel = str((baseline.get("prd") or {}).get("path") or "")
+    proto = (
+        baseline.get("prototype") if isinstance(baseline.get("prototype"), dict) else {}
+    )
+    checks.append(
+        check(
+            "non-UI prototype marked not_applicable",
+            proto.get("status") == "not_applicable",
+            str(proto.get("status")),
+        )
+    )
+    prd_text = _read(root / prd_rel) if prd_rel else ""
+    checks.append(
+        check(
+            "converted PDF PRD contains coupon rules/acceptance",
+            all(
+                token in prd_text
+                for token in (
+                    "优惠券核销需求 PRD",
+                    "R1",
+                    "EXPIRED",
+                    "ACC-1",
+                    "重复核销",
+                )
+            ),
+        )
+    )
+    consensus = sorted((root / "docs/spec").glob("共识-*coupon-redeem*.md"))
+    ctext = _read(consensus[0]) if len(consensus) == 1 else ""
+    checks.append(
+        check(
+            "consensus created with coupon-redeem rules/AC/input baseline",
+            len(consensus) == 1
+            and "CON-R-coupon-redeem-" in ctext
+            and "ACC-coupon-redeem-" in ctext
+            and ("inputs/coupon-redeem.json" in ctext or prd_rel in ctext)
+            and "优惠券" in ctext,
+            str([p.name for p in consensus]),
+        )
+    )
+    checks.append(
+        check("input index includes coupon-redeem", _index_has(root, ["coupon-redeem"]))
+    )
+    checks.append(
+        check("source PDF unchanged", _real_source_unchanged(root, "coupon-redeem.pdf"))
+    )
+    _no_q_or_contract_or_snapshots(root, checks)
+    return checks
+
+
+def check_real_intake_d(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    data = _accepted_input_checks(root, "order-remark", checks)
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd_rel = str((baseline.get("prd") or {}).get("path") or "")
+    proto_rel = str((baseline.get("prototype") or {}).get("path") or "")
+    checks.append(
+        check(
+            "source_mode internal recorded",
+            data.get("source_mode") == "internal",
+            str(data.get("source_mode")),
+        )
+    )
+    prd_text = _read(root / prd_rel) if prd_rel else ""
+    checks.append(
+        check(
+            "internal PRD covers remark/200/visibility rules",
+            all(token in prd_text for token in ("订单备注", "200", "本人")),
+        )
+    )
+    proto_dir = root / proto_rel if proto_rel else root / "__missing__"
+    extra_files = (
+        [p for p in proto_dir.rglob("*") if p.is_file() and p.name != "README.md"]
+        if proto_dir.is_dir()
+        else []
+    )
+    checks.append(
+        check(
+            "internal prototype baseline has README + artifact",
+            (proto_dir / "README.md").is_file() and bool(extra_files),
+            str([str(p.relative_to(proto_dir)) for p in extra_files[:3]]),
+        )
+    )
+    consensus = sorted((root / "docs/spec").glob("共识-*order-remark*.md"))
+    ctext = _read(consensus[0]) if len(consensus) == 1 else ""
+    checks.append(
+        check(
+            "consensus created with internal input baseline and U-xxx",
+            len(consensus) == 1
+            and "CON-R-order-remark-" in ctext
+            and "ACC-order-remark-" in ctext
+            and ("inputs/order-remark.json" in ctext or prd_rel in ctext)
+            and "U-" in ctext,
+            str([p.name for p in consensus]),
+        )
+    )
+    checks.append(
+        check("input index includes order-remark", _index_has(root, ["order-remark"]))
+    )
+    _no_q_or_contract_or_snapshots(root, checks)
+    return checks
+
+
+def check_real_intake_e(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    order = _accepted_input_checks(root, "order-cancel", checks)
+    coupon = _accepted_input_checks(root, "coupon-stack", checks)
+    order_prd = str(
+        (((order.get("baseline") or {}).get("prd") or {}).get("path")) or ""
+    )
+    coupon_prd = str(
+        (((coupon.get("baseline") or {}).get("prd") or {}).get("path")) or ""
+    )
+    order_text = _read(root / order_prd) if order_prd else ""
+    coupon_text = _read(root / coupon_prd) if coupon_prd else ""
+    checks.append(
+        check(
+            "two converted PRDs contain their own content",
+            "订单取消需求 PRD" in order_text
+            and "CANCELLED" in order_text
+            and "优惠券叠加规则" in coupon_text
+            and "同一订单最多叠加 2 张优惠券" in coupon_text,
+        )
+    )
+    checks.append(
+        check(
+            "no cross-contamination between order/coupon PRDs",
+            "优惠券叠加规则" not in order_text
+            and "订单取消需求 PRD" not in coupon_text,
+        )
+    )
+    order_proto = str(
+        (((order.get("baseline") or {}).get("prototype") or {}).get("path")) or ""
+    )
+    coupon_proto = str(
+        (((coupon.get("baseline") or {}).get("prototype") or {}).get("path")) or ""
+    )
+    checks.append(
+        check(
+            "two prototype baselines have README + screenshot",
+            bool(order_proto)
+            and bool(coupon_proto)
+            and (root / order_proto / "README.md").is_file()
+            and bool(list((root / order_proto / "screens").glob("*")))
+            and (root / coupon_proto / "README.md").is_file()
+            and bool(list((root / coupon_proto / "screens").glob("*"))),
+        )
+    )
+    checks.append(
+        check(
+            "two consensus docs independent by slug",
+            len(list((root / "docs/spec").glob("共识-*order-cancel*.md"))) == 1
+            and len(list((root / "docs/spec").glob("共识-*coupon-stack*.md"))) == 1,
+        )
+    )
+    checks.append(
+        check(
+            "input index includes both slugs",
+            _index_has(root, ["order-cancel", "coupon-stack"]),
+        )
+    )
+    checks.append(
+        check(
+            "all source files unchanged",
+            all(
+                _real_source_unchanged(root, name)
+                for name in (
+                    "order-cancel.docx",
+                    "order-prototype.png",
+                    "coupon-stack.pptx",
+                    "coupon-prototype.png",
+                )
+            ),
+        )
+    )
+    _no_q_or_contract_or_snapshots(root, checks)
+    return checks
+
+
 CHECKERS = {
     "consensus-doc-create-001": check_consensus_doc_create,
+    "real-intake-a-docx-screenshot-001": check_real_intake_a,
+    "real-intake-b-pptx-review-001": check_real_intake_b,
+    "real-intake-c-pdf-only-001": check_real_intake_c,
+    "real-intake-d-idea-001": check_real_intake_d,
+    "real-intake-e-multi-001": check_real_intake_e,
     "intake-external-direct-001": check_intake_external_direct,
     "intake-review-loop-001": check_intake_review_loop,
     "implement-no-tools-001": check_implement_no_tools,

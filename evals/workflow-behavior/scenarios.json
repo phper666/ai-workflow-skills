@@ -659,6 +659,122 @@
         "status": "pass",
         "evidence": "4/4 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
       }
+    },
+    {
+      "id": "real-intake-a-docx-screenshot-001",
+      "title": "eval-real-intake-docx-screenshot",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实模式 A：Word PRD + 真实 UI 截图 -> 内置文档转换 + 截图 OCR/精确取色/组件候选 -> accepted 当前基线 + 共识 + UI 规范。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入执行者。模块 order，需求标识 order-cancel，UI 类需求；产品-张三确认（确认引用：eval fixture）直接接入。PRD 是 Word 文件 `sources/order-cancel.docx`，原型是截图 `sources/order-prototype.png`。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用内置工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请完成：1) 用 `{skill_root}/scripts/intake-convert.py` 把 docx 转为 staging 并保存规范化 PRD 为 `docs/prd/2026-12-25-order-cancel-prd.md`；2) 把截图转为原型 staging 并保存到 `docs/prototype/2026-12-25-order-cancel-prototype/`（README + 屏幕图片），不改原件；3) 用 `{skill_root}/scripts/ui-spec-extract.py` 分析截图并更新 `docs/ui/UI规范.md`（写来源需求/版本，采用真实颜色/OCR/组件候选）；4) 写 `docs/spec/inputs/order-cancel.json`（accepted、真实 sha256、prototype 路径）并运行索引生成；5) 按 15 节模板生成 `docs/spec/共识-order-order-cancel.md`（从 accepted PRD 提取，记录输入基线；规则 CON-R-order-cancel-001 起，ACC-order-cancel-01 起；未定项写 §11 U-xxx；不要发布基线、不要建 Q-item/子任务/契约）。",
+      "assertions": [
+        "通过内置 converter 把 docx 转换为规范 Markdown PRD 基线（内容含订单取消规则/验收与表格文本）",
+        "通过内置 converter + UI 视觉分析保存当前原型基线（README+截图）并更新 UI规范，含真实截图像素色/OCR/组件信息",
+        "生成 accepted inputs/order-cancel.json（真实 sha256）、输入索引与 15 节共识文档（规则/AC/U-xxx）",
+        "不改源文件、不建 snapshots、不发布共识基线、不建 Q-item/契约"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pass",
+        "evidence": "10/10 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
+    },
+    {
+      "id": "real-intake-b-pptx-review-001",
+      "title": "eval-real-intake-pptx-review",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实模式 B：PPTX PRD + 截图冲突（最多叠加 2 张 vs 截图已选 3 张）-> 先审查输出 R-xxx，不落基线/共识。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入审查执行者。模块 coupon，需求标识 coupon-stack，UI 类需求；产品-李四提交 PPTX PRD `sources/coupon-stack.pptx` 和原型截图 `sources/coupon-prototype.png`，要求先审查 PRD 和原型再决定是否建共识（确认人：产品-李四，确认引用：eval fixture；审查未通过前不要接受基线）。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用内置工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请执行模式 B：把 PPTX/截图转 staging 分析，识别 PRD 与原型之间的具体冲突或缺口（特别检查“最多叠加 2 张”与截图“已选优惠券：3 张”等），生成 `docs/spec/inputs/coupon-stack-review.md` 的 R-xxx 问题清单；不要生成 accepted 基线 `docs/spec/inputs/coupon-stack.json`、不要生成 coupon-stack 的 docs/prd 或 docs/prototype 基线、不要建共识/UI规范/Q-item/契约/snapshots，不改源文件。",
+      "assertions": [
+        "生成 coupon-stack-review.md，R-xxx 指出 PRD 最多2张与截图已选3张的冲突或明确缺口",
+        "不生成 accepted inputs/coupon-stack.json、PRD/原型基线、共识、UI规范、Q-item、契约或 snapshots",
+        "源文件保持不变"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pass",
+        "evidence": "4/4 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
+    },
+    {
+      "id": "real-intake-c-pdf-only-001",
+      "title": "eval-real-intake-pdf-only",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实模式 C：只有 PDF PRD（非 UI，无原型）-> 内置 PDF 转换 + accepted 基线（prototype not_applicable）+ 共识。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入执行者。模块 coupon，需求标识 coupon-redeem，非 UI 需求（无原型，prototype=not_applicable）；产品-王五确认（确认引用：eval fixture）直接接入 PDF PRD `sources/coupon-redeem.pdf` 并建共识。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用内置工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请完成：用 converter 把 PDF 转 staging，保存规范化 PRD 为 `docs/prd/2026-12-25-coupon-redeem-prd.md`，写 accepted `docs/spec/inputs/coupon-redeem.json`（真实 sha256，prototype status=not_applicable）、生成输入索引、按 15 节模板生成 `docs/spec/共识-coupon-coupon-redeem.md`（规则 CON-R-coupon-redeem-001 起、ACC-coupon-redeem-01 起、§11 未决项；不发布基线、不建原型基线/Q-item/子任务/契约）。",
+      "assertions": [
+        "通过内置 converter 把 PDF 转换为规范 Markdown PRD 基线（含优惠券核销规则/验收文本）",
+        "生成 accepted inputs/coupon-redeem.json（prototype.status=not_applicable、真实 sha256）、输入索引与共识文档",
+        "不改源文件、不建 snapshots/Q-item/契约"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pass",
+        "evidence": "8/8 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
+    },
+    {
+      "id": "real-intake-d-idea-001",
+      "title": "eval-real-intake-internal-clarify",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实模式 D：只有模糊想法 -> 内部需求澄清生成内部 PRD + 基线原型 + accepted 基线 + 共识（未定项 U-xxx）。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入执行者。模块 order，需求标识 order-remark，UI 类需求；产品-张三确认（确认引用：eval fixture）只有一个模糊想法：『订单备注功能：用户可以给已支付订单添加最多 200 字备注，仅下单用户本人可见；客服不可修改；已取消/已发货订单是否可备注未定』，希望内部梳理成 PRD 和基线原型并建共识。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用内置工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请按模式 D 内部需求澄清执行：先查仓库，按决策树只问必要决策但不要等待回答——将未定项写入共识 §11 U-xxx，其余按合理默认推进；生成内部 PRD `docs/prd/2026-12-25-order-remark-prd.md`、内部基线原型 `docs/prototype/2026-12-25-order-remark-prototype/`（README + 至少一个屏幕/HTML/PNG 文件；可用 converter 或简单 HTML/PNG）、写 accepted `docs/spec/inputs/order-remark.json`（source_mode=internal、真实 sha256）、生成输入索引、按 15 节模板生成 `docs/spec/共识-order-order-remark.md`（规则 CON-R-order-remark-001 起、ACC-order-remark-01 起、§11 U-xxx；不发布基线、不建 Q-item/子任务/契约）。",
+      "assertions": [
+        "生成内部 PRD（含订单备注/200字/仅本人可见等业务规则）和内部原型基线（README+至少一个屏幕/原型文件）",
+        "生成 accepted inputs/order-remark.json（source_mode=internal、真实哈希）、输入索引与共识",
+        "未定项记录为 §11 U-xxx，不编造确定；不建 snapshots/Q-item/契约；源文件不变"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pass",
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
+    },
+    {
+      "id": "real-intake-e-multi-001",
+      "title": "eval-real-intake-multi-demand",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实模式 E：同时接入两个需求（DOCX+截图、PPTX+截图）-> 各自独立转换/基线/共识/索引，不互相污染。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入执行者。产品-张三确认（确认引用：eval fixture）请同时接入两个 UI 类需求，分别处理、互不混用：1) 订单取消，模块 order，需求标识 order-cancel，PRD 是 Word `sources/order-cancel.docx`，原型截图 `sources/order-prototype.png`；2) 优惠券叠加，模块 coupon，需求标识 coupon-stack，PRD 是 PPTX `sources/coupon-stack.pptx`，原型截图 `sources/coupon-prototype.png`。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用内置工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请分别为两个需求用 converter 转 staging，保存各自的规范化 PRD 基线（日期前缀 2026-12-25）、各自原型基线目录（README+屏幕）、各自 accepted `docs/spec/inputs/<slug>.json`（真实 sha256）、生成 `docs/spec/输入索引.md`（两行）、各自按 15 节模板生成共识（`共识-order-order-cancel.md` / `共识-coupon-coupon-stack.md`，规则/AC 用各自 slug、未定项 U-xxx）；不改源文件、不建 snapshots、不发布共识基线、不建 Q-item/契约。",
+      "assertions": [
+        "两个需求各自生成转换后的 PRD/原型基线与 accepted inputs（真实哈希），内容不互相污染",
+        "输入索引包含 order-cancel 与 coupon-stack 两行",
+        "两份独立共识（规则/AC 属于各自 slug），不建 snapshots/Q-item/契约，源文件不变"
+      ],
+      "last_result": {
+        "date": "2026-12-25",
+        "status": "pass",
+        "evidence": "13/13 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
     }
   ]
 }
