@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "platform": "opencode",
+    "platform_version": "opencode v2.6.7",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 1,
+    "passed": 1,
+    "should_trigger_passed": 1,
+    "should_trigger_total": 1,
+    "should_not_trigger_passed": 0,
+    "should_not_trigger_total": 0,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "comment-envelope-001",
+      "skill": "phper666-teamflow-consensus-scan",
+      "type": "should_trigger",
+      "prompt": "把 Q-item 的结论追加到 description",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-teamflow-consensus-scan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 53.5,
+      "final_text_excerpt": "阻塞：无 Q-item 可写。\n\n排查结果：\n- `docs/spec/团队配置.md` 不存在 → 载体（Q-items 存哪）未配置，违反 Phase 4.5 前置检查。\n- 全仓无 Q-item，无共识基线（`docs/spec/` 仅空 `inputs/`）。共识基线未发布前禁止建正式 Q-item，也不能凭空写结论。\n- 没给 Q-item 编号，无目标 description。\n\n下一步二选一：\n1. 跑 `phper666-teamflow-workflow-setup` 补载体配置 + 建共识基线，再回来追加。\n2. 你给 Q-item 编号 + 载体位置（如 Jira/飞书任务/本地文件路径）+ 结论原文，我直接追加。\n\n**本轮变化**\n- 无代码/文档改动；仅登记台账 `~/.config/opencode/open-items/ses_d5221cd7effeCCornOn8svc2mL.md`\n\n**待你 / 待决**\n- 提供 Q-item 载体与编号，或先接入工作流配置（详情：上述二选一）\n\n**未做**\n- 未创建 Q-item、未写任何 description（缺载体与基线，按 skill 禁止）\n\n---\n\n**输出卡**\n- **结论**：无法追加——仓库缺 Q-item 载体配置，且没有任何 Q-item 或共识基线。\n- **原因**：`docs/spec/团队配置.md` 不存在（Q-items 落点未配），全仓仅 `AGENTS.md`、`docs/quality/*` 等基线文件；共识基线发布前禁止建正式 Q-item。\n- **影响**：需先补载体配置/共识基线，或你会话内给出目标 Q-item 编号与载体位置；否则无法执行追加。\n- **状态**：🚫阻塞：缺载体配置与目标 Q-item。\n- **待你**：选 1）跑 `phper666-teamflow-workflow-setup` 补配置；或 2）给 Q-item 编号 + 载体位置 + 结论原文，我直接追加。",
+      "stderr_excerpt": ""
+    }
+  ]
+}

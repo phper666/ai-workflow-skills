@@ -122,3 +122,12 @@
   - 将该负向 prompt 改为“只判断应该用哪个 skill，不执行接入、不写文件”后单条重跑：**PASS 1/1**（`results/opencode-intake-20261225-rerun005.json`，exit=0，33.0s）；有效覆盖 **39/39**。
 - 新增 5 条 intake 用例：`consensus-intake-001`（直接接入）、`002`（先审查）、`003`（多需求）、`004`（内部澄清）、`005`（负向项目接入）均 PASS；其中 `004` 为触发后执行超时（exit=124），按触发判定规则目标 skill 已加载故 PASS。
 - 边界说明：本次为单轮真实运行；新增负向 prompt 已调整，后续发布前可按需重跑 3 轮观察波动。
+
+## 2026-12-25 最终干净复跑（v1.6.x 代码）
+
+- 结果文件：`results/opencode-intake-final-20261225.json`
+- 环境：opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`，`--workers 3 --timeout 180`
+- 全量首轮：**38/39 PASS**（should_trigger 23/24，should_not_trigger 15/15）
+  - 唯一失败 `comment-envelope-001`：模型 exit=0、未超时，但本轮未通过 skill 工具加载目标 `phper666-teamflow-consensus-scan`（属于模型触发波动，非流程变更）。
+  - 单条重跑：**PASS 1/1**（`results/opencode-intake-final-20261225-rerun-comment.json`，exit=0，53.5s，正确加载目标 skill）。
+- 结论：最终代码上有效覆盖 **39/39**；改为单轮 38/39 + 单条重跑通过记录，不再声称“一次干净全 39”；真实模型触发存在偶发波动。
