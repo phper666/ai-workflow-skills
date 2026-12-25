@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.2 — 2026-12-25（清理 Matt skill 可选引用）
+
+- 全局模板 `AGENTS.global.md` 升级 v28：术语打磨路由去掉 `domain-modeling` / `grill-with-docs`，改为内部需求澄清 SOP 兜底
+- `docs/团队AI研发工作流-AI agent 配置建议.md`：移除 `tdd` / `implement` / `diagnosing-bugs` / `domain-modeling` / `grill-with-docs` / `codebase-design` / `prototype` 引用，改为团队流程 skills / 可用工具 skills
+- 本机 14 个 Matt skills 已卸载归档（`agents-sync remove`，见 `.agents/skills-archive/removed/`）
+
 ## v1.1.1 — 2026-12-25（布局模式文档同步）
 
 - 同步 A/B/C 布局模式、远程 URL 确认后 clone、文档仓指针与 Phase 0.9 到：
