@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""布局模式 A/B/C + 远程 clone + Phase 0.9 真实流程测试。"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = (
+    REPO_ROOT / "core/skills/phper666-teamflow-workflow-setup/scripts/layout_setup.py"
+)
+
+
+class LayoutSetupTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="layout-setup-"))
+        self.addCleanup(lambda: shutil.rmtree(self.tmp, ignore_errors=True))
+
+    def git(self, cwd: Path, *args: str) -> None:
+        subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True)
+
+    def make_repo(self, name: str, root: str = "workspace") -> Path:
+        repo = self.tmp / root / name
+        repo.mkdir(parents=True)
+        self.git(repo, "init", "-q")
+        self.git(repo, "config", "user.email", "tester@example.com")
+        self.git(repo, "config", "user.name", "tester")
+        (repo / "README.md").write_text(f"# {name}\n", encoding="utf-8")
+        self.git(repo, "add", ".")
+        self.git(repo, "commit", "-qm", "init")
+        return repo
+
+    def run_layout(self, *args: str) -> tuple[int, dict]:
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), *args],
+            capture_output=True,
+            text=True,
+        )
+        try:
+            data = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            self.fail(
+                f"non-json output: rc={proc.returncode} {proc.stdout} {proc.stderr}"
+            )
+        return proc.returncode, data
+
+    def test_mode_a_remote_clone_confirm_and_idempotent(self) -> None:
+        docs = self.make_repo("docs-repo")
+        be_src = self.make_repo("be-repo", root="remotes")
+        fe_src = self.make_repo("fe-repo", root="remotes")
+        base = [
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-remote",
+            str(be_src),
+            "--fe-remote",
+            str(fe_src),
+        ]
+        code, data = self.run_layout("plan", *base[1:])
+        self.assertEqual(code, 0, data)
+        self.assertEqual(len(data["plan"]["pending_clones"]), 2)
+        # 未确认 clone 时拒绝写入
+        code, blocked = self.run_layout(*base, "--confirm")
+        self.assertEqual(code, 2, blocked)
+        self.assertEqual(blocked["error"], "CLONE_CONFIRMATION_REQUIRED")
+        self.assertFalse((docs / "docs/spec/团队配置.md").exists())
+        # 确认 clone 后执行成功
+        code, applied = self.run_layout(*base, "--confirm", "--confirm-clone")
+        self.assertEqual(code, 0, applied)
+        self.assertTrue(applied["ok"])
+        be_clone = self.tmp / "workspace" / "be-repo"
+        fe_clone = self.tmp / "workspace" / "fe-repo"
+        self.assertTrue(
+            (be_clone / "docs/development/backend-development-conventions.md").is_file()
+        )
+        self.assertTrue(
+            (
+                fe_clone / "docs/development/frontend-development-conventions.md"
+            ).is_file()
+        )
+        self.assertIn(
+            "team-workflow-docs-pointer:begin",
+            (be_clone / "AGENTS.md").read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            "team-workflow-docs-pointer:begin",
+            (fe_clone / "AGENTS.md").read_text(encoding="utf-8"),
+        )
+        team = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertIn("- mode: A", team)
+        self.assertIn("- be: { local_path:", team)
+        self.assertIn("- fe: { local_path:", team)
+        self.assertIn(
+            "team-workflow:begin", (docs / "AGENTS.md").read_text(encoding="utf-8")
+        )
+        code, verified = self.run_layout("verify", "--mode", "A", "--repo", str(docs))
+        self.assertEqual(code, 0, verified)
+        # 二次执行幂等
+        code, again = self.run_layout(*base, "--confirm")
+        self.assertEqual(code, 0, again)
+        self.assertFalse(again["changed"], again)
+        self.assertEqual(again["operations"], [])
+
+    def test_mode_a_multi_project_docs_root(self) -> None:
+        docs = self.make_repo("docs-multi")
+        be = self.make_repo("be-multi")
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--project",
+            "cxg",
+            "--docs-root",
+            "cxg",
+            "--be-local",
+            str(be),
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue((docs / "cxg/docs/spec/团队配置.md").is_file())
+        self.assertTrue(
+            (be / "docs/development/backend-development-conventions.md").is_file()
+        )
+        cfg = json.loads((docs / "workflow.config.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["businesses"]["cxg"]["docs_root"], "cxg")
+        code, verified = self.run_layout(
+            "verify",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--project",
+            "cxg",
+            "--docs-root",
+            "cxg",
+            "--be-local",
+            str(be),
+        )
+        self.assertEqual(code, 0, verified)
+        # 补全团队配置载体后，workflow_config 能解析该多项目布局
+        team_path = docs / "cxg/docs/spec/团队配置.md"
+        team_path.write_text(
+            team_path.read_text(encoding="utf-8")
+            + "\n## 项目载体\n"
+            + "- platform: local-file\n"
+            + '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
+            + '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n',
+            encoding="utf-8",
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(REPO_ROOT / "scripts/workflow_config.py"),
+                "validate",
+                "--repo",
+                str(docs),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertTrue(json.loads(proc.stdout)["ok"])
+
+    def test_mode_b_docs_in_be_repo_with_fe_pointer(self) -> None:
+        be = self.make_repo("be-main")
+        fe_src = self.make_repo("fe-main", root="remotes")
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "B",
+            "--repo",
+            str(be),
+            "--fe-remote",
+            str(fe_src),
+            "--confirm",
+            "--confirm-clone",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue((be / "docs/spec/团队配置.md").is_file())
+        self.assertTrue(
+            (be / "docs/development/backend-development-conventions.md").is_file()
+        )
+        fe = self.tmp / "workspace" / "fe-main"
+        self.assertTrue(
+            (fe / "docs/development/frontend-development-conventions.md").is_file()
+        )
+        pointer = (fe / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("team-workflow-docs-pointer:begin", pointer)
+        self.assertIn("仓库布局模式：B", pointer)
+        code, verified = self.run_layout("verify", "--mode", "B", "--repo", str(be))
+        self.assertEqual(code, 0, verified)
+
+    def test_mode_c_single_repo(self) -> None:
+        repo = self.make_repo("project-repo")
+        code, data = self.run_layout(
+            "apply", "--mode", "C", "--repo", str(repo), "--confirm"
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue((repo / "docs/quality/代码质量标准.md").is_file())
+        self.assertTrue(
+            (repo / "docs/development/backend-development-conventions.md").is_file()
+        )
+        self.assertNotIn(
+            "team-workflow-docs-pointer",
+            (repo / "AGENTS.md").read_text(encoding="utf-8"),
+        )
+        code, verified = self.run_layout("verify", "--mode", "C", "--repo", str(repo))
+        self.assertEqual(code, 0, verified)
+
+    def test_remote_skip_clone_records_remote_metadata(self) -> None:
+        docs = self.make_repo("docs-skip")
+        be_src = self.make_repo("be-skip", root="remotes")
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-remote",
+            str(be_src),
+            "--confirm",
+            "--skip-clone",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data["warnings"])
+        team = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertIn("remote:", team)
+        self.assertNotIn("local_path:", team.split("- be:")[1].splitlines()[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

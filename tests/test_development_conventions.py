@@ -58,27 +58,43 @@ class DevelopmentConventionsTests(unittest.TestCase):
         self.assertIn("X-Request-Id", backend)
         for code in ("409", "422", "429"):
             self.assertIn(code, backend)
-        self.assertIn("\"code\": \"INSUFFICIENT_STOCK\"", backend)
+        self.assertIn('"code": "INSUFFICIENT_STOCK"', backend)
         self.assertIn("{code,message,data}", frontend)
         setup_text = (
             REPO_ROOT / "core/skills/phper666-teamflow-workflow-setup/SKILL.md"
         ).read_text(encoding="utf-8")
-        for kw in ("代码质量基线 seed", "docs/quality/代码质量标准.md", "docs/quality/代码审查清单.md", "已存在不覆盖", "代码质量/审查清单"):
+        for kw in (
+            "代码质量基线 seed",
+            "docs/quality/代码质量标准.md",
+            "docs/quality/代码审查清单.md",
+            "已存在不覆盖",
+            "代码质量/审查清单",
+        ):
             self.assertIn(kw, setup_text)
         impl = (
             REPO_ROOT / "core/skills/phper666-teamflow-implement-discipline/SKILL.md"
         ).read_text(encoding="utf-8")
         self.assertIn("代码仓 `docs/development/*-conventions.md` 的代码质量链接", impl)
-        for kw in ("幂等键", "outbox", "expand/contract", "Argon2id", "CSRF", "死信", "readiness", "lockfile", "超时"):
+        for kw in (
+            "幂等键",
+            "outbox",
+            "expand/contract",
+            "Argon2id",
+            "CSRF",
+            "死信",
+            "readiness",
+            "lockfile",
+            "超时",
+        ):
             self.assertIn(kw, backend)
         for kw in ("长事务", "并发下重复写", "缓存当作事实源", "出站调用无超时"):
             self.assertIn(kw, backend)
         quality = (REPO_ROOT / "core/templates/代码质量标准模板.md").read_text(
             encoding="utf-8"
         )
-        bugfix = (REPO_ROOT / "core/skills/phper666-teamflow-bugfix/SKILL.md").read_text(
-            encoding="utf-8"
-        )
+        bugfix = (
+            REPO_ROOT / "core/skills/phper666-teamflow-bugfix/SKILL.md"
+        ).read_text(encoding="utf-8")
         for kw in ("按预期原因失败", "既有断言", "最接近的可执行", "未红原因"):
             self.assertIn(kw, quality)
             self.assertIn(kw, bugfix)
@@ -87,18 +103,44 @@ class DevelopmentConventionsTests(unittest.TestCase):
         for kw in ("先减后加", "先跑通再做好", "攻击前提", "根因修复"):
             self.assertIn(kw, impl)
         self.assertIn("同一前提连续两次修复", bugfix)
-        for kw in ("PaymentFailed", "items is empty", "decreaseStockIfEnough", "user_id_hash"):
+        for kw in (
+            "PaymentFailed",
+            "items is empty",
+            "decreaseStockIfEnough",
+            "user_id_hash",
+        ):
             self.assertIn(kw, quality)
         for cid in tuple(f"CQ-S{i:03d}" for i in range(5, 13)):
             self.assertIn(cid, quality)
         self.assertIn("单一源", quality)
-        for ref in ("CQ-S002", "CQ-S003", "CQ-S005", "CQ-S006", "CQ-S007", "CQ-S008", "CQ-S009", "CQ-S010", "CQ-S011", "CQ-S012"):
+        for ref in (
+            "CQ-S002",
+            "CQ-S003",
+            "CQ-S005",
+            "CQ-S006",
+            "CQ-S007",
+            "CQ-S008",
+            "CQ-S009",
+            "CQ-S010",
+            "CQ-S011",
+            "CQ-S012",
+        ):
             self.assertIn(ref, backend)
         for ref in ("CQ-S004", "CQ-S005", "CQ-S011", "CQ-S012"):
             self.assertIn(ref, frontend)
-        for kw in ("Parse, don't validate", "fencing", "partial unique index", "payload_hash", "指标 label", "CQ-S008", "CQ-S011"):
+        for kw in (
+            "Parse, don't validate",
+            "fencing",
+            "partial unique index",
+            "payload_hash",
+            "指标 label",
+            "CQ-S008",
+            "CQ-S011",
+        ):
             self.assertIn(kw, quality)
-        cr = (REPO_ROOT / "core/templates/代码审查清单模板.md").read_text(encoding="utf-8")
+        cr = (REPO_ROOT / "core/templates/代码审查清单模板.md").read_text(
+            encoding="utf-8"
+        )
         for kw in ("CQ-S005", "CQ-S008", "CQ-S010", "CQ-S011"):
             self.assertIn(kw, cr)
         self.assertIn("状态变化白名单", backend)
@@ -158,13 +200,15 @@ class DevelopmentConventionsTests(unittest.TestCase):
         for kw in (
             "同仓",
             "分仓",
-            "本地 checkout 路径",
-            "不自动 clone",
+            "本地路径",
+            "--confirm-clone",
             "同时链接",
             "N/A",
             "代码仓本地路径",
             "local_path",
             "${BE_REPO_PATH}",
+            "layout_setup.py",
+            "文档仓布局",
         ):
             self.assertIn(kw, setup)
         for text in (design, tech, impl):

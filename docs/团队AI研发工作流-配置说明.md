@@ -79,7 +79,7 @@
 
 - 解析支持 `~`、`${ENV_VAR}`/`$ENV_VAR`、相对 docs 仓根路径；值为空或目录不存在 → 该侧在本机标 N/A 跳过，不报错不阻断（前端同学可只初始化 FE，后端同学可只初始化 BE）。
 - 共享文档仓推荐环境变量占位或相对路径，不要提交个人机器绝对路径；本机初始化可回填空字段，不覆盖已有值。
-- 读取优先级：`团队配置.md` 的 `代码仓本地路径` > `workflow.config.json` 的 `code_repos`（仅本机可用目录）> 询问用户本地路径；不会自动 clone。
+- 读取优先级：`团队配置.md` 的 `代码仓本地路径` > `workflow.config.json` 的 `code_repos`（仅本机可用目录）> 询问本地 checkout 路径；只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** clone 并写入 `local_path`；拒绝 clone 则保留 remote metadata 并记录“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit。
 
 ## 有模式的配置
 
