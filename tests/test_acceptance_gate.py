@@ -129,7 +129,9 @@ class AcceptanceGateTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertTrue(any("unknown=['mcp']" in e for e in report["errors"]))
 
-    def _enable_trigger_waiver(self, current_total: int = 34, actual_evals: int = 34) -> None:
+    def _enable_trigger_waiver(
+        self, current_total: int = 34, actual_evals: int = 34
+    ) -> None:
         (self.tmp / "evals").mkdir(exist_ok=True)
         (self.tmp / "evals/evals.json").write_text(
             json.dumps({"evals": [{"id": f"case-{i}"} for i in range(actual_evals)]}),
@@ -142,9 +144,7 @@ class AcceptanceGateTests(unittest.TestCase):
             "owner": "tester",
             "expires": "2027-01-31",
         }
-        (self.tmp / "config.json").write_text(
-            json.dumps(self.config), encoding="utf-8"
-        )
+        (self.tmp / "config.json").write_text(json.dumps(self.config), encoding="utf-8")
 
     def test_trigger_total_waiver_accepts_legacy_results_and_warns(self) -> None:
         self._enable_trigger_waiver()
@@ -157,7 +157,10 @@ class AcceptanceGateTests(unittest.TestCase):
         rc, report = self.run_gate()
         self.assertEqual(rc, 1, report)
         self.assertTrue(
-            any("trigger_total_waiver current_total=34, evals.json=33" in e for e in report["errors"])
+            any(
+                "trigger_total_waiver current_total=34, evals.json=33" in e
+                for e in report["errors"]
+            )
         )
 
     def test_manifest_tier_mismatch(self) -> None:
@@ -171,6 +174,19 @@ class AcceptanceGateTests(unittest.TestCase):
         rc, report = self.run_gate()
         self.assertEqual(rc, 1)
         self.assertTrue(any("manifest support_tier" in e for e in report["errors"]))
+
+    def test_repo_trigger_waiver_matches_evals_total(self) -> None:
+        acceptance = json.loads(
+            (REPO_ROOT / "docs/platform-acceptance.json").read_text(encoding="utf-8")
+        )
+        evals = json.loads((REPO_ROOT / "evals/evals.json").read_text(encoding="utf-8"))
+        waiver = acceptance.get("trigger_total_waiver")
+        if isinstance(waiver, dict):
+            self.assertEqual(
+                waiver.get("current_total"),
+                len(evals.get("evals", [])),
+                "docs/platform-acceptance.json trigger_total_waiver.current_total 必须与 evals.json 一致",
+            )
 
 
 if __name__ == "__main__":

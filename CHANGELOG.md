@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.1 — 2026-12-25（修复 CI 验收证据门禁）
+
+- `docs/platform-acceptance.json` 的 `trigger_total_waiver.current_total` 从 34 同步为 39，匹配 `evals/evals.json`（CI acceptance gate 失败原因）
+- `tests/test_acceptance_gate.py` 增加仓库级回归测试，确保 waiver 用例总数与 `evals/evals.json` 一致
+
 ## v1.4.0 — 2026-12-25（Phase 3：内置 PDF/Word/PPT 转换 + 截图 OCR/精确取色/组件识别 + 真实全流程测试）
 
 - 新增 `scripts/intake-convert.py` 内置文档转换器：
