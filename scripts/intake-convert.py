@@ -219,11 +219,9 @@ def _run_text_provider(argv: list[str], timeout: int = 120) -> tuple[int, str, s
 
 
 def _soffice_binary() -> str | None:
-    return (
-        os.environ.get("SOFFICE_BIN")
-        or shutil.which("soffice")
-        or shutil.which("libreoffice")
-    )
+    if "SOFFICE_BIN" in os.environ:
+        return os.environ.get("SOFFICE_BIN") or None
+    return shutil.which("soffice") or shutil.which("libreoffice")
 
 
 def _legacy_doc_markdown(
