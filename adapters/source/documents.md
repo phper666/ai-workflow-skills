@@ -30,7 +30,7 @@ python3 scripts/intake-convert.py convert \
 | `.docx` | 标题/段落/表格/图片 → Markdown + assets | 提取嵌入图片为 screens | Python 标准库 zip + XML 解析（内置） |
 | `.doc`（旧版） | 转纯文本/尽量保留表格图片；优先 LibreOffice 转 docx 后标准库解析 | 通过 LibreOffice 转 docx 后提取图片；纯文本 provider 无图片 | 跨平台优先 `soffice`/`libreoffice`（Linux/Windows/macOS）；Linux 回退 `antiword`/`catdoc`；macOS 回退 `textutil` |
 | `.pptx` | 幻灯片文本/表格/图片 → Markdown + assets | 提取嵌入图片为 screens | Python 标准库 zip + XML 解析（内置） |
-| `.pdf` | 按页提取文本/表格（去重）→ Markdown | 按页渲染 PNG 为 screens | 文本：`pdfplumber` / `pypdf` / `pdftotext` 之一；渲染：`pypdfium2`（可选 provider） |
+| `.pdf` | 按页提取文本/表格（去重）→ Markdown；无文本层时渲染 + tesseract OCR 兜底 | 按页渲染 PNG 为 screens | 文本：`pdfplumber` / `pypdf` / `pdftotext` / `markitdown`；扫描件 OCR：`pypdfium2` + `tesseract`；渲染：`pypdfium2`（可选 provider） |
 | `.png/.jpg/.jpeg/.webp/.bmp/.tif` | 不支持 | 复制为单张 screen | 标准库复制；配合 UI 视觉分析 |
 
 ## 输出
@@ -43,5 +43,5 @@ python3 scripts/intake-convert.py convert \
 
 - 只读源文件；不改写原件；输出必须写空 staging 目录，避免覆盖已接受基线。
 - 旧 `.doc` 不是 ZIP/XML（OLE 二进制），不能靠标准库可靠解析；跨平台建议安装 LibreOffice（`soffice --headless --convert-to docx`），Linux 可备选 `antiword`/`catdoc`，macOS 可用 `textutil`。没有 provider 时返回 `DOC_PROVIDER_MISSING`，要求先另存为 `.docx`/PDF；`.ppt` 旧格式不支持（按约定不处理，先转 `.pptx`/PDF/PNG）。
-- PDF 文本 provider 缺失时返回 `PDF_PROVIDER_MISSING`；PDF 渲染 provider 缺失时返回 `PDF_RENDER_PROVIDER_MISSING`；扫描 PDF 无文本层/PPT 无嵌入图片时输出 warning 或 `NO_PROTOTYPE_SCREENS`，要求导出图片/手工补充，不静默编造。PDF 文本 provider 顺序：`pdfplumber` → `pypdf` → `pdftotext` → `markitdown`。
+- PDF 文本 provider 缺失时返回 `PDF_PROVIDER_MISSING`；PDF 渲染 provider 缺失时返回 `PDF_RENDER_PROVIDER_MISSING`；**扫描 PDF（无文本层）**会自动渲染页面并用 tesseract OCR（`chi_sim+eng`）输出 Markdown；若 tesseract/pypdfium2 不可用则返回 `PDF_NO_TEXT`，要求提供清晰 PDF/截图或手工补充，不静默编造。PDF 文本 provider 顺序：`pdfplumber` → `pypdf` → `pdftotext` → `markitdown`。
 - 转换结果仍需产品/PM 审查确认后，由 `consensus-doc` 保存为当前 accepted 基线。

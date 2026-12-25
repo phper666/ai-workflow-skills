@@ -25,3 +25,24 @@ jobs:
           python3 conformance/runner.py --suite extended --check-config
       - name: Acceptance evidence gate
         run: python3 scripts/acceptance_gate.py
+
+  optional-providers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional system providers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            tesseract-ocr tesseract-ocr-chi-sim poppler-utils antiword libreoffice-writer
+      - name: Install optional Python providers
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pillow numpy opencv-python-headless pdfplumber pypdf pypdfium2
+      - name: Optional document conversion / OCR / vision tests
+        run: |
+          python3 scripts/intake-convert.py providers
+          python3 -m unittest tests.test_phase3_docs_vision tests.test_phase2_adapters tests.test_intake -v

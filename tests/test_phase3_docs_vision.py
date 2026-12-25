@@ -16,6 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONVERT = REPO_ROOT / "scripts/intake-convert.py"
 VISION = REPO_ROOT / "scripts/ui-vision-extract.py"
 UI_EXTRACT = REPO_ROOT / "scripts/ui-spec-extract.py"
+HTML_DRAFT = REPO_ROOT / "scripts/ui-html-draft.py"
 SOURCES = REPO_ROOT / "evals/workflow-behavior/fixtures/real-intake-suite/sources"
 
 
@@ -129,6 +130,64 @@ class DocsConverterTests(unittest.TestCase):
         ):
             self.assertIn(token, text)
         self.assertEqual(text.count("R1 优惠券状态"), 1)
+
+    def test_scanned_pdf_ocr_fallback(self) -> None:
+        rc, providers = run_json(CONVERT, "providers")
+        self.assertEqual(rc, 0, providers)
+        if not providers["providers"]["pdf_render"].get(
+            "pypdfium2"
+        ) or not shutil.which("tesseract"):
+            self.skipTest("pypdfium2/tesseract unavailable")
+        out = self.tmp / "scanned-pdf-out"
+        rc, payload = run_json(
+            CONVERT,
+            "convert",
+            "--input",
+            str(SOURCES / "order-scan.pdf"),
+            "--kind",
+            "prd",
+            "--slug",
+            "order-scan",
+            "--out",
+            str(out),
+        )
+        self.assertEqual(rc, 0, payload)
+        self.assertEqual(payload["converter"], "pdf_render_ocr")
+        text = (out / "prd.md").read_text(encoding="utf-8")
+        for token in ("订单管理", "搜索订单号", "订单号", "状态"):
+            self.assertIn(token, text)
+
+    def test_real_legacy_doc_fixture_with_available_provider(self) -> None:
+        rc, providers = run_json(CONVERT, "providers")
+        self.assertEqual(rc, 0, providers)
+        if not any(bool(v) for v in providers["providers"]["legacy_doc"].values()):
+            self.skipTest("no legacy .doc provider")
+        out = self.tmp / "legacy-real-out"
+        rc, payload = run_json(
+            CONVERT,
+            "convert",
+            "--input",
+            str(SOURCES / "legacy-order.doc"),
+            "--kind",
+            "prd",
+            "--slug",
+            "legacy-order",
+            "--out",
+            str(out),
+        )
+        self.assertEqual(rc, 0, payload)
+        self.assertIn(
+            payload["converter"],
+            {
+                "libreoffice_docx_stdlib",
+                "antiword",
+                "catdoc",
+                "textutil",
+            },
+        )
+        text = (out / "prd.md").read_text(encoding="utf-8")
+        for token in ("订单取消需求 PRD", "CANCELLED", "R1", "ACC-1"):
+            self.assertIn(token, text)
 
     def test_legacy_doc_libreoffice_provider(self) -> None:
         bin_dir = self.tmp / "bin-libreoffice"
@@ -326,6 +385,34 @@ class UiVisionTests(unittest.TestCase):
         self.assertTrue(
             any(item.get("ok") is False for item in payload2.get("vision_results", []))
         )
+
+    def test_ui_html_draft_is_labeled_low_fidelity(self) -> None:
+        self._require_vision()
+        proto = self.tmp / "prototype-html"
+        (proto / "screens").mkdir(parents=True)
+        shutil.copy2(SOURCES / "order-prototype.png", proto / "screens/S-01-order.png")
+        (proto / "README.md").write_text("# 原型基线\n", encoding="utf-8")
+        out = self.tmp / "draft.html"
+        rc, payload = run_json(
+            HTML_DRAFT,
+            "generate",
+            "--prototype-dir",
+            str(proto),
+            "--slug",
+            "order-cancel",
+            "--out",
+            str(out),
+        )
+        self.assertEqual(rc, 0, payload)
+        self.assertTrue(payload["draft"])
+        self.assertTrue(payload["low_fidelity"])
+        html = out.read_text(encoding="utf-8")
+        self.assertIn("<!doctype html>", html)
+        self.assertIn("LOW-FIDELITY DRAFT", html)
+        self.assertIn("#2563eb", html.lower())
+        self.assertIn("提交查询", html)
+        self.assertIn("取消订单", html)
+        self.assertIn("不得作为像素级验收依据", html)
 
 
 if __name__ == "__main__":

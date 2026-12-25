@@ -385,7 +385,8 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 ---
 
-*规格版本：v1.12 · 日期：2026-12-25 · 同步 Phase 3 内置转换（含 `.doc` 跨平台 LibreOffice/antiword/catdoc/textutil、PDF markitdown fallback）、截图 OCR/取色/组件边界（不承诺截图转 HTML）与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
+*规格版本：v1.13 · 日期：2026-12-25 · 同步扫描 PDF OCR 兜底、`.doc` 真实 fixture/CI 可选 provider job、command adapter 示例/fingerprint 记录/旧项目回填/低保真 HTML 草稿与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
+*历史：v1.12（2026-12-25）：同步 Phase 3 内置转换（含 `.doc` 跨平台 LibreOffice/antiword/catdoc/textutil、PDF markitdown fallback）、截图 OCR/取色/组件边界（不承诺截图转 HTML）与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.11（2026-12-25）：同步 Phase 3 内置 PDF/Word/PPT/图片转换（`scripts/intake-convert.py`）、截图 OCR/精确取色/组件识别（`scripts/ui-vision-extract.py`）、真实文档/截图/模式 A-E 端到端 eval（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.10（2026-12-25）：同步 Phase 2 可选只读来源适配器（`scripts/intake-source.py`、`adapters/source/`）、链接刷新/差异检测、UI 规范提取辅助（`scripts/ui-spec-extract.py propose`）与 eval 结果（14 skill 计数不变）*
 *历史：v1.9（2026-12-25）：同步需求输入接入（intake SOP、当前 accepted 基线、R/U/Q 阶段边界、输入校验/索引、AGENTS 全局模板 v29、39 触发用例 + 26 行为场景）（14 skill 计数不变）*

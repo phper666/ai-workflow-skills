@@ -435,8 +435,8 @@ def _pptx_markdown(path: Path) -> tuple[str, list[str], list[str], dict[str, byt
         raise ConvertError("PPTX_INVALID", f"无法读取 PPTX（zip 损坏）: {exc}") from exc
 
 
-def _pdf_extract_text(path: Path, max_pages: int) -> tuple[str, list[str], str]:
-    """返回 (title, markdown_lines, provider)。"""
+def _pdf_extract_text_only(path: Path, max_pages: int) -> tuple[str, list[str], str]:
+    """使用文本层 provider 返回 (title, markdown_lines, provider)。"""
     logging.getLogger("pdfminer").setLevel(logging.ERROR)
     errors: list[str] = []
     try:
@@ -538,6 +538,91 @@ def _pdf_extract_text(path: Path, max_pages: int) -> tuple[str, list[str], str]:
             "PDF 解析失败：" + "；".join(errors[:2]),
         )
     )
+
+
+def _lines_have_text(lines: list[str]) -> bool:
+    for line in lines:
+        if line.startswith("## 第 ") and line.endswith(" 页"):
+            continue
+        if line.strip():
+            return True
+    return False
+
+
+def _tesseract_provider() -> tuple[str | None, str | None]:
+    binary = os.environ.get("TESSERACT_BIN") or shutil.which("tesseract")
+    if not binary:
+        return None, None
+    try:
+        proc = subprocess.run(
+            [binary, "--list-langs"], capture_output=True, text=True, timeout=20
+        )
+    except Exception:
+        return binary, None
+    langs = [line.strip() for line in proc.stdout.splitlines()[1:] if line.strip()]
+    usable = [lang for lang in ("chi_sim", "eng") if lang in langs]
+    return binary, ("+".join(usable) if usable else None)
+
+
+def _ocr_png_bytes(png: bytes, binary: str, lang: str, psm: int = 3) -> str:
+    with tempfile.TemporaryDirectory(prefix="intake-pdf-ocr-") as tmp:
+        tmp_dir = Path(tmp)
+        image_path = tmp_dir / "page.png"
+        image_path.write_bytes(png)
+        try:
+            proc = subprocess.run(
+                [binary, "page.png", "stdout", "-l", lang, "--psm", str(psm)],
+                cwd=tmp_dir,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+        except Exception:
+            return ""
+        if proc.returncode != 0:
+            return ""
+        return unicodedata.normalize("NFKC", proc.stdout.strip())
+
+
+def _pdf_extract_text(path: Path, max_pages: int) -> tuple[str, list[str], str]:
+    """优先 PDF 文本层；无文本层（扫描件）回退渲染 + tesseract OCR。"""
+    errors: list[str] = []
+    try:
+        title, lines, provider = _pdf_extract_text_only(path, max_pages)
+        if _lines_have_text(lines):
+            return title, lines, provider
+        errors.append(f"{provider}: 无文本层")
+    except ConvertError as exc:
+        errors.append(exc.message)
+    binary, lang = _tesseract_provider()
+    if not binary or not lang:
+        raise ConvertError(
+            "PDF_NO_TEXT",
+            "PDF 无可用文本层，且未找到可用 tesseract 语言包（chi_sim/eng）做 OCR；"
+            + ("；".join(errors[:1]) if errors else ""),
+        )
+    try:
+        pngs = _pdf_render_pages(path, max_pages)
+    except ConvertError as exc:
+        raise ConvertError(
+            "PDF_NO_TEXT", f"PDF 无文本层且 OCR 渲染失败: {exc.message}"
+        ) from exc
+    lines: list[str] = []
+    any_text = False
+    for index, png in enumerate(pngs, 1):
+        text = _ocr_png_bytes(png, binary, lang)
+        lines.append(f"## 第 {index} 页")
+        lines.append("")
+        if text:
+            any_text = True
+            lines.extend(text.splitlines())
+            lines.append("")
+    if not any_text:
+        raise ConvertError(
+            "PDF_TEXT_EMPTY",
+            "PDF 无文本层且 OCR 未识别到文本；请提供清晰 PDF/截图或手工补充",
+        )
+    return path.stem, lines, "pdf_render_ocr"
 
 
 def _pdf_render_pages(path: Path, max_pages: int) -> list[bytes]:
