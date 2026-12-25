@@ -94,16 +94,24 @@ class TemplateConsistencyTests(unittest.TestCase):
         self.assertIn("checkstyle", providers)
         self.assertIn("待工程基线/脚手架建立后补", providers)
         self.assertIn("不得静默删除能力", providers)
+        self.assertIn("授权自动安装缺失的默认工具", providers)
+        self.assertIn("当前最新版", providers)
+        self.assertIn("不自动升级", providers)
+        self.assertIn("不 sudo", providers)
         sop = read(
             "core/skills/phper666-teamflow-workflow-setup/references/tool-config-sop.md"
         )
         self.assertIn("先识别项目技术栈", sop)
         self.assertIn("不得静默省略能力", sop)
         self.assertIn("mvn -q -DskipTests compile", sop)
+        self.assertIn("选择即视为授权自动安装缺失的默认工具", sop)
+        self.assertIn("不 sudo", sop)
         setup = read("core/skills/phper666-teamflow-workflow-setup/SKILL.md")
         self.assertIn("先识别项目栈", setup)
         self.assertIn("Java/Maven", setup)
         self.assertIn("不得静默省略能力", setup)
+        self.assertIn("视为授权自动安装缺失的默认工具", setup)
+        self.assertIn("不 sudo", setup)
 
 
 if __name__ == "__main__":

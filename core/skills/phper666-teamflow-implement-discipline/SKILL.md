@@ -29,7 +29,7 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 
 ## 工具检查（可选，不阻断流程）
 
-- `docs/spec/tools.json` 可不存在/只配部分；未配置、无 runtime（node/bun/python3）、工具未装或命令不可用 → **不阻断实现、不自动安装**；记 `工具检查状态：未配置 / 未运行（原因）` 与 `not_configured`/`not_run` 风险，**不得写成 pass**。
+- `docs/spec/tools.json` 可不存在/只配部分；未配置、无 runtime（node/bun/python3）、工具未装或命令不可用 → **不阻断实现**；工具缺失由 `workflow-setup` Phase 1.5 在用户选 `[1] 推荐默认` 时自动检测并安装，否则记 `工具检查状态：未配置 / 未运行（原因）` 与 `not_configured`/`not_run` 风险，**不得写成 pass**。
 - 已配置能力（lint/typecheck/code_review/security_scan）按 `references/tool-capabilities.md` 用 `scripts/toolchain` 执行 runtime / validate / preflight / run（优先 node/bun/python3，best-effort）。
 
 - `preflight`：`not_configured`/`not_required` 只记；`blocked`/exit 2/3 记问题与原因后继续，不停流程。
@@ -80,7 +80,7 @@ git status --short          # 工作区是否干净
 
 ## 状态处理补充
 
-- 不自动安装工具；安装/补装在 `workflow-setup` Phase 1.5 或用户明确要求时进行（确认后执行）。
+- 工具默认自动安装仅在 `workflow-setup` Phase 1.5 用户选 `[1] 推荐默认` 时触发（项目本地/用户级优先，不 sudo、不升级已有工具）；其他安装/补装需用户明确确认。
 - 外部 CI/提交后钩子已有校验 → 记录备注（如“外部校验：CI/客户钩子”）；不接入、不修改客户 CI。
 - 交付就绪核验/上线验收不因本地工具未配置拒绝通过/Done，但须记录未验证项/残余风险。
 

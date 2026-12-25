@@ -122,7 +122,7 @@ sh <skill>/scripts/toolchain run --config docs/spec/tools.json --level <级别> 
 - 替换 provider 只需改 `docs/spec/tools.json`；
 - 自定义 CLI：`output: exit-code` 最小可用；JSON 输出用 `output: json` + `parse`；
 - SaaS/wrapper：环境变量 token，不写入配置，不打印 token；
-- 安装建议是元数据（项目本地优先/用户级/全局）——只有用户明确选择并确认才执行；本流程不自动安装。
+- 安装建议是元数据（项目本地优先/用户级/全局）——用户选择 `[1] 推荐默认` 即视为授权自动安装缺失默认工具（不升级已有、不 sudo）；自定义 provider/手动补装仍需用户确认。
 
 ## 7. 变更与测试
 

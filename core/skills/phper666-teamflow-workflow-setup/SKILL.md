@@ -69,8 +69,8 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 ### Phase 1.5：可选自动检查配置（可跳过，不影响接入/流程）
 
-> 可选质量检查，不是流程门禁；不配置/不安装/无 runtime 不影响接入，只记“未配置/未验证风险”。完整选项、安装确认、补配/补装细节见 `references/tool-config-sop.md`；合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 见 `phper666-teamflow-implement-discipline/references/tool-providers.md`；客户硬门禁可调 `phper666-teamflow-implement-discipline/scripts/toolchain` 退出码（不接 CI）。
-1. 选 `[1] 推荐默认`（先识别项目栈：JS/TS=eslint/tsc，Java/Maven=checkstyle或spotless/`mvn -DskipTests compile`，Python=ruff/mypy，Go=golangci-lint/go vet，Rust=clippy/cargo check，另 ocr/semgrep；无法识别栈先问用户，禁止直接套 eslint/tsc；检测已有工具/脚本复用；逐项 detect 并把缺失项列出问 `[现在安装/配置] / [先跳过]`，**不得静默省略能力或只报 not_configured 就结束**；写 `docs/spec/tools.json` + 状态汇总；缺构建文件如 Java 无 pom.xml 记“待工程基线/脚手架后补”）/ `[2] 自定义`（逐项默认/已有命令/暂不配置，可只配部分；只问命令，0 通过/非 0 有问题）/ `[3] 先不配置`（默认；不写/不改 `tools.json`，记风险可补）。安装仅在用户确认后；**不得自动安装、sudo 或循环重试**；失败给手动命令/替代工具；装后 detect 记 provider/version。
+> 可选质量检查，不是流程门禁；不配置/不安装/无 runtime 不影响接入，只记“未配置/未验证风险”。完整选项、自动安装策略、补配/补装细节见 `references/tool-config-sop.md`；合约 `phper666-teamflow-implement-discipline/references/tool-capabilities.md`，provider 见 `phper666-teamflow-implement-discipline/references/tool-providers.md`；客户硬门禁可调 `phper666-teamflow-implement-discipline/scripts/toolchain` 退出码（不接 CI）。
+1. 选 `[1] 推荐默认`（先识别项目栈：JS/TS=eslint/tsc，Java/Maven=checkstyle或spotless/`mvn -DskipTests compile`，Python=ruff/mypy，Go=golangci-lint/go vet，Rust=clippy/cargo check，另 ocr/semgrep；无法识别栈先问用户，禁止直接套 eslint/tsc）：**选择 `[1]` 即视为授权自动安装缺失的默认工具（当前最新版）**：已有工具/脚本直接复用（不自动升级）；缺失工具按项目本地优先、无本地环境时用户级安装（不 sudo、不循环重试），安装后重新 detect 并记录实际版本；逐项 detect 并输出状态（已复用/已自动安装/安装失败/待脚手架/跳过），**不得静默省略能力或只报 not_configured 就结束**；缺构建文件（如 Java 无 pom.xml）明确记“待工程基线/脚手架建立后补”，不误装 eslint/tsc；安装失败/无权限给手动命令+风险继续。 / `[2] 自定义`（逐项默认/已有命令/暂不配置，可只配部分；只问命令，0 通过/非 0 有问题；缺失项安装需确认）/ `[3] 先不配置`（默认；不写/不改 `tools.json`，记风险可补）。自动安装仅用于 `[1]` 的缺失默认项；不自动 sudo；失败给手动命令/替代工具。
 2. 写 `docs/spec/tools.json`：模板 `core/templates/tools.json`；已有只更新变化项，**保留用户自定义**；只写已配置能力；`security_scan` 若配置须绑定可用 provider；密钥走环境变量；外部 CI 仅在 `团队配置.md`/记录备注，不接 CI API。
 3. 校验/冒烟（有配置时 best-effort）：`sh <skill>/scripts/toolchain runtime`、`sh <skill>/scripts/toolchain validate --config docs/spec/tools.json`、`sh <skill>/scripts/toolchain preflight --config docs/spec/tools.json --level security_sensitive`（输出 `resolved / blocked / not_required / not_configured`）；exit2/3/缺工具/runtime/未配置 → 如实记原因/风险，**不阻断接入、不要求清零、不得伪造 pass**；配置 `security_scan` 发现不得静默忽略；补配/补装只重跑本 Phase（保留自定义/旧记录）；产出 `tools.json`（若配置）+ 状态摘要；未配置也可完成接入。
 
@@ -167,5 +167,5 @@ roles:
 
 - **幂等**：重跑只更新配置，不重建模板、不覆盖已有文档、不产生 -v2 副本；AGENTS.md 段靠 `team-workflow` 标记去重（有标记替换、无标记追加）；`docs/spec/tools.json` 重跑保留自定义 provider/命令，只补变化项。
 - 接入只写接入配置文件（含 `docs/spec/tools.json`，若选择配置），**不碰**项目业务代码和已有业务文档。
-- 工具缺失/缺 runtime/未配置/preflight exit 2/3/外部 CI 未确认 → 如实记录未验证风险后继续接入，不得阻断、不得伪造 pass、不得自动安装（安装必须用户确认）。
+- 工具缺失/缺 runtime/未配置/preflight exit 2/3/外部 CI 未确认 → 如实记录未验证风险后继续接入，不得阻断、不得伪造 pass；自动安装仅限用户选择 `[1] 推荐默认` 时的缺失默认工具（不升级已有、不 sudo、不循环重试），失败/待脚手架记录手动命令与风险。
 - 载体选定尽量不变；确需更换只迁移 Q-items 数据（共识/契约在 git/wiki 不受影响），流程逻辑不变。

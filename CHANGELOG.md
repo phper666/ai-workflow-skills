@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.5 — 2026-12-25（默认工具自动检测并安装最新版）
+
+- 用户选择 `[1] 推荐默认` / 自定义中选“用默认”即视为授权自动安装缺失的默认工具：
+  - 自动检测项目技术栈与已有工具/脚本：已有工具直接复用，**不自动升级**
+  - 缺失默认工具自动安装**当前最新版**（项目本地优先，否则用户级/全局用户目录；**不 sudo、不循环重试**）
+  - 安装后重新 detect 记录实际 provider/version 并写入 `docs/spec/tools.json`
+  - 缺构建文件（如 Java 无 `pom.xml`/Maven 骨架）明确记“待工程基线/脚手架建立后补”，不误装 eslint/tsc
+  - 安装失败/无权限/需登录：输出手动命令 + 风险后继续接入
+- `tool-providers.md` 增加按栈自动安装命令（JS/TS、Java/Maven、Python、Go、Rust、ocr、semgrep）与安全边界
+- 同步更新 workflow-setup / implement-discipline / Skill 规格 / 角色手册 / 配置说明 / 落地启动文档与测试
+
 ## v1.0.4 — 2026-12-25（默认工具配置流程修复）
 
 - `workflow-setup` Phase 1.5 / `tool-config-sop.md`：
