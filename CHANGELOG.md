@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.0 — 2026-12-25（布局模式 A/B/C + 远程 clone 确认接入）
+
+- 新增 `workflow-setup/scripts/layout_setup.py`（`plan/apply/verify`）：
+  - 模式 A：独立文档仓 + BE/FE 代码仓；支持 `--project/--docs-root` 多项目布局并更新 `workflow.config.json`
+  - 模式 B：文档放 BE 代码仓 + FE 独立仓（FE 只放代码/开发规范 + AGENTS 文档仓指针）
+  - 模式 C：单项目仓（代码 + docs 同仓）
+  - 远程代码仓 URL：`plan` 报告 clone 目标；`apply --confirm --confirm-clone` 用户确认后 `git clone` 并写 `local_path` 继续 Phase 0.9；`--skip-clone` 仅记 remote metadata + 风险继续；不自动 commit/push
+  - 自动写 `docs/spec/团队配置.md` 的 `## 文档仓布局` / `## 代码仓本地路径`，拆分代码仓写 `team-workflow-docs-pointer` AGENTS 指针；自动执行 Phase 0.9 开发规范 seed
+  - 幂等：重复 apply 不重复 clone / 不重复写相同内容 / 不重复 seed
+- `workflow-setup` Phase 0.8/0.9 与 `code-conventions-sop.md` 补布局模式、远程确认 clone、文档仓指针、不自动 push/commit 说明
+- 新增 `tests/test_layout_setup.py` 真实流程测试（A 单/多项目、B、C、远程 clone 确认/跳过、幂等、workflow_config 校验）
+
 ## v1.0.5 — 2026-12-25（默认工具自动检测并安装最新版）
 
 - 用户选择 `[1] 推荐默认` / 自定义中选“用默认”即视为授权自动安装缺失的默认工具：

@@ -1,0 +1,611 @@
+#!/usr/bin/env python3
+"""项目接入布局编排（模式 A/B/C + 远程仓库确认后 clone + Phase 0.9）。
+
+模式：
+- A：独立文档仓 + BE/FE 代码仓（文档在 docs repo）
+- B：文档放 BE 代码仓（FE 独立仓只放代码/文档指针）
+- C：单项目仓（代码 + docs 同仓）
+
+约束：
+- 文档仓必须本地 checkout；代码仓可给本地路径或远程 URL。
+- 仅远程 URL 时：plan 报告 pending clone；apply 需要 --confirm-clone 才 clone，
+  或 --skip-clone 记录待补风险继续；不会自动 push/commit。
+- 所有操作幂等：重复 apply 不重复 clone / 不重复写相同内容。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+SETUP = SCRIPT_DIR / "setup.py"
+SYNC = SCRIPT_DIR / "template_sync.py"
+DOC_POINTER_BEGIN = "<!-- team-workflow-docs-pointer:begin -->"
+DOC_POINTER_END = "<!-- team-workflow-docs-pointer:end -->"
+
+
+def read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def expand_path(raw: str, base: Path) -> Path:
+    value = os.path.expandvars(os.path.expanduser(raw))
+    p = Path(value)
+    if not p.is_absolute():
+        p = base / p
+    return p.resolve()
+
+
+def run_json(cmd: list[str], cwd: Path | None = None) -> tuple[int, dict]:
+    proc = subprocess.run(
+        cmd, cwd=str(cwd) if cwd else None, capture_output=True, text=True
+    )
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        data = {
+            "ok": False,
+            "error": "NON_JSON_OUTPUT",
+            "stdout": proc.stdout,
+            "stderr": proc.stderr,
+        }
+    return proc.returncode, data
+
+
+def repo_plan(
+    role: str,
+    local_arg: str | None,
+    remote_arg: str | None,
+    primary_repo: Path,
+    *,
+    default_local: Path | None = None,
+) -> dict:
+    entry: dict = {"role": role, "local": None, "remote": remote_arg or ""}
+    local: Path | None = default_local
+    if local_arg:
+        local = expand_path(local_arg, primary_repo)
+    if local is not None and local.exists() and local.is_dir():
+        entry["local"] = str(local)
+        entry["needs_clone"] = False
+        return entry
+    if remote_arg:
+        remote_name = remote_arg.rstrip("/").split("/")[-1]
+        if remote_name.endswith(".git"):
+            remote_name = remote_name[:-4]
+        target = local
+        if target is None:
+            target = primary_repo.parent / remote_name
+            if target == primary_repo:
+                target = primary_repo.parent / f"{role}-{remote_name}"
+        entry["clone_target"] = str(target)
+        entry["needs_clone"] = True
+        if target.exists() and target.is_dir() and any(target.iterdir()):
+            # 已有非空目录：按本地已有仓库使用（不自动覆盖）
+            entry["local"] = str(target)
+            entry["needs_clone"] = False
+        return entry
+    if local is not None:
+        entry["missing_local"] = str(local)
+        entry["needs_clone"] = False
+        return entry
+    entry["needs_clone"] = False
+    return entry
+
+
+def upsert_section(text: str, heading: str, body_lines: list[str]) -> str:
+    body = "\n".join(body_lines).rstrip() + "\n"
+    pattern = re.compile(rf"(?ms)^##\s+{re.escape(heading)}[ \t]*\r?\n.*?(?=^##\s|\Z)")
+    replacement = f"## {heading}\n\n{body}\n"
+    if pattern.search(text):
+        new = pattern.sub(lambda _m: replacement, text, count=1)
+    else:
+        if text and not text.endswith("\n"):
+            text += "\n"
+        new = text + ("\n" if text else "") + replacement
+    return re.sub(r"\n{3,}", "\n\n", new).rstrip() + "\n"
+
+
+def upsert_repo_section(text: str, repos: dict[str, dict]) -> str:
+    heading = "代码仓本地路径"
+    pattern = re.compile(rf"(?ms)^##\s+{re.escape(heading)}[ \t]*\r?\n.*?(?=^##\s|\Z)")
+    existing_other: list[str] = []
+    match = pattern.search(text)
+    if match:
+        for line in match.group(0).splitlines()[1:]:
+            if re.match(r"^\s*[-*]?\s*(be|fe)\s*[:：]", line, re.IGNORECASE):
+                continue
+            if line.strip():
+                existing_other.append(line)
+    lines = [line for line in existing_other if line.strip()]
+    for role in ("be", "fe"):
+        if role not in repos or not repos[role]:
+            continue
+        repo = repos[role]
+        kv: list[str] = []
+        if repo.get("local"):
+            local_path = repo.get("local_path_written") or repo.get("local")
+            kv.append(f'local_path: "{local_path}"')
+        if repo.get("remote"):
+            kv.append(f'remote: "{repo["remote"]}"')
+        if kv:
+            lines.append(f"- {role}: {{ {', '.join(kv)} }}")
+    return upsert_section(text, heading, lines)
+
+
+def upsert_docs_pointer(text: str, body: str) -> str:
+    block = f"{DOC_POINTER_BEGIN}\n{body.rstrip()}\n{DOC_POINTER_END}"
+    if DOC_POINTER_BEGIN in text and DOC_POINTER_END in text:
+        new = re.sub(
+            re.escape(DOC_POINTER_BEGIN) + r"[\s\S]*?" + re.escape(DOC_POINTER_END),
+            lambda _m: block,
+            text,
+            count=1,
+        )
+    else:
+        if text and not text.endswith("\n"):
+            text += "\n"
+        new = text + ("\n" if text else "") + block + "\n"
+    return new
+
+
+def write_if_changed(
+    path: Path, content: str, operations: list[dict], label: str
+) -> bool:
+    old = read(path)
+    if old == content:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    operations.append({"op": "write", "path": label})
+    return True
+
+
+def validate_rel_root(raw: str) -> str:
+    p = Path(raw)
+    if p.is_absolute() or ".." in p.parts:
+        raise ValueError("docs_root 必须是 repo 内相对路径（不能是绝对路径或包含 ..）")
+    return p.as_posix()
+
+
+def load_workflow_config(path: Path) -> dict:
+    if not path.is_file():
+        return {"businesses": {}}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"workflow.config.json JSON 解析失败: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("businesses"), dict):
+        raise ValueError("workflow.config.json 需要 businesses 对象")
+    return data
+
+
+def build_plan(args: argparse.Namespace) -> dict:
+    mode = args.mode
+    primary = Path(args.repo).resolve()
+    if not primary.is_dir():
+        raise ValueError(f"主仓目录不存在: {primary}")
+    warnings: list[str] = []
+    if mode == "A":
+        projects = bool(args.project)
+        if projects:
+            docs_root_rel = validate_rel_root(args.docs_root or args.project)
+        else:
+            docs_root_rel = validate_rel_root(args.docs_root or ".")
+        docs_root_path = (primary / docs_root_rel).resolve()
+        project_root = primary
+        be = repo_plan("be", args.be_local, args.be_remote, primary)
+        fe = repo_plan("fe", args.fe_local, args.fe_remote, primary)
+    elif mode == "B":
+        docs_root_rel = "."
+        docs_root_path = primary
+        project_root = primary
+        be = repo_plan(
+            "be", args.be_local, args.be_remote, primary, default_local=primary
+        )
+        if args.be_local and Path(be.get("local") or "").resolve() != primary:
+            # Mode B 的 docs 在 BE 仓，主仓即 BE 仓
+            if be.get("local"):
+                warnings.append(
+                    "模式 B 的 BE 主仓以 --repo 为准，忽略不同 --be-local 路径"
+                )
+                be["local"] = str(primary)
+        fe = repo_plan("fe", args.fe_local, args.fe_remote, primary)
+    else:  # C
+        docs_root_rel = "."
+        docs_root_path = primary
+        project_root = primary
+        be = repo_plan(
+            "be", args.be_local, args.be_remote, primary, default_local=primary
+        )
+        fe = repo_plan("fe", args.fe_local, args.fe_remote, primary)
+    repos = {"be": be, "fe": fe}
+    pending_clones = [
+        {
+            "role": role,
+            "remote": repo["remote"],
+            "target": repo["clone_target"],
+        }
+        for role, repo in repos.items()
+        if repo.get("needs_clone")
+    ]
+    for role, repo in repos.items():
+        if repo.get("missing_local"):
+            warnings.append(
+                f"{role} 本地路径不存在且无远程 URL: {repo['missing_local']}"
+            )
+    return {
+        "mode": mode,
+        "repo": str(primary),
+        "project": args.project or "",
+        "docs_root_rel": docs_root_rel,
+        "docs_root_path": str(docs_root_path),
+        "project_root": str(project_root),
+        "repos": repos,
+        "pending_clones": pending_clones,
+        "needs_clone_confirmation": bool(pending_clones),
+        "warnings": warnings,
+    }
+
+
+def apply_clones(plan: dict, warnings: list[str], operations: list[dict]) -> None:
+    for item in plan["pending_clones"]:
+        role = item["role"]
+        target = Path(item["target"])
+        remote = item["remote"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        proc = subprocess.run(
+            ["git", "clone", remote, str(target)],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode == 0:
+            plan["repos"][role]["local"] = str(target)
+            plan["repos"][role]["needs_clone"] = False
+            operations.append(
+                {"op": "clone", "role": role, "remote": remote, "path": str(target)}
+            )
+        else:
+            warnings.append(
+                f"{role} clone 失败: {remote} -> {target}: {(proc.stderr or proc.stdout).strip()[:300]}"
+            )
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    try:
+        plan = build_plan(args)
+    except ValueError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": "LAYOUT_ERROR", "message": str(exc)},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+    print(
+        json.dumps(
+            {"ok": True, "applied": False, "plan": plan}, ensure_ascii=False, indent=2
+        )
+    )
+    return 0
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    try:
+        plan = build_plan(args)
+    except ValueError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": "LAYOUT_ERROR", "message": str(exc)},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+    if not args.confirm:
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "applied": False,
+                    "message": "dry-run; pass --confirm to write",
+                    "plan": plan,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    if plan["pending_clones"] and not args.confirm_clone and not args.skip_clone:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "applied": False,
+                    "error": "CLONE_CONFIRMATION_REQUIRED",
+                    "message": "远程仓库需用户确认后 clone：传 --confirm-clone；如暂不 clone 传 --skip-clone",
+                    "pending_clones": plan["pending_clones"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+
+    operations: list[dict] = []
+    warnings: list[str] = list(plan["warnings"])
+    errors: list[str] = []
+    if plan["pending_clones"]:
+        if args.skip_clone:
+            warnings.append(
+                "用户选择暂不 clone，远程仓库仅登记 metadata（待补本地路径）"
+            )
+        else:
+            apply_clones(plan, warnings, operations)
+
+    docs_root_path = Path(plan["docs_root_path"])
+    docs_root_path.mkdir(parents=True, exist_ok=True)
+    if args.templates_dir:
+        templates_args = ["--templates-dir", args.templates_dir]
+    else:
+        templates_args = []
+    rc, setup_out = run_json(
+        [
+            sys.executable,
+            str(SETUP),
+            "apply",
+            "--repo",
+            str(docs_root_path),
+            "--confirm",
+            *templates_args,
+        ]
+    )
+    if rc != 0 or not setup_out.get("ok"):
+        errors.append(f"setup.py apply failed: {setup_out}")
+    else:
+        for op in setup_out.get("operations", []):
+            if op["op"] not in {"keep_agents"}:
+                operations.append(
+                    {"op": f"docs:{op['op']}", "path": op.get("path", "")}
+                )
+        warnings.extend(setup_out.get("warnings", []))
+
+    # 先计算写入团队配置的相对 local_path（避免机器绝对路径）
+    for role, repo in plan["repos"].items():
+        if repo.get("local"):
+            local = Path(repo["local"])
+            try:
+                repo["local_path_written"] = os.path.relpath(local, docs_root_path)
+            except ValueError:
+                repo["local_path_written"] = str(local)
+
+    # Mode A 多项目：更新 workflow.config.json
+    if plan["mode"] == "A" and plan["project"]:
+        cfg_path = Path(plan["repo"]) / "workflow.config.json"
+        try:
+            cfg = load_workflow_config(cfg_path)
+            entry = cfg["businesses"].setdefault(plan["project"], {})
+            entry["display_name"] = args.display_name or plan["project"]
+            entry["docs_root"] = plan["docs_root_rel"]
+            code_repos = entry.setdefault("code_repos", {})
+            for role, repo in plan["repos"].items():
+                if repo.get("remote"):
+                    code_repos[role] = repo["remote"]
+                elif repo.get("local_path_written"):
+                    code_repos[role] = repo["local_path_written"]
+            cfg_text = json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
+            if write_if_changed(cfg_path, cfg_text, operations, "workflow.config.json"):
+                pass
+        except ValueError as exc:
+            errors.append(str(exc))
+
+    # 写 team config 的布局与本地路径段（保留其他内容）
+    team_path = docs_root_path / "docs/spec/团队配置.md"
+    existing = read(team_path)
+    if not existing:
+        existing = f"# 团队配置（{args.project or docs_root_path.name}）\n\n"
+    repo_paths_for_config: dict[str, dict] = {}
+    for role, repo in plan["repos"].items():
+        if repo.get("local") or repo.get("local_path_written"):
+            repo_paths_for_config[role] = repo
+        elif repo.get("remote"):
+            repo_paths_for_config[role] = repo
+    layout_lines = [
+        f"- mode: {plan['mode']}",
+        f"- project: {plan['project'] or '-'}",
+        f"- docs_root: {plan['docs_root_rel']}",
+    ]
+    if args.docs_remote:
+        layout_lines.append(f"- docs_repo_remote: {args.docs_remote}")
+    new_team = upsert_section(existing, "文档仓布局", layout_lines)
+    new_team = upsert_repo_section(new_team, repo_paths_for_config)
+    write_if_changed(team_path, new_team, operations, "docs/spec/团队配置.md")
+
+    # 代码仓：Phase 0.9 seed 开发规范 + 文档仓指针
+    docs_ptr_for_roles: set[str] = set()
+    if plan["mode"] == "A":
+        docs_ptr_for_roles = {"be", "fe"}
+    elif plan["mode"] == "B":
+        docs_ptr_for_roles = {"fe"}
+    for role, repo in plan["repos"].items():
+        local_raw = repo.get("local")
+        if not local_raw:
+            continue
+        local = Path(local_raw)
+        if not local.is_dir():
+            continue
+        template_id = (
+            "backend-development-conventions"
+            if role == "be"
+            else "frontend-development-conventions"
+        )
+        filename = (
+            "backend-development-conventions.md"
+            if role == "be"
+            else "frontend-development-conventions.md"
+        )
+        dest = local / "docs/development" / filename
+        rc, seed_out = run_json(
+            [
+                sys.executable,
+                str(SYNC),
+                "seed",
+                "--template",
+                template_id,
+                "--dest",
+                str(dest),
+                "--confirm",
+                *templates_args,
+            ]
+        )
+        if rc != 0:
+            warnings.append(f"{role} 开发规范 seed 失败: {seed_out}")
+        elif seed_out.get("action") not in {"exists", "exists_customized"}:
+            operations.append(
+                {"op": "seed-dev-convention", "role": role, "path": str(dest)}
+            )
+        if role in docs_ptr_for_roles:
+            agents_path = local / "AGENTS.md"
+            agents_text = read(agents_path)
+            if not agents_text:
+                agents_text = "# 项目\n\n"
+            rel = os.path.relpath(docs_root_path, local)
+            docs_display = args.docs_remote or rel
+            pointer_body = (
+                f"## 工作流文档仓\n\n"
+                f"- 仓库布局模式：{plan['mode']}\n"
+                f"- 文档事实源：`{docs_display}`（本机路径 `{rel}`）\n"
+                f"- 共识/契约/Design/QA/记录在文档仓；本仓只放代码、测试、`docs/development/` 开发规范\n"
+                f"- 文档入口：`{rel}/docs/spec/团队配置.md`"
+            )
+            pointer_new = upsert_docs_pointer(agents_text, pointer_body)
+            if write_if_changed(
+                agents_path, pointer_new, operations, f"{role}:AGENTS.md"
+            ):
+                pass
+
+    payload = {
+        "ok": not errors,
+        "applied": True,
+        "changed": bool(operations),
+        "mode": plan["mode"],
+        "docs_root": str(docs_root_path),
+        "project": plan["project"],
+        "operations": operations,
+        "warnings": warnings,
+        "errors": errors,
+        "pending_clones": plan["pending_clones"] if args.skip_clone else [],
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0 if not errors else 1
+
+
+def build_verify(args: argparse.Namespace) -> dict:
+    plan = build_plan(args)
+    errors: list[str] = []
+    warnings: list[str] = []
+    docs_root_path = Path(plan["docs_root_path"])
+    templates_args = (
+        ["--templates-dir", args.templates_dir] if args.templates_dir else []
+    )
+    rc, verify_out = run_json(
+        [
+            sys.executable,
+            str(SETUP),
+            "verify",
+            "--repo",
+            str(docs_root_path),
+            *templates_args,
+        ]
+    )
+    if rc != 0 or not verify_out.get("ok"):
+        errors.extend(verify_out.get("errors", [f"setup verify failed: {verify_out}"]))
+    warnings.extend(verify_out.get("warnings", []))
+    team_path = docs_root_path / "docs/spec/团队配置.md"
+    team_text = read(team_path)
+    if not team_text:
+        errors.append("缺少 docs/spec/团队配置.md")
+    elif f"- mode: {plan['mode']}" not in team_text:
+        errors.append("团队配置缺少当前布局 mode")
+    for role, repo in plan["repos"].items():
+        if repo.get("needs_clone"):
+            warnings.append(f"{role} 尚未 clone: {repo.get('remote')}")
+            continue
+        local_raw = repo.get("local")
+        if not local_raw:
+            continue
+        local = Path(local_raw)
+        filename = (
+            "backend-development-conventions.md"
+            if role == "be"
+            else "frontend-development-conventions.md"
+        )
+        if not (local / "docs/development" / filename).is_file():
+            errors.append(f"{role} 缺少开发规范: {local}/docs/development/{filename}")
+        if (plan["mode"] == "A" and role in {"be", "fe"}) or (
+            plan["mode"] == "B" and role == "fe"
+        ):
+            if DOC_POINTER_BEGIN not in read(local / "AGENTS.md"):
+                errors.append(f"{role} AGENTS.md 缺少文档仓指针")
+    return {"ok": not errors, "plan": plan, "errors": errors, "warnings": warnings}
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    try:
+        payload = build_verify(args)
+    except ValueError as exc:
+        print(
+            json.dumps(
+                {"ok": False, "error": "LAYOUT_ERROR", "message": str(exc)},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0 if payload["ok"] else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    for name, fn in (("plan", cmd_plan), ("apply", cmd_apply), ("verify", cmd_verify)):
+        p = sub.add_parser(name)
+        p.add_argument("--mode", required=True, choices=("A", "B", "C"))
+        p.add_argument(
+            "--repo", default=".", help="主仓：A=docs repo；B=BE repo；C=项目仓"
+        )
+        p.add_argument("--project", default=None, help="模式 A 多项目业务标识")
+        p.add_argument("--display-name", default=None)
+        p.add_argument(
+            "--docs-root", default=None, help="模式 A 在 docs repo 内的相对目录"
+        )
+        p.add_argument("--docs-remote", default=None)
+        p.add_argument("--be-local", default=None)
+        p.add_argument("--be-remote", default=None)
+        p.add_argument("--fe-local", default=None)
+        p.add_argument("--fe-remote", default=None)
+        p.add_argument("--templates-dir", default=None)
+        p.add_argument("--confirm", action="store_true")
+        p.add_argument("--confirm-clone", action="store_true")
+        p.add_argument("--skip-clone", action="store_true")
+        p.set_defaults(func=fn)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
