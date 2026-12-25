@@ -280,6 +280,27 @@ class IntakeTests(unittest.TestCase):
         self.assertNotEqual(rc, 0)
         self.assert_code(result, "INTAKE_JSON")
 
+    def test_optional_source_fingerprint_type_validated(self) -> None:
+        data = self.make_valid_input()
+        data["baseline"]["prd"]["source_fingerprint"] = "prd-fp-v1"
+        data["baseline"]["prototype"]["source_fingerprint"] = "proto-fp-v1"
+        self.write_input(data)
+        rc, result = self.run_validator()
+        self.assertEqual(rc, 0, result)
+
+        data["baseline"]["prd"]["source_fingerprint"] = 123
+        self.write_input(data)
+        rc, result = self.run_validator()
+        self.assertNotEqual(rc, 0)
+        self.assert_code(result, "INTAKE_PRD")
+
+        data = self.make_valid_input()
+        data["baseline"]["prototype"]["source_fingerprint"] = 123
+        self.write_input(data)
+        rc, result = self.run_validator()
+        self.assertNotEqual(rc, 0)
+        self.assert_code(result, "INTAKE_PROTOTYPE")
+
     def test_index_generate_and_check_drift(self) -> None:
         data = self.make_valid_input()
         self.write_input(data)

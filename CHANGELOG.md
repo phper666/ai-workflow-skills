@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.3.0 — 2026-12-25（Phase 2：只读来源适配器 + 刷新差异 + UI 规范提取辅助）
+
+- 新增 `adapters/source/` 可选只读平台适配器文档（`README.md` / `figma.md` / `command.md`），与核心流程解耦；无 token/无 adapter 时回退链接/导出/截图，不阻断 intake
+- 新增 `scripts/intake-source.py`：
+  - `providers` / `fetch --tool figma`：Figma REST 只读拉取文件元数据、frame PNG 到 staging（`FIGMA_TOKEN`/`FIGMA_ACCESS_TOKEN`，支持 `FIGMA_API_BASE`；不打印 token）
+  - `fetch --tool command/--adapter-command`：通用只读 command adapter 契约（prd_file/prototype_dir/screens/source_fingerprint；路径限制在 staging 内）
+  - `status`：只读查看当前输入来源、基线 hash、adapter 可用性
+  - `refresh`：候选文件 hash 对比 + command/Figma fingerprint 对比；只输出 `review_and_accept` / `change_propagation`，不覆盖 accepted 基线；支持 `--fail-on-change` 退出码 2
+- 新增 `scripts/ui-spec-extract.py propose`：从原型目录 CSS/HTML/JSX/Vue/SVG 与 design-tokens JSON 生成 UI 规范建议草稿；拒绝直接写 `docs/ui/UI规范.md`，必须人工评审确认后由 consensus-doc/tech-design 更新
+- `input-metadata-template.json` 增可选 `source_fingerprint`；`validate_lib.py` 校验其类型（旧元数据兼容）
+- 新增 `tests/test_phase2_adapters.py` 覆盖 Figma mock REST、command adapter/路径安全、refresh 差异/共识后 action、status、UI 提取与禁止覆盖 UI规范；README/校验说明/适配器文档/CHANGELOG 同步
+- 真实模型 eval：触发 eval 39 条有效 **39/39**（全量首轮 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS；新增 5 条 intake 全通过）；行为 eval 全量 26 场景 **26/26 PASS、236/236 断言**（`evals/workflow-behavior/results/baseline-20261225.json`，含新增 2 条 intake 场景）
+
 ## v1.2.0 — 2026-12-25（需求输入接入 Intake + 基线/审查/Q-item 边界）
 
 - 新增需求输入接入 SOP（`consensus-doc/references/需求输入接入.md`）与模板：`input-metadata-template.json`、`input-review-template.md`、`prototype-readme-template.md`

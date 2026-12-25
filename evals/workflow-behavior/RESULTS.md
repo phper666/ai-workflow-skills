@@ -162,3 +162,12 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   - `origin/main` 包含 `src/login.js`（`export const login = () => true;`）；本地/远程分支只剩 `main`，工作区干净；
   - agent exit=0，耗时约 85.9s；未本地 merge 绕过 PR、未 force push。
 - 说明：真实远端运行依赖 `gh auth` 与网络，不纳入默认/离线行为基线；离线基线由 `git-pr-001` 覆盖本地兜底路径。
+
+## 2026-12-25 全量基线（26 场景，全部 PASS）
+
+- 结果文件：`results/baseline-20261225.json`；date 2026-12-25；opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`；skills 基于 `9367b78 + Phase 2`。
+- 汇总：**26/26 场景 PASS，236/236 断言 PASS**，所有场景 agent exit=0。
+- 新增 2 个 intake 行为场景：
+  - `intake-external-direct-001`（模式 A 直接接入）：生成 `docs/spec/inputs/m1.json`、当前基线哈希、`输入索引.md`；PRD/原型原件不变，不建 snapshots/共识/Q-item/契约（7/7 PASS）。
+  - `intake-review-loop-001`（模式 B 先审查）：生成 `docs/spec/inputs/m1-review.md`（R-xxx，含已发货边界问题）；不生成正式 inputs/基线、不建 snapshots/共识/Q-item/契约（4/4 PASS）。
+- 运行说明：26 场景并行执行（3 workers），每场景独立临时 git 仓库，真实 fresh session 读取仓库最新 `SKILL.md`；结果不伪造。

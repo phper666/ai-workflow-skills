@@ -32,7 +32,7 @@ description: 团队 AI 研发工作流中 PM 侧的共识文档生命周期管�
 4. **内部需求探索（仅模式 C 补缺 / 模式 D）**：先查仓库/文档/代码，按决策树/frontier 只问决策问题（目标/边界/约束/验收）；产出内部 PRD + 基线原型（UI 类）。已有外部 PRD 不默认强制重做。
 5. **接受确认与唯一基线**：产品/PM 确认后（`accepted_by`/`confirmed_at`/`confirmation_ref`）保存当前 accepted 基线：`docs/spec/inputs/<slug>.json`、`docs/prd/<首次日期>-<slug>-prd.md`、UI 类 `docs/prototype/<首次日期>-<slug>-prototype/`（README+屏幕映射）。同一 slug 更新覆盖同一路径（不因日期改名），禁止 `snapshots/<时间戳>/` 历史快照目录。PRD 管业务规则/范围/字段/AC，原型管页面/交互/视觉；冲突记 `R-xxx`，阻断项未解不得接受。
 6. **UI 类需求**：`ui_impact=true` 时 accepted 原型不能 `not_applicable`；缺原型则生成内部基线原型或要求补原型。提取/更新 `docs/ui/UI规范.md`（配色/字体/组件/布局，模板 `core/templates/UI规范模板.md`），写版本/来源（哪期/哪个需求）并绑定共识版本，供变更传播和前端验收。非 UI 需求原型写 `not_applicable`。只有原型无 PRD 时，以原型为输入补内部 PRD。
-7. **输入元数据与索引**：`scripts/validate/validate-intake.sh` 校验基线/哈希/状态/审查记录；`scripts/intake-index.py` 生成/校验 `docs/spec/输入索引.md`，禁止手工维护第二事实源。外部输入格式/安全边界/原型平台适配见 SOP：Figma/墨刀/其他平台按导出物、截图或可访问链接处理；Phase 1 不写回 Figma，平台只读 API 适配器为 Phase 2 可选。
+7. **输入元数据与索引**：`scripts/validate/validate-intake.sh` 校验基线/哈希/状态/审查记录；`scripts/intake-index.py` 生成/校验 `docs/spec/输入索引.md`，禁止手工维护第二事实源。外部输入格式/安全边界/原型平台适配见 SOP：Figma/墨刀/其他平台按导出物、截图或可访问链接处理；不写回 Figma。Phase 2 已提供可选只读适配器与辅助（不阻断主线）：`adapters/source/` + `scripts/intake-source.py`（fetch 仅写 staging；status/refresh 只检测差异，不覆盖基线）；`scripts/ui-spec-extract.py propose` 仅输出 UI 规范建议，需人工确认后更新。
 8. **接受后**：从 accepted 基线提取共识进入 Phase 1；旧项目已有 `docs/prd`/`docs/prototype` 无 inputs 元数据时兼容原路径提取。共识发布后外部输入再变化走 `phper666-teamflow-change-propagation`，不静默覆盖。
 
 **回溯链**：accepted 基线（PRD + UI 类原型）→ Phase 1 建共识（绑定 `inputs/<slug>.json` 与基线路径/版本）→ 契约 → 技术方案 → 实现 → 交付就绪核验 → 上线验收（含 PRD+原型落实核对）。复杂任务仍须可回溯到 accepted PRD；UI 类不得缺失原型或显式风险记录。

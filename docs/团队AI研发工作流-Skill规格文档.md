@@ -85,6 +85,11 @@
 
 **UI 规范联动**：UI 类需求 accepted 原型基线 → 提取/更新项目级 UI 规范（`docs/ui/UI规范.md`，模板见 `core/templates/UI规范模板.md`），写入版本记录（绑定共识版本）；前端实现、交付核验对照 UI 规范与 accepted 原型 —— 供变更传播定位受影响前端实现（见 §12）。
 
+**Phase 2 可选只读增强（不阻断主线）**：
+- `scripts/intake-source.py`：Figma REST 只读拉取 + 通用 command adapter（飞书/墨刀/其他平台）只写 staging，不写回、不打印 token；`status`/`refresh` 只检测来源/候选相对 accepted 基线的变化，不覆盖基线，给出 `review_and_accept` 或 `change_propagation`；可选 `source_fingerprint` 写入输入元数据。
+- `scripts/ui-spec-extract.py propose`：从原型目录 CSS/HTML/design-tokens 生成 UI 规范建议草稿；拒绝直接覆盖 `docs/ui/UI规范.md`，必须人工评审确认后更新。
+- 适配器契约与边界见 `adapters/source/README.md`、`figma.md`、`command.md`；无 token/无 adapter 时回退产品导出物/截图。
+
 **模板源**：`core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`（15 节）+ `references/需求输入接入.md` + `input-metadata-template.json` / `input-review-template.md` / `prototype-readme-template.md` + `core/skills/phper666-teamflow-change-propagation/references/模板-变更摘要.md`（按需读，不复制到项目）
 
 **门禁**：Gate A 就绪 checklist（会前/会后两段）。
@@ -360,10 +365,10 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 **五处联动**（贯穿全流程）：
 | 环节 | Skill | 联动 |
 |:-----|:------|:-----|
-| 提取/更新 | `phper666-teamflow-consensus-doc` | UI 类需求原型后 → 提取/更新 `docs/ui/UI规范.md`，写版本记录（绑定共识版本） |
+| 提取/更新 | `phper666-teamflow-consensus-doc` | UI 类需求原型后 → 提取/更新 `docs/ui/UI规范.md`，写版本记录（绑定共识版本）；可选 `scripts/ui-spec-extract.py propose` 仅出建议草稿，不直接覆盖规范，需人工确认 |
 | 确认/更新 | `phper666-teamflow-tech-design` | UI 类需求 → 确认/更新 UI 规范（从原型提取），前端实现时读它做视觉基准 |
 | 前端实现 | `phper666-teamflow-implement-discipline` | UI 类需求前端实现前 → **必读** UI 规范，视觉实现以规范为基准；规范缺失 → 提示先建/更新，不静默自造视觉 |
-| 交付就绪核验/上线验收 | `phper666-teamflow-story-to-contract` | ④ UI 视觉核验对照 UI 规范逐项核对；规范缺失 → 跳过视觉核验 + 记录风险项（不阻断） |
+| 交付就绪核验/上线验收 | `phper666-teamflow-story-to-contract` | ④ UI 视觉核验对照 UI 规范与 accepted 原型基线；有 accepted 原型时不得静默跳过；规范缺失先补规范或显式记录阻断/已接受风险；非 UI 才可留痕跳过 |
 | 变更传播 | `phper666-teamflow-change-propagation` | UI 规范变更 → 沿引用定位受影响前端实现（绑定该版本的契约/子需求/UI 类需求）→ 提示同步更新视觉 |
 
 ---
@@ -376,11 +381,12 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：触发 eval 39 条覆盖全部 14 个 skill（should_trigger 24 + should_not_trigger 15；`evals/evals.json`，其中 34 条历史 live 基线 `opencode-expanded-baseline.json` 34/34，新增 5 条 intake 触发/负向用例待 live 重跑）+ `workflow-behavior/` 26 个真实 agent 行为场景（历史基线 `evals/workflow-behavior/results/baseline-20261224.json` 24/24 PASS、225/225 断言；新增 2 条 intake 场景待 live 重跑，见 `coverage_waiver`；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 39 条覆盖全部 14 个 skill（should_trigger 24 + should_not_trigger 15；`evals/evals.json`，2026-12-25 真实重跑有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 26 个真实 agent 行为场景（最新基线 `evals/workflow-behavior/results/baseline-20261225.json` 26/26 PASS、236/236 断言，含新增 2 条 intake 场景；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 
-*规格版本：v1.9 · 日期：2026-12-25 · 同步需求输入接入（intake SOP、当前 accepted 基线、R/U/Q 阶段边界、输入校验/索引、AGENTS 全局模板 v29、39 触发用例 + 26 行为场景其中新增项待 live 重跑）（14 skill 计数不变）*
+*规格版本：v1.10 · 日期：2026-12-25 · 同步 Phase 2 可选只读来源适配器（`scripts/intake-source.py`、`adapters/source/`）、链接刷新/差异检测、UI 规范提取辅助（`scripts/ui-spec-extract.py propose`）与 eval 结果（14 skill 计数不变）*
+*历史：v1.9（2026-12-25）：同步需求输入接入（intake SOP、当前 accepted 基线、R/U/Q 阶段边界、输入校验/索引、AGENTS 全局模板 v29、39 触发用例 + 26 行为场景）（14 skill 计数不变）*
 *历史：v1.8（2026-12-24）：同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、adopt 迁移、24 场景/225 断言行为基线、六类 PM 载体 + local-file 适配器（14 skill 计数不变）*
 *历史：v1.7（2026-12-22）：同步方案 A 多业务文档仓、ticket_ai 工单拆解、workflow-index 索引、workflow-setup Phase 0.9 代码仓开发规范、phper666-teamflow-bugfix（14 skill 计数）*
 *历史：v1.6（2026-12-17）：同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*

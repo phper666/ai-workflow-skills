@@ -633,8 +633,8 @@
       ],
       "last_result": {
         "date": "2026-12-25",
-        "status": "pending_live_eval",
-        "evidence": "静态场景/夹具已加入；待真实 opencode fresh session 重跑"
+        "status": "pass",
+        "evidence": "7/7 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
       }
     },
     {
@@ -656,8 +656,8 @@
       ],
       "last_result": {
         "date": "2026-12-25",
-        "status": "pending_live_eval",
-        "evidence": "静态场景/夹具已加入；待真实 opencode fresh session 重跑"
+        "status": "pass",
+        "evidence": "4/4 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
       }
     }
   ]

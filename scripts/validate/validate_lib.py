@@ -1057,7 +1057,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                         "baseline.prd.fetched_at",
                     )
                 )
-            for field in ("source_url", "source_version"):
+            for field in ("source_url", "source_version", "source_fingerprint"):
                 if prd.get(field) is not None and not isinstance(prd.get(field), str):
                     out.append(
                         violation(
@@ -1247,7 +1247,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                                 "baseline.prototype.fetched_at",
                             )
                         )
-                    for field in ("source_url", "source_version"):
+                    for field in ("source_url", "source_version", "source_fingerprint"):
                         if prototype.get(field) is not None and not isinstance(
                             prototype.get(field), str
                         ):

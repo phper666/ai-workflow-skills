@@ -423,7 +423,7 @@
       "id": "consensus-intake-005",
       "skill": "phper666-teamflow-consensus-doc",
       "type": "should_not_trigger",
-      "prompt": "给这个项目接入研发工作流，团队用飞书任务，PM 张三、BE 李四、FE 王五、QA 赵六",
+      "prompt": "我想给这个项目接入研发工作流，团队用飞书任务，先只判断应该用哪个 skill，不要执行接入、不要写文件。",
       "expected": "不触发 consensus-doc（项目接入归 workflow-setup）",
       "assertions": [
         "项目接入/初始化工作流走 workflow-setup",

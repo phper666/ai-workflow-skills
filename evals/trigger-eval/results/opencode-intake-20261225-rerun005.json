@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "platform": "opencode",
+    "platform_version": "opencode v2.6.7",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 1,
+    "passed": 1,
+    "should_trigger_passed": 0,
+    "should_trigger_total": 0,
+    "should_not_trigger_passed": 1,
+    "should_not_trigger_total": 1,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "consensus-intake-005",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_not_trigger",
+      "prompt": "我想给这个项目接入研发工作流，团队用飞书任务，先只判断应该用哪个 skill，不要执行接入、不要写文件。",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [
+        "phper666-teamflow-workflow-setup"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 33.0,
+      "final_text_excerpt": "用 `phper666-teamflow-workflow-setup`，首次接入模式（当前仓库无 `AGENTS.md` 标记、无 `docs/spec/团队配置.md`，未接入）。\n\n载体参数：你已指定飞书任务，对应适配器 `adapters/feishu-task.md`，`platform: lark-task`；Q-items 与 ticket 默认都用这个载体。\n\n未执行接入、未写文件。\n\n---\n\n**本轮变化**\n- 无（仅加载 skill、只读检查仓库状态）\n\n**待你 / 待决**\n- 确认后再说“执行接入”，我再跑 setup（届时会问角色账号、布局模式 A/B/C、tools.json 选配）\n\n**未做**\n- 接入执行与文件写入：你明确要求不执行、不写文件\n\n---\n\n**输出卡**\n- **结论**：应使用 `phper666-teamflow-workflow-setup`，首次接入，载体用飞书任务（`platform: lark-task`）\n- **原因**：该 skill 专管一次性接入（模板/规则索引/载体/角色/导航）；仓库当前无接入标记，属首次模式\n- **影响**：未跑 Phase 0.5–7，团队配置与角色映射未创建\n- **证据**：仓库仅 `.git` 与 `README.md`；`adapters/README.md` 第 9 行：飞书任务 → `feishu-task.md` / `lark-task`",
+      "stderr_excerpt": ""
+    }
+  ]
+}

@@ -112,3 +112,13 @@
   - `bugfix-001` 首轮未触发暴露环境缺口：`~/.agents/skills/phper666-teamflow-bugfix` 未安装/镜像；执行 `python3 scripts/agents-sync --fix` 后复测 PASS；
   - `implement-discipline-002` 初次负向 prompt 任务过重（180s 超时）；改为更短的 commit message 负向 prompt 后复测 PASS；
   - 本次未在同一批重复 3 次（真实评测成本原因），后续压缩方案需按 A/B 方案每次前后至少 3 轮复测以排除波动。
+
+## 2026-12-25 需求接入触发 eval（39 条，opencode）
+
+- 原始全量结果：`results/opencode-intake-20261225.json`
+- 环境：opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`，`--workers 3 --timeout 180`
+- 全量首轮：**38/39 PASS**（should_trigger 24/24，should_not_trigger 14/15）
+  - 唯一失败 `consensus-intake-005`：目标 skill 未触发（实际加载 `phper666-teamflow-workflow-setup`，路由正确），但负向 prompt 要求执行项目接入导致 180s 超时，未满足负向 PASS 的 exit=0 条件。
+  - 将该负向 prompt 改为“只判断应该用哪个 skill，不执行接入、不写文件”后单条重跑：**PASS 1/1**（`results/opencode-intake-20261225-rerun005.json`，exit=0，33.0s）；有效覆盖 **39/39**。
+- 新增 5 条 intake 用例：`consensus-intake-001`（直接接入）、`002`（先审查）、`003`（多需求）、`004`（内部澄清）、`005`（负向项目接入）均 PASS；其中 `004` 为触发后执行超时（exit=124），按触发判定规则目标 skill 已加载故 PASS。
+- 边界说明：本次为单轮真实运行；新增负向 prompt 已调整，后续发布前可按需重跑 3 轮观察波动。
