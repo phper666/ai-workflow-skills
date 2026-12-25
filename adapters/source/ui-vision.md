@@ -24,6 +24,18 @@ python3 scripts/ui-spec-extract.py propose --prototype-dir docs/prototype/2026-1
   - 输出 `type/text/bbox/fill_color/confidence/method`，标注是候选，供人工评审。
 - 可选依赖：Pillow、numpy、opencv-python、tesseract CLI；缺失时按能力降级，不阻断核心流程。
 
+## 低保真 HTML 线框草稿（可选）
+
+```bash
+python3 scripts/ui-html-draft.py generate --repo . --slug order-m1 --out /tmp/order-draft.html
+# 或直接指定原型目录
+python3 scripts/ui-html-draft.py generate --prototype-dir docs/prototype/... --slug order-m1 --out /tmp/order-draft.html
+```
+
+- 只消费视觉分析结果生成可打开的 HTML 线框草稿，明确标注 **LOW-FIDELITY DRAFT**；
+- 不还原真实 DOM/间距/字体/图标/交互状态/响应式，不得作为像素级验收依据，也不能替代原始设计/生产实现；
+- 默认输出 JSON（含 `html` 与 warnings），`--out` 才写文件；不改 docs 基线。
+
 ## 边界
 
 - 只输出建议 JSON/Markdown，**拒绝直接覆盖 `docs/ui/UI规范.md`**。

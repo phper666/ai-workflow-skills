@@ -814,6 +814,61 @@ def cmd_refresh(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_record_fingerprint(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    input_path, data = _read_input(repo, args.slug)
+    manifest_path = Path(args.manifest).resolve()
+    if not manifest_path.is_file():
+        raise AdapterError("MANIFEST_NOT_FOUND", f"manifest 不存在: {manifest_path}")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise AdapterError("MANIFEST_JSON", f"manifest 不是合法 JSON: {exc}") from exc
+    if not isinstance(manifest, dict) or not manifest.get("source_fingerprint"):
+        raise AdapterError("FINGERPRINT_MISSING", "manifest 缺少 source_fingerprint")
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    if manifest.get("prototype_dir"):
+        target_key = "prototype"
+    elif manifest.get("prd_file"):
+        target_key = "prd"
+    else:
+        proto = (
+            baseline.get("prototype")
+            if isinstance(baseline.get("prototype"), dict)
+            else {}
+        )
+        target_key = (
+            "prototype"
+            if proto.get("status") not in (None, "not_applicable")
+            else "prd"
+        )
+    target = baseline.get(target_key)
+    if not isinstance(target, dict):
+        raise AdapterError("BASELINE_MISSING", f"输入基线缺少 baseline.{target_key}")
+    fingerprint = str(manifest["source_fingerprint"])
+    version = manifest.get("source_version")
+    payload = {
+        "ok": True,
+        "slug": args.slug,
+        "target": target_key,
+        "fingerprint": fingerprint,
+        "source_version": version,
+        "mutated": False,
+        "input": str(input_path.relative_to(repo)),
+        "note": "默认 dry-run；加 --confirm 才写回 source_fingerprint（不改 accepted 基线文件内容）",
+    }
+    if args.confirm:
+        target["source_fingerprint"] = fingerprint
+        if version:
+            target["source_version"] = str(version)
+        input_path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        payload["mutated"] = True
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -858,6 +913,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="检测到变化时退出码 2（用于 CI/自动化）",
     )
     refresh.set_defaults(func=cmd_refresh)
+
+    record = sub.add_parser(
+        "record-fingerprint",
+        help="把 fetch manifest 的 source_fingerprint 记录到 inputs/<slug>.json（默认 dry-run）",
+    )
+    record.add_argument("--repo", default=".")
+    record.add_argument("--slug", required=True)
+    record.add_argument("--manifest", required=True)
+    record.add_argument(
+        "--confirm", action="store_true", help="确认写回 inputs 元数据（不改基线文件）"
+    )
+    record.set_defaults(func=cmd_record_fingerprint)
     return parser
 
 

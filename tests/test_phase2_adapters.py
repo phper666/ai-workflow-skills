@@ -19,6 +19,8 @@ from unittest import mock
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SCRIPT = REPO_ROOT / "scripts/intake-source.py"
 UI_SCRIPT = REPO_ROOT / "scripts/ui-spec-extract.py"
+BACKFILL_SCRIPT = REPO_ROOT / "scripts/intake-backfill.py"
+INTAKE_VALIDATOR = REPO_ROOT / "scripts/validate/validate-intake.sh"
 
 
 def file_sha256(path: Path) -> str:
@@ -486,6 +488,74 @@ class Phase2AdapterTests(unittest.TestCase):
         self.assertTrue(payload["changed"])
         self.assertIn("source", payload["changes"])
 
+    def test_command_example_adapter_and_record_fingerprint(self) -> None:
+        source = self.tmp / "local-source"
+        (source / "prototype/screens").mkdir(parents=True)
+        (source / "prd.md").write_text("# 本地导出 PRD\n\nR1 规则\n", encoding="utf-8")
+        (source / "prototype/README.md").write_text("# 原型\n", encoding="utf-8")
+        (source / "prototype/screens/S-01.png").write_bytes(b"png")
+        staging = self.tmp / "command-example-staging"
+        command = f"{sys.executable} {REPO_ROOT / 'adapters/source/command-example.py'}"
+        rc, manifest = self.run_script(
+            SOURCE_SCRIPT,
+            "fetch",
+            "--tool",
+            "command",
+            "--tool-name",
+            "local-export",
+            "--url",
+            str(source),
+            "--slug",
+            "m1",
+            "--out",
+            str(staging),
+            "--adapter-command",
+            command,
+        )
+        self.assertEqual(rc, 0, manifest)
+        self.assertTrue(manifest["ok"])
+        self.assertEqual(manifest["prd_file"], "prd.md")
+        self.assertEqual(manifest["prototype_dir"], "prototype")
+        self.assertEqual(len(manifest["source_fingerprint"]), 64)
+
+        repo, _, _ = self.make_input_repo()
+        rc, dry = self.run_script(
+            SOURCE_SCRIPT,
+            "record-fingerprint",
+            "--repo",
+            str(repo),
+            "--slug",
+            "m1",
+            "--manifest",
+            str(staging / "manifest.json"),
+        )
+        self.assertEqual(rc, 0, dry)
+        self.assertFalse(dry["mutated"])
+        metadata_path = repo / "docs/spec/inputs/m1.json"
+        before = json.loads(metadata_path.read_text(encoding="utf-8"))
+        self.assertNotEqual(
+            before["baseline"]["prototype"].get("source_fingerprint"),
+            manifest["source_fingerprint"],
+        )
+        rc, written = self.run_script(
+            SOURCE_SCRIPT,
+            "record-fingerprint",
+            "--repo",
+            str(repo),
+            "--slug",
+            "m1",
+            "--manifest",
+            str(staging / "manifest.json"),
+            "--confirm",
+        )
+        self.assertEqual(rc, 0, written)
+        self.assertTrue(written["mutated"])
+        after = json.loads(metadata_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            after["baseline"]["prototype"]["source_fingerprint"],
+            manifest["source_fingerprint"],
+        )
+
     def test_status_lists_sources_without_token(self) -> None:
         repo, _, _ = self.make_input_repo()
         env = dict(os.environ)
@@ -587,11 +657,51 @@ class Phase2AdapterTests(unittest.TestCase):
         )
         self.assertIn("纯图片或截图", payload["proposal_markdown"])
 
+    def test_backfill_generates_pending_draft_only(self) -> None:
+        repo = self.tmp / "legacy-repo"
+        prd = repo / "docs/prd/2026-12-25-m1-prd.md"
+        prd.parent.mkdir(parents=True)
+        prd.write_text("# 旧 PRD\n", encoding="utf-8")
+        proto = repo / "docs/prototype/2026-12-25-m1-prototype"
+        proto.mkdir(parents=True)
+        (proto / "README.md").write_text("# 旧原型\n", encoding="utf-8")
+        rc, plan = self.run_script(BACKFILL_SCRIPT, "plan", "--repo", str(repo))
+        self.assertEqual(rc, 0, plan)
+        self.assertEqual(len(plan["drafts"]), 1)
+        rc, dry = self.run_script(BACKFILL_SCRIPT, "apply", "--repo", str(repo))
+        self.assertEqual(rc, 0, dry)
+        self.assertFalse((repo / "docs/spec/inputs/m1.json").exists())
+        rc, applied = self.run_script(
+            BACKFILL_SCRIPT, "apply", "--repo", str(repo), "--confirm"
+        )
+        self.assertEqual(rc, 0, applied)
+        self.assertTrue(applied["changed"])
+        input_path = repo / "docs/spec/inputs/m1.json"
+        data = json.loads(input_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["review"]["status"], "pending_changes")
+        self.assertIsNone(data["acceptance"])
+        self.assertIsNone(data["baseline"])
+        self.assertTrue((repo / "docs/spec/inputs/m1-review.md").is_file())
+        proc = subprocess.run(
+            ["bash", str(INTAKE_VALIDATOR), str(input_path), str(repo)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        # rerun must not overwrite existing input
+        rc, again = self.run_script(
+            BACKFILL_SCRIPT, "apply", "--repo", str(repo), "--confirm"
+        )
+        self.assertEqual(rc, 0, again)
+        self.assertFalse(again["changed"])
+
     def test_phase2_docs_exist(self) -> None:
         for rel in (
             "adapters/source/README.md",
             "adapters/source/figma.md",
             "adapters/source/command.md",
+            "adapters/source/command-example.py",
         ):
             self.assertTrue((REPO_ROOT / rel).is_file(), rel)
         readme = (REPO_ROOT / "scripts/validate/README.md").read_text(encoding="utf-8")

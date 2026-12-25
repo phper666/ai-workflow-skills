@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.6.0 — 2026-12-25（扫描 PDF OCR + CI 可选依赖 job + 回填/HTML 草稿/适配示例）
+
+- `scripts/intake-convert.py`：PDF 无文本层（扫描件）自动用 `pypdfium2` 渲染 + tesseract OCR（`chi_sim+eng`）输出 Markdown；无 OCR/渲染 provider 时明确 `PDF_NO_TEXT` 错误
+- 旧 `.doc` 真实样本 fixture（`sources/legacy-order.doc`）与扫描 PDF fixture（`sources/order-scan.pdf`）加入真实夹具；测试新增真实 `.doc` provider 验证、扫描 PDF OCR 回退验证
+- `.github/workflows/ci.yml`：新增 `optional-providers` job（Ubuntu 安装 tesseract/中文包、Poppler、antiword、LibreOffice Writer、Pillow/numpy/OpenCV/pdfplumber/pypdf/pypdfium2），真实执行文档转换/OCR/视觉/回填/adapter 测试，不再只靠 skip
+- 新增可运行 command adapter 示例 `adapters/source/command-example.py`（本地导出目录 → staging + fingerprint）
+- `scripts/intake-source.py` 新增 `record-fingerprint`（默认 dry-run，`--confirm` 才写回 inputs 元数据；不改 accepted 基线文件）
+- 新增 `scripts/intake-backfill.py`（旧项目 `plan`/`apply --confirm` 生成 `pending_changes` 输入草稿与 review 记录，不标 accepted、不覆盖已有 inputs）
+- 新增 `scripts/ui-html-draft.py`（从视觉分析生成明确标注 LOW-FIDELITY DRAFT 的 HTML 线框草稿，不承诺像素级还原）
+- 文档同步：`adapters/source/README.md`、`documents.md`、`ui-vision.md`、`scripts/validate/README.md`、README、SOP、CHANGELOG、版本 pin
+- 本地全量测试 222 tests OK；真实模型 5 场景此前复跑 5/5（31/31 行为基线、280 断言）保持
+
 ## v1.5.0 — 2026-12-25（旧 .doc 跨平台 provider + 文档转换补强 + 真实场景复跑）
 
 - `scripts/intake-convert.py`：`.doc` 旧格式增加跨平台 provider 链——优先 `soffice`/`libreoffice` 转 `.docx` 后走内置标准库解析（保留表格/嵌入图片；Linux/Windows/macOS 通用），回退 Linux `antiword`/`catdoc`、macOS `textutil`；无 provider 明确 `DOC_PROVIDER_MISSING` 提示另存 `.docx`/PDF；`.ppt` 按约定不支持

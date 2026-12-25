@@ -29,7 +29,9 @@
 | `scripts/intake-source.py` | Phase 2 可选只读来源适配器：`providers` / `fetch --tool figma|command` / `refresh` / `status`；staging-only，不覆盖基线 |
 | `scripts/ui-spec-extract.py` | `propose --repo . --slug <slug>` 或 `--prototype-dir`：从原型 CSS/HTML/design-tokens 生成 UI 规范建议，并调用截图视觉分析；不直接写 `docs/ui/UI规范.md` |
 | `scripts/intake-convert.py` | `providers` / `convert --input <file> --kind prd|prototype --slug <slug> --out <staging>`：PDF/Word/PPT/图片转 staging Markdown/原型资产 |
-| `scripts/ui-vision-extract.py` | `analyze --image <png> [--ocr-lang chi_sim+eng]`：截图 OCR 文本/bbox、精确像素取色、组件识别候选；输出建议 JSON | JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
+| `scripts/ui-vision-extract.py` | `analyze --image <png> [--ocr-lang chi_sim+eng]`：截图 OCR 文本/bbox、精确像素取色、组件识别候选；输出建议 JSON |
+| `scripts/ui-html-draft.py` | `generate --repo . --slug <slug> --out <html>`：从视觉分析生成明确标注 LOW-FIDELITY DRAFT 的 HTML 线框草稿 |
+| `scripts/intake-backfill.py` | `plan` / `apply --confirm`：扫描旧项目 PRD/原型，生成 pending_changes 输入元数据草稿（不标 accepted、不覆盖已有 inputs） | JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
 | `scripts/validate-workflow-consistency.py` | 跨产物一致性：规则索引覆盖/版本、最新变更摘要版本、契约/QA 共识版本引用、Q-item 状态与评论双证、影响清单无待复核/待指派、需求包完整性（共识+契约+QA 验收+Design Review）；支持 `--scope <business>` |
 | `scripts/workflow-metrics.py` | 轻量度量：规则/Q-item/QA 用例/文档/源码/测试行数与比例（可合并 workflow-check 证据摘要；支持 `--scope <business>`） |
 | `scripts/pr-slug-gate.py` | PR 合并 gate：检查新增共识文档的需求标识是否与 base 已有 slug 冲突，冲突时建议 `<slug>b` |
