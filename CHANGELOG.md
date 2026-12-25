@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.2.0 — 2026-12-25（需求输入接入 Intake + 基线/审查/Q-item 边界）
+
+- 新增需求输入接入 SOP（`consensus-doc/references/需求输入接入.md`）与模板：`input-metadata-template.json`、`input-review-template.md`、`prototype-readme-template.md`
+- 支持外部 PRD+原型直接接入、可选先审查（`R-xxx` 不存旧快照）、只有一侧补缺、无 PRD 内部需求澄清、多需求按 slug 批量接入；自然语言语义触发 + 固定口令兜底（`项目接入` 仍走 `workflow-setup`）
+- 统一阶段边界：共识前审查 `R-xxx` → 共识草稿 §11 `U-xxx` → 共识基线发布后 `consensus-scan`/PM 反向提问创建正式 `Q-xxx`（绑定当前共识版本）；同步更新 `consensus-doc`、`consensus-scan`、`qitem-lifecycle` 与共识模板
+- 当前 accepted 基线单点保存：`docs/spec/inputs/<slug>.json` + `docs/prd/<首次日期>-<slug>-prd.md` + UI 类 `docs/prototype/<首次日期>-<slug>-prototype/`；同 slug 覆盖同一路径，不建 `snapshots/`；补 `accepted_by`/`confirmed_at`/`confirmation_ref`、PRD/原型冲突优先级、格式/安全与原型平台边界
+- 新增确定性校验：`scripts/validate/validate-intake.sh`（schema/状态/确认/路径/哈希/重复基线）与 `scripts/intake-index.py`（生成/校验 `docs/spec/输入索引.md`）；接入 `scripts/workflow-check.py`
+- `workflow-setup` 搭建目录新增 `docs/spec/inputs`、`docs/prd`、`docs/prototype`、`docs/ui`；`tech-design` 改为消费 accepted 基线，不再独立生成第二份 PRD/原型；`change-propagation`/交付核验补共识后基线更新与 UI 视觉基线规则
+- 全局模板 `AGENTS.global.md` 升级 v29；README 新增需求接入与开发主流程 ASCII 图/样例；同步快速上手、角色手册、Skill 规格、流程文档、HTML 总览、落地文档
+- 测试与 eval：新增 `tests/test_intake.py`（校验/索引/workflow-check/setup/文档）；触发 eval 34 → 39 条（新增 5 条 intake/负向，待 live 重跑）；行为场景 24 → 26 个（新增 2 条 intake，基线登记 `coverage_waiver` 待 live 重跑，不伪造结果）
+
 ## v1.1.2 — 2026-12-25（清理 Matt skill 可选引用）
 
 - 全局模板 `AGENTS.global.md` 升级 v28：术语打磨路由去掉 `domain-modeling` / `grill-with-docs`，改为内部需求澄清 SOP 兜底

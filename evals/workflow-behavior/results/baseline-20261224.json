@@ -3,7 +3,7 @@
   "platform": "opencode v2.6.7",
   "model": "opencode-go/deepseek-v4.1-flash",
   "skills_commit": "9c8d830",
-  "note": "24 个行为场景真实 opencode fresh session 全量基线（24/24 通过）；新增 git-commit/git-rollback/git-pr/git-worktree/consensus-scan/project-overview 6 场景，并重跑受 workflow-setup scripts/template 改动影响的 workflow-setup 场景；结果不伪造。",
+  "note": "24 个行为场景真实 opencode fresh session 全量基线（24/24 通过）；新增 git-commit/git-rollback/git-pr/git-worktree/consensus-scan/project-overview 6 场景，并重跑受 workflow-setup scripts/template 改动影响的 workflow-setup 场景；结果不伪造。；2026-12-25 新增 2 个 intake 行为场景待 live 重跑（见 coverage_waiver）。",
   "summary": {
     "total": 24,
     "passed": 24
@@ -249,5 +249,15 @@
       "agent_timed_out": false,
       "workspace": "/private/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-rebaseline2-20261224/batch1/workspaces/project-overview-001"
     }
-  ]
+  ],
+  "coverage_waiver": {
+    "owner": "ai-workflow-skills maintainers",
+    "expires": "2026-12-31",
+    "reason": "2026-12-25 新增 2 个 intake 行为场景（intake-external-direct-001 / intake-review-loop-001）已定义夹具与断言，待真实 opencode fresh session 重跑；不伪造通过结果。",
+    "missing_scenarios": [
+      "intake-external-direct-001",
+      "intake-review-loop-001"
+    ],
+    "failed_scenarios": []
+  }
 }

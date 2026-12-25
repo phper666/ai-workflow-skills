@@ -11,11 +11,11 @@
 | # | Skill | 角色 | 步骤 | 写权 | 触发短语 |
 |:--|:------|:-----|:-----|:-----|:---------|
 | 1 | `phper666-teamflow-workflow-setup` | 初始化者 | 接入 | 模板+AGENTS.md | "给这个项目接入研发工作流" |
-| 2 | `phper666-teamflow-consensus-doc` | PM | 1, 2, 5, 6-PM侧 | `docs/spec/` | "建立这个模块的共识文档" / "评审前检查" / "拆解子需求" |
+| 2 | `phper666-teamflow-consensus-doc` | PM | 0, 1, 2, 5, 6-PM侧 | `docs/spec/` + `docs/spec/inputs/` + `docs/prd/` + `docs/prototype/` | "接入需求 / 接入 m1" / "先审查 PRD 和原型再建共识" / "建立这个模块的共识文档" / "评审前检查" / "拆解子需求" |
 | 3 | `phper666-teamflow-consensus-scan` | BE·FE·QA·PM | 3, 4, 12-规则升级 | Q-items 载体 | "扫描共识文档" / "合并扫描报告" / "闭环待确认项" |
 | 4 | `phper666-teamflow-story-to-contract` | BE（FE/QA 复核） | 6-BE侧, 7, 8, 9, 10, 12-文档侧 | `docs/api/` | "为 DH-12 生成契约" / "更新契约" / "交付就绪核验" / "上线验收" |
 | 5 | `phper666-teamflow-change-propagation` | AI+责任人 | 11, 12-团队侧 | 影响清单 | "共识规则改了，传播一下" |
-| 6 | `phper666-teamflow-tech-design` | 实现角色 | 0(复杂), 8 后, 10-设计核验 | `docs/design/` + `docs/prd/` + `docs/prototype/` | "出个技术方案" / "怎么实现" |
+| 6 | `phper666-teamflow-tech-design` | 实现角色 | 8 后, 10-设计核验 | `docs/design/` | "出个技术方案" / "怎么实现" |
 | 7 | `phper666-teamflow-implement-discipline` | 实现角色 | 实现环节（技术方案后/常规直达） | 实现记录 | "开始实现" |
 | 8 | `phper666-teamflow-lesson-deposit` | 实现角色 | 10 后, 12 | `docs/lessons/` | "这个坑记一下" / "沉淀" |
 | 9 | `phper666-git-commit` | 全员 | 提交时 | — | "commit" / "提交" / "写 commit message" |
@@ -64,21 +64,28 @@
 
 ## 2. `phper666-teamflow-consensus-doc` — 共识生命周期（PM 侧上游）
 
-**定位**：PM 对共识文档的完整上游生命周期：建立 → 发布 → 评审 → 拆解。一个模块一个文档，四件事串成线。
+**定位**：PM 对需求输入接入 + 共识文档的完整上游生命周期：输入接入/澄清 → 建立 → 发布 → 评审 → 拆解。一个模块一个文档，四件事串成线。
 
-**触发短语**：`建立 <模块> 的共识文档` / `发布共识基线` / `评审前检查` / `拆解 <模块> 子需求`
+**触发短语**：`接入需求` / `接入 m1` / `接入 PRD 和原型` / `先审查 PRD 和原型再建共识` / `只有想法帮我出 PRD 和原型` / `建立 <模块> 的共识文档` / `发布共识基线` / `评审前检查` / `拆解 <模块> 子需求`；`项目接入` 归 `workflow-setup`，`出技术方案` 归 `tech-design`。
+
+**输入接入（Phase 0，Intake）**：
+- 模式 A 外部 PRD+原型直接接入（默认不重做 PRD/原型）；模式 B 可选先审查输出 `R-xxx`（不存旧快照）；模式 C 只有一侧补缺；模式 D 只有模糊想法走内部需求澄清；模式 E 多需求按 slug 拆分。
+- 产品/PM 确认后保存唯一当前 accepted 基线：`inputs/<slug>.json` + `docs/prd/<首次日期>-<slug>-prd.md` + UI 类 `docs/prototype/<首次日期>-<slug>-prototype/`；后续接受更新覆盖同一路径，禁止 `snapshots/` 历史快照目录；PRD/原型冲突、不可读或未确认不落基线。
+- 触发支持自然语言语义 + 固定口令兜底（同一 SOP）；入口不清只问一句，不默认切审查模式。
+- 阶段边界：审查问题 `R-xxx`（`inputs/<slug>-review.md`）→ 共识草稿 §11 `U-xxx` → 共识基线发布后 `consensus-scan`/PM 反向提问创建正式 `Q-xxx` 并绑定当前共识版本；已关闭 R/U 不重复建 Q。
+- 校验：`validate-intake.sh` + `intake-index.py` 生成/校验 `docs/spec/输入索引.md`；旧项目没有 inputs 仍兼容原 PRD/原型路径。
 
 **Phases**：
-1. **建文档**：按 15 节模板采集业务事实（流程/状态机/权限/字段/规则/枚举/第三方/未决项/页面/后端任务/端差异）；关键规则建编号+事实来源；显式记录未决项、适用范围、不做事项
-2. **需求标识 + 命名规范**：共识文档命名 `共识-{模块}-{需求标识}.md`（如 `共识-桌面壳-m1.md`）。**需求标识** = 复杂需求用 PRD slug（PRD 文件名 slug，如 `2026-08-14-m1-prd.md` → `m1`），常规需求用需求 slug（手给短标识如 `login`）；无 PRD 的常规需求 → 建共识时手给需求 slug，检测 `docs/` 已用 slug 避免重复（有 → 改 `login2`）。同模块不同需求文档名不冲突，各需求独立隔离
+1. **建文档**：从 accepted 基线（兼容旧 PRD/原型）按 15 节模板采集业务事实（流程/状态机/权限/字段/规则/枚举/第三方/未决项/页面/后端任务/端差异）；关键规则建编号+事实来源；显式记录未决项（§11 `U-xxx`）、适用范围、不做事项
+2. **需求标识 + 命名规范**：共识文档命名 `共识-{模块}-{需求标识}.md`（如 `共识-桌面壳-m1.md`）。**需求标识** = 复杂需求用 PRD slug（PRD 文件名 slug，如 `2026-08-14-m1-prd.md` → `m1`），常规需求用需求 slug（手给短标识如 `login`）；无 PRD 的常规需求 → 建共识时手给需求 slug，检测 `docs/` 已用 slug 避免重复（有 → 改 `login2`）；intake 自动推导并检查跨 inputs/共识/契约冲突。同模块不同需求文档名不冲突，各需求独立隔离
 3. **规则编号**：关键业务规则稳定编号 `CON-R-{需求标识}-{序号}` 起（如 `CON-R-m1-001`——**各需求独立编号域，不撞号**）；查 `docs/spec/规则索引.md` 现有编号避免冲突；存量 `CON-R001` 历史编号不重排（新规则用新格式）
-4. **发布基线**：升版本号+更新时间；绑定原型、Jira Epic/父需求、来源链接；生成扫描通知（范围+截止时间）
-5. **评审就绪（Gate A checklist 模式）**：会前验证——结构完整无自相矛盾、关键规则可唯一引用、P0 待确认项清零、版本可追踪；会后把评审结论回写正文+输出结构化变更摘要
+4. **发布基线**：升版本号+更新时间；绑定 accepted 输入基线（`inputs/<slug>.json`）、原型、Jira Epic/父需求、来源链接；生成扫描通知（范围+截止时间）
+5. **评审就绪（Gate A checklist 模式）**：会前验证——结构完整无自相矛盾、关键规则可唯一引用、输入基线与 R/U/Q 阶段映射一致、P0 待确认项清零、版本可追踪；会后把评审结论回写正文+输出结构化变更摘要
 6. **拆解（PM 侧）**：按模块拆子需求，每个子需求绑定共识版本+规则编号+验收标准+不做事项；标注依赖；**只建 PM 侧子需求**，各角色子任务由各角色自己的 skill 建
 
-**UI 规范联动**：UI 类需求原型后 → 提取/更新项目级 UI 规范（`docs/ui/UI规范.md`，模板见 `core/templates/UI规范模板.md`），写入版本记录（绑定共识版本）——供前端实现做视觉基准、变更传播定位受影响前端实现（见 §12）。
+**UI 规范联动**：UI 类需求 accepted 原型基线 → 提取/更新项目级 UI 规范（`docs/ui/UI规范.md`，模板见 `core/templates/UI规范模板.md`），写入版本记录（绑定共识版本）；前端实现、交付核验对照 UI 规范与 accepted 原型 —— 供变更传播定位受影响前端实现（见 §12）。
 
-**模板源**：`core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`（15 节）+ `core/skills/phper666-teamflow-change-propagation/references/模板-变更摘要.md`（按需读，不复制到项目）
+**模板源**：`core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`（15 节）+ `references/需求输入接入.md` + `input-metadata-template.json` / `input-review-template.md` / `prototype-readme-template.md` + `core/skills/phper666-teamflow-change-propagation/references/模板-变更摘要.md`（按需读，不复制到项目）
 
 **门禁**：Gate A 就绪 checklist（会前/会后两段）。
 
@@ -369,11 +376,12 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：触发 eval 34 条覆盖全部 14 个 skill（should_trigger 20 + should_not_trigger 14；`evals/evals.json`，最新基线 `evals/trigger-eval/results/opencode-expanded-baseline.json` 34/34）+ `workflow-behavior/` 24 个真实 agent 行为场景（最新基线 `evals/workflow-behavior/results/baseline-20261224.json` 24/24 PASS、225/225 断言；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 39 条覆盖全部 14 个 skill（should_trigger 24 + should_not_trigger 15；`evals/evals.json`，其中 34 条历史 live 基线 `opencode-expanded-baseline.json` 34/34，新增 5 条 intake 触发/负向用例待 live 重跑）+ `workflow-behavior/` 26 个真实 agent 行为场景（历史基线 `evals/workflow-behavior/results/baseline-20261224.json` 24/24 PASS、225/225 断言；新增 2 条 intake 场景待 live 重跑，见 `coverage_waiver`；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 
-*规格版本：v1.8 · 日期：2026-12-24 · 同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、adopt 迁移、24 场景/225 断言行为基线、六类 PM 载体 + local-file 适配器（14 skill 计数不变）*
+*规格版本：v1.9 · 日期：2026-12-25 · 同步需求输入接入（intake SOP、当前 accepted 基线、R/U/Q 阶段边界、输入校验/索引、AGENTS 全局模板 v29、39 触发用例 + 26 行为场景其中新增项待 live 重跑）（14 skill 计数不变）*
+*历史：v1.8（2026-12-24）：同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、adopt 迁移、24 场景/225 断言行为基线、六类 PM 载体 + local-file 适配器（14 skill 计数不变）*
 *历史：v1.7（2026-12-22）：同步方案 A 多业务文档仓、ticket_ai 工单拆解、workflow-index 索引、workflow-setup Phase 0.9 代码仓开发规范、phper666-teamflow-bugfix（14 skill 计数）*
 *历史：v1.6（2026-12-17）：同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate/按需生命周期）与 `evals/scan-prompt-pack/` 真实案例评测 · 补 project-overview 后 13 skill 计数*
 *历史：v1.5（2026-08-22）：新增 git PR 合并模式（phper666-git-pr：full/semi/manual 三模式 + 检测合并 + 合并 gate + 团队配置合并模式两级表）· git 三件套 → 四件套*

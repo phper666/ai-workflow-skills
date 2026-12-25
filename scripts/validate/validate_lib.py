@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D3 确定性校验器（非 LLM）：consensus / contract / design / record / change / scope。
+"""D3 确定性校验器（非 LLM）：consensus / contract / design / record / change / scope / intake。
 
 CLI 约定：成功 exit 0 + JSON summary；失败 exit !=0 + JSON violations。
 由 scripts/validate/validate-*.sh 包装调用。
@@ -7,10 +7,18 @@ CLI 约定：成功 exit 0 + JSON summary；失败 exit !=0 + JSON violations。
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
+
+INTAKE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+INTAKE_SOURCE_MODES = {"external", "internal", "mixed"}
+INTAKE_REVIEW_STATUS = {"not_required", "pending_changes", "accepted"}
+INTAKE_PROTOTYPE_STATUS = {"provided", "internal_baseline", "not_applicable"}
 
 SENSITIVE_KEYWORDS = (
     "权限",
@@ -702,6 +710,649 @@ def validate_scope(path: Path) -> list[dict]:
     return out
 
 
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _dir_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    files = sorted(
+        (p for p in path.rglob("*") if p.is_file()),
+        key=lambda p: p.relative_to(path).as_posix(),
+    )
+    for item in files:
+        digest.update(item.relative_to(path).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(item.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def _is_iso8601(value: object) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None
+
+
+def _infer_intake_repo_root(path: Path) -> Path:
+    resolved = path.resolve()
+    if (
+        resolved.parent.name == "inputs"
+        and resolved.parent.parent.name == "spec"
+        and resolved.parent.parent.parent.name == "docs"
+    ):
+        return resolved.parents[3]
+    return Path.cwd().resolve()
+
+
+def _safe_intake_rel(root: Path, rel: object) -> tuple[Path | None, str]:
+    if not isinstance(rel, str) or not rel.strip():
+        return None, "路径必须为非空字符串"
+    if "\\" in rel:
+        return None, "路径不得包含反斜杠"
+    candidate = Path(rel)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        return None, "必须为仓库内相对路径且不能包含 .."
+    if "snapshots" in candidate.parts:
+        return None, "不得使用 snapshots 历史快照目录"
+    try:
+        resolved = (root / candidate).resolve()
+        resolved.relative_to(root.resolve())
+    except ValueError:
+        return None, "路径越出仓库根目录"
+    return resolved, ""
+
+
+def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
+    if not path.is_file():
+        return [violation("FILE_NOT_FOUND", "输入元数据文件不存在", str(path))]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [violation("INTAKE_JSON", f"JSON 解析失败: {exc}", str(path))]
+    if not isinstance(data, dict):
+        return [violation("INTAKE_OBJECT", "输入元数据必须是 JSON object", str(path))]
+
+    root = (repo_root or _infer_intake_repo_root(path)).resolve()
+    out: list[dict] = []
+    try:
+        rel_path = path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        rel_path = ""
+        out.append(violation("INTAKE_PATH", "输入元数据文件必须在仓库内", str(path)))
+
+    if data.get("schema") != 1:
+        out.append(violation("INTAKE_SCHEMA", "schema 必须为 1", "schema"))
+    slug = data.get("slug")
+    valid_slug = isinstance(slug, str) and bool(INTAKE_SLUG_RE.fullmatch(slug))
+    if not valid_slug:
+        out.append(
+            violation(
+                "INTAKE_SLUG",
+                "slug 必须为小写字母/数字/连字符，且以字母或数字开头",
+                "slug",
+            )
+        )
+    else:
+        expected_rel = f"docs/spec/inputs/{slug}.json"
+        if rel_path and rel_path != expected_rel:
+            out.append(
+                violation(
+                    "INTAKE_PATH",
+                    f"输入元数据路径应为 {expected_rel}",
+                    rel_path,
+                )
+            )
+        if path.name != f"{slug}.json":
+            out.append(violation("INTAKE_SLUG", f"文件名应为 {slug}.json", path.name))
+
+    for field in ("module", "title"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            out.append(violation("INTAKE_FIELD", f"{field} 必须为非空字符串", field))
+    if data.get("source_mode") not in INTAKE_SOURCE_MODES:
+        out.append(
+            violation(
+                "INTAKE_SOURCE_MODE",
+                "source_mode 必须为 external / internal / mixed",
+                "source_mode",
+            )
+        )
+    ui_impact = data.get("ui_impact")
+    if not isinstance(ui_impact, bool):
+        out.append(violation("INTAKE_UI_IMPACT", "ui_impact 必须为布尔值", "ui_impact"))
+    if not _is_iso8601(data.get("updated_at")):
+        out.append(
+            violation(
+                "INTAKE_TIME", "updated_at 必须为带时区 ISO8601 时间", "updated_at"
+            )
+        )
+
+    review = data.get("review")
+    review_required = False
+    review_status: str | None = None
+    if not isinstance(review, dict):
+        out.append(violation("INTAKE_REVIEW", "review 必须为对象", "review"))
+    else:
+        required = review.get("required")
+        if not isinstance(required, bool):
+            out.append(
+                violation(
+                    "INTAKE_REVIEW", "review.required 必须为布尔值", "review.required"
+                )
+            )
+        else:
+            review_required = required
+        status = review.get("status")
+        if status not in INTAKE_REVIEW_STATUS:
+            out.append(
+                violation(
+                    "INTAKE_REVIEW",
+                    "review.status 必须为 not_required / pending_changes / accepted",
+                    "review.status",
+                )
+            )
+        else:
+            review_status = status
+        round_value = review.get("round")
+        if (
+            not isinstance(round_value, int)
+            or isinstance(round_value, bool)
+            or round_value < 0
+        ):
+            out.append(
+                violation(
+                    "INTAKE_REVIEW", "review.round 必须为非负整数", "review.round"
+                )
+            )
+            round_value = None
+        if review_required and status == "not_required":
+            out.append(
+                violation(
+                    "INTAKE_REVIEW",
+                    "review.required=true 时 status 不能为 not_required",
+                    "review.status",
+                )
+            )
+        if not review_required and status in {"accepted", "pending_changes"}:
+            out.append(
+                violation(
+                    "INTAKE_REVIEW",
+                    "review.required=false 时 status 只能为 not_required",
+                    "review.status",
+                )
+            )
+        record = review.get("record")
+        need_record = bool(review_required) or status in {"pending_changes", "accepted"}
+        if need_record:
+            expected_record = (
+                f"docs/spec/inputs/{slug}-review.md" if valid_slug else None
+            )
+            if not isinstance(record, str) or not record.strip():
+                out.append(
+                    violation(
+                        "INTAKE_REVIEW_RECORD",
+                        "审查模式必须提供 review.record",
+                        "review.record",
+                    )
+                )
+            else:
+                if expected_record and record != expected_record:
+                    out.append(
+                        violation(
+                            "INTAKE_REVIEW_RECORD",
+                            f"review.record 应为 {expected_record}",
+                            "review.record",
+                        )
+                    )
+                record_path, err = _safe_intake_rel(root, record)
+                if err:
+                    out.append(violation("INTAKE_REVIEW_RECORD", err, "review.record"))
+                elif record_path is not None and not record_path.is_file():
+                    out.append(
+                        violation(
+                            "INTAKE_REVIEW_RECORD",
+                            "review.record 文件不存在",
+                            "review.record",
+                        )
+                    )
+                elif (
+                    record_path is not None
+                    and not record_path.read_text(encoding="utf-8").strip()
+                ):
+                    out.append(
+                        violation(
+                            "INTAKE_REVIEW_RECORD",
+                            "review.record 文件不能为空",
+                            "review.record",
+                        )
+                    )
+            if round_value is not None and round_value < 1:
+                out.append(
+                    violation(
+                        "INTAKE_REVIEW_RECORD",
+                        "审查模式 review.round 必须 >= 1",
+                        "review.round",
+                    )
+                )
+        else:
+            if record not in (None, ""):
+                record_path, err = _safe_intake_rel(root, record)
+                if err:
+                    out.append(violation("INTAKE_REVIEW_RECORD", err, "review.record"))
+                elif record_path is not None and not record_path.is_file():
+                    out.append(
+                        violation(
+                            "INTAKE_REVIEW_RECORD",
+                            "review.record 文件不存在",
+                            "review.record",
+                        )
+                    )
+            if round_value is not None and round_value != 0:
+                out.append(
+                    violation(
+                        "INTAKE_REVIEW_RECORD",
+                        "非审查模式 review.round 必须为 0",
+                        "review.round",
+                    )
+                )
+
+    acceptance = data.get("acceptance")
+    acceptance_ok = False
+    if acceptance is not None:
+        if not isinstance(acceptance, dict):
+            out.append(
+                violation("INTAKE_ACCEPTANCE", "acceptance 必须为对象", "acceptance")
+            )
+        else:
+            valid_acceptance = True
+            for field in ("accepted_by", "confirmation_ref"):
+                if (
+                    not isinstance(acceptance.get(field), str)
+                    or not acceptance[field].strip()
+                ):
+                    out.append(
+                        violation(
+                            "INTAKE_ACCEPTANCE",
+                            f"acceptance.{field} 必须为非空字符串",
+                            f"acceptance.{field}",
+                        )
+                    )
+                    valid_acceptance = False
+            if not _is_iso8601(acceptance.get("confirmed_at")):
+                out.append(
+                    violation(
+                        "INTAKE_ACCEPTANCE",
+                        "acceptance.confirmed_at 必须为带时区 ISO8601 时间",
+                        "acceptance.confirmed_at",
+                    )
+                )
+                valid_acceptance = False
+            acceptance_ok = valid_acceptance
+
+    baseline = data.get("baseline")
+    needs_baseline = review_status in {"accepted", "not_required"}
+    if needs_baseline and review_status == "accepted" and not acceptance_ok:
+        out.append(
+            violation(
+                "INTAKE_ACCEPTANCE",
+                "accepted 必须包含有效 acceptance 确认信息",
+                "acceptance",
+            )
+        )
+    if needs_baseline and not isinstance(baseline, dict):
+        out.append(
+            violation(
+                "INTAKE_BASELINE",
+                "accepted / not_required 必须包含 baseline",
+                "baseline",
+            )
+        )
+    if isinstance(baseline, dict):
+        if not acceptance_ok and review_status not in {"accepted"}:
+            out.append(
+                violation(
+                    "INTAKE_ACCEPTANCE",
+                    "存在 baseline 时必须包含有效 acceptance 确认信息",
+                    "acceptance",
+                )
+            )
+        prd = baseline.get("prd")
+        if not isinstance(prd, dict):
+            out.append(
+                violation("INTAKE_PRD", "baseline.prd 必须为对象", "baseline.prd")
+            )
+        else:
+            if prd.get("kind") not in {"external", "internal"}:
+                out.append(
+                    violation(
+                        "INTAKE_PRD",
+                        "baseline.prd.kind 必须为 external / internal",
+                        "baseline.prd.kind",
+                    )
+                )
+            if (
+                not isinstance(prd.get("source_tool"), str)
+                or not prd["source_tool"].strip()
+            ):
+                out.append(
+                    violation(
+                        "INTAKE_PRD",
+                        "baseline.prd.source_tool 必须为非空字符串",
+                        "baseline.prd.source_tool",
+                    )
+                )
+            if not _is_iso8601(prd.get("fetched_at")):
+                out.append(
+                    violation(
+                        "INTAKE_PRD",
+                        "baseline.prd.fetched_at 必须为带时区 ISO8601 时间",
+                        "baseline.prd.fetched_at",
+                    )
+                )
+            for field in ("source_url", "source_version"):
+                if prd.get(field) is not None and not isinstance(prd.get(field), str):
+                    out.append(
+                        violation(
+                            "INTAKE_PRD",
+                            f"baseline.prd.{field} 必须为字符串或 null",
+                            f"baseline.prd.{field}",
+                        )
+                    )
+            prd_rel = prd.get("path")
+            prd_path, err = _safe_intake_rel(root, prd_rel)
+            if err:
+                out.append(violation("INTAKE_PRD_PATH", err, "baseline.prd.path"))
+            elif (
+                not isinstance(prd_rel, str)
+                or not prd_rel.startswith("docs/prd/")
+                or not prd_rel.endswith(".md")
+            ):
+                out.append(
+                    violation(
+                        "INTAKE_PRD_PATH",
+                        "baseline.prd.path 必须位于 docs/prd/ 且为 .md 文件",
+                        "baseline.prd.path",
+                    )
+                )
+            elif prd_path is None or not prd_path.is_file():
+                out.append(
+                    violation(
+                        "INTAKE_PRD_PATH",
+                        "baseline.prd.path 文件不存在",
+                        "baseline.prd.path",
+                    )
+                )
+            else:
+                expected_sha = prd.get("sha256")
+                if not isinstance(expected_sha, str) or not SHA256_RE.fullmatch(
+                    expected_sha
+                ):
+                    out.append(
+                        violation(
+                            "INTAKE_PRD_HASH",
+                            "baseline.prd.sha256 必须为 64 位小写十六进制",
+                            "baseline.prd.sha256",
+                        )
+                    )
+                elif _file_sha256(prd_path) != expected_sha:
+                    out.append(
+                        violation(
+                            "INTAKE_PRD_HASH",
+                            "baseline.prd.sha256 与文件内容不一致",
+                            "baseline.prd.sha256",
+                        )
+                    )
+                if valid_slug and (root / "docs/prd").is_dir():
+                    duplicates = sorted(
+                        item.relative_to(root).as_posix()
+                        for item in (root / "docs/prd").glob(f"*-{slug}-prd.md")
+                        if item.is_file() and item.resolve() != prd_path
+                    )
+                    if duplicates:
+                        out.append(
+                            violation(
+                                "INTAKE_DUPLICATE_BASELINE",
+                                f"同一 slug 存在多个 PRD 基线文件: {', '.join(duplicates)}",
+                                "baseline.prd.path",
+                            )
+                        )
+
+        prototype = baseline.get("prototype")
+        if not isinstance(prototype, dict):
+            out.append(
+                violation(
+                    "INTAKE_PROTOTYPE",
+                    "baseline.prototype 必须为对象",
+                    "baseline.prototype",
+                )
+            )
+        else:
+            pstatus = prototype.get("status")
+            if pstatus not in INTAKE_PROTOTYPE_STATUS:
+                out.append(
+                    violation(
+                        "INTAKE_PROTOTYPE",
+                        "baseline.prototype.status 必须为 provided / internal_baseline / not_applicable",
+                        "baseline.prototype.status",
+                    )
+                )
+            elif pstatus == "not_applicable":
+                if ui_impact is True and needs_baseline:
+                    out.append(
+                        violation(
+                            "INTAKE_PROTOTYPE_REQUIRED",
+                            "UI 需求 accepted 时原型不能为 not_applicable",
+                            "baseline.prototype.status",
+                        )
+                    )
+                if prototype.get("path") not in (None, ""):
+                    out.append(
+                        violation(
+                            "INTAKE_PROTOTYPE_PATH",
+                            "prototype.status=not_applicable 时 path 必须为空或 null",
+                            "baseline.prototype.path",
+                        )
+                    )
+            else:
+                p_rel = prototype.get("path")
+                p_path, err = _safe_intake_rel(root, p_rel)
+                if err:
+                    out.append(
+                        violation(
+                            "INTAKE_PROTOTYPE_PATH", err, "baseline.prototype.path"
+                        )
+                    )
+                elif not isinstance(p_rel, str) or not p_rel.startswith(
+                    "docs/prototype/"
+                ):
+                    out.append(
+                        violation(
+                            "INTAKE_PROTOTYPE_PATH",
+                            "baseline.prototype.path 必须位于 docs/prototype/",
+                            "baseline.prototype.path",
+                        )
+                    )
+                elif p_path is None or not p_path.is_dir():
+                    out.append(
+                        violation(
+                            "INTAKE_PROTOTYPE_PATH",
+                            "baseline.prototype.path 目录不存在",
+                            "baseline.prototype.path",
+                        )
+                    )
+                else:
+                    readme = p_path / "README.md"
+                    if (
+                        not readme.is_file()
+                        or not readme.read_text(encoding="utf-8").strip()
+                    ):
+                        out.append(
+                            violation(
+                                "INTAKE_PROTOTYPE_README",
+                                "原型基线目录必须包含非空 README.md",
+                                "baseline.prototype.path",
+                            )
+                        )
+                    if (p_path / "snapshots").exists():
+                        out.append(
+                            violation(
+                                "INTAKE_SNAPSHOT_DIR",
+                                "原型基线不得包含 snapshots 历史快照目录",
+                                "baseline.prototype.path",
+                            )
+                        )
+                    expected_sha = prototype.get("sha256")
+                    if not isinstance(expected_sha, str) or not SHA256_RE.fullmatch(
+                        expected_sha
+                    ):
+                        out.append(
+                            violation(
+                                "INTAKE_PROTOTYPE_HASH",
+                                "baseline.prototype.sha256 必须为 64 位小写十六进制",
+                                "baseline.prototype.sha256",
+                            )
+                        )
+                    elif _dir_sha256(p_path) != expected_sha:
+                        out.append(
+                            violation(
+                                "INTAKE_PROTOTYPE_HASH",
+                                "baseline.prototype.sha256 与目录内容不一致",
+                                "baseline.prototype.sha256",
+                            )
+                        )
+                    if (
+                        not isinstance(prototype.get("tool"), str)
+                        or not prototype["tool"].strip()
+                    ):
+                        out.append(
+                            violation(
+                                "INTAKE_PROTOTYPE",
+                                "baseline.prototype.tool 必须为非空字符串",
+                                "baseline.prototype.tool",
+                            )
+                        )
+                    if not _is_iso8601(prototype.get("fetched_at")):
+                        out.append(
+                            violation(
+                                "INTAKE_PROTOTYPE",
+                                "baseline.prototype.fetched_at 必须为带时区 ISO8601 时间",
+                                "baseline.prototype.fetched_at",
+                            )
+                        )
+                    for field in ("source_url", "source_version"):
+                        if prototype.get(field) is not None and not isinstance(
+                            prototype.get(field), str
+                        ):
+                            out.append(
+                                violation(
+                                    "INTAKE_PROTOTYPE",
+                                    f"baseline.prototype.{field} 必须为字符串或 null",
+                                    f"baseline.prototype.{field}",
+                                )
+                            )
+                    screens = prototype.get("screens")
+                    if screens is not None:
+                        if not isinstance(screens, list):
+                            out.append(
+                                violation(
+                                    "INTAKE_PROTOTYPE_SCREENS",
+                                    "baseline.prototype.screens 必须为数组",
+                                    "baseline.prototype.screens",
+                                )
+                            )
+                        else:
+                            for idx, screen in enumerate(screens):
+                                loc = f"baseline.prototype.screens[{idx}]"
+                                if not isinstance(screen, dict):
+                                    out.append(
+                                        violation(
+                                            "INTAKE_PROTOTYPE_SCREENS",
+                                            "屏幕项必须为对象",
+                                            loc,
+                                        )
+                                    )
+                                    continue
+                                for field in ("id", "name"):
+                                    if (
+                                        not isinstance(screen.get(field), str)
+                                        or not screen[field].strip()
+                                    ):
+                                        out.append(
+                                            violation(
+                                                "INTAKE_PROTOTYPE_SCREENS",
+                                                f"{field} 必须为非空字符串",
+                                                f"{loc}.{field}",
+                                            )
+                                        )
+                                file_value = screen.get("file")
+                                if file_value is not None:
+                                    if (
+                                        not isinstance(file_value, str)
+                                        or not file_value.strip()
+                                    ):
+                                        out.append(
+                                            violation(
+                                                "INTAKE_PROTOTYPE_SCREENS",
+                                                "file 必须为非空相对路径",
+                                                f"{loc}.file",
+                                            )
+                                        )
+                                    else:
+                                        try:
+                                            file_path = (p_path / file_value).resolve()
+                                            file_path.relative_to(p_path.resolve())
+                                            if not file_path.is_file():
+                                                raise ValueError("not file")
+                                        except ValueError:
+                                            out.append(
+                                                violation(
+                                                    "INTAKE_PROTOTYPE_SCREENS",
+                                                    "屏幕文件不存在或越出原型目录",
+                                                    f"{loc}.file",
+                                                )
+                                            )
+                                for field in ("flows", "acceptance"):
+                                    value = screen.get(field)
+                                    if value is not None and (
+                                        not isinstance(value, list)
+                                        or any(
+                                            not isinstance(item, str) for item in value
+                                        )
+                                    ):
+                                        out.append(
+                                            violation(
+                                                "INTAKE_PROTOTYPE_SCREENS",
+                                                f"{field} 必须为字符串数组",
+                                                f"{loc}.{field}",
+                                            )
+                                        )
+                    if valid_slug and (root / "docs/prototype").is_dir():
+                        duplicates = sorted(
+                            item.relative_to(root).as_posix()
+                            for item in (root / "docs/prototype").glob(
+                                f"*-{slug}-prototype"
+                            )
+                            if item.is_dir() and item.resolve() != p_path
+                        )
+                        if duplicates:
+                            out.append(
+                                violation(
+                                    "INTAKE_DUPLICATE_BASELINE",
+                                    f"同一 slug 存在多个原型基线目录: {', '.join(duplicates)}",
+                                    "baseline.prototype.path",
+                                )
+                            )
+    return out
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(
@@ -751,6 +1402,12 @@ def main(argv: list[str]) -> int:
                 raise ValueError("validate-scope.sh <event.json>")
             files = [args[0]]
             violations = validate_scope(Path(args[0]))
+        elif kind == "intake":
+            if len(args) not in (1, 2):
+                raise ValueError("validate-intake.sh <file> [repo-root]")
+            files = [args[0]]
+            repo_root = Path(args[1]) if len(args) == 2 else None
+            violations = validate_intake(Path(args[0]), repo_root)
         else:
             raise ValueError(f"unknown validator: {kind}")
     except ValueError as exc:

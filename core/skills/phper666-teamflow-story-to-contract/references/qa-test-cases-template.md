@@ -15,7 +15,8 @@
 | 共识文档 + 版本 | `docs/spec/共识-<模块>-<需求标识>.md @ v<X.Y>` |
 | 规则编号 | `CON-R-<需求标识>-001, ...` |
 | 契约 + 版本 | `docs/api/<platform>-<item>-<prd_slug>-api-contract.md`（冻结版本） |
-| PRD / 原型 | `docs/prd/...` / `docs/prototype/...`（无则写无 + 风险） |
+| 输入基线 | `docs/spec/inputs/<slug>.json`（旧项目兼容原路径） |
+| PRD / 原型 | `docs/prd/<首次日期>-<slug>-prd.md` / UI 类 `docs/prototype/<首次日期>-<slug>-prototype`（非 UI 写不涉及；缺失记录风险） |
 | 契约冻结状态 | `待评审 / 已冻结`（复核通过时更新） |
 | QA 负责人 / 日期 | `<姓名 / YYYY-MM-DD>` |
 | 构建 / 环境 | `<commit / build / env>`（执行时填） |

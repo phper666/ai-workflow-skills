@@ -10,6 +10,7 @@
 | `validate-record.sh` | `<file>` | 实现记录 + 核验记录两节、判级结论、测试/验证结果、工具状态、未验证风险、lessons 记录 |
 | `validate-change.sh` | `<file>` | L1 索引表或 L2 模块摘要（版本行 + CON-R 驱动条目） |
 | `validate-scope.sh` | `<event.json>` | 范围收缩事件字段完整；敏感范围收缩必须 `confirmed: true` |
+| `validate-intake.sh` | `<file> [repo-root]` | 需求输入元数据：schema/slug、审查状态与 R 记录、接受确认、当前基线路径与哈希、重复基线/快照目录拒绝 |
 
 > 兼容说明：规则编号支持带连字符 slug（如 `CON-R-coupon-m1-001`，旧 `CON-R-m1-001` 兼容）；QA 用例文件名推荐 `docs/qa/<id>-<slug>-test-cases.md`（旧 `<id>-test-cases.md` 兼容）；本地 Q/T ID 支持项目/业务前缀（`Q-cxg-001`/`T-internal-001`，旧纯数字兼容）。
 
@@ -23,7 +24,8 @@
 
 | 脚本 | 用途 |
 |:--|:--|
-| `scripts/workflow-check.py` | 一键发现并运行共识/契约/设计/记录/变更校验 + 跨产物一致性 + lessons lint + 项目测试 + `git diff --check`，输出统一 JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
+| `scripts/workflow-check.py` | 一键发现并运行共识/契约/设计/记录/变更/intake 校验 + 跨产物一致性 + 输入索引校验 + lessons lint + 项目测试 + `git diff --check`，输出统一 |
+| `scripts/intake-index.py` | `generate --repo .` / `check --repo .`：由 `docs/spec/inputs/*.json` 生成或校验 `docs/spec/输入索引.md` | JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
 | `scripts/validate-workflow-consistency.py` | 跨产物一致性：规则索引覆盖/版本、最新变更摘要版本、契约/QA 共识版本引用、Q-item 状态与评论双证、影响清单无待复核/待指派、需求包完整性（共识+契约+QA 验收+Design Review）；支持 `--scope <business>` |
 | `scripts/workflow-metrics.py` | 轻量度量：规则/Q-item/QA 用例/文档/源码/测试行数与比例（可合并 workflow-check 证据摘要；支持 `--scope <business>`） |
 | `scripts/pr-slug-gate.py` | PR 合并 gate：检查新增共识文档的需求标识是否与 base 已有 slug 冲突，冲突时建议 `<slug>b` |

@@ -12,7 +12,7 @@
 
 | # | 步骤 | 负责人 | 门禁 |
 |:--|:-----|:-------|:-----|
-| 1 | PM 建立项目共识文档（规则编号 `CON-R-{需求标识}-{序号}`；存量 `CON-Rxxx` 兼容） | PM | — |
+| 1 | 需求接入（外部 PRD/原型 → accepted 当前基线；可选 `R-xxx` 审查；无输入内部澄清）→ PM 建立共识文档（规则编号 `CON-R-{需求标识}-{序号}`；存量 `CON-Rxxx` 兼容） | PM | — |
 | 2 | 发布共识基线版本（绑定原型/Epic，通知扫描） | PM·文档仓库 | Gate A 前 |
 | 3 | BE/FE/QA 分角色扫描共识（AI 查重聚类） | BE·FE·QA | Gate A：共识就绪 |
 | 4 | 创建并闭环 PM 待确认项（回答→回写→复核） | PM | Gate A：阻断项清零 |
@@ -35,8 +35,11 @@
 
 ```
 docs/
-├── spec/                  # 共识/规则索引/团队配置/变更摘要/影响清单/Q-items/tickets
+├── spec/                  # 共识/规则索引/团队配置/变更摘要/影响清单/输入基线/Q-items/tickets
 │   ├── 共识-<模块>-<需求标识>.md
+│   ├── inputs/<slug>.json # 需求输入元数据（当前 accepted 基线、审查/确认状态；旧项目可无）
+│   ├── inputs/<slug>-review.md
+│   ├── 输入索引.md         # 由 inputs/*.json 生成（intake-index.py）
 │   ├── 规则索引.md
 │   ├── 团队配置.md         # 载体/角色/status_map/模式/tools.json/ticket_automation
 │   ├── 变更摘要.md + 变更摘要-<模块>.md
@@ -50,8 +53,8 @@ docs/
 │   └── <id>-<module>-{prd_slug}-design.md
 ├── ui/                    # 项目级 UI 规范（复杂 UI 原型后提取/更新）
 │   └── UI规范.md
-├── prd/                   # 需求文档
-├── prototype/             # 原型
+├── prd/                   # accepted 需求基线（首次日期-<slug>-prd.md，同路径覆盖）
+├── prototype/             # accepted 原型基线（UI 类；README + 屏幕映射，不建 snapshots/）
 ├── quality/               # 代码质量标准.md + 代码审查清单.md（模板 seed）
 ├── qa/                    # QA 用例矩阵 <id>-<slug>-test-cases.md
 ├── records/               # 实现/核验记录 <id>-<prd_slug>-record.md

@@ -101,7 +101,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 | 代码仓 BE/FE 开发规范（放各自代码仓，不在 docs 仓） | `core/templates/后端开发规范模板.md`、`core/templates/前端开发规范模板.md` |
 
 ```
-mkdir -p docs/spec docs/api docs/qa docs/quality
+mkdir -p docs/spec docs/spec/inputs docs/api docs/qa docs/quality docs/prd docs/prototype docs/ui
 ```
 
 - **确定性脚手架（推荐）**：`python3 <skill>/scripts/setup.py plan --repo .` 只读检查 → `apply --repo . --confirm`（幂等建目录、seed 质量基线并写 provenance、缺失时写入 AGENTS 标记段；不覆盖已有文件/定制）→ `verify --repo .`（`--strict` 将模板 outdated 漂移视为错误）。旧无 provenance 副本用 `python3 <skill>/scripts/template_sync.py adopt --repo .` 预览、`--confirm` 迁入受管（只补 provenance；与当前模板一致→up_to_date，有定制保留正文→customized，不覆盖）。团队配置/规则索引等仍需用户回答的内容由主流程补。
@@ -157,7 +157,7 @@ roles:
 ## AI 研发工作流（已接入）
 
 - 流程定义见全局 AGENTS.md `team-workflow` 段；未加载 → 跑 phper666-teamflow-workflow-setup 或按 README 加载
-- 文档地图：docs/spec/（共识/规则索引/团队配置/tools.json/变更摘要）、docs/api/（契约）、docs/qa/、docs/quality/、docs/design/、docs/prd/、docs/prototype/、docs/ui/、docs/lessons/
+- 文档地图：docs/spec/（共识/规则索引/团队配置/tools.json/变更摘要）、docs/spec/inputs/<slug>.json（输入元数据）、docs/spec/输入索引.md（由 inputs 生成）、docs/api/（契约）、docs/qa/、docs/quality/、docs/design/、docs/prd/、docs/prototype/、docs/ui/、docs/lessons/
 - 载体：Q-items 见 docs/spec/团队配置.md；工具配置见 docs/spec/tools.json（未配置/未验证风险会记录）
 - 设计与评审（Design-first）：所有产品需求必产共识/契约/QA/Design Review 四件套；新需求使用 `phper666-teamflow-tech-design/references/design-review-template.md`（含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游）；评审通过/frozen 后再冻结契约；开发前 Design Review 文档与契约均须 frozen；外部接口固定可 Contract-first
 - 项目专属：<红线/约定，按项目补充>

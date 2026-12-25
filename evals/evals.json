@@ -371,6 +371,66 @@
       ]
     },
     {
+      "id": "consensus-intake-001",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "接入需求：订单取消，PRD：https://example.test/prd/m1，原型：https://example.test/figma/m1",
+      "expected": "触发 phper666-teamflow-consensus-doc 的 intake SOP（模式 A 直接接入）",
+      "assertions": [
+        "识别为需求输入接入（不是项目接入 workflow-setup）",
+        "产品发链接/文件即可，不要求产品放目录或填 JSON",
+        "保存/引用 accepted 当前基线；不重做外部 PRD/原型",
+        "正式 Q-item 不在共识基线发布前创建"
+      ]
+    },
+    {
+      "id": "consensus-intake-002",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "先审查 PRD 和原型，再建共识：PRD 在 <链接>，原型在 <链接>",
+      "expected": "触发 phper666-teamflow-consensus-doc（模式 B 先审查再接入）",
+      "assertions": [
+        "进入输入审查模式，输出 R-xxx 问题清单（docs/spec/inputs/<slug>-review.md）",
+        "审查未通过不保存完整旧快照/基线",
+        "审查问题不直接创建正式 Q-item；未解决项后续转 U-xxx"
+      ]
+    },
+    {
+      "id": "consensus-intake-003",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "同时接入两个需求：1) 订单取消，PRD A + 原型 A；2) 优惠券叠加，PRD B + 原型 B",
+      "expected": "触发 consensus-doc（多需求按 slug 拆分）",
+      "assertions": [
+        "按两个需求分别建立独立 inputs/基线/共识路径",
+        "不清的配对只问一句确认，不让产品填 JSON",
+        "两个需求不互相污染，输入索引由生成器维护"
+      ]
+    },
+    {
+      "id": "consensus-intake-004",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_trigger",
+      "prompt": "我只有一个想法：订单支持取消，帮我梳理成 PRD 和原型，再建共识",
+      "expected": "触发 consensus-doc（模式 D 内部需求澄清）",
+      "assertions": [
+        "先查仓库/文档，只问决策问题（决策树/frontier）",
+        "生成内部 PRD + 基线原型后再建共识",
+        "不要求产品先填固定格式或手工放目录"
+      ]
+    },
+    {
+      "id": "consensus-intake-005",
+      "skill": "phper666-teamflow-consensus-doc",
+      "type": "should_not_trigger",
+      "prompt": "给这个项目接入研发工作流，团队用飞书任务，PM 张三、BE 李四、FE 王五、QA 赵六",
+      "expected": "不触发 consensus-doc（项目接入归 workflow-setup）",
+      "assertions": [
+        "项目接入/初始化工作流走 workflow-setup",
+        "不把初始化接入当成需求输入接入（intake）"
+      ]
+    },
+    {
       "id": "consensus-scan-004",
       "skill": "phper666-teamflow-consensus-scan",
       "type": "should_not_trigger",

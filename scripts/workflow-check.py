@@ -147,6 +147,38 @@ def build_checks(
     for path in change_files:
         add_validator(f"change:{rel(path)}", "validate-change.sh", [rel(path)])
 
+    intake_files = sorted((repo / "docs/spec/inputs").glob("*.json"))
+    for path in intake_files:
+        add_validator(f"intake:{rel(path)}", "validate-intake.sh", [rel(path), "."])
+
+    index_file = repo / "docs/spec/输入索引.md"
+    if intake_files or index_file.is_file():
+        index_script = Path(__file__).resolve().parent / "intake-index.py"
+        if index_script.is_file():
+            argv = [sys.executable, str(index_script), "check", "--repo", "."]
+            code, stdout, stderr = run_command(argv, repo, timeout=60)
+            violations: list[dict] = []
+            parsed_ok = None
+            try:
+                payload = json.loads(stdout) if stdout.strip() else None
+            except json.JSONDecodeError:
+                payload = None
+            if isinstance(payload, dict):
+                parsed_ok = bool(payload.get("ok"))
+                if isinstance(payload.get("violations"), list):
+                    violations = payload["violations"]
+            check = {
+                "name": "intake:index",
+                "kind": "validator",
+                "command": argv,
+                "exit_code": code,
+                "ok": code == 0 and parsed_ok is not False,
+                "violations": violations,
+            }
+            if stderr.strip():
+                check["stderr"] = tail(stderr)
+            checks.append(check)
+
     consistency_script = (
         Path(__file__).resolve().parent / "validate-workflow-consistency.py"
     )
