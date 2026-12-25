@@ -448,7 +448,7 @@
   <header>
     <div class="eyebrow">Team AI Workflow</div>
     <h1>团队 AI 研发工作流</h1>
-    <div class="sub"><strong>15 环节 · 14 skills</strong> · 更新于 2026-12-24（接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · staging BUG 修复独立支线 · git 四件套 · setup.py/template_sync.py · 模板按需读不复制）</div>
+    <div class="sub"><strong>15 环节 · 14 skills</strong> · 更新于 2026-12-25（接入布局 A/B/C + 远程 clone 确认 · 接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · staging BUG 修复独立支线 · git 四件套 · setup.py/template_sync.py/layout_setup.py · 模板按需读不复制）</div>
   </header>
 
   <h2>流程总览</h2>
@@ -468,15 +468,15 @@
         </div>
         <span class="flow-arrow">→</span>
         <div class="step">
-          <div class="num">方案 A</div>
-          <div class="name">多业务文档仓</div>
-          <div class="skill">workflow.config.json + 各业务 docs/spec/团队配置.md（唯一载体源；--scope &lt;business&gt;）</div>
+          <div class="num">布局 A/B/C</div>
+          <div class="name">仓布局 + 远程 clone</div>
+          <div class="skill">A 独立文档仓 / B 文档放 BE 仓 / C 单项目仓 · 远程 URL 确认后 clone · 多业务 workflow.config.json + --scope</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step">
           <div class="num">Phase 0.9</div>
           <div class="name">代码仓开发规范</div>
-          <div class="skill">BE/FE 各自 docs/development/ + 仓根 AGENTS.md 链接（不复制进 docs 仓）</div>
+          <div class="skill">BE/FE 各自 docs/development/ + 仓根 AGENTS.md 链接 + 拆分仓 docs 指针（不复制进 docs 仓）</div>
         </div>
         <span class="flow-arrow">→</span>
         <div class="step">
@@ -658,8 +658,9 @@
         <li>全局面板：canonical <code>~/.agents/AGENTS.md</code> 加载 <code>team-workflow</code> 段（版本随模板同步）</li>
         <li>确定性脚手架：<code>setup.py plan/apply --confirm/verify</code> 建目录/seed 质量基线/写 AGENTS 标记；<code>template_sync.py seed/check/update/adopt</code> 模板 provenance 与漂移校验（模板按需读，不复制全文）</li>
         <li>项目级唯一载体事实源：<code>docs/spec/团队配置.md</code>（platform / ticket 载体 / q-item 载体 / roles / status_map / 合并模式 / 评审机制 / worktree 模式 / 可选 tools.json / ticket_automation）</li>
+        <li><b>布局模式 A/B/C（Phase 0.8）</b>：A 独立文档仓 + BE/FE 代码仓（多项目 <code>workflow.config.json</code> + <code>--project/--docs-root</code>）；B 文档放 BE 仓、FE 独立仓只放代码/规范和文档指针；C 单项目仓；远程 URL 先 <code>layout_setup.py plan</code>，用户确认后 <code>--confirm-clone</code> 才 clone 并写 <code>local_path</code>，拒绝用 <code>--skip-clone</code> 记风险；不自动 push/commit</li>
         <li><b>方案 A 多业务文档仓</b>：根 <code>workflow.config.json</code> 登记 <code>businesses</code>（display_name / docs_root / aliases / owners / code_repos）；每个业务 <code>&lt;docs_root&gt;/docs/spec/团队配置.md</code> 仍是唯一载体源；禁止全局默认项目；解析/校验 <code>scripts/workflow_config.py resolve|validate</code>，校验脚本加 <code>--scope &lt;business&gt;</code></li>
-        <li><b>Phase 0.9 代码仓开发规范</b>：BE/FE 各自代码仓复制 <code>docs/development/{backend,frontend}-development-conventions.md</code>，仓根 <code>AGENTS.md</code> 增加链接；规范不复制进共享 docs 仓；初始化时一次，技术栈/命令变化才更新</li>
+        <li><b>Phase 0.9 代码仓开发规范</b>：BE/FE 各自代码仓复制 <code>docs/development/{backend,frontend}-development-conventions.md</code>，仓根 <code>AGENTS.md</code> 增加链接；拆分代码仓写 <code>team-workflow-docs-pointer</code> 指向文档仓；规范不复制进共享 docs 仓；初始化时一次，技术栈/命令变化才更新</li>
         <li>可选工具检查：<code>docs/spec/tools.json</code>（可只配部分或不存在；不阻断流程，记录未验证风险）</li>
       </ul>
     </div>

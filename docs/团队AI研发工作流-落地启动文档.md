@@ -89,7 +89,7 @@ docs/
 | `phper666-teamflow-tech-design` skill（判级/技术方案） | 10/11 | 已提供，所有产品需求按判级产出精简/完整 Design Review |
 | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` skill（git 工具四件套） | 提交 / 多需求并行 / 回滚 / PR 合并 | 已提供，全员按需触发 |
 | `phper666-teamflow-bugfix` skill（staging BUG 修复，含 `patch_version.py`） | BUG 独立支线 | 已提供，staging/预发 bug 修复；不强制四件套，不自动关单/发版 |
-| BE/FE 代码仓开发规范（`后端开发规范模板.md` / `前端开发规范模板.md`） | 项目接入初始化 | `workflow-setup` Phase 0.9 落到各自代码仓 `docs/development/` + 仓根 `AGENTS.md` 链接；不复制进 docs 仓 |
+| BE/FE 代码仓开发规范（`后端开发规范模板.md` / `前端开发规范模板.md`） | 项目接入初始化 | `workflow-setup` Phase 0.9 落到各自代码仓 `docs/development/` + 仓根 `AGENTS.md` 链接；拆分代码仓写 `team-workflow-docs-pointer`；不复制进 docs 仓 |
 | UI 规范（`docs/ui/UI规范.md`，模板 `core/templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已提供，随 UI 类需求落地启用 |
 | 可选工具检查配置（`docs/spec/tools.json`，模板 `core/templates/tools.json`；合约 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；选推荐默认时按技术栈自动检测并安装缺失默认工具最新版（已有不升级、不 sudo）；失败/缺构建文件记录风险后继续；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
 | TDD 测试框架 + lint/typecheck（项目既有栈；默认 eslint/tsc，可换等价 provider） | 12 | 工程基线三问核验；已配置则运行并记证据 |
