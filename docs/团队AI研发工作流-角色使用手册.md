@@ -32,7 +32,7 @@
 
 > "给这个项目接入研发工作流"
 
-agent 做：运行确定性脚手架 `setup.py plan/apply --confirm/verify`（建目录、seed `docs/quality/` 质量基线、写 `AGENTS.md` 接入标记，不复制模板全文）→ 检测 PM 平台（Jira/TAPD/飞书任务/GitHub Issues/Linear/OpenProject 或 local-file）→（BE/FE 独立代码仓）Phase 0.9 用 `template_sync.py seed` 把开发规范落到 `docs/development/` 并在仓根 `AGENTS.md` 链接→ 建规则索引 `CON-R-{需求标识}-001` 起（存量 `CON-R001` 历史编号不重排）→ 初始化 Q-items 载体（按检测结果/用户指定，可选 6 平台或 local-file）→ **角色账号登记**（张三=BE、李四=FE…，让问题自动挂载到人）→ 写 AGENTS.md 导航。
+agent 做：判定仓布局 A/B/C（`layout_setup.py plan/apply --confirm`；远程 URL 用户确认后 `--confirm-clone` clone 并写 local_path，不自动 commit/push）→ 运行确定性脚手架 `setup.py plan/apply --confirm/verify`（建目录、seed `docs/quality/` 质量基线、写 `AGENTS.md` 接入标记，不复制模板全文）→ 检测 PM 平台（Jira/TAPD/飞书任务/GitHub Issues/Linear/OpenProject 或 local-file）→（BE/FE 独立代码仓）Phase 0.9 用 `layout_setup.py`/`template_sync.py seed` 把开发规范落到 `docs/development/` 并在仓根 `AGENTS.md` 链接/写文档仓指针 → 建规则索引 `CON-R-{需求标识}-001` 起（存量 `CON-R001` 历史编号不重排）→ 初始化 Q-items 载体（按检测结果/用户指定，可选 6 平台或 local-file）→ **角色账号登记**（张三=BE、李四=FE…，让问题自动挂载到人）→ 写 AGENTS.md 导航。
 
 **存量项目**："接入工作流，我们已有存量文档" → 存量标"未纳入"，从下一个新需求开始走；已有规则从可识别处开始登记编号。
 

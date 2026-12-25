@@ -50,13 +50,13 @@
 
 **Phases**（当前 `workflow-setup/SKILL.md`；确定性部分由 `core/skills/phper666-teamflow-workflow-setup/scripts/setup.py` 与 `template_sync.py` 辅助）：
 1. **全局就位（Phase 0.5）**：检查 canonical `~/.agents/AGENTS.md` 的 `team-workflow` 模板段（缺失/版本落后先询问再加载；平台适配层按 adapter 可选同步）
-2. **多业务文档仓 / 多仓检查（Phase 0.8）**：识别单业务/方案 A 多业务共享文档仓（`workflow.config.json` + `businesses`/`docs_root`）与 BE/FE 独立代码仓
+2. **布局模式与多仓检查（Phase 0.8）**：判定 A 独立文档仓 / B 文档放 BE 仓 / C 单项目仓；多业务共享文档仓用 `workflow.config.json`（`businesses`/`docs_root`）与 `--scope`；远程代码仓 URL 仅用户确认后 `layout_setup.py --confirm-clone` clone 并写 `local_path`；文档仓必须本地 checkout
 3. **环境检测（Phase 1）**：识别可用 PM 载体（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，或 `local-file`）→ 决定 Q-items 适配器；确认本地文档仓库
 4. **可选工具检查配置（Phase 1.5）**：可跳过；按用户选择默认/自定义/不配置写 `docs/spec/tools.json`（选推荐默认时自动检测并安装缺失默认工具最新版，已有工具不升级；不阻断）
 5. **目录与模板（Phase 2）**：`setup.py plan/apply --confirm/verify` 幂等建目录、seed `docs/quality/` 质量基线并写 provenance、缺失时写 `AGENTS.md` 接入标记；其余模板生成时按需读 skill references，**不复制到项目**；旧无 provenance 副本用 `template_sync.py adopt` 迁移/保留定制
 6. **规则索引与载体（Phase 3–4.5）**：建 `docs/spec/规则索引.md`（`CON-R-{需求标识}-{序号}` 起，存量 `CON-R001` 兼容）；初始化 Q-items 载体地址（`docs/spec/团队配置.md`）并按 `adapters/carrier/setup.md` 做状态就绪检查/status_map
 7. **角色账号与模式配置（Phase 5–5.7）**：登记角色→账号映射（`roles`）；在 `docs/spec/团队配置.md` 写三张两级表（合并模式 full/semi/manual、评审机制 self-check/review/review-auto/gate、worktree 模式 auto/always/manual）；切模式只改配置
-8. **代码仓开发规范与导航（Phase 0.9 / Phase 6 / Phase 7）**：Phase 0.9 用 `template_sync.py seed` 把 BE/FE 开发规范落到各自代码仓 `docs/development/` 并在仓根 `AGENTS.md` 链接（不复制进共享 docs 仓）；Phase 6 写项目 `AGENTS.md` 的 `team-workflow` 接入短段（模板全文留全局）；`--existing` / 已有存量文档走 Phase 7 增量接入，不重写存量
+8. **代码仓开发规范与导航（Phase 0.9 / Phase 6 / Phase 7）**：Phase 0.9 用 `layout_setup.py apply` 或 `template_sync.py seed` 把 BE/FE 开发规范落到各自代码仓 `docs/development/` 并在仓根 `AGENTS.md` 链接（拆分仓写 `team-workflow-docs-pointer` 文档仓指针；不复制进共享 docs 仓）；Phase 6 写项目 `AGENTS.md` 的 `team-workflow` 接入短段（模板全文留全局）；`--existing` / 已有存量文档走 Phase 7 增量接入，不重写存量
 
 **产物**：目录结构 + 质量基线 seed + 规则索引 + Q-items 配置 + 团队配置角色/模式 + AGENTS.md 导航 +（BE/FE 代码仓）开发规范；模板源只留 skill references/core templates。
 

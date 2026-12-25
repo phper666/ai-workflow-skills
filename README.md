@@ -10,9 +10,9 @@
 
 1. 安装（推荐按版本锁定）：
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.1.0/install.sh | bash -s -- --ref v1.1.0
+   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.1.1/install.sh | bash -s -- --ref v1.1.1
    ```
-   也可 clone 后 `bash install.sh --ref v1.1.0`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.1.1`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
@@ -71,7 +71,7 @@
 | `docs/quality/` · `docs/qa/` · `docs/records/` · `docs/lessons/` | CQ/CR 质量基线、QA 用例矩阵、实现/核验记录、经验沉淀 |
 | BE/FE 代码仓 `docs/development/` | `backend/frontend-development-conventions.md`（Phase 0.9 落到各自代码仓，不复制进共享 docs 仓） |
 
-多业务共享文档仓（方案 A）：仓根 `workflow.config.json` 做业务路由/元信息，各业务 `<docs_root>/docs/spec/团队配置.md` 为唯一载体源；脚本统一 `--scope <business>`。完整说明见 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md)。
+仓布局支持 A/B/C：**A 独立文档仓 + BE/FE 代码仓**（远程代码仓 URL 需用户确认后 clone 并写 `local_path`）；**B 文档放 BE 代码仓 + FE 独立仓**；**C 单项目仓**。多业务共享文档仓（方案 A 布局）：仓根 `workflow.config.json` 做业务路由/元信息，各业务 `<docs_root>/docs/spec/团队配置.md` 为唯一载体源；脚本统一 `--scope <business>`。完整说明见 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md)。
 
 ## git 工具与 PR 合并
 

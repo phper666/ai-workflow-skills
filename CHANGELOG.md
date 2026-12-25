@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.1 — 2026-12-25（布局模式文档同步）
+
+- 同步 A/B/C 布局模式、远程 URL 确认后 clone、文档仓指针与 Phase 0.9 到：
+  - `README.md`、`docs/快速上手.md`
+  - `docs/process/ai-embedded/需求开发流程.md`、`docs/ai-team-workflow.html`
+  - `docs/团队AI研发工作流-Skill规格文档.md`、角色使用手册、落地启动文档
+- 无代码逻辑变更（`layout_setup.py` 行为同 v1.1.0）
+
 ## v1.1.0 — 2026-12-25（布局模式 A/B/C + 远程 clone 确认接入）
 
 - 新增 `workflow-setup/scripts/layout_setup.py`（`plan/apply/verify`）：
