@@ -177,3 +177,4 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   - `real-intake-d-idea-001`：只有模糊想法 → 模式 D 内部澄清生成内部 PRD + 基线原型 + accepted inputs + 共识（含 U-xxx），9/9 PASS。
   - `real-intake-e-multi-001`：同时接入 DOCX 与 PPTX 两个需求 → 两套独立转换/基线/原型/共识/索引，13/13 PASS。
 - 运行说明：场景并行执行（3 workers），每场景独立临时 git 仓库，真实 fresh session 读取仓库最新 `SKILL.md`/脚本；结果不伪造。
+- 2026-12-25 复跑记录：新增 `.doc` 跨平台 provider 与截图/HTML 边界说明后，5 个真实模型场景全部重跑，结果 **5/5 PASS**（A 10/10、B 4/4、C 8/8、D 9/9、E 13/13，agent exit=0、无超时）；行为基线保持 31/31、280/280 断言。

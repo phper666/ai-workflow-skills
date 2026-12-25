@@ -10,9 +10,9 @@
 
 1. 安装（推荐按版本锁定）：
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.4.1/install.sh | bash -s -- --ref v1.4.1
+   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.5.0/install.sh | bash -s -- --ref v1.5.0
    ```
-   也可 clone 后 `bash install.sh --ref v1.4.1`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.5.0`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
@@ -53,8 +53,8 @@
 
 - 只读来源适配器：`scripts/intake-source.py` 支持 Figma REST 只读拉取与通用 command adapter（飞书/墨刀/即时设计/其他 PRD/原型平台）；只写 staging，无 token/无权限回退导出文件或截图；配置见 `adapters/source/README.md`。
 - 链接刷新/差异检测：`scripts/intake-source.py status` / `refresh` 只提示 `review_and_accept` 或 `change_propagation`，不覆盖 accepted 基线。
-- 内置文档转换：`scripts/intake-convert.py` 将 PDF/Word(`.docx`/`.doc`)/PPT(`.pptx`)/图片转 staging 的 `prd.md`、`assets/` 或 `prototype/`（DOCX/PPTX 标准库解析；PDF 文本/渲染使用本机 provider，缺失明确报错/降级）。
-- UI 规范提取辅助：`scripts/ui-spec-extract.py propose` 从 CSS/HTML/design-tokens 生成建议，并调用 `scripts/ui-vision-extract.py` 对截图做 OCR、精确像素取色、组件识别候选（tesseract + Pillow/numpy/opencv-python 可选 provider）；拒绝直接覆盖 `docs/ui/UI规范.md`，必须人工评审确认后更新。
+- 内置文档转换：`scripts/intake-convert.py` 将 PDF/Word(`.docx`/`.doc`)/PPT(`.pptx`)/图片转 staging 的 `prd.md`、`assets/` 或 `prototype/`（DOCX/PPTX 标准库解析；`.doc` 跨平台优先 LibreOffice，回退 antiword/catdoc/textutil；PDF 文本/渲染使用本机 provider，缺失明确报错/降级；`.ppt` 不处理）。
+- UI 规范提取辅助：`scripts/ui-spec-extract.py propose` 从 CSS/HTML/design-tokens 生成建议，并调用 `scripts/ui-vision-extract.py` 对截图做 OCR、精确像素取色、组件识别候选（tesseract + Pillow/numpy/opencv-python 可选 provider）；拒绝直接覆盖 `docs/ui/UI规范.md`，必须人工评审确认后更新。**截图 OCR/组件候选不能可靠还原生产 HTML**（不还原 DOM/间距/字体/交互状态），前端 HTML 实现仍需原始设计/Figma/HTML 导出 + 视觉基线 + 人工/QA 核验。
 
 ## 契约复核怎么用
 

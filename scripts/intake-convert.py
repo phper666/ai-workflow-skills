@@ -14,10 +14,12 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 import zipfile
 from datetime import datetime, timezone
@@ -90,9 +92,15 @@ def _provider_status() -> dict:
             "pdfplumber": has_module("pdfplumber"),
             "pypdf": has_module("pypdf"),
             "pdftotext": bool(shutil.which("pdftotext")),
+            "markitdown": has_module("markitdown"),
         },
         "pdf_render": {"pypdfium2": has_module("pypdfium2")},
-        "legacy_doc": {"textutil": bool(shutil.which("textutil"))},
+        "legacy_doc": {
+            "libreoffice": bool(shutil.which("soffice") or shutil.which("libreoffice")),
+            "antiword": bool(shutil.which("antiword")),
+            "catdoc": bool(shutil.which("catdoc")),
+            "textutil": bool(shutil.which("textutil")),
+        },
         "images": sorted(IMAGE_SUFFIXES),
     }
 
@@ -200,24 +208,78 @@ def _docx_markdown(path: Path) -> tuple[str, list[str], list[str], dict[str, byt
         raise ConvertError("DOCX_INVALID", f"无法读取 DOCX（zip 损坏）: {exc}") from exc
 
 
-def _legacy_doc_text(path: Path) -> tuple[str, str]:
-    textutil = shutil.which("textutil")
-    if not textutil:
-        raise ConvertError(
-            "DOC_PROVIDER_MISSING",
-            "旧版 .doc 需要本机 textutil（macOS）或先另存为 .docx",
-        )
-    proc = subprocess.run(
-        [textutil, "-convert", "txt", "-stdout", str(path)],
-        capture_output=True,
-        text=True,
-        timeout=60,
+def _run_text_provider(argv: list[str], timeout: int = 120) -> tuple[int, str, str]:
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        return 127, "", "command not found"
+    except subprocess.TimeoutExpired:
+        return 124, "", f"timeout ({timeout}s)"
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def _soffice_binary() -> str | None:
+    return (
+        os.environ.get("SOFFICE_BIN")
+        or shutil.which("soffice")
+        or shutil.which("libreoffice")
     )
-    if proc.returncode != 0:
-        raise ConvertError(
-            "DOC_CONVERT_FAILED", f"textutil 转换失败: {proc.stderr[:200]}"
+
+
+def _legacy_doc_markdown(
+    path: Path,
+) -> tuple[str, list[str], list[str], dict[str, bytes], str]:
+    """旧 .doc 跨平台转换：LibreOffice（优先，保留表格/图片）→ antiword → catdoc → macOS textutil。"""
+    errors: list[str] = []
+    soffice = _soffice_binary()
+    if soffice:
+        with tempfile.TemporaryDirectory(prefix="intake-doc-") as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "out"
+            out_dir.mkdir()
+            profile = (tmp_path / "profile").as_uri()
+            code, _stdout, stderr = _run_text_provider(
+                [
+                    soffice,
+                    "--headless",
+                    f"-env:UserInstallation={profile}",
+                    "--convert-to",
+                    "docx",
+                    "--outdir",
+                    str(out_dir),
+                    str(path),
+                ]
+            )
+            produced = sorted(out_dir.glob("*.docx"))
+            if code == 0 and produced:
+                title, lines, media, media_data = _docx_markdown(produced[0])
+                return title, lines, media, media_data, "libreoffice_docx_stdlib"
+            errors.append(f"libreoffice({code}): {(stderr or '').strip()[:120]}")
+    for provider in ("antiword", "catdoc"):
+        executable = shutil.which(provider)
+        if not executable:
+            continue
+        code, stdout, stderr = _run_text_provider([executable, str(path)], timeout=60)
+        if code == 0 and stdout.strip():
+            return path.stem, stdout.splitlines(), [], {}, provider
+        errors.append(f"{provider}({code}): {(stderr or '').strip()[:120]}")
+    textutil = shutil.which("textutil")
+    if textutil:
+        code, stdout, stderr = _run_text_provider(
+            [textutil, "-convert", "txt", "-stdout", str(path)], timeout=60
         )
-    return path.stem, proc.stdout
+        if code == 0:
+            return path.stem, stdout.splitlines(), [], {}, "textutil"
+        errors.append(f"textutil({code}): {(stderr or '').strip()[:120]}")
+    if errors:
+        raise ConvertError(
+            "DOC_CONVERT_FAILED",
+            "旧版 .doc 转换失败：" + "；".join(errors[:2]) + "；可先另存为 .docx",
+        )
+    raise ConvertError(
+        "DOC_PROVIDER_MISSING",
+        "旧版 .doc 需要可用 provider：优先安装 LibreOffice（soffice/libreoffice；Linux/Windows/macOS 通用），或 Linux antiword/catdoc，macOS 可用 textutil；也可先另存为 .docx/PDF",
+    )
 
 
 def _extract_docx_media(
@@ -452,6 +514,19 @@ def _pdf_extract_text(path: Path, max_pages: int) -> tuple[str, list[str], str]:
                     lines.append("")
             return path.stem, lines, "pdftotext"
         errors.append(f"pdftotext: {proc.stderr[:120]}")
+    try:
+        from markitdown import MarkItDown  # type: ignore
+
+        result = MarkItDown().convert(str(path))
+        text = unicodedata.normalize("NFKC", (result.text_content or "").strip())
+        lines = text.splitlines() if text else []
+        if lines:
+            return path.stem, lines, "markitdown"
+        errors.append("markitdown: 未提取到文本")
+    except ImportError:
+        pass
+    except Exception as exc:
+        errors.append(f"markitdown: {exc}")
     raise (
         ConvertError(
             "PDF_PROVIDER_MISSING",
@@ -582,9 +657,14 @@ def convert_document(
 
     if suffix in {".docx", ".doc"} and kind == "prd":
         if suffix == ".doc":
-            extracted_title, text = _legacy_doc_text(source)
-            md_lines = text.splitlines()
-            converter = "textutil"
+            title_from_doc, md_lines, media, media_data, converter = (
+                _legacy_doc_markdown(source)
+            )
+            if media_data:
+                screens, assets = _extract_docx_media(
+                    media, media_data, out, kind, slug
+                )
+            extracted_title = title or title_from_doc
         else:
             title_from_docx, md_lines, media, media_data = _docx_markdown(source)
             screens, assets = _extract_docx_media(media, media_data, out, kind, slug)
@@ -619,15 +699,19 @@ def convert_document(
                 )
             converter = "pdfium_render"
             stats["pages"] = len(screens)
-        elif suffix in {".docx", ".pptx"}:
+        elif suffix in {".docx", ".pptx", ".doc"}:
             if suffix == ".docx":
                 _, _, media, media_data = _docx_markdown(source)
                 screens, _ = _extract_docx_media(media, media_data, out, kind, slug)
                 converter = "docx_stdlib_zip_xml_media"
-            else:
+            elif suffix == ".pptx":
                 _, _, media, media_data = _pptx_markdown(source)
                 screens, _ = _extract_docx_media(media, media_data, out, kind, slug)
                 converter = "pptx_stdlib_zip_xml_media"
+            else:
+                _, _, media, media_data, doc_converter = _legacy_doc_markdown(source)
+                screens, _ = _extract_docx_media(media, media_data, out, kind, slug)
+                converter = f"{doc_converter}_media"
             stats["media"] = len(media)
         elif suffix in IMAGE_SUFFIXES:
             screen_id = "S-01"

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -18,12 +19,13 @@ UI_EXTRACT = REPO_ROOT / "scripts/ui-spec-extract.py"
 SOURCES = REPO_ROOT / "evals/workflow-behavior/fixtures/real-intake-suite/sources"
 
 
-def run_json(script: Path, *args: str) -> tuple[int, dict]:
+def run_json(script: Path, *args: str, env: dict | None = None) -> tuple[int, dict]:
     proc = subprocess.run(
         [sys.executable, str(script), *args],
         capture_output=True,
         text=True,
         timeout=180,
+        env=env,
     )
     try:
         data = json.loads(proc.stdout)
@@ -127,6 +129,78 @@ class DocsConverterTests(unittest.TestCase):
         ):
             self.assertIn(token, text)
         self.assertEqual(text.count("R1 优惠券状态"), 1)
+
+    def test_legacy_doc_libreoffice_provider(self) -> None:
+        bin_dir = self.tmp / "bin-libreoffice"
+        bin_dir.mkdir()
+        fake = bin_dir / "soffice"
+        fake.write_text(
+            "#!/usr/bin/env python3\n"
+            "import pathlib, shutil, sys\n"
+            "args=sys.argv[1:]\n"
+            "outdir=pathlib.Path(args[args.index('--outdir')+1])\n"
+            "src=pathlib.Path(args[-1])\n"
+            f"shutil.copyfile({str(SOURCES / 'order-cancel.docx')!r}, outdir / (src.stem + '.docx'))\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        dummy = self.tmp / "legacy.doc"
+        dummy.write_bytes(b"fake legacy doc")
+        env = dict(os.environ)
+        env["SOFFICE_BIN"] = str(fake)
+        out = self.tmp / "legacy-docx-out"
+        rc, payload = run_json(
+            CONVERT,
+            "convert",
+            "--input",
+            str(dummy),
+            "--kind",
+            "prd",
+            "--slug",
+            "legacy",
+            "--out",
+            str(out),
+            env=env,
+        )
+        self.assertEqual(rc, 0, payload)
+        self.assertEqual(payload["converter"], "libreoffice_docx_stdlib")
+        text = (out / "prd.md").read_text(encoding="utf-8")
+        self.assertIn("订单取消需求 PRD", text)
+        self.assertIn("ACC-1", text)
+
+    def test_legacy_doc_antiword_fallback(self) -> None:
+        bin_dir = self.tmp / "bin-antiword"
+        bin_dir.mkdir()
+        fake = bin_dir / "antiword"
+        fake.write_text(
+            "#!/usr/bin/env python3\nprint('旧版 DOC 需求\\n\\nR1 跨平台 antiword 转换成功')\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        dummy = self.tmp / "legacy2.doc"
+        dummy.write_bytes(b"fake legacy doc")
+        env = dict(os.environ)
+        env["SOFFICE_BIN"] = ""
+        env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
+        out = self.tmp / "legacy-antiword-out"
+        rc, payload = run_json(
+            CONVERT,
+            "convert",
+            "--input",
+            str(dummy),
+            "--kind",
+            "prd",
+            "--slug",
+            "legacy2",
+            "--out",
+            str(out),
+            env=env,
+        )
+        self.assertEqual(rc, 0, payload)
+        self.assertEqual(payload["converter"], "antiword")
+        text = (out / "prd.md").read_text(encoding="utf-8")
+        self.assertIn("旧版 DOC 需求", text)
+        self.assertIn("antiword 转换成功", text)
 
     def test_prototype_conversions(self) -> None:
         cases = [
