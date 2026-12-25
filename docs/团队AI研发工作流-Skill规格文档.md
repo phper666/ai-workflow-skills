@@ -52,7 +52,7 @@
 1. **全局就位（Phase 0.5）**：检查 canonical `~/.agents/AGENTS.md` 的 `team-workflow` 模板段（缺失/版本落后先询问再加载；平台适配层按 adapter 可选同步）
 2. **多业务文档仓 / 多仓检查（Phase 0.8）**：识别单业务/方案 A 多业务共享文档仓（`workflow.config.json` + `businesses`/`docs_root`）与 BE/FE 独立代码仓
 3. **环境检测（Phase 1）**：识别可用 PM 载体（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，或 `local-file`）→ 决定 Q-items 适配器；确认本地文档仓库
-4. **可选工具检查配置（Phase 1.5）**：可跳过；按用户选择默认/自定义/不配置写 `docs/spec/tools.json`（不自动安装；不阻断）
+4. **可选工具检查配置（Phase 1.5）**：可跳过；按用户选择默认/自定义/不配置写 `docs/spec/tools.json`（选推荐默认时自动检测并安装缺失默认工具最新版，已有工具不升级；不阻断）
 5. **目录与模板（Phase 2）**：`setup.py plan/apply --confirm/verify` 幂等建目录、seed `docs/quality/` 质量基线并写 provenance、缺失时写 `AGENTS.md` 接入标记；其余模板生成时按需读 skill references，**不复制到项目**；旧无 provenance 副本用 `template_sync.py adopt` 迁移/保留定制
 6. **规则索引与载体（Phase 3–4.5）**：建 `docs/spec/规则索引.md`（`CON-R-{需求标识}-{序号}` 起，存量 `CON-R001` 兼容）；初始化 Q-items 载体地址（`docs/spec/团队配置.md`）并按 `adapters/carrier/setup.md` 做状态就绪检查/status_map
 7. **角色账号与模式配置（Phase 5–5.7）**：登记角色→账号映射（`roles`）；在 `docs/spec/团队配置.md` 写三张两级表（合并模式 full/semi/manual、评审机制 self-check/review/review-auto/gate、worktree 模式 auto/always/manual）；切模式只改配置
@@ -223,7 +223,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 - 常规：必要测试 +（若已配置）lint 等结果记录 + 工程基线三问复核
 - 安全敏感：若配置 security_scan 必须运行并记录/处置 findings（不得静默忽略）；未配置记录“安全未本地验证风险”，不阻断流程（客户 CI 可强制）
 
-**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `core/templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `core/skills/phper666-teamflow-implement-discipline/scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；不自动安装（安装/补装在 `workflow-setup` Phase 1.5 用户确认）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。
+**可选工具检查（能力合约）**：`docs/spec/tools.json` 可不存在、可只配部分能力（模板 `core/templates/tools.json`；合约 `references/tool-capabilities.md`；provider/安装提示 `references/tool-providers.md`）。已配置能力用 `core/skills/phper666-teamflow-implement-discipline/scripts/toolchain`（node/bun/python3 任一分发器）best-effort 运行并记证据/摘要；未配置/未安装/无 runtime/exit 2/3 → 如实记录 `未配置/未运行/错误` 与风险，**不阻断流程、不伪造 pass**；默认缺失工具自动安装在 `workflow-setup` Phase 1.5 选择推荐默认时触发（已有工具不升级、不 sudo）；客户想硬门禁可自行在 CI/提交后钩子使用退出码，本流程不接 CI（外部 CI 仅备注）。`security_scan` 若写入配置则发现问题不得静默忽略（修复或记录处置/责任人）；完全未配置只记风险；不需要某项能力直接不配置。Phase 1.5 选择推荐默认时自动检测并安装缺失默认工具最新版（不自动升级已有、不 sudo）。
 
 **质量知识库**：实现前按需读 `docs/quality/代码质量标准.md`（CQ-Sxxx）/ `docs/quality/代码审查清单.md`（CR-xxx）+ 用 `lessons_tool.py find` 按模块+标签/keywords/代码锚点读 0–3 条 `docs/lessons/`（需求标识只做来源追溯）；finding 必须引用 CQ/CR/L/工具规则；重复/高风险经验升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 

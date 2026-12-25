@@ -91,7 +91,7 @@ docs/
 | `phper666-teamflow-bugfix` skill（staging BUG 修复，含 `patch_version.py`） | BUG 独立支线 | 已提供，staging/预发 bug 修复；不强制四件套，不自动关单/发版 |
 | BE/FE 代码仓开发规范（`后端开发规范模板.md` / `前端开发规范模板.md`） | 项目接入初始化 | `workflow-setup` Phase 0.9 落到各自代码仓 `docs/development/` + 仓根 `AGENTS.md` 链接；不复制进 docs 仓 |
 | UI 规范（`docs/ui/UI规范.md`，模板 `core/templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已提供，随 UI 类需求落地启用 |
-| 可选工具检查配置（`docs/spec/tools.json`，模板 `core/templates/tools.json`；合约 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；缺失/未装/无 runtime 记录未验证风险后继续；不自动安装（安装需用户确认）；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
+| 可选工具检查配置（`docs/spec/tools.json`，模板 `core/templates/tools.json`；合约 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`） | 12 | **可选、不阻断**：`workflow-setup` Phase 1.5 可配置默认处方/已有命令/自定义，可只配 1–2 项或跳过；选推荐默认时按技术栈自动检测并安装缺失默认工具最新版（已有不升级、不 sudo）；失败/缺构建文件记录风险后继续；外部 CI 仅备注；客户可在自己的 CI/hook 用 `scripts/toolchain` 退出码硬卡 |
 | TDD 测试框架 + lint/typecheck（项目既有栈；默认 eslint/tsc，可换等价 provider） | 12 | 工程基线三问核验；已配置则运行并记证据 |
 | code_review（默认 ocr，可换 SonarQube/团队 review wrapper） | 12 | 可选；配置则运行并记录 findings 处置 |
 | security_scan（默认 Semgrep，可换 gitleaks/trivy/依赖扫描/CodeQL） | 12 | 可选；配置则发现问题不得静默忽略；未配置记录“安全未本地验证风险”；整体不阻断流程 |

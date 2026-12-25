@@ -24,7 +24,7 @@
 **定位：可选质量检查，不是流程门禁。** 未配置、没安装工具、没有 node/bun/python3 都不影响工具检查环节；只在记录里如实写“未配置 / 未运行（未验证风险）”，**不得伪造 pass**。工作流确定性脚本本身统一要求 **Python 3.10+**（见 README 运行前置；Node/Bun 不是 workflow 前置）。客户若想硬拦截，可以在自己的 CI / 提交后钩子调用 `core/skills/phper666-teamflow-implement-discipline/scripts/toolchain` 的退出码；本流程不接入、不修改客户 CI（外部 CI 只需备注）。
 
 - 配置由 `workflow-setup` Phase 1.5 **可选**生成/更新（补装/补配置重跑本阶段即可）；用户选择：
-  - 使用推荐默认配置（eslint/tsc/ocr/semgrep；先检测项目已有工具/脚本复用；缺失再问是否安装，安装需用户确认；不自动安装）
+  - 使用推荐默认配置（按项目技术栈映射；先检测已有工具/脚本复用，不自动升级；缺失默认工具自动安装最新版并接入，不 sudo）
   - 自定义（逐项用默认/填项目已有命令/暂不配置；可只配 1–2 项）
   - 先不配置，继续流程
 - 合约见 `core/skills/phper666-teamflow-implement-discipline/references/tool-capabilities.md`；provider/安装提示见 `references/tool-providers.md`；

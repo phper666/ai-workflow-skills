@@ -37,7 +37,7 @@
 ```
 可选自动检查（可只配其中 1~2 项，也可先不配；不影响流程）：
 
-  [1] 使用推荐默认配置（eslint / tsc / ocr / semgrep；先检测项目已有工具，缺的再问是否装）
+  [1] 使用推荐默认配置（先检测项目已有工具并复用；缺失的默认工具自动安装最新版并接入）
   [2] 自定义（逐项：用默认 / 填已有命令 / 暂不配置）
   [3] 先不配置，继续流程  ← 默认不阻断
 
@@ -48,31 +48,38 @@
   security_scan 防密钥/漏洞/危险依赖（如 Semgrep、gitleaks、trivy）
 ```
 
-- 用户说“用默认配置” → **先识别项目技术栈**，按栈映射默认 provider（无法识别栈先问用户，禁止直接套 eslint/tsc）；写入适用能力配置，逐项 detect；已有工具/脚本复用，缺失项必须逐项问 `[现在安装/配置] / [先跳过]`；**不得静默删除能力或只报 not_configured 就结束**；
-- 项目缺构建文件（例如 Java 无 `pom.xml`/Maven 骨架）→ 明确说明 lint/typecheck 当前不可配置，记录“待工程基线/脚手架建立后补”，并在产出状态表标明，不声称“默认工具已安装/已配置”；
-- 用户说“自定义” → 逐项 `[用默认] / [填项目命令] / [暂不配置]`；
+- 用户说“用默认配置” → **先识别项目技术栈**，按栈映射默认 provider（无法识别栈先问用户，禁止直接套 eslint/tsc）；**选择默认即视为授权自动安装缺失的默认工具（当前最新版）**：
+  - 已有工具/脚本复用，**不自动升级**；
+  - 缺失工具按项目本地优先（例如 lockfile 对应 package manager 的 devDependency）→ 否则用户级/全局用户目录安装；**不 sudo、不循环重试**；
+  - 安装后重新 `detect` 记录实际 provider/version，写入 `docs/spec/tools.json`；
+  - 逐项输出状态（已复用 / 已自动安装(版本) / 安装失败 / 待脚手架），**不得静默删除能力或只报 not_configured 就结束**；
+- 默认 provider 缺失自动安装**当前最新版**（已存在工具/脚本复用，不自动升级）；
+- 项目缺构建文件（例如 Java 无 `pom.xml`/Maven 骨架）→ 明确说明 lint/typecheck 当前不可配置，记录“待工程基线/脚手架建立后补”，并在产出状态表标明，不声称“默认工具已安装/已配置”；不误装 eslint/tsc；
+- 用户说“自定义” → 逐项 `[用默认] / [填项目命令] / [暂不配置]`；其中选“用默认”的缺失项同样自动安装最新版；
 - 只填命令即可：`detect` 可默认用 `run --version` 或类似；`output` 默认 `exit-code`（0 通过/非 0 有问题），JSON 解析放高级选项；
-- 用户跳过 → 从 `tools.json` 省略该项并在状态汇总写明「用户跳过（未验证风险）」；**不阻断接入/实现/交付**。
+- 用户选 `[3]` 不配置 → 不写/不改 `tools.json`，状态汇总写“未配置（未验证风险）”；**不阻断接入/实现/交付**。
 
-## 4. 安装与后续补装（都需用户确认，不自动安装）
+## 4. 安装与后续补装（默认配置自动安装缺失最新版；已有工具不升级）
 
 ### 默认推荐安装策略（示例，按项目实际栈/系统调整）
 
 | provider | 优先方式 | 备选/说明 |
 |:--|:--|:--|
-| eslint（lint） | 项目本地 devDependency：按 lockfile 选 npm/pnpm/yarn/bun 安装 | 写命令时用 `npx --no-install eslint` / `pnpm exec eslint`；不要求全局 |
-| tsc（typecheck） | 项目本地 `typescript` devDependency | 同上；非 TS 项目跳过/换语言工具 |
-| checkstyle/spotless（Java lint） | Maven 项目本地配置 plugin（需 `pom.xml`/构建骨架） | 命令 `./mvnw -q -DskipTests checkstyle:check` 或 `mvn -q spotless:check`；无 `pom.xml` 先不配置并记待脚手架 |
-| Maven compile（Java typecheck） | JDK + Maven（优先项目 `./mvnw`） | `./mvnw -q -DskipTests compile` 或 `mvn -q -DskipTests compile`；无 `pom.xml` 不能运行 |
-| ocr（code_review） | 按 ocr 官方分发方式安装（用户级/全局）；安装后还需 auth/config | 装完 detect 通过但 auth 未配 → 记录错误/未运行，不伪造 pass |
-| semgrep（security_scan） | 有 brew → brew；有 pipx/uv → 用户级安装；否则展示手动命令 | 未配置 = 未验证风险（不阻断）；配置了必须可运行/可换等价工具 |
+| eslint（lint） | 项目本地 devDependency：按 lockfile 选 npm/pnpm/yarn/bun 安装最新版 | 如 `pnpm add -D eslint@latest` / `npm install -D eslint@latest`；写命令用 `pnpm exec eslint` / `npx --no-install eslint`；无本地环境时可全局安装 |
+| tsc（typecheck） | 项目本地 `typescript@latest` devDependency | 同上；非 TS 项目换语言工具 |
+| checkstyle/spotless（Java lint） | Maven 项目本地 plugin（需 `pom.xml`/构建骨架）；`mvn checkstyle:check` 自动下载当前最新插件 | 命令 `./mvnw -q -DskipTests checkstyle:check` 或 `mvn -q spotless:check`；无 `pom.xml` 记待脚手架 |
+| Maven compile（Java typecheck） | JDK + Maven（优先项目 `./mvnw`）；自动下载项目依赖 | `./mvnw -q -DskipTests compile` 或 `mvn -q -DskipTests compile`；缺 Maven/JDK 时用 brew/sdkman 用户级安装或输出手动命令，不 sudo |
+| ocr（code_review） | `npm install -g @alibaba-group/open-code-review@latest`（或官方分发方式）；用户级/全局 | 装后如 auth/config 未配 → 记录错误/未运行，不伪造 pass |
+| semgrep（security_scan） | 有 brew → `brew install semgrep`；有 uv/pipx → 用户级安装最新版 | 否则输出手动命令；未配置 = 未验证风险，配置了必须可运行/可换等价工具 |
+| ruff / mypy（Python） | `uv tool install ruff@latest` / `uvx` 或 `python3 -m pip install --user --upgrade ruff mypy` | 项目 venv 优先（`uv pip install ruff mypy`）；不 sudo |
+| golangci-lint（Go） | `go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest`（用户级 GOPATH/bin） | `go vet` 内置无需安装 |
+| clippy（Rust） | `rustup component add clippy`（最新 toolchain 组件）；`cargo check` 内置 | 无 rustup 给手动命令 |
 
 原则：
-- **项目本地优先**；用户级/全局安装要展示范围、命令、是否需要权限/密码/登录；
-- 命令展示给用户、确认后才执行（用户手动在终端执行或由 AI 在确认后执行）；
+- **项目本地优先**；无本地环境时用用户级安装；**不自动 sudo**；需要管理员权限/登录时输出手动命令并记录失败；
+- 默认 provider 缺失时自动安装**当前最新版**；**已有工具不自动升级**；
 - 安装失败 → 给出手动命令/替代工具，不自动循环重试；
-- 安装后重新 `detect` + 记录实际 provider/version；**装过 ≠ 可用**，以 detect/run 为准；
-- 不自动安装。
+- 安装后重新 `detect` + 记录实际 provider/version；**装过 ≠ 可用**，以 detect/run 为准。
 
 ### 后续补装 / 补配置（不重走完整接入）
 
@@ -81,7 +88,7 @@
 1. 读取现有 `docs/spec/tools.json`（不存在视为空配置）；
 2. detect 所有已配置 provider + 项目已有命令/脚本；
 3. 展示当前状态：`可用（复用）/ 已配置未安装 / 未配置`；
-4. 用户选择要补的能力（可只补一个）；展示命令/位置/权限并确认；
+4. 用户选择要补的能力（可只补一个）；默认 provider 缺失自动安装最新版，自定义 provider 展示命令/位置/权限并确认；
 5. 安装 → detect → 更新对应 `provider`/版本/状态；**不覆盖用户自定义 provider/命令**；
 6. 校验（validate，已配置项） → 记录；仍失败给手动方案；
 7. 下次 `run` 自动生效；之前记录不改写，只追加新状态。
