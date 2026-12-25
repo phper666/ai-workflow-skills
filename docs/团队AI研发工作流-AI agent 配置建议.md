@@ -16,16 +16,16 @@
 
 ## 2. 推荐搭配（基于 slim 专家分工）
 
-> 按 slim 3.0.9 + 当前本机 `~/.config/opencode/oh-my-opencode-slim.json` preset 核对（2026-12-23）。skill 必须先在该 preset 对应 agent 的 `skills` 列表授权，否则该 agent 无法加载；不同 preset 请按实际 `skills` 调整。
+> 按 slim 3.0.9 + 当前本机 `~/.config/opencode/oh-my-opencode-slim.json` preset 核对（2026-12-25 已卸载本机 Matt skills，工具 skill 列表已按团队流程/非 Matt skill 调整）；skill 必须先在该 preset 对应 agent 的 `skills` 列表授权，否则该 agent 无法加载；不同 preset 请按实际 `skills` 调整。
 
 | 角色 | opencode slim agent | 挂载 skills（当前 preset） | 说明 |
 |:-----|:--------------------|:-----------|:-----|
 | **pm** | orchestrator | `*`（全部：团队流程 + 工具层） | 流程编排者，按 skill 名路由；可自行拆独立子任务并 `subagent` 并发派发 |
-| **be**（后端） | fixer | `tdd` + `implement` + `diagnosing-bugs`（另含 `open-code-review` 与技术栈 skills） | 后端实现：TDD 核心路径 + 实现纪律 + 排障；不可再嵌套派子 agent |
+| **be**（后端） | fixer | `phper666-teamflow-implement-discipline` + `open-code-review` + 技术栈 skills | 后端实现：TDD 核心路径 + 实现纪律 + 排障；不可再嵌套派子 agent |
 | **fe**（前端） | fixer | `frontend-design` + `webapp-testing` | 前端实现与验证 |
-| **qa** | oracle | `simplify` + `codebase-design`（如需 `open-code-review` 请加入 `oracle.skills`；当前 preset 在 fixer） | 评审、简化与复杂问题 |
-| **designer** | designer | `prototype` + `codebase-design` | UI 产出与原型 |
-| **oracle**（架构） | oracle | `domain-modeling` + `grill-with-docs` + `codebase-design` + `simplify` | 架构决策、领域建模、代码深化 |
+| **qa** | oracle | `simplify` + `phper666-teamflow-story-to-contract`（QA 复核/验收）+ `open-code-review`（如需，请加入 `oracle.skills`） | 评审、简化与复杂问题 |
+| **designer** | designer | `frontend-design` + `webapp-testing` | UI 产出与原型验证 |
+| **oracle**（架构） | oracle | `phper666-teamflow-tech-design` + `simplify` | 方案评审、简化与架构决策 |
 
 ## 3. 工具层 skills 路由（按任务类型）
 
@@ -34,14 +34,14 @@
 | 任务类型 | 工具层 skill | 挂给谁 |
 |:---------|:------------|:-------|
 | 明确小任务（<20 行单文件） | —（主 agent 直接做） | orchestrator（slim 内置：small clear changes directly；不派 fixer） |
-| Bug 排查 | `diagnosing-bugs` | fixer（复杂疑难可升级 oracle） |
+| Bug 排查 | —（直接修复 + 测试；复杂疑难升级 oracle） | fixer（复杂疑难可升级 oracle） |
 | 踩坑沉淀（可选） | `phper666-teamflow-lesson-deposit` | 任意 |
-| 架构改进 | `codebase-design` | oracle（当前 preset 已授权；fixer 无此 skill） |
-| 非平凡逻辑（分支/循环/解析器/资金/安全） | `tdd`（必挂，不得跳过） | fixer |
-| 领域术语/方案拷问 | `domain-modeling` / `grill-with-docs` | oracle |
+| 架构改进 | `phper666-teamflow-tech-design`（方案评审；复杂升级 oracle） | oracle |
+| 非平凡逻辑（分支/循环/解析器/资金/安全） | `phper666-teamflow-implement-discipline`（TDD 核心路径必须） | fixer |
+| 领域术语/方案拷问 | `phper666-teamflow-consensus-doc`（术语表/共识）+ `phper666-teamflow-consensus-scan`（歧义扫描/Q-item） | oracle |
 | 新需求/功能想法 | `brainstorming`（外部可选 skill，非 workflow 阶段） | orchestrator |
-| 原型验证 | `prototype` | designer |
-| 通用实现 | `implement` | fixer |
+| 原型验证 | `designer` 内置 + `webapp-testing` | designer |
+| 通用实现 | `phper666-teamflow-implement-discipline` | fixer |
 
 ## 4. 待验证搭配（项目初期，用后更新）
 
@@ -49,9 +49,8 @@
 
 | 待验证组合 | 场景 | 验证点 |
 |:----------|:-----|:-------|
-| designer + huashu-design | 正式级原型/评审/演示（多格式 MP4/PPTX） | 是否有「正式级原型」需求；与 prototype 是否互补 |
+| designer + huashu-design | 正式级原型/评审/演示（多格式 MP4/PPTX） | 是否有「正式级原型」需求；与内置 designer / 原型验证是否互补 |
 | oracle + frontend-design | 前端架构评审兼顾视觉 | 前端架构评审是否需要视觉视角 |
-| fixer + domain-modeling | 后端实现中做领域建模 | 后端实现是否真的需要领域建模（vs 纯 CRUD） |
 
 ## 5. 与其他文档的关系
 
