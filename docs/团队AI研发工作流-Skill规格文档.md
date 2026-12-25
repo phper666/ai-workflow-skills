@@ -385,7 +385,8 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 ---
 
-*规格版本：v1.11 · 日期：2026-12-25 · 同步 Phase 3 内置 PDF/Word/PPT/图片转换（`scripts/intake-convert.py`）、截图 OCR/精确取色/组件识别（`scripts/ui-vision-extract.py`）、真实文档/截图/模式 A-E 端到端 eval（31/31、280 断言）（14 skill 计数不变）*
+*规格版本：v1.12 · 日期：2026-12-25 · 同步 Phase 3 内置转换（含 `.doc` 跨平台 LibreOffice/antiword/catdoc/textutil、PDF markitdown fallback）、截图 OCR/取色/组件边界（不承诺截图转 HTML）与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
+*历史：v1.11（2026-12-25）：同步 Phase 3 内置 PDF/Word/PPT/图片转换（`scripts/intake-convert.py`）、截图 OCR/精确取色/组件识别（`scripts/ui-vision-extract.py`）、真实文档/截图/模式 A-E 端到端 eval（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.10（2026-12-25）：同步 Phase 2 可选只读来源适配器（`scripts/intake-source.py`、`adapters/source/`）、链接刷新/差异检测、UI 规范提取辅助（`scripts/ui-spec-extract.py propose`）与 eval 结果（14 skill 计数不变）*
 *历史：v1.9（2026-12-25）：同步需求输入接入（intake SOP、当前 accepted 基线、R/U/Q 阶段边界、输入校验/索引、AGENTS 全局模板 v29、39 触发用例 + 26 行为场景）（14 skill 计数不变）*
 *历史：v1.8（2026-12-24）：同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、adopt 迁移、24 场景/225 断言行为基线、六类 PM 载体 + local-file 适配器（14 skill 计数不变）*

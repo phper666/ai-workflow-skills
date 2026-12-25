@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.0 — 2026-12-25（旧 .doc 跨平台 provider + 文档转换补强 + 真实场景复跑）
+
+- `scripts/intake-convert.py`：`.doc` 旧格式增加跨平台 provider 链——优先 `soffice`/`libreoffice` 转 `.docx` 后走内置标准库解析（保留表格/嵌入图片；Linux/Windows/macOS 通用），回退 Linux `antiword`/`catdoc`、macOS `textutil`；无 provider 明确 `DOC_PROVIDER_MISSING` 提示另存 `.docx`/PDF；`.ppt` 按约定不支持
+- PDF 文本解析链新增可选 `markitdown` fallback（`pdfplumber` → `pypdf` → `pdftotext` → `markitdown`）
+- 文档明确旧 `.doc` 非 ZIP/XML（OLE 二进制），并明确**截图 OCR/取色/组件候选不能可靠还原生产 HTML**（不还原 DOM/间距/字体/交互状态；HTML 实现需原始设计/Figma/HTML 导出 + 视觉基线 + 人工/QA 核验）
+- 测试：`test_phase3_docs_vision.py` 新增 LibreOffice 模拟 provider 与 antiword fallback 测试
+- 真实模型 5 个端到端场景（模式 A-E）在当前代码上重新全量运行：**5/5 PASS**（10/10、4/4、8/8、9/9、13/13）；行为基线维持 31/31、280/280 断言
+
 ## v1.4.1 — 2026-12-25（修复 CI 验收证据门禁）
 
 - `docs/platform-acceptance.json` 的 `trigger_total_waiver.current_total` 从 34 同步为 39，匹配 `evals/evals.json`（CI acceptance gate 失败原因）
