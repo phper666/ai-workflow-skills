@@ -25,7 +25,9 @@
 | 脚本 | 用途 |
 |:--|:--|
 | `scripts/workflow-check.py` | 一键发现并运行共识/契约/设计/记录/变更/intake 校验 + 跨产物一致性 + 输入索引校验 + lessons lint + 项目测试 + `git diff --check`，输出统一 |
-| `scripts/intake-index.py` | `generate --repo .` / `check --repo .`：由 `docs/spec/inputs/*.json` 生成或校验 `docs/spec/输入索引.md` | JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
+| `scripts/intake-index.py` | `generate --repo .` / `check --repo .`：由 `docs/spec/inputs/*.json` 生成或校验 `docs/spec/输入索引.md` |
+| `scripts/intake-source.py` | Phase 2 可选只读来源适配器：`providers` / `fetch --tool figma|command` / `refresh` / `status`；staging-only，不覆盖基线 |
+| `scripts/ui-spec-extract.py` | `propose --repo . --slug <slug>` 或 `--prototype-dir`：从原型 CSS/HTML/design-tokens 生成 UI 规范建议；不直接写 `docs/ui/UI规范.md` | JSON 证据（`--evidence` 可落盘；方案 A 多业务用 `--scope <business>`） |
 | `scripts/validate-workflow-consistency.py` | 跨产物一致性：规则索引覆盖/版本、最新变更摘要版本、契约/QA 共识版本引用、Q-item 状态与评论双证、影响清单无待复核/待指派、需求包完整性（共识+契约+QA 验收+Design Review）；支持 `--scope <business>` |
 | `scripts/workflow-metrics.py` | 轻量度量：规则/Q-item/QA 用例/文档/源码/测试行数与比例（可合并 workflow-check 证据摘要；支持 `--scope <business>`） |
 | `scripts/pr-slug-gate.py` | PR 合并 gate：检查新增共识文档的需求标识是否与 base 已有 slug 冲突，冲突时建议 `<slug>b` |

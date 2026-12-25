@@ -60,6 +60,8 @@ agent 做：判定仓布局 A/B/C（`layout_setup.py plan/apply --confirm`；远
 
 **阶段边界**：审查问题 `R-xxx`；共识草稿未定项 §11 `U-xxx`；正式 `Q-xxx` 只在共识基线发布后由 `consensus-scan` 或 PM 反向提问创建并绑定版本。产品/PM 确认前 AI 不会自行接受基线。
 
+**Phase 2 可选增强（不阻断）**：Figma 配置只读 token 时可用 `scripts/intake-source.py fetch --tool figma` 拉取元数据/关键 frame 到 staging；飞书/墨刀/其他平台通过 `--adapter-command` 通用只读契约；只写 staging，仍需产品/PM 确认后才接受基线。`refresh` 只检测来源/候选差异并提示 `review_and_accept` 或 `change_propagation`，不会覆盖已接受基线；`scripts/ui-spec-extract.py propose` 只生成 UI 规范建议草稿，需人工评审后更新 `docs/ui/UI规范.md`。无 token/权限时继续用导出文件/截图。
+
 ### 2.1 建共识文档（从 accepted 基线提取，不重写）
 > "建立订单模块共识，PRD 在 docs/prd/订单.md，原型链接是这个"
 

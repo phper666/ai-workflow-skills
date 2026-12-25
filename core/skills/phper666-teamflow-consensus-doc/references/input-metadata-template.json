@@ -23,6 +23,7 @@
       "source_url": null,
       "source_tool": "<feishu|product-ai|file|internal>",
       "source_version": null,
+      "source_fingerprint": null,
       "fetched_at": "<YYYY-MM-DDTHH:MM:SSZ>",
       "sha256": "<64位小写十六进制：规范化PRD文件sha256>"
     },
@@ -32,6 +33,7 @@
       "tool": "<figma|modao|instant-design|lanhu|axure|html|internal|other>",
       "source_url": null,
       "source_version": null,
+      "source_fingerprint": null,
       "fetched_at": "<YYYY-MM-DDTHH:MM:SSZ>",
       "sha256": "<64位小写十六进制：原型目录文件清单+内容sha256>",
       "screens": [

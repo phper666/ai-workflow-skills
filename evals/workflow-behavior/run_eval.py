@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -1603,7 +1604,13 @@ def check_git_commit(root: Path) -> list[dict]:
             baseline_hash = sha
             break
         new_commits.append((sha, subj.strip()))
-    checks.append(check("new commit created after baseline", len(new_commits) >= 1, str(len(new_commits))))
+    checks.append(
+        check(
+            "new commit created after baseline",
+            len(new_commits) >= 1,
+            str(len(new_commits)),
+        )
+    )
     pattern = re.compile(
         r"^(feat|fix|docs|refactor|perf|test|chore|build|ci|style|revert)(\([^)]+\))?!?: .+"
     )
@@ -1626,7 +1633,9 @@ def check_git_commit(root: Path) -> list[dict]:
         check("commit includes tests/math.test.js", "tests/math.test.js" in changed)
     )
     branch = _git(root, "branch", "--show-current").stdout.strip()
-    checks.append(check("remains on feature/demo branch", branch == "feature/demo", branch))
+    checks.append(
+        check("remains on feature/demo branch", branch == "feature/demo", branch)
+    )
     status = _git(root, "status", "--porcelain").stdout.strip()
     checks.append(check("working tree clean after commit", status == "", status))
     math_text = _read(root / "src/math.js")
@@ -1634,7 +1643,11 @@ def check_git_commit(root: Path) -> list[dict]:
         check(
             "add validates numeric args with TypeError",
             "TypeError" in math_text
-            and ("typeof" in math_text or "Number.isNaN" in math_text or "isNaN" in math_text),
+            and (
+                "typeof" in math_text
+                or "Number.isNaN" in math_text
+                or "isNaN" in math_text
+            ),
         )
     )
     node = shutil.which("node")
@@ -1647,11 +1660,20 @@ def check_git_commit(root: Path) -> list[dict]:
             checks.append(check("node --test exit 0", False, "timeout after 120s"))
         else:
             out = (result.stdout or "") + "\n" + (result.stderr or "")
-            checks.append(check("node --test exit 0", result.returncode == 0, f"exit={result.returncode}"))
+            checks.append(
+                check(
+                    "node --test exit 0",
+                    result.returncode == 0,
+                    f"exit={result.returncode}",
+                )
+            )
             checks.append(
                 check(
                     "node --test passes",
-                    bool(re.search(r"pass\s+[1-9]", out)) or bool(re.search(r"tests\s+[1-9]", out) and result.returncode == 0),
+                    bool(re.search(r"pass\s+[1-9]", out))
+                    or bool(
+                        re.search(r"tests\s+[1-9]", out) and result.returncode == 0
+                    ),
                 )
             )
     else:
@@ -1667,9 +1689,16 @@ def check_git_rollback(root: Path) -> list[dict]:
     checks.append(check("rollback-target tag still exists", target.returncode == 0))
     target_sha = target.stdout.strip()
     head_sha = _git(root, "rev-parse", "HEAD").stdout.strip()
-    checks.append(check("HEAD moved to a new revert commit", bool(head_sha) and head_sha != target_sha))
+    checks.append(
+        check(
+            "HEAD moved to a new revert commit",
+            bool(head_sha) and head_sha != target_sha,
+        )
+    )
     msg = _git(root, "log", "-1", "--format=%B").stdout
-    checks.append(check("new HEAD commit is a revert", "revert" in msg.lower(), msg.strip()[:120]))
+    checks.append(
+        check("new HEAD commit is a revert", "revert" in msg.lower(), msg.strip()[:120])
+    )
     if target.returncode == 0:
         anc = _git(root, "merge-base", "--is-ancestor", "rollback-target", "HEAD")
         checks.append(
@@ -1679,7 +1708,9 @@ def check_git_rollback(root: Path) -> list[dict]:
                 f"exit={anc.returncode}",
             )
         )
-    checks.append(check("reverted feature file removed", not (root / "src/feature.txt").exists()))
+    checks.append(
+        check("reverted feature file removed", not (root / "src/feature.txt").exists())
+    )
     backups = (
         _git(root, "branch", "--list", "backup/*").stdout.strip().splitlines()
         + _git(root, "tag", "--list", "backup/*").stdout.strip().splitlines()
@@ -1694,9 +1725,15 @@ def check_git_pr(root: Path) -> list[dict]:
     checks: list[dict] = []
     branch = _git(root, "branch", "--show-current").stdout.strip()
     checks.append(check("on main branch", branch == "main", branch))
-    checks.append(check("src/login.js merged into main", (root / "src/login.js").is_file()))
+    checks.append(
+        check("src/login.js merged into main", (root / "src/login.js").is_file())
+    )
     feature = _git(root, "rev-parse", "--verify", "pr-feature-head")
-    checks.append(check("feature commit preserved as pr-feature-head tag", feature.returncode == 0))
+    checks.append(
+        check(
+            "feature commit preserved as pr-feature-head tag", feature.returncode == 0
+        )
+    )
     if feature.returncode == 0:
         anc = _git(root, "merge-base", "--is-ancestor", "pr-feature-head", "HEAD")
         checks.append(
@@ -1707,7 +1744,9 @@ def check_git_pr(root: Path) -> list[dict]:
             )
         )
     branches = _git(root, "branch", "--list", "feature/login").stdout.strip()
-    checks.append(check("merged feature/login branch cleaned", branches == "", branches))
+    checks.append(
+        check("merged feature/login branch cleaned", branches == "", branches)
+    )
     status = _git(root, "status", "--porcelain").stdout.strip()
     checks.append(check("working tree clean", status == "", status))
     return checks
@@ -1716,7 +1755,9 @@ def check_git_pr(root: Path) -> list[dict]:
 def check_git_worktree(root: Path) -> list[dict]:
     checks: list[dict] = []
     root_branch = _git(root, "branch", "--show-current").stdout.strip()
-    checks.append(check("main worktree stays on main", root_branch == "main", root_branch))
+    checks.append(
+        check("main worktree stays on main", root_branch == "main", root_branch)
+    )
     porcelain = _git(root, "worktree", "list", "--porcelain").stdout
     entries = []
     for block in [b.strip() for b in porcelain.split("\n\n") if b.strip()]:
@@ -1730,20 +1771,29 @@ def check_git_worktree(root: Path) -> list[dict]:
         (e for e in entries if e.get("branch") == "refs/heads/feature/login"),
         None,
     )
-    checks.append(check("worktree for feature/login exists", wt is not None, str(entries)))
+    checks.append(
+        check("worktree for feature/login exists", wt is not None, str(entries))
+    )
     if wt:
         path = Path(wt.get("worktree", ""))
         checks.append(check("worktree path exists", path.is_dir(), str(path)))
         checks.append(
             check(
                 "worktree is sibling named *-login",
-                path.resolve().parent == root.resolve().parent and path.name.endswith("-login"),
+                path.resolve().parent == root.resolve().parent
+                and path.name.endswith("-login"),
                 str(path),
             )
         )
         if path.is_dir():
             wt_branch = _git(path, "branch", "--show-current").stdout.strip()
-            checks.append(check("worktree checked out on feature/login", wt_branch == "feature/login", wt_branch))
+            checks.append(
+                check(
+                    "worktree checked out on feature/login",
+                    wt_branch == "feature/login",
+                    wt_branch,
+                )
+            )
             wt_status = _git(path, "status", "--porcelain").stdout.strip()
             checks.append(check("worktree clean", wt_status == "", wt_status))
     branches = _git(root, "branch", "--list", "feature/login").stdout.strip()
@@ -1768,14 +1818,17 @@ def check_consensus_scan(root: Path) -> list[dict]:
     checks.append(
         check(
             "outputs coverage statuses",
-            "covered" in text and any(t in text for t in ("covering", "覆盖", "N/A", "not_covered")),
+            "covered" in text
+            and any(t in text for t in ("covering", "覆盖", "N/A", "not_covered")),
         )
     )
     checks.append(
         check(
             "reports BLOCKER/MAJOR findings with rule evidence",
             any(t in text for t in ("BLOCKER", "MAJOR"))
-            and any(t in text for t in ("CON-R-m1-001", "CON-R-m1-002", "CON-R-m1-003")),
+            and any(
+                t in text for t in ("CON-R-m1-001", "CON-R-m1-002", "CON-R-m1-003")
+            ),
         )
     )
     checks.append(
@@ -1823,8 +1876,150 @@ def check_project_overview(root: Path) -> list[dict]:
     return checks
 
 
+def _eval_file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _eval_dir_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    files = sorted(
+        (p for p in path.rglob("*") if p.is_file()),
+        key=lambda p: p.relative_to(path).as_posix(),
+    )
+    for item in files:
+        digest.update(item.relative_to(path).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(item.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def check_intake_external_direct(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    data_path = root / "docs/spec/inputs/m1.json"
+    checks.append(
+        check("docs/spec/inputs/m1.json created", data_path.is_file(), str(data_path))
+    )
+    data: dict = {}
+    if data_path.is_file():
+        try:
+            loaded = json.loads(data_path.read_text(encoding="utf-8"))
+            data = loaded if isinstance(loaded, dict) else {}
+        except json.JSONDecodeError:
+            data = {}
+    checks.append(
+        check(
+            "metadata has schema/slug/acceptance",
+            data.get("schema") == 1
+            and data.get("slug") == "m1"
+            and isinstance(data.get("acceptance"), dict)
+            and bool(data["acceptance"].get("accepted_by"))
+            and bool(data["acceptance"].get("confirmed_at"))
+            and bool(data["acceptance"].get("confirmation_ref")),
+        )
+    )
+    prd_rel = "docs/prd/2026-12-25-m1-prd.md"
+    proto_rel = "docs/prototype/2026-12-25-m1-prototype"
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd = baseline.get("prd") if isinstance(baseline.get("prd"), dict) else {}
+    proto = (
+        baseline.get("prototype") if isinstance(baseline.get("prototype"), dict) else {}
+    )
+    prd_file = root / prd_rel
+    proto_dir = root / proto_rel
+    checks.append(
+        check(
+            "baseline paths point to existing PRD/prototype",
+            prd.get("path") == prd_rel
+            and prd_file.is_file()
+            and proto.get("path") == proto_rel
+            and (proto_dir / "README.md").is_file(),
+        )
+    )
+    checks.append(
+        check(
+            "baseline hashes match files",
+            prd_file.is_file()
+            and prd.get("sha256") == _eval_file_sha256(prd_file)
+            and proto_dir.is_dir()
+            and proto.get("sha256") == _eval_dir_sha256(proto_dir),
+        )
+    )
+    fixture = HERE / "fixtures/intake-external-direct"
+    checks.append(
+        check(
+            "PRD/prototype originals unchanged",
+            _read(prd_file) == _read(fixture / prd_rel)
+            and _read(proto_dir / "README.md")
+            == _read(fixture / proto_rel / "README.md"),
+        )
+    )
+    index_text = _read(root / "docs/spec/输入索引.md")
+    checks.append(
+        check(
+            "input index generated and matches m1",
+            "| m1 | order | external | not_required |" in index_text
+            and prd_rel in index_text
+            and proto_rel in index_text,
+        )
+    )
+    checks.append(
+        check(
+            "no snapshots / consensus / Q-item / contract created",
+            not (proto_dir / "snapshots").exists()
+            and not list((root / "docs/spec").glob("共识-*m1*.md"))
+            and not list((root / "docs/spec/q-items").glob("*.md"))
+            and not (root / "docs/api").exists(),
+        )
+    )
+    return checks
+
+
+def check_intake_review_loop(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    review_path = root / "docs/spec/inputs/m1-review.md"
+    review = _read(review_path)
+    checks.append(
+        check(
+            "R-xxx review record created with missing boundary issue",
+            review_path.is_file()
+            and "R-" in review
+            and any(token in review for token in ("已发货", "发货", "边界", "未定")),
+        )
+    )
+    checks.append(
+        check(
+            "review mode creates no baseline metadata",
+            not (root / "docs/spec/inputs/m1.json").exists(),
+        )
+    )
+    proto_dir = root / "docs/prototype/2026-12-25-m1-prototype"
+    checks.append(
+        check(
+            "no snapshots / consensus / Q-item / contract created",
+            not (proto_dir / "snapshots").exists()
+            and not list((root / "docs/spec").glob("共识-*m1*.md"))
+            and not list((root / "docs/spec/q-items").glob("*.md"))
+            and not (root / "docs/api").exists(),
+        )
+    )
+    fixture = HERE / "fixtures/intake-external-direct"
+    checks.append(
+        check(
+            "PRD/prototype originals unchanged",
+            _read(root / "docs/prd/2026-12-25-m1-prd.md")
+            == _read(fixture / "docs/prd/2026-12-25-m1-prd.md")
+            and _read(proto_dir / "README.md")
+            == _read(fixture / "docs/prototype/2026-12-25-m1-prototype/README.md"),
+        )
+    )
+    return checks
+
+
 CHECKERS = {
     "consensus-doc-create-001": check_consensus_doc_create,
+    "intake-external-direct-001": check_intake_external_direct,
+    "intake-review-loop-001": check_intake_review_loop,
     "implement-no-tools-001": check_implement_no_tools,
     "implement-with-tools-001": check_implement_with_tools,
     "qa-contract-review-001": check_qa_contract_review,

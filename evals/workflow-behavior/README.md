@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 26 个场景（24 条历史基线 + 2 条 intake 新增待 live 重跑），再用断言检查产出文件。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 26 个场景（含 2 条 intake 新增场景），再用断言检查产出文件。最新基线 26/26 PASS（236/236 断言，`results/baseline-20261225.json`）。
 
 ## 目录
 
