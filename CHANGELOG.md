@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.4 — 2026-12-25（默认工具配置流程修复）
+
+- `workflow-setup` Phase 1.5 / `tool-config-sop.md`：
+  - 选择 `[1] 推荐默认` 前必须先识别项目技术栈；无法识别栈先问用户，禁止直接套 eslint/tsc
+  - 补充 Java/Maven 默认映射（lint=checkstyle/spotless，typecheck=`mvn -DskipTests compile`，优先 `./mvnw`）
+  - 缺失工具/依赖必须逐项询问“现在安装/配置 或 先跳过”，不得静默省略能力或直接报 `not_configured`
+  - 缺构建文件（如 Java 无 `pom.xml`/Maven 骨架）明确记录“待工程基线/脚手架建立后补”，不冒充已配置/已安装
+  - 状态汇总区分：已配置可用 / 已配置未安装 blocked / 用户跳过 / 待脚手架 / 不适用 / 未配置
+- `tool-providers.md` 补齐 Java/Maven 技术栈替换与安装策略，补充默认配置缺失项显式询问规则
+- 新增对应文档回归测试
+
 ## v1.0.3 — 2026-12-25（AC 强制校验 + S06 fixture 迁移）
 
 - `validate_consensus` 新增 AC 强制校验：

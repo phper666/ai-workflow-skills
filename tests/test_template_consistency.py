@@ -83,6 +83,28 @@ class TemplateConsistencyTests(unittest.TestCase):
         self.assertEqual(validate_consensus(consensus), [])
         self.assertEqual(validate_contract(contract, yaml_path), [])
 
+    def test_default_tool_config_covers_java_and_requires_explicit_missing_tool_choice(
+        self,
+    ) -> None:
+        providers = read(
+            "core/skills/phper666-teamflow-implement-discipline/references/tool-providers.md"
+        )
+        self.assertIn("Java/Maven", providers)
+        self.assertIn("mvn -q -DskipTests compile", providers)
+        self.assertIn("checkstyle", providers)
+        self.assertIn("待工程基线/脚手架建立后补", providers)
+        self.assertIn("不得静默删除能力", providers)
+        sop = read(
+            "core/skills/phper666-teamflow-workflow-setup/references/tool-config-sop.md"
+        )
+        self.assertIn("先识别项目技术栈", sop)
+        self.assertIn("不得静默省略能力", sop)
+        self.assertIn("mvn -q -DskipTests compile", sop)
+        setup = read("core/skills/phper666-teamflow-workflow-setup/SKILL.md")
+        self.assertIn("先识别项目栈", setup)
+        self.assertIn("Java/Maven", setup)
+        self.assertIn("不得静默省略能力", setup)
+
 
 if __name__ == "__main__":
     unittest.main()

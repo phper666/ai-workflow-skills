@@ -16,12 +16,14 @@
 
 ## 2. 按技术栈替换（示例）
 
-| 能力 | JS/TS | Python | Go | Rust | 通用 |
-|:--|:--|:--|:--|:--|:--|
-| `lint` | eslint / biome | ruff | golangci-lint | cargo clippy | 任意 lint CLI（`output: exit-code`） |
-| `typecheck` | tsc | mypy / pyright | go vet | cargo check | 任意类型检查 CLI |
-| `code_review` | ocr / SonarQube wrapper | ruff review / ocr wrapper | ocr / 静态分析 wrapper | ocr / clippy wrapper | 团队 review 脚本（输出退出码/JSON） |
-| `security_scan` | semgrep / CodeQL / Snyk | semgrep / bandit / trivy | semgrep / gosec / trivy | semgrep / cargo audit | gitleaks / trivy / 依赖扫描 |
+| 能力 | JS/TS | Java/Maven | Python | Go | Rust | 通用 |
+|:--|:--|:--|:--|:--|:--|:--|
+| `lint` | eslint / biome | checkstyle / spotless（`mvn -q -DskipTests checkstyle:check` / `mvn -q spotless:check`） | ruff | golangci-lint | cargo clippy | 任意 lint CLI（`output: exit-code`） |
+| `typecheck` | tsc | `mvn -q -DskipTests compile`（或 `./mvnw -q -DskipTests compile`） | mypy / pyright | go vet | cargo check | 任意类型检查 CLI |
+| `code_review` | ocr / SonarQube wrapper | ocr / 静态分析 wrapper | ruff review / ocr wrapper | ocr / 静态分析 wrapper | ocr / clippy wrapper | 团队 review 脚本（输出退出码/JSON） |
+| `security_scan` | semgrep / CodeQL / Snyk | semgrep / CodeQL / Snyk | semgrep / bandit / trivy | semgrep / gosec / trivy | semgrep / cargo audit | gitleaks / trivy / 依赖扫描 |
+
+> Java/Maven 前置：优先使用项目自带 `./mvnw`，无 wrapper 用 `mvn`；**项目尚无 `pom.xml`/构建骨架时 `mvn compile/checkstyle` 无法运行**，必须明确记为“待工程基线/脚手架建立后补”，不能静默当作 `not_configured` 已完成默认配置或误装 eslint/tsc。
 
 替换步骤：
 1. 在 `docs/spec/tools.json` 新增 provider（或改已有 provider 的 `run`/`output`）；
@@ -46,10 +48,11 @@
   security_scan 防密钥/漏洞/危险依赖（如 Semgrep、gitleaks、trivy）
 ```
 
-- 用户说“用默认配置” → 写入默认 provider（不自动安装）；随后检测已有工具，缺失项再单独问 `[安装缺失工具] / [先跳过]`；
+- 用户说“用默认配置” → **先识别项目技术栈**，按栈映射默认 provider（无法识别栈先问用户，禁止直接套 eslint/tsc）；写入适用能力配置，逐项 detect；已有工具/脚本复用，缺失项必须逐项问 `[现在安装/配置] / [先跳过]`；**不得静默删除能力或只报 not_configured 就结束**；
+- 项目缺构建文件（例如 Java 无 `pom.xml`/Maven 骨架）→ 明确说明 lint/typecheck 当前不可配置，记录“待工程基线/脚手架建立后补”，并在产出状态表标明，不声称“默认工具已安装/已配置”；
 - 用户说“自定义” → 逐项 `[用默认] / [填项目命令] / [暂不配置]`；
 - 只填命令即可：`detect` 可默认用 `run --version` 或类似；`output` 默认 `exit-code`（0 通过/非 0 有问题），JSON 解析放高级选项；
-- 用户跳过 → 不写或只写已选项；**不阻断接入/实现/交付**。
+- 用户跳过 → 从 `tools.json` 省略该项并在状态汇总写明「用户跳过（未验证风险）」；**不阻断接入/实现/交付**。
 
 ## 4. 安装与后续补装（都需用户确认，不自动安装）
 
@@ -59,6 +62,8 @@
 |:--|:--|:--|
 | eslint（lint） | 项目本地 devDependency：按 lockfile 选 npm/pnpm/yarn/bun 安装 | 写命令时用 `npx --no-install eslint` / `pnpm exec eslint`；不要求全局 |
 | tsc（typecheck） | 项目本地 `typescript` devDependency | 同上；非 TS 项目跳过/换语言工具 |
+| checkstyle/spotless（Java lint） | Maven 项目本地配置 plugin（需 `pom.xml`/构建骨架） | 命令 `./mvnw -q -DskipTests checkstyle:check` 或 `mvn -q spotless:check`；无 `pom.xml` 先不配置并记待脚手架 |
+| Maven compile（Java typecheck） | JDK + Maven（优先项目 `./mvnw`） | `./mvnw -q -DskipTests compile` 或 `mvn -q -DskipTests compile`；无 `pom.xml` 不能运行 |
 | ocr（code_review） | 按 ocr 官方分发方式安装（用户级/全局）；安装后还需 auth/config | 装完 detect 通过但 auth 未配 → 记录错误/未运行，不伪造 pass |
 | semgrep（security_scan） | 有 brew → brew；有 pipx/uv → 用户级安装；否则展示手动命令 | 未配置 = 未验证风险（不阻断）；配置了必须可运行/可换等价工具 |
 
