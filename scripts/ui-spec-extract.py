@@ -12,9 +12,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+
+UI_VISION_SCRIPT = Path(__file__).resolve().with_name("ui-vision-extract.py")
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 
 COLOR_TOKEN_RE = re.compile(r"^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\))$")
 COLOR_HEX_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
@@ -235,12 +239,131 @@ def _bullets(items: list[tuple[str, int]], empty: str) -> str:
     return "".join(f"- `{value}`（出现 {count} 次）\n" for value, count in items)
 
 
+def analyze_screenshots(
+    prototype_dir: Path, *, ocr_lang: str = "chi_sim+eng", max_images: int = 12
+) -> list[dict]:
+    images = sorted(
+        path
+        for path in prototype_dir.rglob("*")
+        if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
+    )[:max_images]
+    results: list[dict] = []
+    for image in images:
+        rel = image.relative_to(prototype_dir).as_posix()
+        if not UI_VISION_SCRIPT.is_file():
+            results.append(
+                {"image": rel, "ok": False, "error": "ui-vision-extract.py 不存在"}
+            )
+            continue
+        try:
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(UI_VISION_SCRIPT),
+                    "analyze",
+                    "--image",
+                    str(image),
+                    "--ocr-lang",
+                    ocr_lang,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            payload = json.loads(proc.stdout)
+        except Exception as exc:
+            results.append({"image": rel, "ok": False, "error": str(exc)})
+            continue
+        if (
+            proc.returncode != 0
+            or not isinstance(payload, dict)
+            or not payload.get("ok")
+        ):
+            error = payload.get("error") if isinstance(payload, dict) else None
+            msg = (
+                error.get("message")
+                if isinstance(error, dict)
+                else (proc.stderr[:200] or "视觉分析失败")
+            )
+            results.append({"image": rel, "ok": False, "error": msg})
+            continue
+        payload["image"] = rel
+        results.append(payload)
+    return results
+
+
+def render_vision_sections(vision_results: list[dict]) -> str:
+    if not vision_results:
+        return ""
+    lines = ["## 截图 OCR / 精确取色 / 组件识别（自动分析候选）\n\n"]
+    for result in vision_results:
+        image = result.get("image", "")
+        lines.append(f"### `{image}`\n\n")
+        if not result.get("ok"):
+            lines.append(f"- 视觉分析失败/降级：{result.get('error', '未知错误')}\n")
+            lines.append("- 需人工查看截图核对，不伪造颜色/组件。\n\n")
+            continue
+        lines.append(
+            f"- 尺寸：{result.get('width')}x{result.get('height')}；OCR 引擎：{result.get('ocr_engine') or '不可用'}；语言：{result.get('ocr_lang') or '—'}\n"
+        )
+        ocr_text = (result.get("ocr_text") or "").strip()
+        if ocr_text:
+            lines.append("- OCR 文本：\n")
+            for item in ocr_text.splitlines():
+                lines.append(f"  - {item}\n")
+        else:
+            lines.append(
+                "- OCR 文本：未识别到文本（可能图片模糊/无文字或 OCR 不可用）\n"
+            )
+        colors = result.get("colors") or {}
+        palette = colors.get("palette") or []
+        if palette:
+            accents = ", ".join(f"`{c}`" for c in colors.get("accents", [])) or "未识别"
+            lines.append(
+                f"- 背景建议：`{colors.get('background')}`；强调色：{accents}\n"
+            )
+            lines.append("- 主色板（精确像素统计）：\n")
+            for item in palette[:8]:
+                lines.append(
+                    f"  - `{item.get('hex')}`：{round(float(item.get('share', 0)) * 100, 2)}% 像素，建议角色 {item.get('suggested_role')}\n"
+                )
+        components = result.get("components") or []
+        if components:
+            lines.append("- 组件识别候选：\n")
+            lines.append("  | 类型 | 文本 | bbox | 填充色 | 方法 | 置信度 |\n")
+            lines.append("  |:--|:--|:--|:--|:--|:--|\n")
+            for item in components:
+                lines.append(
+                    "  | {type} | {text} | `{bbox}` | `{fill}` | {method} | {conf} |\n".format(
+                        type=item.get("type"),
+                        text=_clean(item.get("text")) or "（未识别文字）",
+                        bbox=item.get("bbox"),
+                        fill=item.get("fill_color") or "—",
+                        method=item.get("method"),
+                        conf=item.get("confidence"),
+                    )
+                )
+        elif not palette:
+            lines.append(
+                "- 未提取到截图颜色/组件；需人工核对或安装 Pillow/numpy/opencv-python + tesseract。\n"
+            )
+        for warning in result.get("warnings") or []:
+            lines.append(f"- 注意：{warning}\n")
+        lines.append("\n")
+    return "".join(lines)
+
+
 def render_proposal(
-    slug: str, prototype_dir: Path, extracted: dict, source: dict
+    slug: str,
+    prototype_dir: Path,
+    extracted: dict,
+    source: dict,
+    vision_results: list[dict] | None = None,
 ) -> str:
     meta = extracted.get("readme_meta", {})
     tool = source.get("tool") or meta.get("tool") or "unknown"
     version = source.get("source_version") or meta.get("source_version") or "unknown"
+    vision_text = render_vision_sections(vision_results or [])
     return (
         "# UI 规范提取建议（草稿，待人工确认）\n\n"
         f"- 需求标识：`{slug or '<slug>'}`\n"
@@ -266,9 +389,12 @@ def render_proposal(
         + _bullets(extracted["spacing"], "未提取到间距")
         + "\n## 组件 / 布局线索\n\n"
         + _bullets(extracted["components"], "未提取到组件/布局文本线索，需人工查看原型")
-        + "\n## 提取限制与人工确认\n\n"
-        "- 自动提取仅来自原型目录中的 CSS / HTML / JSX / Vue / SVG 与 design-tokens JSON；"
-        "纯图片或截图无法自动得到准确色值/字体，必须人工核对。\n"
+        + "\n"
+        + vision_text
+        + "## 提取限制与人工确认\n\n"
+        "- 自动提取来自原型目录中的 CSS / HTML / JSX / Vue / SVG 与 design-tokens JSON；"
+        "截图颜色/OCR/组件为候选建议，纯图片或截图且 OCR/视觉库不可用时明确降级，必须人工核对。\n"
+        "- 截图精确取色只做像素统计与角色建议，不等同设计系统语义；OCR 文本可能有误识别。\n"
         "- 需人工确认配色语义（主色/背景/文字/状态）、字体层级、组件状态（hover/disabled/error）与布局规则。\n"
         "- 确认后再写入 `docs/ui/UI规范.md` 版本记录，并绑定当前共识版本；不得用本建议替代评审。\n"
     )
@@ -329,7 +455,16 @@ def cmd_propose(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     prototype_dir, slug, source = _resolve_source(args, repo)
     extracted = extract_prototype(prototype_dir)
-    proposal = render_proposal(slug, prototype_dir, extracted, source)
+    vision_results = (
+        []
+        if args.no_vision
+        else analyze_screenshots(
+            prototype_dir,
+            ocr_lang=args.ocr_lang,
+            max_images=args.max_images,
+        )
+    )
+    proposal = render_proposal(slug, prototype_dir, extracted, source, vision_results)
     payload = {
         "ok": True,
         "slug": slug or None,
@@ -344,7 +479,9 @@ def cmd_propose(args: argparse.Namespace) -> int:
             "components": len(extracted["components"]),
             "scanned_text_files": extracted["scanned_text_files"],
             "structured_sources": extracted["sources"],
+            "screenshots": len(vision_results),
         },
+        "vision_results": vision_results,
         "proposal_markdown": proposal,
         "requires_human_confirmation": True,
         "written_to_ui_spec": False,
@@ -372,6 +509,15 @@ def build_parser() -> argparse.ArgumentParser:
     propose.add_argument("--prototype-dir", default=None)
     propose.add_argument(
         "--out", default=None, help="可选：保存建议草稿文件（不得为 UI规范.md）"
+    )
+    propose.add_argument(
+        "--ocr-lang", default="chi_sim+eng", help="OCR 语言（默认 chi_sim+eng）"
+    )
+    propose.add_argument(
+        "--max-images", type=int, default=12, help="最多分析的截图数量"
+    )
+    propose.add_argument(
+        "--no-vision", action="store_true", help="跳过截图 OCR/取色/组件分析"
     )
     propose.set_defaults(func=cmd_propose)
     return parser

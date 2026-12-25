@@ -9,6 +9,8 @@
 | Figma 文件/设计稿 | 内建 `scripts/intake-source.py fetch --tool figma` | 读取文件元数据、frame 列表、导出所选 frame PNG 到 staging | `FIGMA_TOKEN` 或 `FIGMA_ACCESS_TOKEN`（只读 scope） |
 | 飞书/Confluence/Notion/墨刀/即时设计/蓝湖/Axure/其他 | `scripts/intake-source.py fetch --tool command --adapter-command "<cmd>"` | 由外部只读 adapter 拉取并写 staging（PRD 规范化文件 / 原型目录） | 外部 adapter 命令（见 `command.md`） |
 | 手工导出/截图/本地文件 | 无需 adapter（intake SOP） | 产品提供 PNG/PDF/HTML/ZIP/文档/链接 | 无 |
+| 本地 PDF/Word/PPT/图片 | `scripts/intake-convert.py convert` | 转 staging 的 `prd.md`/`assets/` 或 `prototype/`（不覆盖基线） | DOCX/PPTX 内置；PDF 需本机 provider（见 `documents.md`） |
+| UI 截图 OCR/取色/组件 | `scripts/ui-spec-extract.py propose` + `scripts/ui-vision-extract.py` | OCR 文本、精确像素色板、组件候选（仅建议） | tesseract + Pillow/numpy/opencv-python（可选 provider，见 `ui-vision.md`） |
 
 ## 统一流程
 
@@ -74,4 +76,6 @@ python3 scripts/ui-spec-extract.py propose --prototype-dir docs/prototype/2026-1
 
 - Figma 只读适配器：[figma.md](figma.md)
 - 通用 command adapter 契约：[command.md](command.md)
+- 内置文档转换器（PDF/Word/PPT）：[documents.md](documents.md)
+- UI 截图 OCR/精确取色/组件识别：[ui-vision.md](ui-vision.md)
 - Intake SOP：`core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`

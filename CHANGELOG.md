@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.4.0 — 2026-12-25（Phase 3：内置 PDF/Word/PPT 转换 + 截图 OCR/精确取色/组件识别 + 真实全流程测试）
+
+- 新增 `scripts/intake-convert.py` 内置文档转换器：
+  - DOCX / PPTX 使用 Python 标准库 zip + XML 解析（标题/段落/列表/表格/嵌入图片）；`.doc` 旧格式走本机 `textutil`（可选）
+  - PDF 文本使用本机可选 `pdfplumber`/`pypdf`/`pdftotext`（NFKC 归一、表格去重）；PDF 原型渲染使用 `pypdfium2`；缺失 provider 明确报错/降级
+  - 支持 `--kind prd`（staging `prd.md` + `assets/`）与 `--kind prototype`（`prototype/README.md` + `screens/`，含图片/PPT 媒体/PDF 页面/截图复制）；只写空 staging，不改源文件/不覆盖基线
+  - 文档与用法：`adapters/source/documents.md`
+- 新增 `scripts/ui-vision-extract.py` 截图视觉分析：
+  - Tesseract OCR（默认 `chi_sim+eng`，TSV 词/行 bbox，中文空格归一，按钮 crop OCR/反色兜底）；缺失 tesseract 明确降级
+  - Pillow+numpy 精确像素取色（背景/强调色/主色板 hex+占比+角色建议）
+  - OpenCV 背景差/高饱和色区域轮廓 + OCR 启发式输出组件候选（header/input/button/card/panel/banner/badge/text），采样真实填充色
+  - `scripts/ui-spec-extract.py propose` 自动纳入截图 OCR/取色/组件候选，仍拒绝直接覆盖 `docs/ui/UI规范.md`；文档 `adapters/source/ui-vision.md`
+- 更新 `需求输入接入.md`、`consensus-doc/SKILL.md`、README/快速上手/角色手册/Skill 规格/校验 README 说明内置转换与视觉辅助
+- 新增 `tests/test_phase3_docs_vision.py`（真实 DOCX/PDF/PPTX/PNG 夹具转换、OCR 颜色/组件、UI 提案集成与降级）
+- 真实模型端到端 eval（非仅单测）：新增 5 个真实文档/截图/模式 A-E 场景（见 `evals/workflow-behavior/RESULTS.md`）：
+  - 真实夹具含 DOCX/PDF/PPTX 与 2 张真实截图；5 场景全部 PASS（10/10、4/4、8/8、9/9、13/13），覆盖模式 A 直接接入+转换+UI 规范、模式 B PPTX/截图冲突审查、模式 C PDF-only、模式 D 内部澄清、模式 E 多需求
+  - 行为基线更新为 **31/31 PASS，280/280 断言**（`evals/workflow-behavior/results/baseline-20261225.json`）；触发 eval 有效 39/39 不变
+
 ## v1.3.0 — 2026-12-25（Phase 2：只读来源适配器 + 刷新差异 + UI 规范提取辅助）
 
 - 新增 `adapters/source/` 可选只读平台适配器文档（`README.md` / `figma.md` / `command.md`），与核心流程解耦；无 token/无 adapter 时回退链接/导出/截图，不阻断 intake

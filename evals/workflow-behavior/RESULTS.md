@@ -163,11 +163,17 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   - agent exit=0，耗时约 85.9s；未本地 merge 绕过 PR、未 force push。
 - 说明：真实远端运行依赖 `gh auth` 与网络，不纳入默认/离线行为基线；离线基线由 `git-pr-001` 覆盖本地兜底路径。
 
-## 2026-12-25 全量基线（26 场景，全部 PASS）
+## 2026-12-25 全量基线（31 场景，全部 PASS）
 
-- 结果文件：`results/baseline-20261225.json`；date 2026-12-25；opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`；skills 基于 `9367b78 + Phase 2`。
-- 汇总：**26/26 场景 PASS，236/236 断言 PASS**，所有场景 agent exit=0。
+- 结果文件：`results/baseline-20261225.json`；date 2026-12-25；opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`；skills 基于 `9367b78 + Phase 2/3`。
+- 汇总：**31/31 场景 PASS，280/280 断言 PASS**，所有场景 agent exit=0。
 - 新增 2 个 intake 行为场景：
   - `intake-external-direct-001`（模式 A 直接接入）：生成 `docs/spec/inputs/m1.json`、当前基线哈希、`输入索引.md`；PRD/原型原件不变，不建 snapshots/共识/Q-item/契约（7/7 PASS）。
   - `intake-review-loop-001`（模式 B 先审查）：生成 `docs/spec/inputs/m1-review.md`（R-xxx，含已发货边界问题）；不生成正式 inputs/基线、不建 snapshots/共识/Q-item/契约（4/4 PASS）。
-- 运行说明：26 场景并行执行（3 workers），每场景独立临时 git 仓库，真实 fresh session 读取仓库最新 `SKILL.md`；结果不伪造。
+- 新增 5 个真实文档/截图/模式 A-E 端到端场景（真实 DOCX/PDF/PPTX/PNG 夹具，真实模型执行）：
+  - `real-intake-a-docx-screenshot-001`：Word PRD + UI 截图 → `intake-convert.py` + `ui-spec-extract.py/ui-vision-extract.py` → accepted 基线 + 共识 + UI 规范（含真实像素色/OCR/组件），10/10 PASS。
+  - `real-intake-b-pptx-review-001`：PPTX + 冲突截图 → 模式 B 输出 `R-xxx`（检出“最多 2 张 vs 已选 3 张”），不落基线/共识/UI 规范，4/4 PASS。
+  - `real-intake-c-pdf-only-001`：仅 PDF PRD（非 UI）→ 内置 PDF 转换 + accepted 基线（prototype `not_applicable`）+ 共识，8/8 PASS。
+  - `real-intake-d-idea-001`：只有模糊想法 → 模式 D 内部澄清生成内部 PRD + 基线原型 + accepted inputs + 共识（含 U-xxx），9/9 PASS。
+  - `real-intake-e-multi-001`：同时接入 DOCX 与 PPTX 两个需求 → 两套独立转换/基线/原型/共识/索引，13/13 PASS。
+- 运行说明：场景并行执行（3 workers），每场景独立临时 git 仓库，真实 fresh session 读取仓库最新 `SKILL.md`/脚本；结果不伪造。
