@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.6.1 — 2026-12-25（CI optional-providers 修复 + 最终触发 eval 复跑）
+
+- 修复 `_soffice_binary()`：显式空 `SOFFICE_BIN=""` 时不再回退到系统 `soffice`/`libreoffice`，保证 antiword fallback 测试在安装 LibreOffice 的 CI 上也能验证
+- GitHub Actions `optional-providers` job 已通过：Ubuntu 实装 tesseract/中文包、Poppler、antiword、LibreOffice Writer、Pillow/numpy/OpenCV/pdfplumber/pypdf/pypdfium2，真实运行文档转换/OCR/视觉/回填/adapter 测试（41 tests，无 skip）
+- 真实触发 eval 最终干净复跑：全量 38/39（唯一失败 `comment-envelope-001` 为模型未加载 skill 的偶发波动），单条重跑 PASS 1/1；证据 `evals/trigger-eval/results/opencode-intake-final-20261225*.json`，已写入 `evals/trigger-eval/RESULTS.md`
+- 5 个真实文档/截图/模式 A-E 场景：本轮改动后此前复跑 5/5 PASS（A 10/10、B 4/4、C 8/8、D 9/9、E 13/13）；行为基线 31/31、280/280 断言不变
+- 本地全量 222 tests OK；docs consistency / acceptance gate 通过
+
 ## v1.6.0 — 2026-12-25（扫描 PDF OCR + CI 可选依赖 job + 回填/HTML 草稿/适配示例）
 
 - `scripts/intake-convert.py`：PDF 无文本层（扫描件）自动用 `pypdfium2` 渲染 + tesseract OCR（`chi_sim+eng`）输出 Markdown；无 OCR/渲染 provider 时明确 `PDF_NO_TEXT` 错误
