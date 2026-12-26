@@ -1,6 +1,6 @@
 # 平台支持矩阵
 
-> 更新日期：2026-12-27（2026-12-27 新增 `workbuddy` Tier 3 未验证；矩阵实测结论沿用 2026-12-20 验收基线：19 条稳定触发 eval / 12 主场景；最新全量基线：触发 34 条 34/34、行为 24 场景 24/24，见 `evals/`）；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。M0–M2 已完成（T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；28 平台 manifest/能力矩阵已建立）；当前处于 M3/M4 扩展与补测：新增平台默认 Tier 3（仅 registry/安装映射，未实测），Cline / Gemini CLI / Kimi Code CLI / Qwen Code 已实测但保持 Tier 2 候选（配置与证据见各适配器文档）；正式 Tier 1/等价验收结论见 `docs/platform-acceptance-report.md`（opencode/pi Tier 1）。
+> 更新日期：2026-12-24（矩阵实测结论沿用 2026-12-20 验收基线：19 条稳定触发 eval / 12 主场景；最新全量基线：触发 34 条 34/34、行为 24 场景 24/24，见 `evals/`）；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。M0–M2 已完成（T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；27 平台 manifest/能力矩阵已建立）；当前处于 M3/M4 扩展与补测：新增平台默认 Tier 3（仅 registry/安装映射，未实测），Cline / Gemini CLI / Kimi Code CLI / Qwen Code 已实测但保持 Tier 2 候选（配置与证据见各适配器文档）；正式 Tier 1/等价验收结论见 `docs/platform-acceptance-report.md`（opencode/pi Tier 1）。
 
 ## 平台状态
 
@@ -32,7 +32,6 @@
 | `qwen-code` | Qwen Code | Tier 2 候选 | manifest-driven `--platform qwen-code`；通用 `~/.agents/skills` + `~/.qwen/QWEN.md` symlink（agents-sync） | 本地 **0.30.8**；`~/.qwen/settings.json` 自定义 openai provider + 动态 `x-opencode-session: ${session_id}` header；触发 eval 无 QWEN.md 时 **18/19**（失败 `project-overview-001`）→ 补 symlink 后 **19/19**（14/14，5/5；`consensus-slug-001` 超时后低并发复测 exit=0）；基线 `a0b7bb7` 正式主场景 12×3 **36/36**（186/186 断言，forbidden 0，avg 87.4s） | 需 `OPENCODE_GO_API_KEY` 与 `outboundCorrelation.allowDynamicHeaderValues`；未测能力 mcp/ask_user/subagent/hooks/background_jobs；参数组未固定；不宣称 Tier 1/等价 |
 | `roo-code` | Roo Code | Tier 3（未验证） | manifest-driven `--platform roo-code`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
 | `windsurf` | Windsurf | Tier 3（未验证） | manifest-driven `--platform windsurf`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
-| `workbuddy` | WorkBuddy | Tier 3（未验证） | agents-sync mirror `~/.workbuddy/skills` + instructions `~/.workbuddy/AGENTS.md`；manifest-driven `--platform workbuddy`（skills_dir `~/.workbuddy/skills`） | 本机 `agents-sync` 只读报告 `[.workbuddy/skills] skills=170 ok=170 added=0 fixed=0`（skills 镜像无漂移） | 全局 `~/.workbuddy/AGENTS.md` 桌面端加载未实测；项目级 `<工作区>/AGENTS.md` 已知读取；未跑触发/行为 eval |
 | `zed` | Zed | Tier 3（未验证） | manifest-driven `--platform zed`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
 
 
@@ -52,7 +51,7 @@
 | 其余 18 平台 | — | — | — | 未跑 | 未跑 |
 ## 能力与降级
 
-每个平台的能力清单与降级策略见 `platforms/<平台 id>/manifest.yml`（28 平台 × 6 fallback 键 = 168 条声明）；未验证能力标记 `unknown`，不得在验收报告中记为 PASS。
+每个平台的能力清单与降级策略见 `platforms/<平台 id>/manifest.yml`（27 平台 × 6 fallback 键 = 162 条声明）；未验证能力标记 `unknown`，不得在验收报告中记为 PASS。
 
 | 缺失能力 | manifest key | 降级要求 | 确定性校验 | live 证据（opencode/dsh） |
 |:--|:--|:--|:--|:--|

@@ -93,7 +93,7 @@
 **运行与扩展**
 - 共享扫描规则库：经验升级后提交 `core/skills/phper666-teamflow-consensus-scan/references/扫描规则库.md`，团队 pull 即同步。
 - PM 载体适配（6 类 + local-file 兜底）：Jira、TAPD、飞书任务、GitHub Issues、Linear、OpenProject；接口与新增方式见 `adapters/carrier/README.md`。
-- 平台适配：`adapters/platform/` + `platforms/<name>/manifest.yml`（28 平台，支持等级与证据见 [平台支持](docs/platform-support.md)）。
+- 平台适配：`adapters/platform/` + `platforms/<name>/manifest.yml`（27 平台，支持等级与证据见 [平台支持](docs/platform-support.md)）。
 - 安装器自动完成：链接 14 个 skill 到 canonical `~/.agents/skills/` → 将全局 `team-workflow` 段幂等写入 `~/.agents/AGENTS.md` → 冲突检测 → 内置 `scripts/agents-sync --fix` 镜像各平台。可覆盖 `AGENTS_FILE`、`AGENTS_SKILLS_DIR`、`AGENTS_SYNC_BIN`、`SKILLS_DIR`、`REPO_URL`、`SKILLS_SRC_DIR`；`AGENTS_SYNC_BIN=none` 可回退 legacy。
 - AI 直接安装：clone 仓库后用 agent 打开说「安装」（执行 `bash install.sh`）；手动管理用内置 `scripts/agents-sync`（canonical `~/.agents/skills/` + 平台 symlink，规则 canonical `~/.agents/AGENTS.md`）。
 

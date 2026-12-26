@@ -16,11 +16,12 @@
 | qwen-code | `qwen-code.md` | `platforms/qwen-code/manifest.yml` | Tier 2 候选（qwen 0.30.8；补 `~/.qwen/QWEN.md` 后触发 19/19；基线主 36/36、186/186、forbidden 0；冒烟 5/5） |
 | cursor | `cursor.md` | `platforms/cursor/manifest.yml` | Tier 3 未验证（Free 仅 auto + 用量上限，触发 eval 部分 15/19 无效） |
 | codex | `codex.md` | `platforms/codex/manifest.yml` | Tier 3 未验证 |
-| workbuddy | `workbuddy.md` | `platforms/workbuddy/manifest.yml` | Tier 3 未验证（skills 镜像实跑 ok=170；全局 `~/.workbuddy/AGENTS.md` 读取待实测） |
 
 ## 通用 `.agents/skills` 平台（Tier 3 未验证）
 
-Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、Droid、Command Code、Pochi 等 11 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 28 平台）。
+Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、Droid、Command Code、Pochi 等 11 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 27 平台）。
+
+> **WorkBuddy（桌面端）**：仅通过 `agents-sync` 镜像 `~/.workbuddy/skills`（skills 生效）；桌面端**不读取** `~/.workbuddy/AGENTS.md`（应用内只读项目/工作区根 `AGENTS.md`，兼容 `CODEBUDDY.md` / `.codebuddy/CODEBUDDY.md` 优先），因此不做全局指令 symlink、不登记 manifest 平台；全局工作流规则改由 `workflow-setup` 写入各项目根 `AGENTS.md`。
 
 ## 新增 agent 平台
 
@@ -42,7 +43,7 @@ Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、D
 | 无 ocr / Semgrep 等工具 | `no_tools` | 普通：跳过 + 风险记录；安全敏感：优先等价工具/fallback，无则记录未验证风险（不阻断，客户 CI 可硬卡） |
 | 无对应 PM 载体 | `no_carrier` | 本地文件载体/手工回填，文档产物结构不变 |
 
-确定性校验见 `tests/test_t4_degradation.py`（28 平台 manifest 覆盖 + local-file/缺工具行为断言）；live 降级证据见 `conformance/` 的 S03/S04/S08（local-file 载体、单会话顺序三角色、缺工具风险记录）与 `docs/d1-pilot-report.md`。
+确定性校验见 `tests/test_t4_degradation.py`（27 平台 manifest 覆盖 + local-file/缺工具行为断言）；live 降级证据见 `conformance/` 的 S03/S04/S08（local-file 载体、单会话顺序三角色、缺工具风险记录）与 `docs/d1-pilot-report.md`。
 
 ## 平台专属引导
 

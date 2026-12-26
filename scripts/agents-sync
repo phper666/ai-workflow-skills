@@ -14,7 +14,8 @@ Mirrors (per-skill symlinks; a mirror is active only if its agent dir exists):
 Instruction targets (symlink -> ~/.agents/AGENTS.md; active only if the agent dir exists):
   ~/.config/opencode/AGENTS.md, ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md,
   ~/.gemini/GEMINI.md, ~/.dsh/AGENTS.md, ~/.zcode/AGENTS.md, ~/.codebuddy/CODEBUDDY.md,
-  ~/.workbuddy/AGENTS.md, ~/.pi/agent/AGENTS.md, ~/.qwen/QWEN.md
+  ~/.pi/agent/AGENTS.md, ~/.qwen/QWEN.md
+  (WorkBuddy only mirrors skills; it does not read a user-level AGENTS.md — rules live in workspace AGENTS.md.)
 
 Usage:
   agents-sync [--fix] [--prune]          reconcile mirrors (no flags = read-only report)
@@ -78,7 +79,6 @@ INSTRUCTION_TARGETS = [
     (os.path.join(HOME, ".dsh", "AGENTS.md"), os.path.join(HOME, ".dsh")),
     (os.path.join(HOME, ".zcode", "AGENTS.md"), os.path.join(HOME, ".zcode")),
     (os.path.join(HOME, ".codebuddy", "CODEBUDDY.md"), os.path.join(HOME, ".codebuddy")),
-    (os.path.join(HOME, ".workbuddy", "AGENTS.md"), os.path.join(HOME, ".workbuddy")),
     (os.path.join(HOME, ".pi", "agent", "AGENTS.md"), os.path.join(HOME, ".pi", "agent")),
     (os.path.join(HOME, ".qwen", "QWEN.md"), os.path.join(HOME, ".qwen")),
 ]

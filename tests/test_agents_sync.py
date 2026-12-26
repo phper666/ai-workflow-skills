@@ -67,7 +67,6 @@ class BundledAgentsSyncTests(unittest.TestCase):
             self.home / ".pi/agent/AGENTS.md",
             self.home / ".claude/CLAUDE.md",
             self.home / ".qwen/QWEN.md",
-            self.home / ".workbuddy/AGENTS.md",
         ):
             self.assertTrue(target.is_symlink(), target)
             self.assertEqual(target.resolve(), canonical_agents.resolve())
@@ -77,6 +76,10 @@ class BundledAgentsSyncTests(unittest.TestCase):
         )
         self.assertFalse(
             (self.home / ".gemini").exists(), "不存在的 agent 宿主目录不应被创建"
+        )
+        self.assertFalse(
+            (self.home / ".workbuddy/AGENTS.md").exists(),
+            "WorkBuddy 桌面端不读全局 AGENTS.md，不应创建该入口",
         )
 
     def test_bundled_agents_sync_respects_local_skip_config(self) -> None:

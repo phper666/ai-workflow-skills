@@ -34,7 +34,7 @@
 
 T0：`scripts/validate-docs-consistency.py` exit 0；负向漂移测试在 `tests/test_docs_consistency.py` 全部通过。  
 T1：`tests/install` 覆盖所有候选平台安装/幂等/卸载注入；`tests/test_agents_sync.py` 覆盖 canonical/mirror/指令 symlink；`tests/run-tests.sh` 在 node/bun/python3 三运行时 **73 tests 全过**（2026-12-20）。  
-T4：`tests/test_t4_degradation.py` 覆盖 28 平台 ×6 fallback 声明与降级断言；各平台能力声明与限制见 `platforms/<id>/manifest.yml` 与 `docs/platform-support.md`。
+T4：`tests/test_t4_degradation.py` 覆盖 27 平台 ×6 fallback 声明与降级断言；各平台能力声明与限制见 `platforms/<id>/manifest.yml` 与 `docs/platform-support.md`。
 
 ## 3. T3 基线证据（clean commit `a0b7bb7`）
 

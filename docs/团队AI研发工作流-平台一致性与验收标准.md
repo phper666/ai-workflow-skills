@@ -295,7 +295,7 @@
 | 共识节数 14 vs 15 | 共识模板 15 节；文档与模板一致 |
 | `install.sh`/`workflow-setup` 硬编码 opencode | platform manifest + `adapters/platform/` + `agents-sync`；按平台映射/降级 |
 | 无确定性校验器/CI | `scripts/validate/*` + `workflow-check.py` + `validate-docs-consistency.py` + CI |
-| 无 manifest/能力矩阵 | `platforms/*/manifest.yml` 28 平台 + `docs/platform-support.md` |
+| 无 manifest/能力矩阵 | `platforms/*/manifest.yml` 27 平台 + `docs/platform-support.md` |
 | 验收依赖真实 PM 载体 | local-file Q-items/ticket 载体（`qitem_local.py`/`ticket_ai.py`） |
 | 无黄金场景套件 | `conformance/` S01–S12 + 子例 6 + 扩展 S13–S18 runner/报告 |
 
