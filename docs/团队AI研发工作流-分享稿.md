@@ -144,7 +144,7 @@
    - rollback：合并过的改动必须 revert，绝不乱 `reset --hard`。
 
 4. **不是绑定某一个 AI 平台，而是能安装、能降级、还能审计上下文**
-   - 平台适配层覆盖 **27 个 agent 平台清单**（OpenCode / Pi 有 Tier1 实测，8 个有验证记录，其余走降级 fallback）；
+   - 平台适配层覆盖 **28 个 agent 平台清单**（OpenCode / Pi 有 Tier1 实测，8 个有验证记录，其余走降级 fallback）；
    - 载体支持本地文件、Jira、Linear、飞书任务、GitHub、OpenProject、TAPD 等；
    - 连上下文也有审计工具和真实 token A/B：SKILL 入口字符减少约 **16%**，slim 调度提示从 1,897 → 648 字符，system prompt 字符 **-33%**，真实首轮输入 token **-1.3%**。
 

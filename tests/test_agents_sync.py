@@ -36,6 +36,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
         (self.home / ".claude").mkdir(parents=True)
         (self.home / ".cursor").mkdir(parents=True)
         (self.home / ".qwen").mkdir(parents=True)
+        (self.home / ".workbuddy").mkdir(parents=True)
 
     def run_sync(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
@@ -57,6 +58,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
             self.home / ".config/opencode/skills/demo",
             self.home / ".claude/skills/demo",
             self.home / ".cursor/skills/demo",
+            self.home / ".workbuddy/skills/demo",
         ):
             self.assertTrue(target.is_symlink(), target)
             self.assertEqual(target.resolve(), canonical_skill.resolve())
@@ -65,6 +67,7 @@ class BundledAgentsSyncTests(unittest.TestCase):
             self.home / ".pi/agent/AGENTS.md",
             self.home / ".claude/CLAUDE.md",
             self.home / ".qwen/QWEN.md",
+            self.home / ".workbuddy/AGENTS.md",
         ):
             self.assertTrue(target.is_symlink(), target)
             self.assertEqual(target.resolve(), canonical_agents.resolve())

@@ -42,6 +42,7 @@ EXPECTED_PLATFORM_DOCS = {
     "gemini-cli.md",
     "kimi-code-cli.md",
     "qwen-code.md",
+    "workbuddy.md",
 }
 
 
@@ -102,7 +103,7 @@ class D1LayoutTests(unittest.TestCase):
         platform_docs = {p.name for p in (REPO_ROOT / "adapters/platform").glob("*.md")}
         self.assertEqual(platform_docs, EXPECTED_PLATFORM_DOCS)
         manifests = sorted((REPO_ROOT / "platforms").glob("*/manifest.yml"))
-        self.assertEqual(len(manifests), 27)
+        self.assertEqual(len(manifests), 28)
 
         for skill, expected_file in (
             ("phper666-git-pr", "pr-tool.md"),

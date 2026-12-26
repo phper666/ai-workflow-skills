@@ -25,6 +25,7 @@ PLATFORM_PATHS = {
     "gemini-cli": ("~/.gemini/skills", "~/.gemini/GEMINI.md"),
     "kimi-code-cli": ("~/.agents/skills", "~/.agents/AGENTS.md"),
     "qwen-code": ("~/.agents/skills", "~/.qwen/QWEN.md"),
+    "workbuddy": ("~/.workbuddy/skills", "~/.workbuddy/AGENTS.md"),
 }
 
 
