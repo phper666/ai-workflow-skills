@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 33 个场景（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景），再用断言检查产出文件。最新基线 33/33 PASS（292/292 断言，`results/baseline-20261225.json`）。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 34 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 新增模式 C 只有原型场景）；最新全量基线 33/33 PASS（292/292 断言，`results/baseline-20261225.json`），新增 `real-intake-c-prototype-only-001` 已单场景 live 验证 13/13 PASS（`results/real-intake-c-prototype-only-001/`，模型 `opencode/iceman-free`，全量基线待重跑，`coverage_waiver` 已登记）。
 
 ## 目录
 
@@ -57,6 +57,12 @@ python3 evals/workflow-behavior/run_eval.py --scenario implement-no-tools-001 --
 # 不跑 agent，只对已有工作目录复检断言（例如 results/ 快照）
 python3 evals/workflow-behavior/run_eval.py --check-existing implement-no-tools-001 \
   evals/workflow-behavior/results/implement-no-tools-001
+python3 evals/workflow-behavior/run_eval.py --check-existing real-intake-c-prototype-only-001 \
+  evals/workflow-behavior/results/real-intake-c-prototype-only-001
+
+# 指定模型（如免费/备用 provider；默认用 opencode 配置模型）
+python3 evals/workflow-behavior/run_eval.py --scenario real-intake-c-prototype-only-001 \
+  --model opencode/iceman-free
 python3 evals/workflow-behavior/run_eval.py --check-existing qa-contract-review-001 \
   evals/workflow-behavior/results/qa-contract-review-001
 ```

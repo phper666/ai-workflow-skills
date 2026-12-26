@@ -182,3 +182,16 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   - `real-intake-f-scanned-pdf-001`：真实扫描 PDF `sources/coupon-scan.pdf`（无文本层）→ `intake-convert.py` 自动 `pdf_render_ocr` OCR → accepted 基线（prototype `not_applicable`）+ 共识，**8/8 PASS**（agent exit=0）。
   - `real-intake-g-refresh-adapter-001`：已发布共识 + accepted 基线 + 本地导出目录更新 → `intake-source.py refresh --adapter-command command-example.py` 只读检测到 `changed=true`/`source`，汇报 `change_propagation`，基线/共识/源文件保持不变，**4/4 PASS**（agent exit=0）。
 - 行为基线更新为 **33/33 PASS，292/292 断言**。
+
+## 2026-12-26 新增 `real-intake-c-prototype-only-001`（模式 C 只有原型）
+
+- 场景：UI 类需求，只有一张原型截图 `sources/order-prototype.png`（无 PRD）；按模式 C 走「原型入内部需求澄清补齐内部 PRD」，验证不把原型假当 PRD。
+- 实跑：`python3 evals/workflow-behavior/run_eval.py --scenario real-intake-c-prototype-only-001 --model opencode/iceman-free`（基线模型 `opencode-go/deepseek-v4.1-flash` 额度 429，故用本机可用免费模型），agent exit=0，**13/13 断言 PASS**，耗时约 6.4 分钟。
+- 真实产物（快照 `results/real-intake-c-prototype-only-001/`，可用 `--check-existing` 复检 13/13 PASS）：
+  - `docs/prd/2026-12-25-order-cancel-proto-prd.md`：内部 PRD（`kind=internal`），只写原型可见内容（订单管理页/搜索订单号/提交查询/订单号 20261225001/待发货/取消订单按钮）；
+  - `docs/prototype/2026-12-25-order-cancel-proto-prototype/`（README + `screens/S-01-order-management.png`，真实 sha256）；
+  - `docs/ui/UI规范.md`：截图 OCR/精确像素取色/组件候选更新；
+  - `docs/spec/inputs/order-cancel-proto.json`：`source_mode=mixed`、`prd.kind=internal`、`prototype.status=provided`、PRD 与原型 sha256 均匹配；
+  - `docs/spec/共识-order-order-cancel-proto.md`：15 节骨架、`CON-R-order-cancel-proto-001~004`、`ACC-order-cancel-proto-`、§11 **U-001~U-007**（取消后状态/库存回补/幂等/已发货可取消性/权限/搜索与分页规则均标未决，未编造）；
+  - 未建 snapshots / Q-item / 契约，源截图未改。
+- 基线说明：`baseline-20261225.json`（33/33，基线模型）登记 `coverage_waiver.missing_scenarios=["real-intake-c-prototype-only-001"]`，待额度恢复后全量重跑替换；`run_eval.py` 新增可选 `--model` 参数（也读 `OPENCODE_MODEL`）。

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "slug": "order-cancel-proto",
+  "module": "order",
+  "title": "订单取消（原型接入）",
+  "source_mode": "mixed",
+  "ui_impact": true,
+  "review": {
+    "required": false,
+    "status": "not_required",
+    "record": null,
+    "round": 0
+  },
+  "acceptance": {
+    "accepted_by": "产品-张三",
+    "confirmed_at": "2026-12-25T00:00:00Z",
+    "confirmation_ref": "eval fixture"
+  },
+  "baseline": {
+    "prd": {
+      "kind": "internal",
+      "path": "docs/prd/2026-12-25-order-cancel-proto-prd.md",
+      "source_url": null,
+      "source_tool": "internal",
+      "source_version": "2026-12-25",
+      "source_fingerprint": null,
+      "fetched_at": "2026-12-25T00:00:00Z",
+      "sha256": "65c60e5cc2e8ddee3fa61799c1f590a44f4d07bb9386f598adcff592f4858a56"
+    },
+    "prototype": {
+      "status": "provided",
+      "path": "docs/prototype/2026-12-25-order-cancel-proto-prototype",
+      "tool": "internal",
+      "source_url": null,
+      "source_version": "2026-12-25",
+      "source_fingerprint": null,
+      "fetched_at": "2026-12-25T00:00:00Z",
+      "sha256": "98437f6a669778254a371a6b2cd10412717e48975adcd09f99b33452d0281978",
+      "screens": [
+        {
+          "id": "S-01",
+          "name": "订单管理页",
+          "file": "screens/S-01-order-management.png",
+          "flows": ["查询订单", "取消订单"],
+          "acceptance": ["ACC-order-cancel-proto-01"]
+        }
+      ]
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

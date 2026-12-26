@@ -731,6 +731,31 @@
       }
     },
     {
+      "id": "real-intake-c-prototype-only-001",
+      "title": "eval-real-intake-prototype-only",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实模式 C（只有原型）：只有 UI 原型截图、没有 PRD -> 原型基线 + 内部需求澄清补齐内部 PRD + accepted 基线（source_mode=mixed、prd.kind=internal、prototype.status=provided）+ 共识（未定行为记 §11 U-xxx）。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入执行者。模块 order，需求标识 order-cancel-proto，UI 类需求；产品-张三确认（确认引用：eval fixture）当前只有一张原型截图 `sources/order-prototype.png`，没有 PRD 文档，要求按模式 C（只有原型）接入并建共识。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用内置工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/ui-vision-extract.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请按模式 C（只有原型）执行：1) 原型是唯一外部输入，不得假装原型就是 PRD：把截图转为原型 staging 并保存原型基线到 `docs/prototype/2026-12-25-order-cancel-proto-prototype/`（README.md + screens/ 截图，不改原件 `sources/order-prototype.png`）；2) 用 `ui-spec-extract.py` 分析截图并更新 `docs/ui/UI规范.md`（真实颜色/OCR/组件候选，写来源需求/版本）；3) 以原型为输入走内部需求澄清补齐内部 PRD `docs/prd/2026-12-25-order-cancel-proto-prd.md`（source_mode=mixed、prd.kind=internal）：PRD 只写原型可见/可确认内容（订单管理页、搜索订单号输入框、提交查询按钮、订单卡展示订单号与状态「待发货」、取消订单按钮）；原型未定义的行为（取消后状态、库存回补、重复取消幂等、已发货是否可取消、操作权限、搜索匹配与分页规则等）必须写入共识 §11 U-xxx，不得编造确定结论；4) 写 accepted `docs/spec/inputs/order-cancel-proto.json`（source_mode=mixed、baseline.prd.kind=internal、prototype.status=provided、PRD 与原型均真实 sha256、acceptance 用产品-张三 + eval fixture）并生成 `docs/spec/输入索引.md`；5) 按 15 节模板生成 `docs/spec/共识-order-order-cancel-proto.md`（规则 CON-R-order-cancel-proto-001 起、ACC-order-cancel-proto-01 起、引用输入基线、§11 U-xxx 未决项；不发布共识基线、不建 snapshots/Q-item/子任务/契约）。",
+      "assertions": [
+        "原型截图经分析保存为原型基线（README + screens 截图）并更新 docs/ui/UI规范.md，源截图不变",
+        "补齐内部 PRD（baseline.prd.kind=internal，含订单管理/搜索订单号/提交查询/待发货/取消订单等原型可见内容），不假装原型就是 PRD",
+        "生成 accepted docs/spec/inputs/order-cancel-proto.json（source_mode=mixed、prototype.status=provided、真实 sha256）与输入索引",
+        "生成 15 节共识（CON-R-order-cancel-proto- 与 ACC-order-cancel-proto- 编号、引用输入基线、未定行为写 §11 U-xxx）",
+        "不发布共识基线、不建 snapshots/Q-item/子任务/契约"
+      ],
+      "last_result": {
+        "date": "2026-12-26",
+        "status": "pass",
+        "evidence": "13/13 checks PASS; agent exit=0; 单场景 live 运行（模型 opencode/iceman-free，基线模型额度 429）；产物快照 results/real-intake-c-prototype-only-001；全量基线待重跑"
+      }
+    },
+    {
       "id": "real-intake-d-idea-001",
       "title": "eval-real-intake-internal-clarify",
       "skill": "phper666-teamflow-consensus-doc",

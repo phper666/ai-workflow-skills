@@ -75,7 +75,9 @@ def prepare_workspace(scenario: dict, workdir: Path) -> None:
         subprocess.run(command, cwd=workdir, shell=True, check=True)
 
 
-def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dict:
+def run_agent(
+    scenario: dict, workdir: Path, opencode: str, timeout: int, model: str | None = None
+) -> dict:
     prompt = scenario["prompt"].replace("{skill_root}", str(REPO_ROOT))
     log_path = workdir.with_name(workdir.name + ".opencode.log")
     cmd = [
@@ -84,6 +86,10 @@ def run_agent(scenario: dict, workdir: Path, opencode: str, timeout: int) -> dic
         "--auto",
         "--format",
         "json",
+    ]
+    if model:
+        cmd += ["--model", model]
+    cmd += [
         "--title",
         scenario.get("title", scenario["id"]),
         prompt,
@@ -2310,6 +2316,110 @@ def check_real_intake_c(root: Path) -> list[dict]:
     return checks
 
 
+def check_real_intake_c_prototype_only(root: Path) -> list[dict]:
+    """模式 C（只有原型）：原型基线 + 内部澄清补齐内部 PRD（不假装原型是 PRD）+ 未定项 U-xxx。"""
+    checks: list[dict] = []
+    data = _accepted_input_checks(root, "order-cancel-proto", checks)
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd = baseline.get("prd") if isinstance(baseline.get("prd"), dict) else {}
+    proto = (
+        baseline.get("prototype") if isinstance(baseline.get("prototype"), dict) else {}
+    )
+    checks.append(
+        check(
+            "source_mode mixed and PRD kind internal (clarified from prototype)",
+            data.get("source_mode") in {"mixed", "internal"}
+            and prd.get("kind") == "internal",
+            f"{data.get('source_mode')}/{prd.get('kind')}",
+        )
+    )
+    checks.append(
+        check(
+            "prototype marked provided (external input)",
+            proto.get("status") == "provided",
+            str(proto.get("status")),
+        )
+    )
+    prd_rel = str(prd.get("path") or "")
+    prd_text = _read(root / prd_rel) if prd_rel else ""
+    checks.append(
+        check(
+            "internal PRD derived from observable prototype elements",
+            all(token in prd_text for token in ("订单", "搜索", "查询", "取消"))
+            and any(
+                token in prd_text
+                for token in ("订单管理", "订单号", "待发货", "20261225001")
+            ),
+            prd_text[:120],
+        )
+    )
+    proto_rel = str(proto.get("path") or "")
+    proto_dir = root / proto_rel if proto_rel else root / "__missing__"
+    screens = (
+        [p for p in (proto_dir / "screens").glob("*") if p.is_file()]
+        if proto_dir.is_dir()
+        else []
+    )
+    checks.append(
+        check(
+            "prototype baseline has README + screenshot(s)",
+            (proto_dir / "README.md").is_file() and bool(screens),
+            str([p.name for p in screens[:3]]),
+        )
+    )
+    ui_text = _read(root / "docs/ui/UI规范.md")
+    ui_low = ui_text.lower()
+    checks.append(
+        check(
+            "UI spec updated from real screenshot analysis",
+            bool(ui_text.strip())
+            and "#2563eb" in ui_low
+            and any(
+                token in ui_text
+                for token in ("订单管理", "提交查询", "取消订单", "搜索订单号")
+            ),
+            ui_text[:120],
+        )
+    )
+    consensus = sorted((root / "docs/spec").glob("共识-*order-cancel-proto*.md"))
+    ctext = _read(consensus[0]) if len(consensus) == 1 else ""
+    checks.append(
+        check(
+            "consensus created with prototype-only rules/AC/input baseline",
+            len(consensus) == 1
+            and "CON-R-order-cancel-proto-" in ctext
+            and "ACC-order-cancel-proto-" in ctext
+            and (
+                "inputs/order-cancel-proto.json" in ctext
+                or prd_rel in ctext
+            )
+            and "订单" in ctext,
+            str([p.name for p in consensus]),
+        )
+    )
+    checks.append(
+        check(
+            "undecided prototype behaviors left as U-xxx (no fabrication)",
+            ("U-" in ctext or "U0" in ctext)
+            and any(token in ctext for token in ("未定", "未决", "待确认")),
+        )
+    )
+    checks.append(
+        check(
+            "input index includes order-cancel-proto",
+            _index_has(root, ["order-cancel-proto"]),
+        )
+    )
+    checks.append(
+        check(
+            "source screenshot unchanged",
+            _real_source_unchanged(root, "order-prototype.png"),
+        )
+    )
+    _no_q_or_contract_or_snapshots(root, checks)
+    return checks
+
+
 def check_real_intake_d(root: Path) -> list[dict]:
     checks: list[dict] = []
     data = _accepted_input_checks(root, "order-remark", checks)
@@ -2549,6 +2659,7 @@ CHECKERS = {
     "real-intake-a-docx-screenshot-001": check_real_intake_a,
     "real-intake-b-pptx-review-001": check_real_intake_b,
     "real-intake-c-pdf-only-001": check_real_intake_c,
+    "real-intake-c-prototype-only-001": check_real_intake_c_prototype_only,
     "real-intake-d-idea-001": check_real_intake_d,
     "real-intake-e-multi-001": check_real_intake_e,
     "intake-external-direct-001": check_intake_external_direct,
@@ -2600,7 +2711,7 @@ def run_scenario(scenario_id: str, scenario: dict, args: argparse.Namespace) -> 
         workdir = Path(tempfile.mkdtemp(prefix=f"aiwf-eval-{scenario_id}-"))
     prepare_workspace(scenario, workdir)
     print(f"workspace: {workdir}")
-    agent = run_agent(scenario, workdir, args.opencode, args.timeout)
+    agent = run_agent(scenario, workdir, args.opencode, args.timeout, args.model)
     print(
         f"agent: exit={agent['exit_code']} timed_out={agent['timed_out']} log={agent.get('log')}"
     )
@@ -2624,6 +2735,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--timeout", type=int, default=1200, help="单场景 agent 超时秒数，默认 1200"
+    )
+    parser.add_argument(
+        "--model",
+        default=os.environ.get("OPENCODE_MODEL"),
+        help="可选：传给 opencode run 的 --model（如 opencode/iceman-free；默认用 opencode 配置模型）",
     )
     parser.add_argument(
         "--workdir",
