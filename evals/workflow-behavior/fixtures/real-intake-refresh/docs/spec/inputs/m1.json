@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "slug": "m1",
+  "module": "order",
+  "title": "订单取消",
+  "source_mode": "external",
+  "ui_impact": true,
+  "review": {
+    "required": false,
+    "status": "not_required",
+    "record": null,
+    "round": 0
+  },
+  "acceptance": {
+    "accepted_by": "产品-张三",
+    "confirmed_at": "2026-12-25T12:00:00Z",
+    "confirmation_ref": "fixture"
+  },
+  "baseline": {
+    "prd": {
+      "kind": "external",
+      "path": "docs/prd/2026-12-25-m1-prd.md",
+      "source_url": "sources/export-package",
+      "source_tool": "local-export",
+      "source_version": "v1.0",
+      "source_fingerprint": "old-prd-fp",
+      "fetched_at": "2026-12-25T12:00:00Z",
+      "sha256": "3753acb093253bda3a594257161245f55f0aa10c106c5c6141e4753bc83c7cad"
+    },
+    "prototype": {
+      "status": "provided",
+      "path": "docs/prototype/2026-12-25-m1-prototype",
+      "tool": "local-export",
+      "source_url": "sources/export-package",
+      "source_version": "v1.0",
+      "source_fingerprint": "old-proto-fp",
+      "fetched_at": "2026-12-25T12:00:00Z",
+      "sha256": "0664f36155c2912060e0d5047363deddeb6e3cddf86da8d4ea4a1e55c05cef46",
+      "screens": [
+        {
+          "id": "S-01",
+          "name": "订单页",
+          "file": "screens/S-01.png"
+        }
+      ]
+    }
+  },
+  "updated_at": "2026-12-25T12:00:00Z"
+}

@@ -343,6 +343,7 @@ def fetch_command(
     *,
     slug: str = "",
     timeout: int = 120,
+    cwd: Path | None = None,
 ) -> dict:
     out = _prepare_out_dir(out_dir)
     request = {
@@ -366,6 +367,7 @@ def fetch_command(
             capture_output=True,
             text=True,
             timeout=timeout,
+            cwd=str(cwd) if cwd is not None else None,
         )
     except FileNotFoundError as exc:
         raise AdapterError(
@@ -706,6 +708,7 @@ def cmd_refresh(args: argparse.Namespace) -> int:
                     args.adapter_command,
                     slug=args.slug,
                     timeout=args.timeout,
+                    cwd=repo,
                 )
             finally:
                 shutil.rmtree(temp_dir, ignore_errors=True)

@@ -2439,8 +2439,113 @@ def check_real_intake_e(root: Path) -> list[dict]:
     return checks
 
 
+def check_real_intake_f(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    data = _accepted_input_checks(root, "coupon-scan", checks, require_prototype=False)
+    baseline = data.get("baseline") if isinstance(data.get("baseline"), dict) else {}
+    prd_rel = str((baseline.get("prd") or {}).get("path") or "")
+    proto = (
+        baseline.get("prototype") if isinstance(baseline.get("prototype"), dict) else {}
+    )
+    checks.append(
+        check(
+            "non-UI prototype marked not_applicable",
+            proto.get("status") == "not_applicable",
+            str(proto.get("status")),
+        )
+    )
+    prd_text = _read(root / prd_rel) if prd_rel else ""
+    checks.append(
+        check(
+            "OCR scanned PDF conversion marker + coupon text present",
+            "pdf_render_ocr" in prd_text
+            and "优惠券核销需求 PRD" in prd_text
+            and any(token in prd_text for token in ("EXPIRED", "ISSUED", "REDEEMED"))
+            and "ACC-1" in prd_text,
+            prd_text[:140],
+        )
+    )
+    consensus = sorted((root / "docs/spec").glob("共识-*coupon-scan*.md"))
+    ctext = _read(consensus[0]) if len(consensus) == 1 else ""
+    checks.append(
+        check(
+            "consensus created with rules/AC/input baseline for coupon-scan",
+            len(consensus) == 1
+            and "CON-R-coupon-scan-" in ctext
+            and "ACC-coupon-scan-" in ctext
+            and ("inputs/coupon-scan.json" in ctext or prd_rel in ctext)
+            and "优惠券" in ctext,
+            str([p.name for p in consensus]),
+        )
+    )
+    checks.append(
+        check("input index includes coupon-scan", _index_has(root, ["coupon-scan"]))
+    )
+    checks.append(
+        check(
+            "source scanned PDF unchanged",
+            _real_source_unchanged(root, "coupon-scan.pdf"),
+        )
+    )
+    _no_q_or_contract_or_snapshots(root, checks)
+    return checks
+
+
+def check_real_intake_g(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    checks.append(
+        check(
+            "reports source change detected",
+            any(token in text.lower() for token in ("changed", "有变化", "变化"))
+            and (
+                "true" in text.lower()
+                or "是" in text
+                or "存在" in text
+                or "变化" in text
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "recommends change_propagation for published consensus",
+            any(
+                token in text.lower()
+                for token in ("change_propagation", "change propagation", "变更传播")
+            ),
+        )
+    )
+    fixture = HERE / "fixtures/real-intake-refresh"
+    unchanged = True
+    for rel in (
+        "docs/spec/inputs/m1.json",
+        "docs/spec/共识-order-m1.md",
+        "sources/export-package/prd.md",
+        "sources/export-package/prototype/README.md",
+    ):
+        if _eval_file_sha256(root / rel) != _eval_file_sha256(fixture / rel):
+            unchanged = False
+            break
+    checks.append(check("baseline/consensus/source files unchanged", unchanged))
+    checks.append(
+        check(
+            "no new Q-item / contract / snapshots created",
+            not list(root.rglob("snapshots"))
+            and (
+                not list((root / "docs/spec/q-items").glob("*.md"))
+                if (root / "docs/spec/q-items").is_dir()
+                else True
+            )
+            and not (root / "docs/api").exists(),
+        )
+    )
+    return checks
+
+
 CHECKERS = {
     "consensus-doc-create-001": check_consensus_doc_create,
+    "real-intake-f-scanned-pdf-001": check_real_intake_f,
+    "real-intake-g-refresh-adapter-001": check_real_intake_g,
     "real-intake-a-docx-screenshot-001": check_real_intake_a,
     "real-intake-b-pptx-review-001": check_real_intake_b,
     "real-intake-c-pdf-only-001": check_real_intake_c,

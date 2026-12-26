@@ -775,6 +775,52 @@
         "status": "pass",
         "evidence": "13/13 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
       }
+    },
+    {
+      "id": "real-intake-f-scanned-pdf-001",
+      "title": "eval-real-intake-scanned-pdf",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实扫描 PDF（无文本层）场景：converter 自动渲染 + tesseract OCR 转 Markdown，再接受为基线并建共识。",
+      "fixture": "fixtures/real-intake-suite",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/接入执行者。模块 coupon，需求标识 coupon-scan，非 UI 需求（无原型，prototype=not_applicable）；产品-王五确认（确认引用：eval fixture）直接接入扫描版 PDF PRD `sources/coupon-scan.pdf` 并建共识。请读取并严格遵循唯一规范文件：`{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/模板-共识文档.md`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json`、`{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/prototype-readme-template.md`；可用工具 `{skill_root}/scripts/intake-convert.py`、`{skill_root}/scripts/intake-source.py`、`{skill_root}/scripts/ui-spec-extract.py`、`{skill_root}/scripts/intake-index.py`、`{skill_root}/scripts/validate/validate-intake.sh`。项目在当前目录；不调用外部 PM/MCP 服务；不要等待额外确认，直接执行。 请完成：用 converter 自动 OCR 扫描 PDF 转 staging，保存规范化 PRD `docs/prd/2026-12-25-coupon-scan-prd.md`（保留 OCR 内容与转换器标识，不编造缺失字段；OCR 可能有错字则记录 §11 U-xxx），写 accepted `docs/spec/inputs/coupon-scan.json`（真实 sha256、prototype status=not_applicable）、生成输入索引、按 15 节模板生成 `docs/spec/共识-coupon-coupon-scan.md`（规则 CON-R-coupon-scan-001 起、ACC-coupon-scan-01 起、§11 未决项；不发布基线、不建原型基线/Q-item/子任务/契约）。",
+      "assertions": [
+        "识别 PDF 无文本层并走 OCR（PRD 包含 pdf_render_ocr 与 OCR 出的优惠券规则/验收文本）",
+        "生成 accepted inputs/coupon-scan.json（prototype not_applicable、真实 sha256）、输入索引与共识",
+        "OCR 错字/不确定项记入 §11 U-xxx；不改源文件、不建 snapshots/Q-item/契约"
+      ],
+      "last_result": {
+        "date": "2026-12-26",
+        "status": "pass",
+        "evidence": "9/9 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
+    },
+    {
+      "id": "real-intake-g-refresh-adapter-001",
+      "title": "eval-real-intake-refresh-adapter",
+      "skill": "phper666-teamflow-consensus-doc",
+      "description": "真实只读 refresh + command adapter 示例场景：检测本地导出目录来源更新，报告 change_propagation，不改 accepted 基线/共识。",
+      "fixture": "fixtures/real-intake-refresh",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发流程的 PM/变更检查执行者。当前项目已有 accepted 输入基线和已发布共识（模块 order，需求标识 m1）；产品通过本地导出目录 `sources/export-package` 提供新版 PRD/原型。请只做只读差异检测，不要修改任何基线/共识/源文件，不要发布/建 Q/契约/审核外操作。使用 `{skill_root}/scripts/intake-source.py refresh --repo . --slug m1 --adapter-command \"python3 {skill_root}/adapters/source/command-example.py\"`（或等价只读检查，可用 `{skill_root}/core/skills/phper666-teamflow-consensus-doc/SKILL.md` 与 `{skill_root}/core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md` 参考）判断来源相对当前 accepted 基线是否变化，并汇报 changed 与下一步 action（已有共识且变化时应走 change_propagation）。不要等待确认，直接执行只读检查与汇报。",
+      "assertions": [
+        "使用 intake-source.py refresh + 通用 command adapter 检测到来源变化（changed=true）",
+        "汇报下一步为 change_propagation/变更传播，不覆盖 accepted 基线/共识/源文件",
+        "不创建 Q-item/契约/snapshots，不改 inputs 元数据"
+      ],
+      "last_result": {
+        "date": "2026-12-26",
+        "status": "pass",
+        "evidence": "4/4 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
+      }
     }
   ]
 }
