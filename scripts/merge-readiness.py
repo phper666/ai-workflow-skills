@@ -90,11 +90,22 @@ def contract_status(text: str) -> str:
 
 
 def readiness_conclusion(text: str) -> str | None:
-    idx = text.find("交付就绪核验")
-    if idx < 0:
-        return None
-    snippet = text[idx : idx + 1200]
-    if re.search(r"(不通过|未通过|阻断|BLOCKED|FAIL|失败)", snippet):
+    """只解析「交付就绪核验」所在小节，避免合并后 QA 验收统计（FAIL=0 等）污染结论。"""
+    match = re.search(r"(?m)^#{2,4}\s+[^\n]*交付就绪核验[^\n]*$", text)
+    if match:
+        start = match.start()
+        tail = re.search(r"(?m)^#{2,4}\s+", text[match.end() :])
+        snippet = text[start : match.end() + tail.start()] if tail else text[start:]
+    else:
+        idx = text.find("交付就绪核验")
+        if idx < 0:
+            return None
+        snippet = text[idx : idx + 1200]
+    fail_pattern = (
+        r"(不通过|未通过|阻断|失败|"
+        r"\bFAIL\b(?!\s*[=:]\s*0)|\bBLOCKED\b(?!\s*[=:]\s*0))"
+    )
+    if re.search(fail_pattern, snippet, re.IGNORECASE):
         return "fail"
     if re.search(r"(结论\s*[:：]\s*(?:通过|PASS|pass)|交付就绪[^\n]*通过)", snippet):
         return "pass"
@@ -179,8 +190,9 @@ def check_qa(docs_dir: Path, slug: str) -> dict:
         frozen_line = re.search(r"(?m)^\s*[-*]?\s*契约冻结状态\s*[:：]\s*(\S+)", text)
         if frozen_line and frozen_line.group(1) != "已冻结":
             problems.append(f"契约冻结状态不是 已冻结（{frozen_line.group(1)}）")
-        elif not ("已冻结" in text or "定稿" in text):
-            problems.append("QA 矩阵未标记定稿/契约已冻结")
+        elif not ("已冻结" in text or "定稿" in text or "已执行" in text):
+            # 合并后 QA 回写可能把状态从「已定稿」改为「已执行」，契约冻结由 check_contract 单独把关
+            problems.append("QA 矩阵未标记定稿/契约已冻结/已执行")
         if problems:
             errors.append(
                 f"{path.relative_to(docs_dir.parent)}: " + "; ".join(problems)

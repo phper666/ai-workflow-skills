@@ -150,6 +150,37 @@ class MergeReadinessTests(unittest.TestCase):
         self.assertFalse(data["checks"]["qa"]["ok"])
         self.assertTrue(any("frozen" in issue for issue in data["issues"]))
 
+    def test_post_merge_qa_writeback_keeps_readiness_pass(self) -> None:
+        """合并后 QA 回写（FAIL=0/BLOCKED=0 统计、状态改已执行）不得破坏就绪门禁复检。"""
+        qa = self.tmp / "docs/qa/DH-1-m1-test-cases.md"
+        qa.write_text(
+            "> 状态：已执行（PR 合并后 test/staging 上线验收）\n"
+            "> 依据：`docs/spec/共识-order-m1.md @ v1.1`；`docs/api/jira-DH-1-m1-api-contract.md`（frozen）\n\n"
+            "| 用例 | 结果 |\n|:--|:--|\n| TC-m1-001 | PASS |\n\n"
+            "## 覆盖矩阵\n- ACC-m1-01 → TC-m1-001\n\n"
+            "## 统计\n- PASS：13 / FAIL：0 / BLOCKED：0\n",
+            encoding="utf-8",
+        )
+        record = self.tmp / "docs/records/DH-1-m1-record.md"
+        record.write_text(
+            record.read_text(encoding="utf-8")
+            + "\n### 上线验收（合并后）\n- 结论：通过\n- QA：PASS 13/13，FAIL=0，BLOCKED=0\n",
+            encoding="utf-8",
+        )
+        code, data = self.run_gate("--branch", "feature/m1")
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data["ok"])
+
+    def test_readiness_verdict_fail_in_own_section_still_blocks(self) -> None:
+        record = self.tmp / "docs/records/DH-1-m1-record.md"
+        record.write_text(
+            record.read_text(encoding="utf-8").replace("- 结论：通过", "- 结论：不通过（FAIL）"),
+            encoding="utf-8",
+        )
+        code, data = self.run_gate("--branch", "feature/m1")
+        self.assertEqual(code, 1, data)
+        self.assertFalse(data["checks"]["record"]["ok"])
+
     def test_non_feature_branch_skips_gate(self) -> None:
         code, data = self.run_gate("--branch", "main")
         self.assertEqual(code, 0, data)
