@@ -122,6 +122,17 @@ class ProcessDocsTests(unittest.TestCase):
         )
         self.assertIn("不需要手动复制 prompt", review)
 
+    def test_workflow_setup_documents_local_file_carrier_and_sop_preserves_readiness(self) -> None:
+        setup = self.read("core/skills/phper666-teamflow-workflow-setup/SKILL.md")
+        self.assertIn("platform: local-file", setup)
+        self.assertIn("idType: local-file", setup)
+        self.assertNotIn("adapters/setup.md", setup)
+        sop = self.read(
+            "core/skills/phper666-teamflow-story-to-contract/references/delivery-verification-sop.md"
+        )
+        self.assertIn("不得用「已执行」替换掉定稿标记", sop)
+        self.assertIn("不得覆盖或改写已有", sop)
+
 
 if __name__ == "__main__":
     unittest.main()

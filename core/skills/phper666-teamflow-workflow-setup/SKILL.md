@@ -11,7 +11,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 ## 执行前
 
 1. 检查是否已接入：`AGENTS.md` 有工作流导航段，或存在 `docs/spec/团队配置.md`。已接入走重跑模式更新配置，不重复建模板。
-2. 问清两个问题（已指定则跳过）：**Q-items 载体平台**（按团队现有 PM 载体选，见 `adapters/setup.md`）；**团队角色账号**（PM/BE/FE/QA，可用于自动挂载）。
+2. 问清两个问题（已指定则跳过）：**Q-items 载体平台**（按团队现有 PM 载体选，见 `phper666-teamflow-consensus-scan/references/载体适配.md`）；**团队角色账号**（PM/BE/FE/QA，可用于自动挂载）。
 
 ## Phases
 
@@ -64,7 +64,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 ### Phase 1：环境检测
 
-按当前会话工具与团队现有 PM 载体决定载体（**Q-items 载体 = 团队现有 PM 平台，推广阻力最小**；各载体检测规则、支持能力与初始化方式见 `adapters/setup.md`、`adapters/README.md`）：
+按当前会话工具与团队现有 PM 载体决定载体（**Q-items 载体 = 团队现有 PM 平台，推广阻力最小**；各载体检测规则、支持能力与初始化方式见 `phper666-teamflow-consensus-scan/references/载体适配.md`、`adapters/README.md`）：
 - 用户明确指定 → 指定优先于检测；
 - 载体地址与角色映射写入 `docs/spec/团队配置.md`（不存在则创建）。
 
@@ -77,7 +77,8 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - q-item 载体: { idType: <同上>, id: "<标识>" }
 ```
 
-- `platform` 用统一枚举值；`idType` 表示载体标识类型（枚举见 `adapters/setup.md`）。
+- `platform` 用统一枚举值（见 `adapters/carrier/README.md`）；`idType` 表示载体标识类型。
+- **无外部 PM 平台时必须使用本地文件载体**（与 `scripts/ticket_ai.py`、`qitem_local.py` 一致）：`platform: local-file`，`ticket 载体: { idType: local-file, id: "docs/spec/tickets" }`，`q-item 载体: { idType: local-file, id: "docs/spec/q-items" }`；禁止自造 `local-git` / `local-markdown` 等枚举，否则 `ticket_ai.py apply/status` 会拒绝执行。
 - 存量旧格式（平台+清单 guid）无需强迁，新接入按新格式写。
 
 ### Phase 1.5：可选自动检查配置（可跳过，不影响接入/流程）
@@ -114,15 +115,15 @@ mkdir -p docs/spec docs/spec/inputs docs/api docs/qa docs/quality docs/prd docs/
 
 ### Phase 4：Q-items 载体配置
 
-按 Phase 1 载体初始化（字段映射/细节见 `phper666-teamflow-consensus-scan/references/载体适配.md` 与 `adapters/setup.md`；通用字段：编号/问题/优先级/待确认角色/创建人/共识版本/章节/规则编号/状态/回答/回写位置/复核人/创建时间）：
-- 各 PM 载体的建表/建清单/自定义字段/状态选项/工具映射与降级方式按 `adapters/setup.md` 和对应 carrier adapter 执行；
+按 Phase 1 载体初始化（字段映射/细节见 `phper666-teamflow-consensus-scan/references/载体适配.md` 与 `phper666-teamflow-consensus-scan/references/载体适配.md`；通用字段：编号/问题/优先级/待确认角色/创建人/共识版本/章节/规则编号/状态/回答/回写位置/复核人/创建时间）：
+- 各 PM 载体的建表/建清单/自定义字段/状态选项/工具映射与降级方式按 `phper666-teamflow-consensus-scan/references/载体适配.md` 和对应 carrier adapter 执行；
 - 载体地址写入 `docs/spec/团队配置.md` 的「项目载体」段（`platform` + `ticket 载体` / `q-item 载体` 各 `{idType, id}`；新接入按结构化段写）。
 
 ### Phase 4.5：状态就绪检查
 
-载体建好后必检（清单见 `phper666-teamflow-consensus-scan/references/载体适配.md` 状态就绪检查章节；初始化命令见 `adapters/setup.md`）：
+载体建好后必检（清单见 `phper666-teamflow-consensus-scan/references/载体适配.md` 状态就绪检查章节；初始化命令见 `phper666-teamflow-consensus-scan/references/载体适配.md`）：
 - **统一 6 态模板**：`Backlog → Todo → In Progress → Verify → Done` + `Blocked`；**ticket**：完整走 6 态；**Q-items 映射** open=Todo、answered=Verify、closed=Done（Blocked 同样有效；复核不通过 Verify→Todo 打回）。
-- 按 `adapters/setup.md` 执行检查与补齐（无法自动补时告知用户配置后重跑本阶段）；结果写入 `docs/spec/团队配置.md` 的 status_map（抽象状态 → 载体实际状态名/guid），供 `phper666-teamflow-consensus-scan` 闭环。
+- 按 `phper666-teamflow-consensus-scan/references/载体适配.md` 执行检查与补齐（无法自动补时告知用户配置后重跑本阶段）；结果写入 `docs/spec/团队配置.md` 的 status_map（抽象状态 → 载体实际状态名/guid），供 `phper666-teamflow-consensus-scan` 闭环。
 
 ### Phase 5：角色账号登记
 
