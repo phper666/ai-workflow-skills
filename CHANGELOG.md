@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.6.2 — 2026-12-26（P2-2：扩展 live-model 行为场景 + 多轮触发复测）
+
+- 行为 eval 新增 2 个真实 live-model 场景（夹具 `real-intake-suite` / `real-intake-refresh`）：
+  - `real-intake-f-scanned-pdf-001`：真实扫描 PDF `coupon-scan.pdf`（无文本层）→ converter 自动 OCR → accepted 基线 + 共识，**8/8 PASS**
+  - `real-intake-g-refresh-adapter-001`：已发布共识 + accepted 基线 + 本地导出目录更新 → `intake-source.py refresh` + `command-example.py` 只读检测变化并汇报 `change_propagation`，**4/4 PASS**
+  - 行为基线更新为 **33/33 PASS、292/292 断言**
+- `intake-source.py refresh` 的 command adapter 以 `--repo` 作为 cwd，修复相对 `source_url` 路径解析；增加真实 refresh fixture 单测
+- 多轮触发复测：聚焦新增 5 条 intake 用例 + 历史偶发 `comment-envelope-001`，3 轮 fresh session（每轮 6 用例，workers 3/timeout 180）全部 **6/6 PASS**，累计 **18/18**；证据 `evals/trigger-eval/results/opencode-intake-multiround-20261226.json`
+- 文档/记录同步：`RESULTS.md`、`evals/README.md`、README、CHANGELOG、版本 pin
+
 ## v1.6.1 — 2026-12-25（CI optional-providers 修复 + 最终触发 eval 复跑）
 
 - 修复 `_soffice_binary()`：显式空 `SOFFICE_BIN=""` 时不再回退到系统 `soffice`/`libreoffice`，保证 antiword fallback 测试在安装 LibreOffice 的 CI 上也能验证

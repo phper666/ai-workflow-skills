@@ -556,6 +556,31 @@ class Phase2AdapterTests(unittest.TestCase):
             manifest["source_fingerprint"],
         )
 
+    def test_real_refresh_fixture_command_example_cwd_repo(self) -> None:
+        repo = self.tmp / "refresh-repo"
+        shutil.copytree(
+            REPO_ROOT / "evals/workflow-behavior/fixtures/real-intake-refresh",
+            repo,
+        )
+        before = (repo / "docs/spec/inputs/m1.json").read_bytes()
+        command = f"{sys.executable} {REPO_ROOT / 'adapters/source/command-example.py'}"
+        rc, payload = self.run_script(
+            SOURCE_SCRIPT,
+            "refresh",
+            "--repo",
+            str(repo),
+            "--slug",
+            "m1",
+            "--adapter-command",
+            command,
+        )
+        self.assertEqual(rc, 0, payload)
+        self.assertTrue(payload["changed"])
+        self.assertEqual(payload["changes"], ["source"])
+        self.assertEqual(payload["action"], "change_propagation")
+        self.assertFalse(payload["mutated"])
+        self.assertEqual((repo / "docs/spec/inputs/m1.json").read_bytes(), before)
+
     def test_status_lists_sources_without_token(self) -> None:
         repo, _, _ = self.make_input_repo()
         env = dict(os.environ)

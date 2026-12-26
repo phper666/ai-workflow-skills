@@ -10,9 +10,9 @@
 
 1. 安装（推荐按版本锁定）：
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.6.1/install.sh | bash -s -- --ref v1.6.1
+   curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.6.2/install.sh | bash -s -- --ref v1.6.2
    ```
-   也可 clone 后 `bash install.sh --ref v1.6.1`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.6.2`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
@@ -127,7 +127,7 @@
 
 - **单一源**：本仓库是 14 个 skill 的唯一源码位置（`core/skills/`）；平台侧只放 symlink。模板按需读 `core/templates/` / skill `references/`，不复制到项目（Phase 0.9 开发规范与质量基线 seed 除外）。
 - **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope,intake}.sh` + `scripts/validate-docs-consistency.py` + `scripts/intake-index.py` + Phase 2 可选 `scripts/intake-source.py` / `scripts/ui-spec-extract.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/merge-readiness.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
-- **验证基线**：2026-12-25 触发 eval 有效 39/39（全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS；`evals/trigger-eval/results/opencode-intake-20261225*.json`）、行为基线 31/31 PASS、280/280 断言（`evals/workflow-behavior/results/baseline-20261225.json`，含 5 条真实文档/截图/模式 A-E 场景）；历史基线与说明见 `evals/README.md` 与 [流程总览](docs/process/README.md)。大改动/发布跑全量，小改跑静态检查与相关 eval。
+- **验证基线**：2026-12-25 触发 eval 有效 39/39（全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS；`evals/trigger-eval/results/opencode-intake-20261225*.json`）、行为基线 33/33 PASS、292/292 断言（`evals/workflow-behavior/results/baseline-20261225.json`，含 5 条真实文档/截图/模式 A-E + 扫描 PDF OCR + refresh adapter 场景）；历史基线与说明见 `evals/README.md` 与 [流程总览](docs/process/README.md)。大改动/发布跑全量，小改跑静态检查与相关 eval。
 - **配套文档**：`docs/快速上手.md`、`docs/团队AI研发工作流-落地启动文档.md`、`docs/团队AI研发工作流-Skill规格文档.md`、`docs/团队AI研发工作流-角色使用手册.md`、`docs/团队AI研发工作流-配置说明.md`、`docs/platform-support.md` 对应实际文件见上方文档导航。
 
 ## 设计来源与流程映射

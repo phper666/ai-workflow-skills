@@ -131,3 +131,10 @@
   - 唯一失败 `comment-envelope-001`：模型 exit=0、未超时，但本轮未通过 skill 工具加载目标 `phper666-teamflow-consensus-scan`（属于模型触发波动，非流程变更）。
   - 单条重跑：**PASS 1/1**（`results/opencode-intake-final-20261225-rerun-comment.json`，exit=0，53.5s，正确加载目标 skill）。
 - 结论：最终代码上有效覆盖 **39/39**；改为单轮 38/39 + 单条重跑通过记录，不再声称“一次干净全 39”；真实模型触发存在偶发波动。
+
+## 2026-12-26 多轮触发复测（3 轮 × 6 用例，18/18 PASS）
+
+- 结果文件：`results/opencode-intake-multiround-20261226.json`
+- 聚焦范围：新增 5 条 intake 用例（`consensus-intake-001`~`005`）+ 历史偶发波动的 `comment-envelope-001`
+- 环境：opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`，每轮 fresh session，`--workers 3 --timeout 180`
+- 结果：**3 轮全部 6/6 PASS，累计 18/18 PASS，0 failed**（每轮约 267–287s）

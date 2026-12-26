@@ -3,10 +3,10 @@
   "platform": "opencode v2.6.7",
   "model": "opencode-go/deepseek-v4.1-flash",
   "skills_commit": "9367b78 + Phase 2 working tree (v1.3.0)",
-  "note": "31 个行为场景真实 opencode fresh session 全量基线（31/31 通过）；含 5 个真实 DOCX/PDF/PPTX/PNG 模式 A-E 场景并于 2026-12-25 复跑全部 5/5 通过（10/10、4/4、8/8、9/9、13/13）。",
+  "note": "33 个行为场景真实 opencode fresh session 全量基线（33/33 通过）；含 5 个真实 DOCX/PDF/PPTX/PNG 模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景（2026-12-26 新增 F/G 场景并复跑通过）。",
   "summary": {
-    "total": 31,
-    "passed": 31
+    "total": 33,
+    "passed": 33
   },
   "results": [
     {
@@ -218,6 +218,26 @@
       "agent_exit": 0,
       "agent_timed_out": false,
       "workspace": "/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-eval-real-intake-e-multi-001-aypcu5hs"
+    },
+    {
+      "scenario": "real-intake-f-scanned-pdf-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-eval-real-intake-f-scanned-pdf-001-ezggpb8l"
+    },
+    {
+      "scenario": "real-intake-g-refresh-adapter-001",
+      "pass": true,
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "/var/folders/gj/lj1lc9z17_jfsbtmpmz7n_qr0000gn/T/aiwf-eval-real-intake-g-refresh-adapter-001-8qrv13bp"
     },
     {
       "scenario": "story-clarify-001",
