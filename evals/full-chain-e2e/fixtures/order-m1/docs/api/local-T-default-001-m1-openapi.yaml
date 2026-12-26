@@ -1,0 +1,219 @@
+openapi: 3.0.3
+info:
+  title: order-cancel-service m1 Order Cancel/Query API
+  version: "1.0.0"
+  description: |
+    M1-S1 订单取消与查询 API（T-default-001，m1，order）。
+    事实源：docs/spec/共识-order-m1.md v1.1、docs/design/M1-S1-order-m1-design.md（frozen）。
+    认证：X-User-Id 请求头（缺失/空白=401 UNAUTHORIZED，不查订单）。
+servers:
+  - url: http://localhost:8080
+    description: local
+tags:
+  - name: orders
+    description: 订单取消与查询
+paths:
+  /api/v1/orders/{orderId}/cancel:
+    post:
+      tags: [orders]
+      operationId: cancelOrder
+      summary: 取消订单（本人）
+      description: |
+        鉴权顺序（硬约束，CON-R-m1-001/007）：1) 校验 X-User-Id 存在且非空（空/空白=401，不查订单）；
+        2) 查订单存在（不存在=404）；3) 校验归属（非本人=403，不泄露）；4) 按状态机处理。
+        幂等（CON-R-m1-003）：CANCELLED 重复取消返回 200 restocked=false，不回补库存。
+      parameters:
+        - $ref: '#/components/parameters/XUserIdHeader'
+        - $ref: '#/components/parameters/OrderIdPath'
+      responses:
+        '200':
+          description: 取消成功（PAID->CANCELLED）或幂等重复取消（CANCELLED）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelOrderResponse'
+              examples:
+                cancelledFirstTime:
+                  summary: PAID 首次取消成功
+                  value:
+                    orderId: "order-paid-001"
+                    status: "CANCELLED"
+                    restocked: true
+                cancelledIdempotent:
+                  summary: CANCELLED 重复取消（幂等）
+                  value:
+                    orderId: "order-cancelled-001"
+                    status: "CANCELLED"
+                    restocked: false
+        '401':
+          description: X-User-Id 缺失或为空（不查订单，不泄露订单信息）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  value:
+                    code: "UNAUTHORIZED"
+        '403':
+          description: 非本人订单（不泄露订单是否存在或字段）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  value:
+                    code: "FORBIDDEN"
+        '404':
+          description: 订单不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    code: "ORDER_NOT_FOUND"
+        '409':
+          description: 订单已发货，不可取消（状态/库存不变）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                shipped:
+                  value:
+                    code: "ORDER_SHIPPED"
+  /api/v1/orders/{orderId}:
+    get:
+      tags: [orders]
+      operationId: getOrder
+      summary: 查询订单状态（本人）
+      description: |
+        鉴权顺序（硬约束，CON-R-m1-001/006/007）：1) 校验 X-User-Id 存在且非空（空/空白=401，不查订单）；
+        2) 查订单存在（不存在=404）；3) 校验归属（非本人=403，不泄露）；4) 返回订单状态。
+        只读，无副作用。
+      parameters:
+        - $ref: '#/components/parameters/XUserIdHeader'
+        - $ref: '#/components/parameters/OrderIdPath'
+      responses:
+        '200':
+          description: 查询成功（本人）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailResponse'
+              examples:
+                paidOrder:
+                  summary: PAID 订单
+                  value:
+                    orderId: "order-paid-001"
+                    status: "PAID"
+                cancelledOrder:
+                  summary: CANCELLED 订单
+                  value:
+                    orderId: "order-cancelled-001"
+                    status: "CANCELLED"
+                shippedOrder:
+                  summary: SHIPPED 订单
+                  value:
+                    orderId: "order-shipped-001"
+                    status: "SHIPPED"
+        '401':
+          description: X-User-Id 缺失或为空（不查订单，不泄露订单信息）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  value:
+                    code: "UNAUTHORIZED"
+        '403':
+          description: 非本人订单（不泄露订单是否存在或字段）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  value:
+                    code: "FORBIDDEN"
+        '404':
+          description: 订单不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    code: "ORDER_NOT_FOUND"
+components:
+  parameters:
+    XUserIdHeader:
+      name: X-User-Id
+      in: header
+      required: true
+      description: 当前用户 ID。缺失、空字符串或仅空白视为无效；鉴权优先于订单查询，失败返回 401 UNAUTHORIZED（不泄露订单信息）。
+      schema:
+        type: string
+        minLength: 1
+        example: "user-001"
+    OrderIdPath:
+      name: orderId
+      in: path
+      required: true
+      description: 订单 ID（路径参数）。
+      schema:
+        type: string
+        minLength: 1
+        example: "order-paid-001"
+  schemas:
+    OrderStatus:
+      type: string
+      description: 订单状态。
+      enum: [PAID, CANCELLED, SHIPPED]
+      example: "PAID"
+    CancelOrderResponse:
+      type: object
+      description: 取消订单成功/幂等响应。
+      required: [orderId, status, restocked]
+      properties:
+        orderId:
+          type: string
+          description: 订单 ID。
+          minLength: 1
+          example: "order-paid-001"
+        status:
+          type: string
+          description: 取消后订单状态（取消成功/幂等均为 CANCELLED）。
+          enum: [CANCELLED]
+          example: "CANCELLED"
+        restocked:
+          type: boolean
+          description: 本次请求是否实际回补库存；PAID 首次取消=true，CANCELLED 重复取消=false。
+          example: true
+    OrderDetailResponse:
+      type: object
+      description: 订单查询响应（仅本人可见）。
+      required: [orderId, status]
+      properties:
+        orderId:
+          type: string
+          description: 订单 ID。
+          minLength: 1
+          example: "order-paid-001"
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+    ErrorResponse:
+      type: object
+      description: 错误响应（不含内部细节/堆栈/订单字段）。
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: 语义错误码。
+          enum: [UNAUTHORIZED, FORBIDDEN, ORDER_NOT_FOUND, ORDER_SHIPPED]
+          example: "UNAUTHORIZED"

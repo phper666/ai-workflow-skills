@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "slug": "m1",
+  "module": "order",
+  "title": "订单取消服务",
+  "source_mode": "external",
+  "ui_impact": false,
+  "review": {
+    "required": false,
+    "status": "not_required",
+    "record": null,
+    "round": 0
+  },
+  "acceptance": {
+    "accepted_by": "产品-张三",
+    "confirmed_at": "2026-12-26T00:00:00Z",
+    "confirmation_ref": "e2e-real-fixture"
+  },
+  "baseline": {
+    "prd": {
+      "kind": "external",
+      "path": "docs/prd/2026-12-26-m1-prd.md",
+      "source_url": null,
+      "source_tool": "file",
+      "source_version": "v1.0",
+      "source_fingerprint": null,
+      "fetched_at": "2026-12-26T00:00:00Z",
+      "sha256": "c73b8f680ed73879cc9188d000784a36a320b16b04d2b943df8497eff94bdf06"
+    },
+    "prototype": {
+      "status": "not_applicable",
+      "path": null,
+      "tool": "none",
+      "source_url": null,
+      "source_version": null,
+      "fetched_at": null,
+      "sha256": null,
+      "screens": []
+    }
+  },
+  "updated_at": "2026-12-26T00:00:00Z"
+}
