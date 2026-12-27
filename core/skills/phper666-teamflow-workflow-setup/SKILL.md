@@ -12,6 +12,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 1. 检查是否已接入：`AGENTS.md` 有工作流导航段，或存在 `docs/spec/团队配置.md`。已接入走重跑模式更新配置，不重复建模板。
 2. 问清两个问题（已指定则跳过）：**Q-items 载体平台**（按团队现有 PM 载体选，见 `phper666-teamflow-consensus-scan/references/载体适配.md`）；**团队角色账号**（PM/BE/FE/QA，可用于自动挂载）。
+3. **提问规范**（用提问工具时）：每个选项必须带一句 description（含义 + 代价/适用场景，≤20 字）；完整列出全部选项（如布局 A/B/C、工具三选、载体全部候选），不得合并或省略；预设组合须在 description 写清对应模式。
 
 ## Phases
 
