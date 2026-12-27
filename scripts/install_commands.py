@@ -23,10 +23,16 @@ MARKER_TOML = "# team-workflow:command:generated"
 SOURCE_REL = Path("adapters/commands")
 
 
+# 未登记 manifest 的平台（不读取全局指令文件，仅安装自定义命令）
+BUILTIN_COMMAND_PLATFORMS = {
+    "workbuddy": {"commands_dir": "~/.workbuddy/commands", "commands_format": "markdown"},
+}
+
+
 def manifest_values(repo_root: Path, platform: str) -> dict[str, str]:
     path = repo_root / "platforms" / platform / "manifest.yml"
     if not path.is_file():
-        return {}
+        return dict(BUILTIN_COMMAND_PLATFORMS.get(platform, {}))
     values: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         m = re.match(r"^([a-z_]+):\s*(.*)$", line)

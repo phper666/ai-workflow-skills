@@ -5,6 +5,8 @@ verified: false
 version_tested: ""
 instructions_file: "~/.codebuddy/CODEBUDDY.md"
 skills_dir: "~/.codebuddy/skills"
+commands_dir: "~/.codebuddy/commands"
+commands_format: "markdown"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "agents-sync/legacy path ~/.codebuddy/skills"

@@ -192,9 +192,17 @@ sync_platform_commands() {
   if [ "$mode" = "--uninstall" ]; then
     python3 "$script" --repo-root "$SRC_DIR" --platform "$platform" --uninstall \
       || echo "   ⚠️ 自定义命令卸载失败（继续）" >&2
+    if [ "$platform" != "workbuddy" ] && [ -d "$HOME/.workbuddy" ]; then
+      python3 "$script" --repo-root "$SRC_DIR" --platform workbuddy --uninstall \
+        || echo "   ⚠️ 自定义命令卸载失败（继续）" >&2
+    fi
   else
     python3 "$script" --repo-root "$SRC_DIR" --platform "$platform" \
       || echo "   ⚠️ 自定义命令安装失败（继续）" >&2
+    if [ "$platform" != "workbuddy" ] && [ -d "$HOME/.workbuddy" ]; then
+      python3 "$script" --repo-root "$SRC_DIR" --platform workbuddy \
+        || echo "   ⚠️ 自定义命令安装失败（继续）" >&2
+    fi
   fi
 }
 

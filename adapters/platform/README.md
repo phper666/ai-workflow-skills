@@ -21,7 +21,7 @@
 
 Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、Droid、Command Code、Pochi 等 11 个平台使用 universal `.agents/skills` / `~/.agents/skills` 路径，manifest 见 `platforms/<id>/manifest.yml`；运行未实测，默认 Tier 3。详见 `docs/platform-support.md` 全表（共 27 平台）。
 
-> **WorkBuddy（桌面端）**：仅通过 `agents-sync` 镜像 `~/.workbuddy/skills`（skills 生效）；桌面端**不读取** `~/.workbuddy/AGENTS.md`（应用内只读项目/工作区根 `AGENTS.md`，兼容 `CODEBUDDY.md` / `.codebuddy/CODEBUDDY.md` 优先），因此不做全局指令 symlink、不登记 manifest 平台；全局工作流规则改由 `workflow-setup` 写入各项目根 `AGENTS.md`。
+> **WorkBuddy（桌面端）**：通过 `agents-sync` 镜像 `~/.workbuddy/skills`（skills 生效），自定义命令装 `~/.workbuddy/commands/`（项目级目录为 `.codebuddy/commands/`；`install.sh` 检测到 `~/.workbuddy` 时自动安装）；桌面端**不读取** `~/.workbuddy/AGENTS.md`（应用内只读项目/工作区根 `AGENTS.md`，兼容 `CODEBUDDY.md` / `.codebuddy/CODEBUDDY.md` 优先），因此不做全局指令 symlink、不登记 manifest 平台；全局工作流规则改由 `workflow-setup` 写入各项目根 `AGENTS.md`。
 
 ## 新增 agent 平台
 
@@ -40,6 +40,8 @@ Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、D
 |:--|:--|:--|:--|
 | opencode | `~/.config/opencode/commands/` | markdown 软链 | `/workflow-join` |
 | claude-code | `~/.claude/commands/` | markdown 软链 | `/workflow-join` |
+| codebuddy | `~/.codebuddy/commands/` | markdown 软链 | `/workflow-join` |
+| workbuddy | `~/.workbuddy/commands/`（或项目 `.codebuddy/commands/`） | markdown 软链 | `/workflow-join` |
 | codex | `~/.codex/prompts/` | markdown 软链 | `/prompts:workflow-join` |
 | qwen-code | `~/.qwen/commands/` | markdown 软链 | `/workflow-join` |
 | pi | `~/.pi/agent/prompts/` | markdown 软链 | `/workflow-join` |
@@ -53,7 +55,7 @@ Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、D
 | continue | `~/.continue/prompts/` | Continue prompt（`invokable: true`） | `/workflow-join` |
 | gemini-cli | `~/.gemini/commands/` | TOML（`{{args}}`） | `/workflow-join` |
 
-其余 13 个平台（aider-desk / antigravity / codebuddy / command-code / dsh-harness / github-copilot / goose / kimi-code-cli / kiro-cli / openclaw / openhands / pochi / zed）无独立全局自定义命令目录或命令机制未验证：通过全局 `AGENTS.md` 路由 + `phper666-teamflow-workflow-setup` skill 描述，用户直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/workflow-join ...`（平台当作普通文本）同样触发 join 子流程。
+其余 12 个平台（aider-desk / antigravity / command-code / dsh-harness / github-copilot / goose / kimi-code-cli / kiro-cli / openclaw / openhands / pochi / zed）无独立全局自定义命令目录或命令机制未验证：通过全局 `AGENTS.md` 路由 + `phper666-teamflow-workflow-setup` skill 描述，用户直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/workflow-join ...`（平台当作普通文本）同样触发 join 子流程。
 
 ## 能力降级矩阵（T4）
 

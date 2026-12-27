@@ -139,6 +139,7 @@ class InstallTests(unittest.TestCase):
         symlink_platforms = {
             "opencode": ".config/opencode/commands/workflow-join.md",
             "claude-code": ".claude/commands/workflow-join.md",
+            "codebuddy": ".codebuddy/commands/workflow-join.md",
             "codex": ".codex/prompts/workflow-join.md",
             "qwen-code": ".qwen/commands/workflow-join.md",
             "pi": ".pi/agent/prompts/workflow-join.md",
@@ -164,6 +165,17 @@ class InstallTests(unittest.TestCase):
                 proc = self.run_install("--platform", platform, "--uninstall")
                 self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
                 self.assertFalse(link.exists() or link.is_symlink())
+        # WorkBuddy 桌面端：存在 ~/.workbuddy 时随安装自动写入 commands
+        (self.home / ".workbuddy").mkdir()
+        proc = self.run_install("--platform", "opencode")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        wb_link = self.home / ".workbuddy/commands/workflow-join.md"
+        self.assertTrue(wb_link.is_symlink(), f"missing symlink {wb_link}")
+        self.assertEqual(wb_link.resolve(), canonical)
+        proc = self.run_install("--platform", "opencode", "--uninstall")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertFalse(wb_link.exists() or wb_link.is_symlink())
+        shutil.rmtree(self.home / ".workbuddy")
         for platform, rel in plain_platforms.items():
             with self.subTest(platform=platform, mode="plain"):
                 proc = self.run_install("--platform", platform)
