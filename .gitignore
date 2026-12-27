@@ -15,3 +15,12 @@ htmlcov/
 *.swp
 *.swo
 Thumbs.db
+.vscode/
+.claude/
+.cursor/
+.codex/
+.gemini/
+.qwen/
+.pi/
+.agents/
+.continue/

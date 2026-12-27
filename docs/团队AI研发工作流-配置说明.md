@@ -98,17 +98,26 @@
 接入/`join` 时 `layout_setup.py` 只在仓库 `.gitignore` 追加/维护**受管段**（不覆盖原有内容；已有受管段则升级到最新版；已有无标记 `.workflow/` 规则时不重复写；重复执行幂等）：
 
 ```gitignore
-# team-workflow:gitignore:begin v3
+# team-workflow:gitignore:begin v4
 # 本机指针 / 临时证据
 .workflow/
-# 本机 AI 工具目录 / IDE
+# 本机 AI 工具目录 / 编辑器 / IDE（含平台本地配置，不入库）
 .workbuddy/
 .opencode/
+.claude/
+.cursor/
+.codex/
+.gemini/
+.qwen/
+.pi/
+.agents/
+.continue/
+.vscode/
 .idea/
 # OS 杂项
 .DS_Store
 Thumbs.db
-# team-workflow:gitignore:end v3
+# team-workflow:gitignore:end v4
 ```
 
 **文档仓（docs repo）**
@@ -116,7 +125,7 @@ Thumbs.db
 | 路径 | 是否入库 | 说明 |
 |:--|:--|:--|
 | `.workflow/` | 忽略（受管段） | 本机路径 `.workflow/local-repos.json`、`.workflow/evidence/` 原始日志与临时文件，每机/临时数据不入库 |
-| `.workbuddy/`、`.opencode/`、`.idea/` | 忽略（受管段） | 本机 AI 工具（WorkBuddy/CodeBuddy、OpenCode）状态目录、JetBrains IDE 目录，每机数据不入库 |
+| `AI 工具/编辑器/IDE 本地目录`（`.workbuddy/`、`.opencode/`、`.claude/`、`.cursor/`、`.codex/`、`.gemini/`、`.qwen/`、`.pi/`、`.agents/`、`.continue/`、`.vscode/`、`.idea/`） | 忽略（受管段） | 每机平台配置/状态目录、编辑器设置不入库 |
 | `docs/**`（spec / api / design / qa / prd / prototype / ui / quality / records / lessons） | 入库 | 共识、契约、Design、QA、记录、经验等团队唯一事实源 |
 | `_index/`（`requirements.json` + `README.md`） | 入库（生成物） | 由 `workflow-index.py build` 生成，提交后供 AI 检索并用 `check` 校验漂移；改动文档后重新生成 |
 | `docs/lessons/INDEX.md`、`docs/spec/输入索引.md` | 入库（生成物） | 由 `lessons_tool.py index` / `intake-index.py` 生成并校验漂移 |
@@ -128,7 +137,7 @@ Thumbs.db
 | 路径 | 是否入库 | 说明 |
 |:--|:--|:--|
 | `.workflow/` | 忽略（受管段） | `.workflow/local-docs.json` 本机文档仓指针、`.workflow/evidence/` 工具原始日志，均本机/临时数据；`.workflow/local-docs.json` 同时写 `.git/info/exclude` 双保险 |
-| `.workbuddy/`、`.opencode/`、`.idea/` | 忽略（受管段） | 本机 AI 工具状态目录、IDE 目录，每机数据不入库 |
+| `AI 工具/编辑器/IDE 本地目录`（同上） | 忽略（受管段） | 每机平台配置/状态目录、编辑器设置不入库 |
 | `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md` | 入库 | Phase 0.9 seed 的开发规范（共享约定） |
 | `AGENTS.md` 的 `team-workflow-docs-pointer` 段 | 入库 | 让 AI 定位文档仓（只写 remote/占位，不写本机路径） |
 | 代码、测试、构建配置 | 入库 | 不属于工作流生成物 |
