@@ -5,6 +5,8 @@ verified: true
 version_tested: "2.1.353"
 instructions_file: "~/.claude/CLAUDE.md"
 skills_dir: "~/.claude/skills"
+commands_dir: "~/.claude/commands"
+commands_format: "markdown"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "bundled agents-sync mirror ~/.claude/skills + ~/.claude/CLAUDE.md symlink"

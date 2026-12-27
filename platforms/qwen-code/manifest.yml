@@ -5,6 +5,8 @@ verified: true
 version_tested: "0.30.8"
 instructions_file: "~/.qwen/QWEN.md"
 skills_dir: "~/.agents/skills"
+commands_dir: "~/.qwen/commands"
+commands_format: "markdown"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "universal .agents/skills + ~/.qwen/QWEN.md symlink (runtime verified)"

@@ -5,6 +5,8 @@ verified: true
 version_tested: "1.10.0"
 instructions_file: "~/.pi/agent/AGENTS.md"
 skills_dir: "~/.agents/skills"
+commands_dir: "~/.pi/agent/prompts"
+commands_format: "markdown"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "Agent Skills ~/.agents/skills + ~/.pi/agent/AGENTS.md (bundled scripts/agents-sync symlink; legacy file)"

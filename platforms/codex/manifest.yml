@@ -5,6 +5,8 @@ verified: false
 version_tested: ""
 instructions_file: "~/.codex/AGENTS.md"
 skills_dir: "~/.codex/skills"
+commands_dir: "~/.codex/prompts"
+commands_format: "markdown"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "agents-sync/legacy path ~/.codex/skills"

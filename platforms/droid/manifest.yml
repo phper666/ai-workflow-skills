@@ -5,6 +5,8 @@ verified: false
 version_tested: ""
 instructions_file: "~/.agents/AGENTS.md"
 skills_dir: "~/.agents/skills"
+commands_dir: "~/.factory/commands"
+commands_format: "markdown"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "universal .agents/skills (Vercel agents.md); runtime unverified"

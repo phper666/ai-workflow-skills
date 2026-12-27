@@ -5,6 +5,8 @@ verified: false
 version_tested: ""
 instructions_file: "~/.agents/AGENTS.md"
 skills_dir: "~/.continue/skills"
+commands_dir: "~/.continue/prompts"
+commands_format: "continue"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "path per Vercel agents.md; AGENTS.md unverified"

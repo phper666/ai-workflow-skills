@@ -183,56 +183,19 @@ platform_instructions_file() {
   expand_home "$val"
 }
 
-platform_commands_dir() {
-  local file val
-  file="$(manifest_path_for "$1")" || return 1
-  val="$(manifest_field commands_dir "$file")"
-  [ -n "$val" ] || return 1
-  expand_home "$val"
-}
-
-install_platform_commands() {
-  local platform="${PLATFORM:-opencode}" src_root cmd_dir f dest base link_target
-  for candidate in \
-    "$SRC_DIR/adapters/platform/$platform/commands" \
-    "$SCRIPT_DIR/adapters/platform/$platform/commands"; do
-    if [ -d "$candidate" ]; then src_root="$candidate"; break; fi
+sync_platform_commands() {
+  local mode="${1:-}" platform="${PLATFORM:-opencode}" script=""
+  for candidate in "$SRC_DIR/scripts/install_commands.py" "$SCRIPT_DIR/scripts/install_commands.py"; do
+    if [ -f "$candidate" ]; then script="$candidate"; break; fi
   done
-  [ -n "${src_root:-}" ] || return 0
-  cmd_dir="$(platform_commands_dir "$platform" 2>/dev/null || true)"
-  [ -n "$cmd_dir" ] || return 0
-  mkdir -p "$cmd_dir"
-  for f in "$src_root"/*.md; do
-    [ -f "$f" ] || continue
-    base="$(basename "$f")"
-    dest="$cmd_dir/$base"
-    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-      echo "   ⚠️ 已有同名命令文件（未覆盖）：$dest" >&2
-      continue
-    fi
-    if [ -L "$dest" ]; then
-      link_target="$(readlink "$dest" || true)"
-      case "$link_target" in
-        "$SRC_DIR"/*|"$SCRIPT_DIR"/*) ;;
-        *) echo "   ⚠️ 已有同名命令链接指向别处（未覆盖）：$dest" >&2; continue ;;
-      esac
-    fi
-    ln -sfn "$f" "$dest"
-    echo "   已链接命令 /$(basename "$base" .md) -> $dest"
-  done
-}
-
-uninstall_platform_commands() {
-  local platform="${PLATFORM:-opencode}" cmd_dir f link_target
-  cmd_dir="$(platform_commands_dir "$platform" 2>/dev/null || true)"
-  [ -n "$cmd_dir" ] && [ -d "$cmd_dir" ] || return 0
-  for f in "$cmd_dir"/*.md; do
-    [ -L "$f" ] || continue
-    link_target="$(readlink "$f" || true)"
-    case "$link_target" in
-      "$SRC_DIR"/*|"$SCRIPT_DIR"/*) rm -f "$f" ;;
-    esac
-  done
+  [ -n "$script" ] || return 0
+  if [ "$mode" = "--uninstall" ]; then
+    python3 "$script" --repo-root "$SRC_DIR" --platform "$platform" --uninstall \
+      || echo "   ⚠️ 自定义命令卸载失败（继续）" >&2
+  else
+    python3 "$script" --repo-root "$SRC_DIR" --platform "$platform" \
+      || echo "   ⚠️ 自定义命令安装失败（继续）" >&2
+  fi
 }
 
 # agents-sync 检测：显式 AGENTS_SYNC_BIN > 仓库内置 scripts/agents-sync > PATH > ~/.local/bin/agents-sync
@@ -314,7 +277,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
       esac
     fi
   done
-  uninstall_platform_commands
+  sync_platform_commands --uninstall
   strip_team_workflow "$AGENTS"
   if [ -z "$PLATFORM" ] || [ "$PLATFORM" = "opencode" ]; then
     if SLIM_SYNC="$(find_slim_sync)"; then
@@ -408,7 +371,7 @@ for s in "${SKILLS[@]}"; do
   ln -sfn "${SRC_DIR}/core/skills/$s" "$dest"
 done
 echo "   linked ${#SKILLS[@]} 个 skill -> $TARGET_DIR"
-install_platform_commands
+sync_platform_commands
 echo "== 2.5/4 冲突检测（git skills 同类冲突）"
 if [ -f "$SCRIPT_DIR/scripts/detect-git-conflicts.sh" ]; then
   SKILLS_DIR="$TARGET_DIR" bash "$SCRIPT_DIR/scripts/detect-git-conflicts.sh" || true   # 提示语气，不阻断

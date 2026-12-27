@@ -5,6 +5,8 @@ verified: false
 version_tested: ""
 instructions_file: "~/.cursor/AGENTS.md"
 skills_dir: "~/.cursor/skills"
+commands_dir: "~/.cursor/commands"
+commands_format: "markdown-plain"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "legacy menu option 3 / manual"

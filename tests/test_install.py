@@ -112,7 +112,7 @@ class InstallTests(unittest.TestCase):
         self.assertTrue(link.is_symlink(), f"missing command symlink {link}")
         self.assertEqual(
             link.resolve(),
-            (REPO_ROOT / "adapters/platform/opencode/commands/team-flow-join.md").resolve(),
+            (REPO_ROOT / "adapters/commands/team-flow-join.md").resolve(),
         )
         self.assertIn("已链接命令 /team-flow-join", proc.stdout)
         # 已有同名实体文件不被覆盖
@@ -134,6 +134,76 @@ class InstallTests(unittest.TestCase):
         proc2 = self.run_install("--platform", "opencode", "--uninstall")
         self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
         self.assertFalse(link.exists() or link.is_symlink())
+
+    def test_all_command_platforms_install_and_uninstall(self) -> None:
+        symlink_platforms = {
+            "opencode": ".config/opencode/commands/team-flow-join.md",
+            "claude-code": ".claude/commands/team-flow-join.md",
+            "codex": ".codex/prompts/team-flow-join.md",
+            "qwen-code": ".qwen/commands/team-flow-join.md",
+            "pi": ".pi/agent/prompts/team-flow-join.md",
+            "droid": ".factory/commands/team-flow-join.md",
+            "roo-code": ".roo/commands/team-flow-join.md",
+            "crush": ".config/crush/commands/team-flow-join.md",
+            "amp": ".config/amp/commands/team-flow-join.md",
+        }
+        plain_platforms = {
+            "cursor": ".cursor/commands/team-flow-join.md",
+            "windsurf": ".codeium/windsurf/global_workflows/team-flow-join.md",
+            "cline": "Documents/Cline/Workflows/team-flow-join.md",
+        }
+        canonical = (REPO_ROOT / "adapters/commands/team-flow-join.md").resolve()
+        for platform, rel in symlink_platforms.items():
+            with self.subTest(platform=platform, mode="symlink"):
+                proc = self.run_install("--platform", platform)
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                link = self.home / rel
+                self.assertTrue(link.is_symlink(), f"missing symlink {link}")
+                self.assertEqual(link.resolve(), canonical)
+                self.assertIn("已链接命令 /team-flow-join", proc.stdout)
+                proc = self.run_install("--platform", platform, "--uninstall")
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                self.assertFalse(link.exists() or link.is_symlink())
+        for platform, rel in plain_platforms.items():
+            with self.subTest(platform=platform, mode="plain"):
+                proc = self.run_install("--platform", platform)
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                target = self.home / rel
+                self.assertTrue(target.is_file() and not target.is_symlink())
+                text = target.read_text(encoding="utf-8")
+                self.assertIn("team-workflow:command:generated", text)
+                self.assertFalse(text.startswith("---"))
+                self.assertNotIn("$ARGUMENTS", text)
+                self.assertIn("加入团队研发流程", text)
+                proc = self.run_install("--platform", platform, "--uninstall")
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                self.assertFalse(target.exists())
+        # Continue：frontmatter invokable
+        proc = self.run_install("--platform", "continue")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        cont = self.home / ".continue/prompts/team-flow-join.md"
+        self.assertTrue(cont.is_file())
+        text = cont.read_text(encoding="utf-8")
+        self.assertIn("invokable: true", text)
+        self.assertIn("name: team-flow-join", text)
+        self.run_install("--platform", "continue", "--uninstall")
+        self.assertFalse(cont.exists())
+        # Gemini CLI：TOML + {{args}}
+        proc = self.run_install("--platform", "gemini-cli")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        toml_path = self.home / ".gemini/commands/team-flow-join.toml"
+        self.assertTrue(toml_path.is_file())
+        text = toml_path.read_text(encoding="utf-8")
+        self.assertIn('description = "', text)
+        self.assertIn("prompt = ", text)
+        self.assertIn("{{args}}", text)
+        self.assertNotIn("$ARGUMENTS", text)
+        self.run_install("--platform", "gemini-cli", "--uninstall")
+        self.assertFalse(toml_path.exists())
+        # 无原生命令目录的平台（如 zed）安装成功且不创建命令文件
+        proc = self.run_install("--platform", "zed")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertFalse(list(self.home.rglob("*team-flow-join*")))
 
     def test_conflict_detection_warns_but_installs(self) -> None:
         skills_dir = self.home / ".config/opencode/skills"

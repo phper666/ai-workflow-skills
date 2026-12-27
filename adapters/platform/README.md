@@ -30,6 +30,29 @@ Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、D
 3. 在 `docs/platform-support.md` 登记等级与验证证据；
 4. 跑 `scripts/validate-docs-consistency.py` 与 `tests/run-tests.sh`。
 
+## 自定义命令 `/team-flow-join`（全平台）
+
+`/team-flow-join`（新电脑/新成员加入已有团队流程）统一由 `adapters/commands/team-flow-join.md` 单源维护，`scripts/install_commands.py` 按平台 manifest 的 `commands_dir` + `commands_format` 安装（`install.sh` 自动调用，`--uninstall` 清理；用户同名文件不覆盖）：
+
+| 平台 | 全局命令目录 | 格式 | 调用 |
+|:--|:--|:--|:--|
+| opencode | `~/.config/opencode/commands/` | markdown 软链 | `/team-flow-join` |
+| claude-code | `~/.claude/commands/` | markdown 软链 | `/team-flow-join` |
+| codex | `~/.codex/prompts/` | markdown 软链 | `/prompts:team-flow-join` |
+| qwen-code | `~/.qwen/commands/` | markdown 软链 | `/team-flow-join` |
+| pi | `~/.pi/agent/prompts/` | markdown 软链 | `/team-flow-join` |
+| droid | `~/.factory/commands/` | markdown 软链 | `/team-flow-join` |
+| roo-code | `~/.roo/commands/` | markdown 软链 | `/team-flow-join` |
+| crush | `~/.config/crush/commands/` | markdown 软链 | `/team-flow-join` |
+| amp | `~/.config/amp/commands/` | markdown 软链 | `/team-flow-join` |
+| cursor | `~/.cursor/commands/` | 纯 Markdown | `/team-flow-join` |
+| windsurf | `~/.codeium/windsurf/global_workflows/` | 纯 Markdown | `/team-flow-join` |
+| cline | `~/Documents/Cline/Workflows/` | 纯 Markdown | `/team-flow-join` |
+| continue | `~/.continue/prompts/` | Continue prompt（`invokable: true`） | `/team-flow-join` |
+| gemini-cli | `~/.gemini/commands/` | TOML（`{{args}}`） | `/team-flow-join` |
+
+其余 13 个平台（aider-desk / antigravity / codebuddy / command-code / dsh-harness / github-copilot / goose / kimi-code-cli / kiro-cli / openclaw / openhands / pochi / zed）无独立全局自定义命令目录或命令机制未验证：通过全局 `AGENTS.md` 路由 + `phper666-teamflow-workflow-setup` skill 描述，用户直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/team-flow-join ...`（平台当作普通文本）同样触发 join 子流程。
+
 ## 能力降级矩阵（T4）
 
 每个 `platforms/<id>/manifest.yml` 的 `fallback` 必须声明以下 6 项；缺能力时显式 `DEGRADED`/`BLOCKED`，不得静默跳过：
