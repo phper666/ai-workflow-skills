@@ -85,6 +85,7 @@
 ```
 
 - 本机路径落 `<docs 仓>/.workflow/local-repos.json`（`layout_setup.py apply` 自动写；`.workflow/` 已 git-ignore）；代码仓侧 `<代码仓>/.workflow/local-docs.json`（`.git/info/exclude` 忽略）供 AI 定位文档仓；
+- **新电脑/新开发切入**：clone 文档仓 + 自己负责的代码仓后，跑 `python3 <skill>/scripts/layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]`；只写本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件、不重跑接入；本机仓 `origin` 与登记 remote 不一致默认拒绝（`REMOTE_MISMATCH`），确认无误加 `--force`；
 - 解析：`python3 <skill>/scripts/layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`；优先级：参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> `.workflow/local-repos.json` > 旧 `local_path`；变量只是可选覆盖，**用户无需理解**；
 - 自动发现：`apply` 未传 `--be-local/--fe-local` 时按 `git remote get-url origin` 在同级目录匹配代码仓；匹配不到才问「代码仓在哪个目录？」；
 - 候选仓确认：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配标记或同级目录自行发现的仓）必须先让用户确认路径与 remote，不得静默采用；

@@ -399,5 +399,165 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertIn("LOCAL_PATH_IN_TEAM_CONFIG", codes)
 
 
+    def _onboarded_docs(self, docs: Path, remote: str, be_local: Path) -> None:
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be_local),
+            "--be-remote",
+            remote,
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+
+    def test_join_new_machine_writes_local_pointer_and_where_resolves(self) -> None:
+        remote = "https://github.com/example/app.git"
+        docs = self.make_repo("docs-join")
+        be_a = self.make_repo("be-join-a")
+        self._onboarded_docs(docs, remote, be_a)
+        shared_before = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+
+        be_b = self.make_repo("be-join-b", root="machine-b")
+        self.git(be_b, "remote", "add", "origin", remote)
+        code, data = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--local", str(be_b)
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["business"], "default")
+        self.assertEqual(data["role"], "be")
+        self.assertEqual(data["local"], str(be_b.resolve()))
+        self.assertEqual(data["remote"], remote)
+        self.assertEqual(data["warnings"], [])
+        # 共享文件不动，只写本机指针
+        self.assertEqual(
+            shared_before, (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+        )
+        store = json.loads(
+            (docs / ".workflow/local-repos.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(store["businesses"]["default"]["be"], str(be_b.resolve()))
+        pointer = json.loads(
+            (be_b / ".workflow/local-docs.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(pointer["docs_repo"], str(docs.resolve()))
+        self.assertIn(".workflow/local-docs.json", (be_b / ".git/info/exclude").read_text(encoding="utf-8"))
+        code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
+        self.assertEqual(code, 0, where)
+        self.assertEqual(where["path"], str(be_b.resolve()))
+        # 幂等：再跑一次无变更
+        code, again = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--local", str(be_b)
+        )
+        self.assertEqual(code, 0, again)
+        self.assertEqual(again["changed"], [])
+
+    def test_join_remote_mismatch_needs_force(self) -> None:
+        remote = "https://github.com/example/app.git"
+        docs = self.make_repo("docs-join-mismatch")
+        be_a = self.make_repo("be-join-m1")
+        self._onboarded_docs(docs, remote, be_a)
+        wrong = self.make_repo("be-join-m2", root="machine-b")
+        self.git(wrong, "remote", "add", "origin", "https://github.com/other/wrong.git")
+        code, data = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--local", str(wrong)
+        )
+        self.assertEqual(code, 1, data)
+        self.assertEqual(data["error"], "REMOTE_MISMATCH")
+        self.assertEqual(data["local_remote"], "https://github.com/other/wrong.git")
+        self.assertEqual(data["expected_remote"], remote)
+        store = json.loads(
+            (docs / ".workflow/local-repos.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(store["businesses"]["default"]["be"], str(be_a.resolve()))
+        code, forced = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--local", str(wrong), "--force"
+        )
+        self.assertEqual(code, 0, forced)
+        self.assertIn("REMOTE_MISMATCH_FORCED", forced["warnings"])
+
+    def test_join_errors_not_onboarded_missing_dir_and_business(self) -> None:
+        empty = self.make_repo("docs-join-empty")
+        be = self.make_repo("be-join-e")
+        code, data = self.run_layout(
+            "join", "--repo", str(empty), "--role", "be", "--local", str(be)
+        )
+        self.assertEqual(code, 1, data)
+        self.assertEqual(data["error"], "NOT_ONBOARDED")
+        docs = self.make_repo("docs-join-errs")
+        be_a = self.make_repo("be-join-e2")
+        self._onboarded_docs(docs, "https://github.com/example/app.git", be_a)
+        code, data = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--local",
+            str(self.tmp / "no-such-dir"),
+        )
+        self.assertEqual(code, 1, data)
+        self.assertEqual(data["error"], "LOCAL_NOT_FOUND")
+        # 多业务：缺 --business 报 BUSINESS_REQUIRED，未知业务报 UNKNOWN_BUSINESS
+        docs_m = self.make_repo("docs-join-multi")
+        r1 = "https://github.com/example/a1.git"
+        r2 = "https://github.com/example/a2.git"
+        for biz in ("a1", "a2"):
+            code, data = self.run_layout(
+                "apply",
+                "--mode",
+                "A",
+                "--project",
+                biz,
+                "--docs-root",
+                biz,
+                "--repo",
+                str(docs_m),
+                "--be-local",
+                str(self.make_repo(f"be-{biz}")),
+                "--be-remote",
+                r1 if biz == "a1" else r2,
+                "--confirm",
+            )
+            self.assertEqual(code, 0, data)
+        local = self.make_repo("be-join-multi", root="machine-m")
+        self.git(local, "remote", "add", "origin", r1)
+        code, data = self.run_layout(
+            "join", "--repo", str(docs_m), "--role", "be", "--local", str(local)
+        )
+        self.assertEqual(code, 1, data)
+        self.assertEqual(data["error"], "BUSINESS_REQUIRED")
+        code, data = self.run_layout(
+            "join",
+            "--repo",
+            str(docs_m),
+            "--role",
+            "be",
+            "--local",
+            str(local),
+            "--business",
+            "nope",
+        )
+        self.assertEqual(code, 1, data)
+        self.assertEqual(data["error"], "UNKNOWN_BUSINESS")
+        code, ok = self.run_layout(
+            "join",
+            "--repo",
+            str(docs_m),
+            "--role",
+            "be",
+            "--local",
+            str(local),
+            "--business",
+            "a1",
+        )
+        self.assertEqual(code, 0, ok)
+        self.assertEqual(ok["business"], "a1")
+
+
 if __name__ == "__main__":
     unittest.main()

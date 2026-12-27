@@ -878,6 +878,108 @@ def cmd_where(args: argparse.Namespace) -> int:
     )
 
 
+def _git_origin(path: Path) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(path), "remote", "get-url", "origin"],
+        capture_output=True,
+        text=True,
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def _configured_remote(root: Path, docs_root: Path, business: str, role: str) -> str:
+    entry = read_team_repo_entry(docs_root / "docs/spec/团队配置.md", role)
+    remote = entry.get("remote") if isinstance(entry.get("remote"), str) else ""
+    if not remote:
+        cfg_path = root / "workflow.config.json"
+        if cfg_path.is_file():
+            try:
+                cfg = load_workflow_config(cfg_path)
+            except ValueError:
+                cfg = {}
+            raw = cfg.get("businesses", {}).get(business, {}).get("code_repos", {}).get(role)
+            if isinstance(raw, str):
+                remote = raw
+    return remote or ""
+
+
+def cmd_join(args: argparse.Namespace) -> int:
+    root = Path(args.repo).resolve()
+    role = args.role
+
+    def fail(code: str, message: str, **extra: object) -> int:
+        print(
+            json.dumps(
+                {"ok": False, "error": code, "message": message, "role": role, **extra},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 1
+
+    local = expand_path(args.local, root)
+    if not local.is_dir():
+        return fail("LOCAL_NOT_FOUND", f"代码仓本机目录不存在：{local}，请检查 --local")
+    local = local.resolve()
+    if not (root / "workflow.config.json").is_file() and not (
+        root / "docs/spec/团队配置.md"
+    ).is_file():
+        return fail(
+            "NOT_ONBOARDED",
+            "当前目录不是已接入的文档仓（缺 workflow.config.json / docs/spec/团队配置.md）；首次接入请用 apply",
+        )
+    try:
+        business, docs_root = resolve_business_root(root, args.business)
+    except ValueError as exc:
+        code, _, message = str(exc).partition(":")
+        return fail(code.strip() or "CONFIG_ERROR", message.strip())
+
+    remote = _configured_remote(root, docs_root, business, role)
+    warnings: list[str] = []
+    local_remote = ""
+    if (local / ".git").exists():
+        local_remote = _git_origin(local)
+        if remote and local_remote and _normalize_remote(remote) != _normalize_remote(
+            local_remote
+        ):
+            if not getattr(args, "force", False):
+                return fail(
+                    "REMOTE_MISMATCH",
+                    f"本机仓 remote（{local_remote}）与项目登记（{remote}）不一致；确认无误加 --force",
+                    local_remote=local_remote,
+                    expected_remote=remote,
+                )
+            warnings.append("REMOTE_MISMATCH_FORCED")
+    else:
+        warnings.append("LOCAL_NOT_GIT_REPO")
+
+    operations: list[dict] = []
+    store = load_local_store(root)
+    biz = dict(store["businesses"].get(business, {}))
+    biz[role] = str(local)
+    store["businesses"][business] = biz
+    store_text = json.dumps(store, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    write_if_changed(root / LOCAL_STORE_REL, store_text, operations, LOCAL_STORE_REL)
+    ensure_exclude_entry(root, ".workflow/", operations)
+    write_local_docs_pointer(
+        local, root, docs_root, "" if business == "default" else business, operations
+    )
+    payload: dict[str, object] = {
+        "ok": True,
+        "business": business,
+        "role": role,
+        "local": str(local),
+        "docs_repo": str(root),
+        "docs_root": str(docs_root),
+        "changed": operations,
+        "warnings": warnings,
+    }
+    if remote:
+        payload["remote"] = remote
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -907,6 +1009,15 @@ def build_parser() -> argparse.ArgumentParser:
     where.add_argument("--role", required=True, choices=("be", "fe", "docs"))
     where.add_argument("--business", "--project", dest="business", default=None)
     where.set_defaults(func=cmd_where)
+    join = sub.add_parser(
+        "join", help="新电脑/新开发：写入本机路径指针（不改共享文件、不重新接入）"
+    )
+    join.add_argument("--repo", default=".", help="文档仓根")
+    join.add_argument("--role", required=True, choices=("be", "fe"))
+    join.add_argument("--local", required=True, help="本机代码仓目录")
+    join.add_argument("--business", "--project", dest="business", default=None)
+    join.add_argument("--force", action="store_true", help="remote 不匹配也继续")
+    join.set_defaults(func=cmd_join)
     return parser
 
 

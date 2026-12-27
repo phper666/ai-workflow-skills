@@ -7,6 +7,7 @@
 - **不猜 remote URL**：本机未检出且用户未给 remote 时直接问用户要本机目录或 remote URL；禁止从 git 历史/旧配置/目录名/账号猜测/拼接，禁止用 `git ls-remote` 反查（用户明确给出的 URL 可验证可达性）；不提供则该侧 N/A 跳过
 - **候选仓必须确认**：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配仓或同级目录自行发现的仓）必须展示路径与 remote 并等用户确认后 `apply`，不得静默初始化
 - **不自动提交**：接入完成后只输出变更清单并询问是否提交，不自动 `git commit` / `git push`；检查是否已接入以当前工作树为准（空仓/回滚后按首次接入）
+- **新电脑/新开发一键切入**：新增 `layout_setup.py join --repo <docs-repo> --role be|fe --local <dir> [--business <id>] [--force]`：只写本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件/不重跑接入；校验代码仓 `origin` 与共享登记 remote，不一致报 `REMOTE_MISMATCH` 默认拒绝（确认后 `--force`）；错误码 `NOT_ONBOARDED`/`LOCAL_NOT_FOUND`/`BUSINESS_REQUIRED`/`UNKNOWN_BUSINESS`；同步 SKILL、SOP、配置说明、快速上手；新增 3 组 join 测试
 - 同步 `docs/团队AI研发工作流-配置说明.md`（接入提问约定 + 候选仓确认/不猜 remote）；新增行为 eval 场景 `workflow-setup-ask-001`、`workflow-setup-missing-repo-001`（待 live 运行，已在 baseline waiver 登记）；README / `docs/快速上手.md` 版本 pin 暂保持 `v1.6.3`，打 tag `v1.6.4` 发布时再同步
 
 ## v1.6.3 — 2026-12-27（workflow-setup：提问规范 + 多机/多产品路径可移植）
