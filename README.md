@@ -110,7 +110,7 @@
 | `docs/quality/` · `docs/qa/` · `docs/records/` · `docs/lessons/` | CQ/CR 质量基线、QA 用例矩阵、实现/核验记录、经验沉淀 |
 | BE/FE 代码仓 `docs/development/` | `backend/frontend-development-conventions.md`（Phase 0.9 落到各自代码仓，不复制进共享 docs 仓） |
 
-仓布局支持 A/B/C：**A 独立文档仓 + BE/FE 代码仓**（远程代码仓 URL 需用户确认后 clone；本机路径写 docs 仓 `.workflow/local-repos.json` 不入库，解析用 `layout_setup.py where`）；**B 文档放 BE 代码仓 + FE 独立仓**；**C 单项目仓**。多业务共享文档仓（方案 A 布局）：仓根 `workflow.config.json` 做业务路由/元信息，各业务 `<docs_root>/docs/spec/团队配置.md` 为唯一载体源；脚本统一 `--scope <business>`。新电脑/新开发切入：`/team-flow-join`（14 个平台原生斜杠命令，其余平台说「加入团队研发流程」或输入 `/team-flow-join` 同样触发；调用 `layout_setup.py join`，只写本机路径指针，不重跑接入；缺信息逐项询问；代码仓可给本机目录或 remote URL，确认后 clone）。完整说明见 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md)。
+仓布局支持 A/B/C：**A 独立文档仓 + BE/FE 代码仓**（远程代码仓 URL 需用户确认后 clone；本机路径写 docs 仓 `.workflow/local-repos.json` 不入库，解析用 `layout_setup.py where`）；**B 文档放 BE 代码仓 + FE 独立仓**；**C 单项目仓**。多业务共享文档仓（方案 A 布局）：仓根 `workflow.config.json` 做业务路由/元信息，各业务 `<docs_root>/docs/spec/团队配置.md` 为唯一载体源；脚本统一 `--scope <business>`。新电脑/新开发切入：`/workflow-join`（14 个平台原生斜杠命令，其余平台说「加入团队研发流程」或输入 `/workflow-join` 同样触发；调用 `layout_setup.py join`，只写本机路径指针，不重跑接入；缺信息逐项询问；代码仓可给本机目录或 remote URL，确认后 clone）。完整说明见 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md)。
 
 ## git 工具与 PR 合并
 

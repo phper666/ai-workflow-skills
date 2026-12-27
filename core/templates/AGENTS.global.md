@@ -14,13 +14,13 @@
 - 经验沉淀 → phper666-teamflow-lesson-deposit
 - 共识规则变更传播 → phper666-teamflow-change-propagation
 - 项目接入/更新 → phper666-teamflow-workflow-setup
-- 加入团队研发流程 / 新电脑或新成员切入（`/team-flow-join`、「加入团队研发流程」「加入 xxx 项目」）→ phper666-teamflow-workflow-setup（**只走 join 子流程**：`layout_setup.py join` 绑定本机代码仓并写本机路径指针，缺信息逐项问，不重跑接入；无原生斜杠命令的平台按这句话自然语言触发）
+- 加入团队研发流程 / 新电脑或新成员切入（`/workflow-join`、「加入团队研发流程」「加入 xxx 项目」）→ phper666-teamflow-workflow-setup（**只走 join 子流程**：`layout_setup.py join` 绑定本机代码仓并写本机路径指针，缺信息逐项问，不重跑接入；无原生斜杠命令的平台按这句话自然语言触发）
 
 ### Skill 加载与路由纪律（触发前必读）
 
 - 当用户请求匹配任一已列出 skill 的描述时，必须先用平台提供的 skill 加载工具加载最匹配的 skill（如 Skill 工具 / 读取 `SKILL.md`），再回答或执行；不得未加载就回复空仓库/无法处理/凭记忆作答。
 - 多个 skill 描述相似或请求同时匹配通用工具类 skill（任务/评论/提交/文档等）与团队流程 skill 时，必须加载 `phper666-*` 团队 skill，不要用通用工具类 skill 替代。
-- 常见路由（仅作示例，不限于此）：提交代码/写 commit message → `phper666-git-commit`；提 PR/合并/查 PR 是否已合并 → `phper666-git-pr`；并行/工作树 → `phper666-git-worktree`；回滚已合并需求 → `phper666-git-rollback`；给任务/工作项添加评论、写子任务模板 → `phper666-teamflow-story-to-contract`；回答 Q-item、处理 Q-item 文件/扫描评论协议、把结论追加到 description → `phper666-teamflow-consensus-scan`；项目概览/最近改动 → `phper666-teamflow-project-overview`；接入需求/外部 PRD+原型/内部需求澄清 → `phper666-teamflow-consensus-doc`（项目接入/初始化工作流走 `workflow-setup`；加入团队/新电脑切入 `/team-flow-join` 也走 `workflow-setup` 的 join 子流程）；共识/规则/模板/Q-item 创建 → 对应 `phper666-teamflow-consensus-doc` / `consensus-scan` / `workflow-setup`。
+- 常见路由（仅作示例，不限于此）：提交代码/写 commit message → `phper666-git-commit`；提 PR/合并/查 PR 是否已合并 → `phper666-git-pr`；并行/工作树 → `phper666-git-worktree`；回滚已合并需求 → `phper666-git-rollback`；给任务/工作项添加评论、写子任务模板 → `phper666-teamflow-story-to-contract`；回答 Q-item、处理 Q-item 文件/扫描评论协议、把结论追加到 description → `phper666-teamflow-consensus-scan`；项目概览/最近改动 → `phper666-teamflow-project-overview`；接入需求/外部 PRD+原型/内部需求澄清 → `phper666-teamflow-consensus-doc`（项目接入/初始化工作流走 `workflow-setup`；加入团队/新电脑切入 `/workflow-join` 也走 `workflow-setup` 的 join 子流程）；共识/规则/模板/Q-item 创建 → 对应 `phper666-teamflow-consensus-doc` / `consensus-scan` / `workflow-setup`。
 - 当请求是「给工作项/任务的 Q-item 添加评论」时选 `phper666-teamflow-story-to-contract`；当请求是「回答 Q-item 并回写」或「把 Q-item 结论追加到 description」或处理 Q-item 文件/扫描评论协议时选 `phper666-teamflow-consensus-scan`。
 - 仅当请求与 skill 描述直接匹配时才加载；负向请求（仅查看 git log、闲聊、与 skill 无关）不要加载。
 - 即使仓库为空或信息不足，匹配到 skill 时也必须先加载，再按 skill 的阻塞/提示规则处理。

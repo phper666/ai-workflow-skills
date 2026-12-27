@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""按平台 manifest 安装/卸载团队流程自定义命令（/team-flow-join）。
+"""按平台 manifest 安装/卸载团队流程自定义命令（`adapters/commands/*.md`）。
 
+命名约定：所有自定义命令统一 `workflow-` 前缀，源文件放 `adapters/commands/`。
 读取 `platforms/<platform>/manifest.yml` 的 `commands_dir`（缺省跳过）与
-`commands_format`，把 `adapters/commands/*.md` 渲染成平台可用格式：
+`commands_format`，把源文件渲染成平台可用格式：
 
 - markdown：软链源文件（带 YAML frontmatter description，支持 $ARGUMENTS）
 - markdown-plain：去掉 frontmatter 的纯 Markdown（参数由用户消息附带）
@@ -35,35 +36,40 @@ def manifest_values(repo_root: Path, platform: str) -> dict[str, str]:
     return values
 
 
-def load_source(repo_root: Path) -> tuple[str, str, Path]:
-    src = repo_root / SOURCE_REL / "team-flow-join.md"
-    text = src.read_text(encoding="utf-8")
-    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
-    if not m:
-        raise SystemExit(f"命令源文件缺 frontmatter：{src}")
-    front, body = m.group(1), m.group(2)
-    description = ""
-    for line in front.splitlines():
-        if line.startswith("description:"):
-            description = line.split(":", 1)[1].strip().strip('"').strip("'")
-            break
-    return description, body.strip() + "\n", src
+def load_sources(repo_root: Path) -> list[tuple[str, str, str, Path]]:
+    src_dir = repo_root / SOURCE_REL
+    items: list[tuple[str, str, str, Path]] = []
+    for src in sorted(src_dir.glob("*.md")):
+        text = src.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+        if not m:
+            raise SystemExit(f"命令源文件缺 frontmatter：{src}")
+        front, body = m.group(1), m.group(2)
+        description = ""
+        for line in front.splitlines():
+            if line.startswith("description:"):
+                description = line.split(":", 1)[1].strip().strip('"').strip("'")
+                break
+        items.append((src.stem, description, body.strip() + "\n", src))
+    return items
 
 
-def render(format_name: str, description: str, body: str) -> tuple[str, str]:
+def render(
+    stem: str, format_name: str, description: str, body: str
+) -> tuple[str, str]:
     if format_name == "markdown-plain":
         plain = body.replace(
             "$ARGUMENTS", "（用户在本命令后附带的文本；若为空则逐项询问）"
         )
         return (
-            "team-flow-join.md",
-            f"{MARKER_MD}\n# /team-flow-join — 加入团队研发流程\n\n{plain}",
+            f"{stem}.md",
+            f"{MARKER_MD}\n# /{stem} — 加入团队研发流程\n\n{plain}",
         )
     if format_name == "continue":
         return (
-            "team-flow-join.md",
+            f"{stem}.md",
             "---\n"
-            "name: team-flow-join\n"
+            f"name: {stem}\n"
             f"description: {description}\n"
             "invokable: true\n"
             "---\n"
@@ -73,7 +79,7 @@ def render(format_name: str, description: str, body: str) -> tuple[str, str]:
         escaped_desc = description.replace("\\", "\\\\").replace('"', '\\"')
         prompt = body.replace("$ARGUMENTS", "{{args}}")
         return (
-            "team-flow-join.toml",
+            f"{stem}.toml",
             f"{MARKER_TOML}\n"
             f'description = "{escaped_desc}"\n'
             "prompt = '''\n"
@@ -81,11 +87,6 @@ def render(format_name: str, description: str, body: str) -> tuple[str, str]:
             "'''\n",
         )
     raise SystemExit(f"不支持的 commands_format：{format_name}")
-
-
-def target_path(commands_dir: Path, format_name: str) -> Path:
-    name = "team-flow-join.toml" if format_name == "toml" else "team-flow-join.md"
-    return commands_dir / name
 
 
 def is_repo_owned_symlink(path: Path, repo_root: Path) -> bool:
@@ -106,38 +107,40 @@ def install(repo_root: Path, platform: str) -> int:
         return 0
     format_name = values.get("commands_format", "markdown") or "markdown"
     commands_dir = Path(commands_dir_raw).expanduser()
-    description, body, src = load_source(repo_root)
+    sources = load_sources(repo_root)
+    if not sources:
+        return 0
     commands_dir.mkdir(parents=True, exist_ok=True)
 
-    if format_name == "markdown":
-        target = target_path(commands_dir, format_name)
-        if target.exists() and not target.is_symlink():
-            print(f"   ⚠️ 已有同名命令文件（未覆盖）：{target}", file=sys.stderr)
-            return 0
+    for stem, description, body, src in sources:
+        if format_name == "markdown":
+            target = commands_dir / f"{stem}.md"
+            if target.exists() and not target.is_symlink():
+                print(f"   ⚠️ 已有同名命令文件（未覆盖）：{target}", file=sys.stderr)
+                continue
+            if target.is_symlink() and not is_repo_owned_symlink(target, repo_root):
+                print(f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}", file=sys.stderr)
+                continue
+            target.unlink(missing_ok=True)
+            target.symlink_to(src)
+            print(f"   已链接命令 /{stem} -> {target}")
+            continue
+
+        name, content = render(stem, format_name, description, body)
+        target = commands_dir / name
+        marker = MARKER_TOML if format_name == "toml" else MARKER_MD
         if target.is_symlink():
             if not is_repo_owned_symlink(target, repo_root):
                 print(f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}", file=sys.stderr)
-                return 0
-        target.unlink(missing_ok=True)
-        target.symlink_to(src)
-        print(f"   已链接命令 /team-flow-join -> {target}")
-        return 0
-
-    name, content = render(format_name, description, body)
-    target = commands_dir / name
-    marker = MARKER_TOML if format_name == "toml" else MARKER_MD
-    if target.is_symlink():
-        if not is_repo_owned_symlink(target, repo_root):
-            print(f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}", file=sys.stderr)
-            return 0
-        target.unlink()
-    elif target.exists():
-        existing = target.read_text(encoding="utf-8", errors="ignore")
-        if marker not in existing:
-            print(f"   ⚠️ 已有同名命令文件（未覆盖）：{target}", file=sys.stderr)
-            return 0
-    target.write_text(content, encoding="utf-8")
-    print(f"   已写入命令 /team-flow-join -> {target}")
+                continue
+            target.unlink()
+        elif target.exists():
+            existing = target.read_text(encoding="utf-8", errors="ignore")
+            if marker not in existing:
+                print(f"   ⚠️ 已有同名命令文件（未覆盖）：{target}", file=sys.stderr)
+                continue
+        target.write_text(content, encoding="utf-8")
+        print(f"   已写入命令 /{stem} -> {target}")
     return 0
 
 
@@ -150,19 +153,21 @@ def uninstall(repo_root: Path, platform: str) -> int:
     commands_dir = Path(commands_dir_raw).expanduser()
     if not commands_dir.is_dir():
         return 0
-    target = target_path(commands_dir, format_name)
-    if target.is_symlink():
-        if is_repo_owned_symlink(target, repo_root):
-            target.unlink(missing_ok=True)
-        return 0
-    if target.is_file():
-        marker = MARKER_TOML if format_name == "toml" else MARKER_MD
-        try:
-            text = target.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            return 0
-        if marker in text:
-            target.unlink(missing_ok=True)
+    for stem, _description, _body, _src in load_sources(repo_root):
+        name = f"{stem}.toml" if format_name == "toml" else f"{stem}.md"
+        target = commands_dir / name
+        if target.is_symlink():
+            if is_repo_owned_symlink(target, repo_root):
+                target.unlink(missing_ok=True)
+            continue
+        if target.is_file():
+            marker = MARKER_TOML if format_name == "toml" else MARKER_MD
+            try:
+                text = target.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if marker in text:
+                target.unlink(missing_ok=True)
     return 0
 
 

@@ -85,13 +85,45 @@
 ```
 
 - 本机路径落 `<docs 仓>/.workflow/local-repos.json`（`layout_setup.py apply` 自动写；`.workflow/` 已 git-ignore）；代码仓侧 `<代码仓>/.workflow/local-docs.json`（`.git/info/exclude` 忽略）供 AI 定位文档仓；
-- **新电脑/新开发切入**：支持斜杠命令的 14 个平台安装后可直接用 `/team-flow-join`（如 OpenCode / Claude Code / Codex `/prompts:team-flow-join` / Gemini CLI / Qwen / Pi / Cursor / Windsurf / Cline / Continue 等，见 `adapters/platform/README.md`），其他平台说「加入团队研发流程」或输入 `/team-flow-join` 同样触发；也可 clone 文档仓后（代码仓本机已有直接给目录；没有就给 remote 由 join 确认后 clone），跑 `python3 <skill>/scripts/layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]` 或 `join --repo <docs-repo> --role be|fe --remote <url> [--local <clone 目标目录>] [--confirm-clone] [--business <id>]`；只写本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件、不重跑接入；remote 与本机仓 `origin` 与登记不一致默认拒绝（`REMOTE_MISMATCH`），确认无误加 `--force`；clone 未确认返回 `CLONE_CONFIRMATION_REQUIRED`（展示目标路径），确认后才加 `--confirm-clone`；
+- **新电脑/新开发切入**：支持斜杠命令的 14 个平台安装后可直接用 `/workflow-join`（如 OpenCode / Claude Code / Codex `/prompts:workflow-join` / Gemini CLI / Qwen / Pi / Cursor / Windsurf / Cline / Continue 等，见 `adapters/platform/README.md`），其他平台说「加入团队研发流程」或输入 `/workflow-join` 同样触发；也可 clone 文档仓后（代码仓本机已有直接给目录；没有就给 remote 由 join 确认后 clone），跑 `python3 <skill>/scripts/layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]` 或 `join --repo <docs-repo> --role be|fe --remote <url> [--local <clone 目标目录>] [--confirm-clone] [--business <id>]`；只写本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件、不重跑接入；remote 与本机仓 `origin` 与登记不一致默认拒绝（`REMOTE_MISMATCH`），确认无误加 `--force`；clone 未确认返回 `CLONE_CONFIRMATION_REQUIRED`（展示目标路径），确认后才加 `--confirm-clone`；
 - 解析：`python3 <skill>/scripts/layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`；优先级：参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> `.workflow/local-repos.json` > 旧 `local_path`；变量只是可选覆盖，**用户无需理解**；
 - 自动发现：`apply` 未传 `--be-local/--fe-local` 时按 `git remote get-url origin` 在同级目录匹配代码仓；匹配不到才问「代码仓在哪个目录？」；
 - 候选仓确认：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配标记或同级目录自行发现的仓）必须先让用户确认路径与 remote，不得静默采用；
 - 不猜 remote：本机未检出且用户未给 remote URL 时直接问用户要本机目录或 remote URL；不得从 git 历史/旧配置/目录名/账号猜测或拼凑，也不得用 `git ls-remote` 反查（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone；
 - 只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** `--confirm-clone` clone 并写入 local store；拒绝/未 clone/无路径则记“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit；该侧本机未检出 = N/A，不报错不阻断（前端可只初始化 FE，后端可只初始化 BE）；
 - 旧格式 `be: { local_path: ... }` 仍兼容读取（支持 `~`、`${ENV_VAR}`、相对 docs 仓根），新接入不再写入；提交到共享配置的本机路径会被 `workflow_config.py validate` 记 warning（非阻断）。
+
+## `.gitignore` 规范（文档仓 / 代码仓）
+
+接入/`join` 时 `layout_setup.py` 只在仓库 `.gitignore` 追加/维护**受管段**（不覆盖原有内容，已有 `.workflow/` 规则时不重复写；重复执行幂等）：
+
+```gitignore
+# team-workflow:gitignore:begin v1
+.workflow/
+# team-workflow:gitignore:end v1
+```
+
+**文档仓（docs repo）**
+
+| 路径 | 是否入库 | 说明 |
+|:--|:--|:--|
+| `.workflow/` | 忽略（受管段） | 本机路径 `.workflow/local-repos.json`、`.workflow/evidence/` 原始日志与临时文件，每机/临时数据不入库 |
+| `docs/**`（spec / api / design / qa / prd / prototype / ui / quality / records / lessons） | 入库 | 共识、契约、Design、QA、记录、经验等团队唯一事实源 |
+| `_index/`（`requirements.json` + `README.md`） | 入库（生成物） | 由 `workflow-index.py build` 生成，提交后供 AI 检索并用 `check` 校验漂移；改动文档后重新生成 |
+| `docs/lessons/INDEX.md`、`docs/spec/输入索引.md` | 入库（生成物） | 由 `lessons_tool.py index` / `intake-index.py` 生成并校验漂移 |
+| `workflow.config.json`、`AGENTS.md` | 入库 | 路由/导航元信息 |
+| OS/IDE 杂项（如 `.DS_Store`） | 项目自定 | 不属工作流规范，工作流脚本不改动这些规则 |
+
+**代码仓（BE/FE，含模式 B 的 BE 仓与模式 C 单仓）**
+
+| 路径 | 是否入库 | 说明 |
+|:--|:--|:--|
+| `.workflow/` | 忽略（受管段） | `.workflow/local-docs.json` 本机文档仓指针、`.workflow/evidence/` 工具原始日志，均本机/临时数据；`.workflow/local-docs.json` 同时写 `.git/info/exclude` 双保险 |
+| `docs/development/backend-development-conventions.md` / `frontend-development-conventions.md` | 入库 | Phase 0.9 seed 的开发规范（共享约定） |
+| `AGENTS.md` 的 `team-workflow-docs-pointer` 段 | 入库 | 让 AI 定位文档仓（只写 remote/占位，不写本机路径） |
+| 代码、测试、构建配置 | 入库 | 不属于工作流生成物 |
+
+> 原则：**团队共享的协作事实必须入库**（含生成但需版本化/漂移校验的索引）；**本机路径、原始运行日志、临时证据不入库**。不自动修改与工作流无关的忽略规则。
 
 ## 有模式的配置
 

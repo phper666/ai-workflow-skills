@@ -355,7 +355,65 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(missing["error"], "LOCAL_REPO_NOT_FOUND")
 
+    def test_gitignore_managed_block_docs_and_code_repos(self) -> None:
+        docs = self.make_repo("docs-gi")
+        be = self.make_repo("be-gi", root="repos")
+        fe = self.make_repo("fe-gi", root="repos")
+        (docs / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+        (be / ".gitignore").write_text("dist/\n", encoding="utf-8")
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be),
+            "--be-remote",
+            "https://github.com/example/be.git",
+            "--fe-local",
+            str(fe),
+            "--fe-remote",
+            "https://github.com/example/fe.git",
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        for repo in (docs, be, fe):
+            gi = (repo / ".gitignore").read_text(encoding="utf-8")
+            self.assertIn("# team-workflow:gitignore:begin v1", gi)
+            self.assertIn("# team-workflow:gitignore:end v1", gi)
+            self.assertIn(".workflow/", gi)
+        self.assertIn("node_modules/", (docs / ".gitignore").read_text(encoding="utf-8"))
+        self.assertIn("dist/", (be / ".gitignore").read_text(encoding="utf-8"))
+        # 幂等：重复 apply 不重复写受管段
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be),
+            "--fe-local",
+            str(fe),
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        for repo in (docs, be, fe):
+            gi = (repo / ".gitignore").read_text(encoding="utf-8")
+            self.assertEqual(gi.count("# team-workflow:gitignore:begin v1"), 1)
+        # 已有 .workflow/ 规则（无受管段）不重复追加
+        legacy = self.make_repo("legacy-gi")
+        (legacy / ".gitignore").write_text(".workflow/\n", encoding="utf-8")
+        code, data = self.run_layout(
+            "apply", "--mode", "C", "--repo", str(legacy), "--confirm"
+        )
+        self.assertEqual(code, 0, data)
+        gi = (legacy / ".gitignore").read_text(encoding="utf-8")
+        self.assertEqual(gi.count(".workflow/"), 1)
+
     def test_validate_warns_local_paths_in_shared_config(self) -> None:
+
         docs = self.make_repo("docs-warn")
         (docs / "biz/docs/spec").mkdir(parents=True)
         (docs / "workflow.config.json").write_text(
@@ -446,6 +504,9 @@ class LayoutSetupTests(unittest.TestCase):
         )
         self.assertEqual(pointer["docs_repo"], str(docs.resolve()))
         self.assertIn(".workflow/local-docs.json", (be_b / ".git/info/exclude").read_text(encoding="utf-8"))
+        code_repo_gitignore = (be_b / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("# team-workflow:gitignore:begin v1", code_repo_gitignore)
+        self.assertIn(".workflow/", code_repo_gitignore)
         code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
         self.assertEqual(code, 0, where)
         self.assertEqual(where["path"], str(be_b.resolve()))

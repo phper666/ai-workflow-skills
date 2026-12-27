@@ -35,11 +35,11 @@
 | `zed` | Zed | Tier 3（未验证） | manifest-driven `--platform zed`；skills_dir `~/.agents/skills` | 未实测（路径来自 Vercel agents.md 或 agents-sync 约定） | 仅 registry/安装映射；需实际平台验证后升级 Tier |
 
 
-## 自定义命令 `/team-flow-join`
+## 自定义命令 `/workflow-join`
 
-- 14 个平台有原生全局命令安装（目录/格式见 `adapters/platform/README.md`）：opencode / claude-code / codex / qwen-code / pi / droid / roo-code / crush / amp / cursor / windsurf / cline / continue / gemini-cli（`install.sh` 自动安装，`--uninstall` 清理，不覆盖用户同名文件；Codex 调用为 `/prompts:team-flow-join`）。
-- 其余 13 个平台无独立全局命令机制（或未验证）：靠全局 AGENTS 路由 + workflow-setup skill 描述，直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/team-flow-join ...` 同样触发。
-- 命令本身不依赖斜杠机制：无原生命令的平台用户输入 `/team-flow-join` 作为文本，AI 按全局路由加载 workflow-setup 并执行 join 子流程。
+- 14 个平台有原生全局命令安装（目录/格式见 `adapters/platform/README.md`）：opencode / claude-code / codex / qwen-code / pi / droid / roo-code / crush / amp / cursor / windsurf / cline / continue / gemini-cli（`install.sh` 自动安装，`--uninstall` 清理，不覆盖用户同名文件；Codex 调用为 `/prompts:workflow-join`）。
+- 其余 13 个平台无独立全局命令机制（或未验证）：靠全局 AGENTS 路由 + workflow-setup skill 描述，直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/workflow-join ...` 同样触发。
+- 命令本身不依赖斜杠机制：无原生命令的平台用户输入 `/workflow-join` 作为文本，AI 按全局路由加载 workflow-setup 并执行 join 子流程。
 
 ## 验证记录
 

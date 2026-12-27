@@ -1,7 +1,7 @@
 ---
 name: phper666-teamflow-workflow-setup
 metadata.source: https://github.com/phper666/ai-workflow-skills
-description: 把任意项目（新项目或已有项目）接入"团队 AI 研发工作流"，也处理新电脑/新成员加入已有团队流程（/team-flow-join、「加入团队研发流程」「加入 xxx 项目」→ 只走 join 子流程：绑定本机代码仓、写本机路径指针，缺信息逐项问，不重跑接入）。当用户说"给这个项目接入研发工作流"、"初始化项目流程"、"搭建共识/契约文档结构"、"登记团队角色"、"配置待确认项载体（Q-items）"、"接入 workflow"、"这个项目要跑共识到契约的流程"时使用。接入完成后项目可立即开始跑共识文档→扫描→待确认闭环→契约→技术方案→实现纪律→交付就绪核验→上线验收→变更传播→沉淀的全流程。项目已接入过时，重跑本 skill 只会更新配置（幂等），不会破坏已有文档。边界：只做工作流层接入（模板/规则编号/Q-items/角色登记）；工程基线（git/脚手架/测试框架）检查与初始化归 phper666-teamflow-tech-design 工程基线三问，不在此重复。
+description: 把任意项目（新项目或已有项目）接入"团队 AI 研发工作流"，也处理新电脑/新成员加入已有团队流程（/workflow-join、「加入团队研发流程」「加入 xxx 项目」→ 只走 join 子流程：绑定本机代码仓、写本机路径指针，缺信息逐项问，不重跑接入）。当用户说"给这个项目接入研发工作流"、"初始化项目流程"、"搭建共识/契约文档结构"、"登记团队角色"、"配置待确认项载体（Q-items）"、"接入 workflow"、"这个项目要跑共识到契约的流程"时使用。接入完成后项目可立即开始跑共识文档→扫描→待确认闭环→契约→技术方案→实现纪律→交付就绪核验→上线验收→变更传播→沉淀的全流程。项目已接入过时，重跑本 skill 只会更新配置（幂等），不会破坏已有文档。边界：只做工作流层接入（模板/规则编号/Q-items/角色登记）；工程基线（git/脚手架/测试框架）检查与初始化归 phper666-teamflow-tech-design 工程基线三问，不在此重复。
 ---
 
 # 项目接入 AI 研发工作流
@@ -10,7 +10,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 ## 模式判定（先做）
 
-- **加入已有团队流程**（用户说 `/team-flow-join`、「加入团队研发流程」「加入 xxx 项目」，或当前目录已是已接入文档仓、用户只要绑定本机代码仓）：**只执行 join 子流程**（`layout_setup.py join`，见 Phase 0.8/0.9）；缺文档仓/业务/角色/代码仓位置/remote 才逐项询问，**不重跑接入、不问接入配置项、不改共享文件、不自动提交**。
+- **加入已有团队流程**（用户说 `/workflow-join`、「加入团队研发流程」「加入 xxx 项目」，或当前目录已是已接入文档仓、用户只要绑定本机代码仓）：**只执行 join 子流程**（`layout_setup.py join`，见 Phase 0.8/0.9）；缺文档仓/业务/角色/代码仓位置/remote 才逐项询问，**不重跑接入、不问接入配置项、不改共享文件、不自动提交**。
 - **项目接入/更新**：走下面完整流程。
 
 ## 执行前
@@ -64,7 +64,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
   python3 <skill>/scripts/layout_setup.py join --repo . --role be|fe --local <本机代码仓目录> [--business <id>] [--force]
   python3 <skill>/scripts/layout_setup.py join --repo . --role be|fe --remote <remote URL> [--local <clone 目标目录>] [--confirm-clone] [--business <id>] [--force]
   ```
-  脚本会幂等建 docs/AGENTS/质量模板、写 `## 文档仓布局`/`## 代码仓本地路径`、Mode A 多项目更新 `workflow.config.json`、Phase 0.9 seed 开发规范、给拆分代码仓写 `team-workflow-docs-pointer` AGENTS 指针；输出变更清单，**不自动 commit/push**。
+  脚本会幂等建 docs/AGENTS/质量模板、写 `## 文档仓布局`/`## 代码仓本地路径`、Mode A 多项目更新 `workflow.config.json`、Phase 0.9 seed 开发规范、给拆分代码仓写 `team-workflow-docs-pointer` AGENTS 指针；输出变更清单，**不自动 commit/push**。 同时给文档仓与代码仓 `.gitignore` 追加受管段 `# team-workflow:gitignore:begin v1 … end`（只忽略 `.workflow/`，不覆盖原有内容；已有 `.workflow/` 规则不重复写）。
 - **新电脑/新开发切入（不重跑接入）**：文档仓已接入并提交后，其他人只需 clone 文档仓 +（本机已有代码仓就直接用；没有则跑 join 给 `--remote` 并**等用户确认后**加 `--confirm-clone` clone），跑 `layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]`（或 `--remote <url> [--local <目标目录>] --confirm-clone`）：写入本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，**不改任何共享文件、不重新提问/初始化**；脚本校验 remote 与本机仓 `origin` 与共享配置登记的一致性，不一致默认拒绝（`REMOTE_MISMATCH`），确认无误才加 `--force`。join 失败按错误码处理：`NOT_ONBOARDED`（文档仓未接入 → 走正常接入）、`LOCAL_OR_REMOTE_REQUIRED`（要本机目录或 remote URL）、`LOCAL_NOT_FOUND`（目录不对 → 问用户或给 `--remote` clone）、`CLONE_CONFIRMATION_REQUIRED`（展示 clone 目标并确认后加 `--confirm-clone`）、`CLONE_FAILED`（remote 不可达/无权限）、`BUSINESS_REQUIRED`/`UNKNOWN_BUSINESS`（多业务文档仓需 `--business`）、`REMOTE_MISMATCH`（展示两侧 remote 让用户确认）；join 后直接按团队流程开发，不需要重跑 `workflow-setup`。
 - 多业务共享文档仓（方案 A）：根 `workflow.config.json` 只做路由元信息（不复制载体；`businesses`/`docs_root`/`code_repos`/`aliases`）；每业务 `<docs_root>/docs/spec/团队配置.md` 独立配 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）。
 - 工单策略可选 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单 `scripts/workflow_config.py`，工单拆解 `scripts/ticket_ai.py`；校验加 `--scope <business>`。
@@ -85,6 +85,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - **落点（必须按以下执行）**：
   - 只存在一侧仓 → 另一侧标 N/A 跳过，不报错不阻断。
   - **同仓**（BE+FE 或代码+docs）：同一目录落 `backend-development-conventions.md` / `frontend-development-conventions.md`，仓根 `AGENTS.md` **同时链接**；**分仓**各仓只落对应规范并只建对应链接。
+  - **`.gitignore`**：本机动数据与原始日志（`.workflow/`）由 `layout_setup.py` 在文档仓和代码仓 `.gitignore` 受管段忽略；共享事实（`docs/**`、`_index/`、`docs/development/*-development-conventions.md`、`AGENTS.md`）必须入库，完整规范见 `docs/团队AI研发工作流-配置说明.md`「`.gitignore` 规范」；不改与工作流无关的忽略规则。
   - **每仓**：用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm`（或 `layout_setup.py apply` 自动执行）从 `core/templates/` 的 `后端开发规范模板.md` / `前端开发规范模板.md` 复制到 `docs/development/`（写 provenance；已有不覆盖）；等价手工复制时也需保留 provenance；按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑；引用代码质量/审查清单用 **docs 仓 remote URL**（不写跨仓相对路径如 `../project-docs/...`；本机路径用 `layout_setup.py where` 解析）；规范留代码仓，**不复制进共享 docs 仓**。
   - 后续由 `phper666-teamflow-tech-design` §3.8 核对、`phper666-teamflow-implement-discipline` 执行；方案 A 可回填 `code_repos`（不提交机器绝对路径）。
 

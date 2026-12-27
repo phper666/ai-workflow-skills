@@ -28,6 +28,8 @@ SETUP = SCRIPT_DIR / "setup.py"
 SYNC = SCRIPT_DIR / "template_sync.py"
 DOC_POINTER_BEGIN = "<!-- team-workflow-docs-pointer:begin -->"
 DOC_POINTER_END = "<!-- team-workflow-docs-pointer:end -->"
+GITIGNORE_BEGIN = "# team-workflow:gitignore:begin v1"
+GITIGNORE_END = "# team-workflow:gitignore:end v1"
 LOCAL_STORE_REL = ".workflow/local-repos.json"
 LOCAL_DOCS_REL = ".workflow/local-docs.json"
 LOCAL_HINT = (
@@ -69,16 +71,19 @@ def load_local_store(root: Path) -> dict:
     return data
 
 
-def ensure_gitignore_entry(repo: Path, entry: str, operations: list[dict]) -> None:
+def ensure_gitignore_block(repo: Path, operations: list[dict]) -> None:
+    """受管段忽略 `.workflow/`；已有 `.workflow/` 规则时不重复写入，不覆盖用户内容。"""
     path = repo / ".gitignore"
     text = read(path)
     lines = [line.strip() for line in text.splitlines()]
-    if entry in lines or ".workflow/" in lines:
+    if any(line in {".workflow", ".workflow/"} for line in lines):
         return
     new = text
     if new and not new.endswith("\n"):
         new += "\n"
-    new += f"\n# 本机工作流路径（不入库）\n{entry}\n"
+    if new:
+        new += "\n"
+    new += f"{GITIGNORE_BEGIN}\n.workflow/\n{GITIGNORE_END}\n"
     write_if_changed(path, new, operations, f"{repo.name}:.gitignore")
 
 
@@ -95,7 +100,7 @@ def ensure_exclude_entry(repo: Path, entry: str, operations: list[dict]) -> None
         new += f"{entry}\n"
         write_if_changed(path, new, operations, f"{repo.name}:.git/info/exclude")
         return
-    ensure_gitignore_entry(repo, entry, operations)
+    ensure_gitignore_block(repo, operations)
 
 
 def write_local_docs_pointer(
@@ -538,7 +543,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
             LOCAL_STORE_REL,
         ):
             pass
-        ensure_gitignore_entry(docs_repo_root, ".workflow/", operations)
+    ensure_gitignore_block(docs_repo_root, operations)
 
     # Mode A 多项目：更新 workflow.config.json
     if plan["mode"] == "A" and plan["project"]:
@@ -597,6 +602,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
         local = Path(local_raw)
         if not local.is_dir():
             continue
+        ensure_gitignore_block(local, operations)
         template_id = (
             "backend-development-conventions"
             if role == "be"
@@ -1040,6 +1046,7 @@ def cmd_join(args: argparse.Namespace) -> int:
     write_local_docs_pointer(
         local, root, docs_root, "" if business == "default" else business, operations
     )
+    ensure_gitignore_block(local, operations)
     payload: dict[str, object] = {
         "ok": True,
         "business": business,
