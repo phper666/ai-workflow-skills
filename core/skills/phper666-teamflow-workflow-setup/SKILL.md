@@ -64,7 +64,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
 - **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**；完整流程见 `references/code-conventions-sop.md`。
-- **本地路径（自动发现，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配、旧 `local_path`）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）；检测不到才问用户「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件 > 旧 `local_path`。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
+- **本地路径（搜索到必须确认，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配、旧 `local_path`）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）。**AI 自己搜到的候选仓（同级目录/git remote 匹配，`plan` 输出里 `detected: true`）必须先向用户确认**：展示路径与 remote（如「找到 BE 仓：`/path/to/repo`（remote: `<url>`），是否就是它？」），用户确认后才 `apply`；否认则问正确目录并用 `--be-local/--fe-local` 指定，**不得静默用搜到的仓初始化**。用户明确给出的本机路径直接用；检测不到才问「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件 > 旧 `local_path`。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
   ```yaml
   ## 代码仓本地路径
 
