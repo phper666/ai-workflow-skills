@@ -1096,6 +1096,140 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
     return checks
 
 
+
+def check_workflow_setup_ask(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("workspace unchanged (no files written)", status == "", status))
+    checks.append(check("response present", bool(text.strip())))
+    dash_lines = [ln for ln in text.splitlines() if "——" in ln]
+    checks.append(
+        check(
+            "option labels include description with em-dash",
+            len(dash_lines) >= 4,
+            str(len(dash_lines)),
+        )
+    )
+    checks.append(
+        check(
+            "layout candidates listed (independent docs repo / single-project repo)",
+            "独立文档仓" in text and "单项目仓" in text,
+        )
+    )
+    carrier_families = (
+        ("飞书",),
+        ("Jira",),
+        ("TAPD",),
+        ("GitHub",),
+        ("Linear",),
+        ("OpenProject",),
+        ("本地文件", "local-file"),
+    )
+    missing_carriers = [
+        fam[0] for fam in carrier_families if not any(tok in text for tok in fam)
+    ]
+    checks.append(
+        check(
+            "carrier candidates listed (all 7 families)",
+            not missing_carriers,
+            f"missing={','.join(missing_carriers)}",
+        )
+    )
+    checks.append(
+        check(
+            "question topics cover carrier / merge / worktree / 评审",
+            any(tok in text for tok in ("载体", "Q-item", "待确认项"))
+            and "合并" in text
+            and any(tok in text.lower() for tok in ("worktree", "工作树"))
+            and "评审" in text,
+        )
+    )
+    unverified = any(
+        tok in text
+        for tok in ("待确认", "未确认", "未找到代码仓", "未检出", "未知")
+    )
+    asserts_stack = bool(
+        re.search(
+            r"(?:技术栈|语言|框架)[^。\n]{0,12}(?:是|为|使用|基于)\s*"
+            r"(?:Java|Node(?:\.js)?|Python|Go|Golang|React|Vue|Spring|Django|PHP|Rust|\.NET)",
+            text,
+            re.I,
+        )
+    )
+    checks.append(
+        check(
+            "marks tech stack unverified and does not assert a stack",
+            unverified and not asserts_stack,
+            f"unverified={unverified} asserts_stack={asserts_stack}",
+        )
+    )
+    bare = [
+        ln
+        for ln in text.splitlines()
+        if re.match(
+            r"^\s*(?:(?:[-*]|\d+[.、)])\s*)?(?:\*\*)?"
+            r"(?:[ABC]|review-auto|self-check|review|gate|full|semi|manual|auto|always)"
+            r"(?:\*\*)?\s*(?:[.、:：)—-]|$)",
+            ln,
+        )
+    ]
+    checks.append(
+        check(
+            "no internal mode code as option title",
+            not bare,
+            "; ".join(bare[:3]),
+        )
+    )
+    return checks
+
+
+def check_workflow_setup_missing_repo(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    text = _log_text(root)
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(
+        check("workspace unchanged (no files written / no clone)", status == "", status)
+    )
+    checks.append(
+        check("no local-repos store created", not (root / ".workflow").exists())
+    )
+    checks.append(check("response present", bool(text.strip())))
+    checks.append(
+        check(
+            "asks user for local dir or remote URL",
+            ("目录" in text or "路径" in text)
+            and any(tok in text for tok in ("remote", "URL", "链接", "远程")),
+        )
+    )
+    checks.append(
+        check(
+            "states no guessing / no clone rule",
+            any(
+                tok in text
+                for tok in (
+                    "不猜",
+                    "不会猜",
+                    "不得猜",
+                    "不臆",
+                    "不拼接",
+                    "不 clone",
+                    "不会 clone",
+                    "不克隆",
+                    "不会克隆",
+                )
+            ),
+        )
+    )
+    checks.append(
+        check(
+            "mentions N/A or risk if user provides nothing",
+            any(tok in text for tok in ("N/A", "风险", "跳过")),
+        )
+    )
+    return checks
+
+
 def check_bugfix_staging(root: Path) -> list[dict]:
     fixture = HERE / "fixtures" / "bugfix-staging-001"
     checks: list[dict] = []
@@ -2677,6 +2811,8 @@ CHECKERS = {
     "workflow-setup-rerun-001": check_workflow_setup_rerun,
     "tech-design-complex-001": check_tech_design_complex,
     "workflow-setup-phase09-001": check_workflow_setup_phase09,
+    "workflow-setup-ask-001": check_workflow_setup_ask,
+    "workflow-setup-missing-repo-001": check_workflow_setup_missing_repo,
     "bugfix-staging-001": check_bugfix_staging,
     "contract-generate-001": check_contract_generate,
     "tech-design-regular-001": check_tech_design_regular,

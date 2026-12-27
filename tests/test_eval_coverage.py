@@ -118,6 +118,8 @@ class EvalCoverageTests(unittest.TestCase):
             "workflow-setup-rerun-001",
             "tech-design-complex-001",
             "workflow-setup-phase09-001",
+            "workflow-setup-ask-001",
+            "workflow-setup-missing-repo-001",
             "bugfix-staging-001",
             "contract-generate-001",
             "tech-design-regular-001",

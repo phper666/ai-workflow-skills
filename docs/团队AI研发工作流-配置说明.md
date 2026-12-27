@@ -60,6 +60,12 @@
 - `ticket_ai.py plan|apply` 按该策略执行；预览输出 `business / site / project_key / ticket / q_item`；local-file 直接落盘，外部载体需 `--adapter-command`（`listItems` 去重复用、`createItem`、`readItem` 回读校验）；
 - 载体附加字段可写在 `ticket 载体` / `q-item 载体`（如 `{ idType: project_key, id: "CXG", site: "cxg.atlassian.net" }`）；q-item local-file 由 `qitem_local.py --business <id|alias>` 解析。
 
+## 接入提问约定（workflow-setup）
+
+- 首次接入必须逐项提问布局/载体/评审机制/合并模式/worktree/工具检查，不得用模板默认、示例或“沿用上次选择”自动填完直接跑；只有重跑已接入项目且用户说沿用才可跳过；
+- 提问选项用中文含义命名，说明写进 label（如「独立文档仓 + 前后端各一仓 —— 文档单独一仓，BE/FE 各自代码仓」），A/B/C、`full` 等内部代号只作括号对照，不当主标题；候选选项写全（超 4 项时其余候选名写进题干）；
+- 题干只写已验证的事实（工作区已确认的目录/文件/本机搜到的仓）；本地无代码仓时不得臆断技术栈/语言/框架，写「技术栈待确认」或先问用户；
+
 ## 多业务文档仓（方案 A，可选）
 
 - 文档仓根 `workflow.config.json` 登记 `businesses`（`display_name / docs_root / aliases / owners / code_repos`）；只做路由元信息，不复制载体配置；
@@ -81,6 +87,8 @@
 - 本机路径落 `<docs 仓>/.workflow/local-repos.json`（`layout_setup.py apply` 自动写；`.workflow/` 已 git-ignore）；代码仓侧 `<代码仓>/.workflow/local-docs.json`（`.git/info/exclude` 忽略）供 AI 定位文档仓；
 - 解析：`python3 <skill>/scripts/layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`；优先级：参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> `.workflow/local-repos.json` > 旧 `local_path`；变量只是可选覆盖，**用户无需理解**；
 - 自动发现：`apply` 未传 `--be-local/--fe-local` 时按 `git remote get-url origin` 在同级目录匹配代码仓；匹配不到才问「代码仓在哪个目录？」；
+- 候选仓确认：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配标记或同级目录自行发现的仓）必须先让用户确认路径与 remote，不得静默采用；
+- 不猜 remote：本机未检出且用户未给 remote URL 时直接问用户要本机目录或 remote URL；不得从 git 历史/旧配置/目录名/账号猜测或拼凑，也不得用 `git ls-remote` 反查（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone；
 - 只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** `--confirm-clone` clone 并写入 local store；拒绝/未 clone/无路径则记“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit；该侧本机未检出 = N/A，不报错不阻断（前端可只初始化 FE，后端可只初始化 BE）；
 - 旧格式 `be: { local_path: ... }` 仍兼容读取（支持 `~`、`${ENV_VAR}`、相对 docs 仓根），新接入不再写入；提交到共享配置的本机路径会被 `workflow_config.py validate` 记 warning（非阻断）。
 

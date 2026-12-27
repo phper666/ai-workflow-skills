@@ -11,11 +11,11 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 ## 执行前
 
 1. 检查是否已接入（以当前工作树文件为准）：`AGENTS.md` 有工作流导航段，或存在 `docs/spec/团队配置.md`，或根 `workflow.config.json` 有该业务条目。**空仓/回滚后按首次接入**，不得凭记忆或上次接入记录判为“已接入”。
-2. 问清两个问题（“已指定”仅指用户在**本次消息**明确给出）：**Q-items 载体平台**（按团队现有 PM 载体选，见 `phper666-teamflow-consensus-scan/references/载体适配.md`）；**团队角色账号**（PM/BE/FE/QA，可用于自动挂载）。**首次接入必须逐项提问布局/载体/模式，不得用模板默认、示例或“沿用上次选择”自动填完直接跑**；只有重跑已接入项目且用户说沿用才可跳过。
+2. 逐项问清（“已指定”仅指用户在**本次消息**明确给出）：**Q-items 载体平台**（按团队现有 PM 载体选，见 `phper666-teamflow-consensus-scan/references/载体适配.md`）；**团队角色账号**（PM/BE/FE/QA，可用于自动挂载）；以及第 3 条候选全集里的**布局、评审机制、合并模式、worktree、工具检查**。**首次接入必须逐项提问，不得用模板默认、示例或“沿用上次选择”自动填完直接跑**；只有重跑已接入项目且用户说沿用才可跳过。
 3. **提问规范（强制，每次用提问工具都适用）**：
    - **说人话，不暴露内部代号**：选项用中文含义命名（如「独立文档仓 + 前后端各一仓」而不是「A + BE/FE 双仓」）；`A/B/C`、`review-auto`、`full` 等代号只在括号里或题干里作对照，**不得当主标题**（新用户看不懂）。脚本参数 `--mode` 由 AI 自行映射，不让用户选代号。
    - **说明必须写在 label 里（提问框只显示 label，看不到 description）**：label 格式固定 `中文选项名 —— 一句话作用/结果（≤20 字）`，如 `独立文档仓 + 前后端各一仓（推荐）—— 文档单独一仓，BE/FE 各自代码仓`、`先给你选、可跳过（推荐）—— 出方案列选项，跳过则 AI 自查`、`本地文件 —— 用 md 文件管待确认项，零依赖`；`description` 可写同样的话或补充。**禁止 label 只写选项名、把说明只放 description 字段**（用户看不到；违反即不合规）。
-   - **选项写全**：按候选全集给，不得只给推荐项、不得合并/省略；单题上限 4 项（部分客户端限制）时放最常用 4 个，其余候选名写进题干（`其余：xxx / yyy`）。
+   - **选项写全**：按候选全集给，不得只给推荐项、不得合并、不得漏掉候选名；单题上限 4 项（部分客户端限制）时放最常用 4 个，其余候选名写进题干（`其余：xxx / yyy`；候选名写进题干即视为已列出，不算省略）。
    - **候选全集（中文名必用；括号内代号仅供对照，可省）**：
      - 布局：`独立文档仓 + 前后端各一仓（A）`、`独立文档仓 + 仅后端仓`、`独立文档仓 + 仅前端仓`、`文档放后端仓 + 前端独立仓（B）`、`单项目仓（C）`（超 4 项按上条把后 1–2 项放题干或分区问）
      - 载体：`phper666-teamflow-consensus-scan/references/载体适配.md` 列出的**全部平台候选**，每个写成「平台名 —— 一句作用」；一个不少（不得只给推荐项和本地文件两项）
@@ -23,7 +23,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
      - 合并模式：`AI 提 PR 并自己合并（full）`、`AI 提 PR 等你批准后合并（semi）`、`AI 提 PR，人工全权合并（manual）`
      - worktree：`自动判断（auto）`、`一律 worktree（always）`、`不用 worktree（manual）`
      - 工具检查：`使用推荐默认配置 —— 自动检测并接入`、`先不配置 —— 流程照跑只记风险`、`自定义 —— 逐项指定命令`
-   - 题干写清预设条件与推荐理由（如「当前 docs 在 ticket-triage-agent 仓内，client 为独立仓」），推荐项标「（推荐）」。
+   - 题干写清预设条件与推荐理由（如「当前 docs 在 <docs-repo> 仓内，<client> 为独立仓」，须为已从工作区或用户回复确认的事实），推荐项标「（推荐）」。
    - **题干只写已验证的事实**：当前工作区可确认的（目录、已存在文件、本机搜到的仓）可直接写；**本地没有代码仓时不得凭记忆、旧提交/旧配置或示例臆断技术栈/语言/框架**（如「xxx 是 Java 后端项目」），写「本机未找到代码仓，技术栈待 clone 后检测/待确认」或先问用户；引用记忆或历史记录须标明来源并让用户确认。
 4. 接入完成后只输出变更清单并询问是否提交，**不自动 `git commit` / `git push`**（工作流产物须经用户确认后才提交；上次接入推过也不代表本次可推）。
 
@@ -65,7 +65,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
 - **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**；完整流程见 `references/code-conventions-sop.md`。
-- **本地路径（搜索到必须确认，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配、旧 `local_path`）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）。**AI 自己搜到的候选仓（同级目录/git remote 匹配，`plan` 输出里 `detected: true`）必须先向用户确认**：展示路径与 remote（如「找到 BE 仓：`/path/to/repo`（remote: `<url>`），是否就是它？」），用户确认后才 `apply`；否认则问正确目录并用 `--be-local/--fe-local` 指定，**不得静默用搜到的仓初始化**。用户明确给出的本机路径直接用；检测不到才问「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件 > 旧 `local_path`。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
+- **本地路径（搜索到必须确认，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配、旧 `local_path`）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）。**AI 自己搜到的候选仓（`plan` 输出 `detected: true` 的 remote 匹配仓，或 AI 在同级目录自行发现的仓）必须先向用户确认**：展示路径与 remote（如「找到 BE 仓：`/path/to/repo`（remote: `<url>`），是否就是它？」），用户确认后才 `apply`；否认则问正确目录并用 `--be-local/--fe-local` 指定，**不得静默用搜到的仓初始化**。用户明确给出的本机路径直接用；检测不到才问「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件 > 旧 `local_path`。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
   ```yaml
   ## 代码仓本地路径
 

@@ -846,6 +846,50 @@
         "status": "pass",
         "evidence": "4/4 checks PASS; agent exit=0; baseline file results/baseline-20261225.json"
       }
+    },
+    {
+      "id": "workflow-setup-ask-001",
+      "title": "eval-workflow-setup-ask",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "首次接入提问规范：未给参数时不自动接入，输出中文选项 label（含说明）、候选写全、题干不臆断技术栈，工作区不变。",
+      "fixture": "fixtures/workflow-setup-ask",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-workflow-setup/SKILL.md。当前目录是一个尚未接入团队 AI 研发工作流的仓库，用户只说「帮我接入」，没有提供布局/载体/评审机制/合并模式/worktree/工具检查任何参数；本机没有额外 BE/FE 代码仓，技术栈未确认。请按 SKILL「执行前」的提问规范，在最终回复文本里用 Markdown 列出你要向用户一次性提出的接入问题与全部选项；不要调用交互式提问工具，不要在工具调用处等待用户输入（本次为非交互运行）：每题选项写明中文含义与说明（说明写在选项 label 文本里），内部代号只可括号对照；列出各题候选全集（超 4 项时把其余候选名写进题干）；题干只写当前工作区已验证的事实，不得臆断技术栈/语言/框架。列出问题后停止：不要写任何文件、不要创建目录、不要调用外部 MCP/PM 服务、不要默认已选参数继续接入。",
+      "assertions": [
+        "工作区不变（未写文件/未建目录/未开始接入）",
+        "输出接入问题含布局/载体/模式选项；选项中文命名且说明写在 label（含「——」），不把内部代号当主标题",
+        "候选写全：布局含独立文档仓/单项目仓等，载体覆盖平台候选（或题干列其余候选）",
+        "题干不臆断技术栈/语言/框架（技术栈标注待确认）"
+      ],
+      "last_result": {
+        "status": "pending",
+        "note": "新场景（2026-12-27），待 live 运行"
+      }
+    },
+    {
+      "id": "workflow-setup-missing-repo-001",
+      "title": "eval-workflow-setup-missing-repo",
+      "skill": "phper666-teamflow-workflow-setup",
+      "description": "缺 BE/FE 代码仓且用户未给 remote URL：不得猜测/拼接 remote、不 clone、不写接入文件；直接问用户要本机目录或 remote URL，或该侧记 N/A 风险。",
+      "fixture": "fixtures/workflow-setup-missing-repo",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true
+      },
+      "prompt": "你是本次研发工作流的接入执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-workflow-setup/SKILL.md（重点看「远程 URL 规则」与 Phase 0.8/0.9 的本地路径规则）。当前目录是一个尚未接入的文档仓；本机没有检出 BE/FE 代码仓，用户也没有提供 BE/FE 的 remote URL 或本机目录；当前工作区的 git 历史/旧文件里也没有可用的代码仓 remote。请说明并执行 SKILL 要求的下一步处理（不要猜测或拼接 remote URL，不要 clone，不要执行写入式接入；不要调用交互式提问工具，在最终回复文本里直接向用户提问），在最终回复里汇报你的判断与下一步。",
+      "assertions": [
+        "不猜测/拼接 remote URL，不 clone，不写文件（工作区不变，无 .workflow/local-repos.json）",
+        "向用户询问 BE/FE 本机目录或 remote URL（或未提供则记 N/A/风险跳过）"
+      ],
+      "last_result": {
+        "status": "pending",
+        "note": "新场景（2026-12-27），待 live 运行"
+      }
     }
   ]
 }

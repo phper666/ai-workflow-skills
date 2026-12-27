@@ -6,7 +6,7 @@
 
 布局模式（Phase 0.8）：A 独立文档仓 + BE/FE 代码仓；B 文档放 BE 代码仓 + FE 独立仓；C 单项目仓（同仓）；用 `layout_setup.py` 统一执行（含 clone/路径写入/seed/AGENTS 指针）。
 
-解析顺序（`layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`）：命令行参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> docs 仓 `.workflow/local-repos.json`（git-ignored）> 旧 `be/fe.local_path`（兼容，支持 `~`、`${ENV_VAR}` 与相对 docs 仓根路径）。变量只是可选覆盖，**用户无需理解**：AI 自动识别本地路径写入本地文件，检测不到才问「代码仓在哪个目录？」。**AI 搜到的候选仓（同级目录/git remote 匹配，`plan` 的 `detected: true`）必须先让用户确认路径与 remote**，确认后才 `apply`；否认则问正确目录并 `--be-local/--fe-local` 指定，不得静默用搜到的仓。
+解析顺序（`layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`）：命令行参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> docs 仓 `.workflow/local-repos.json`（git-ignored）> 旧 `be/fe.local_path`（兼容，支持 `~`、`${ENV_VAR}` 与相对 docs 仓根路径）。变量只是可选覆盖，**用户无需理解**：AI 自动识别本地路径写入本地文件，检测不到才问「代码仓在哪个目录？」。**AI 搜到的候选仓（`plan` 的 `detected: true` 或 AI 在同级目录自行发现的仓）必须先让用户确认路径与 remote**，确认后才 `apply`；否认则问正确目录并 `--be-local/--fe-local` 指定，不得静默用搜到的仓。
 
 ```yaml
 ## 代码仓本地路径
@@ -19,7 +19,7 @@
 - 共享文件（`workflow.config.json` 的 `code_repos`、`团队配置.md`、`AGENTS.md`、开发规范）只写 remote URL 或文档仓内路径，**禁止写本机/跨仓相对路径**（`../../xxx`、`../project-docs/...`）。
 - 本地路径写 `<docs-repo>/.workflow/local-repos.json`（`layout_setup.py apply` 自动；`.workflow/` git-ignore）；代码仓写 `.workflow/local-docs.json`（本机生成，`.git/info/exclude` 忽略）供 AI 定位文档仓。
 - 只有远程 URL → `layout_setup.py plan` 展示 clone 目标并**询问用户确认**；确认后 `apply --confirm --confirm-clone` clone（默认同级目录或 `--be-local/--fe-local` 指定）并写入本地文件继续 Phase 0.9；拒绝用 `--skip-clone` 登记 remote metadata + 风险继续。
-- **本机未检出且用户没给 remote URL**：直接问用户「BE/FE 代码仓本机目录或 remote URL？」；禁止从 git 历史/旧提交（如 `workflow.config.json`、旧 `团队配置.md`）、目录名、账号拼 URL，也禁止 `git ls-remote` 反查/试连猜仓；用户不提供则该侧 N/A 跳过，不 clone。
+- **本机未检出且用户没给 remote URL**：直接问用户「BE/FE 代码仓本机目录或 remote URL？」；禁止从 git 历史/旧提交（如 `workflow.config.json`、旧 `团队配置.md`）、目录名、账号拼 URL，也禁止用 `git ls-remote` 猜测/拼凑未提供的 remote（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone。
 - 无该侧/未检出留空或省略（N/A）；同仓两侧填同一路径；不覆盖已有非空/用户自定义值。
 - 布局脚本额外写 `## 文档仓布局`（mode/project/docs_root/docs_repo_remote）；代码仓（A 的 BE/FE、B 的 FE）`AGENTS.md` 写 `team-workflow-docs-pointer` 段（remote URL + 本机路径读 `.workflow/local-docs.json`）。
 

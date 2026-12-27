@@ -6,6 +6,8 @@
 
 ## 汇总
 
+> 2026-12-27 新增 `workflow-setup-ask-001`（提问规范）与 `workflow-setup-missing-repo-001`（缺仓不猜 remote）两个场景，尚未 live 运行；断言检查器已在 `run_eval.py` 注册，`coverage_waiver` 已登记，待运行后补结果。
+
 | 场景 | 断言 | 结论 | 关键产出 |
 |:--|:--:|:--:|:--|
 | `implement-no-tools-001` | 9/9 PASS | PASS | `src/math.js`、`tests/math.test.js`、`docs/records/DH-1-record.md` |
