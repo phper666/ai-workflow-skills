@@ -903,6 +903,16 @@ def _configured_remote(root: Path, docs_root: Path, business: str, role: str) ->
     return remote or ""
 
 
+def _default_clone_target(root: Path, role: str, remote: str) -> Path:
+    remote_name = remote.rstrip("/").split("/")[-1]
+    if remote_name.endswith(".git"):
+        remote_name = remote_name[:-4]
+    target = root.parent / remote_name
+    if target.resolve() == root.resolve():
+        target = root.parent / f"{role}-{remote_name}"
+    return target
+
+
 def cmd_join(args: argparse.Namespace) -> int:
     root = Path(args.repo).resolve()
     role = args.role
@@ -917,10 +927,6 @@ def cmd_join(args: argparse.Namespace) -> int:
         )
         return 1
 
-    local = expand_path(args.local, root)
-    if not local.is_dir():
-        return fail("LOCAL_NOT_FOUND", f"代码仓本机目录不存在：{local}，请检查 --local")
-    local = local.resolve()
     if not (root / "workflow.config.json").is_file() and not (
         root / "docs/spec/团队配置.md"
     ).is_file():
@@ -934,26 +940,96 @@ def cmd_join(args: argparse.Namespace) -> int:
         code, _, message = str(exc).partition(":")
         return fail(code.strip() or "CONFIG_ERROR", message.strip())
 
-    remote = _configured_remote(root, docs_root, business, role)
+    expected_remote = _configured_remote(root, docs_root, business, role)
+    given_remote = (args.remote or "").strip()
     warnings: list[str] = []
-    local_remote = ""
+
+    local: Path | None = expand_path(args.local, root) if args.local else None
+    needs_clone = False
+    clone_target: Path | None = None
+    if local is not None and local.is_dir():
+        local = local.resolve()
+    elif local is not None or given_remote:
+        if not given_remote:
+            return fail("LOCAL_NOT_FOUND", f"代码仓本机目录不存在：{local}，请检查 --local")
+        if local is None:
+            local = _default_clone_target(root, role, given_remote)
+        clone_target = local
+        needs_clone = True
+    else:
+        return fail(
+            "LOCAL_OR_REMOTE_REQUIRED",
+            "需要 --local <本机代码仓目录>，或 --remote <远程 URL>（确认后 clone）",
+        )
+
+    if expected_remote and given_remote and _normalize_remote(expected_remote) != _normalize_remote(given_remote):
+        if not getattr(args, "force", False):
+            return fail(
+                "REMOTE_MISMATCH",
+                f"给定 remote（{given_remote}）与项目登记（{expected_remote}）不一致；确认无误加 --force",
+                local_remote=given_remote,
+                expected_remote=expected_remote,
+            )
+        warnings.append("REMOTE_MISMATCH_FORCED")
+
+    operations: list[dict] = []
+    if needs_clone:
+        assert clone_target is not None
+        if not getattr(args, "confirm_clone", False):
+            print(
+                json.dumps(
+                    {
+                        "ok": False,
+                        "error": "CLONE_CONFIRMATION_REQUIRED",
+                        "message": f"将 clone {given_remote} 到 {clone_target}；向用户确认后加 --confirm-clone",
+                        "role": role,
+                        "clone_target": str(clone_target),
+                        "remote": given_remote,
+                        "expected_remote": expected_remote,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 2
+        clone_target.parent.mkdir(parents=True, exist_ok=True)
+        proc = subprocess.run(
+            ["git", "clone", given_remote, str(clone_target)],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            return fail(
+                "CLONE_FAILED",
+                f"clone 失败（{given_remote} -> {clone_target}）：{(proc.stderr or proc.stdout).strip()[:300]}",
+                clone_target=str(clone_target),
+                remote=given_remote,
+            )
+        local = clone_target.resolve()
+        operations.append(
+            {"op": "clone", "role": role, "remote": given_remote, "path": str(local)}
+        )
+
+    assert local is not None
     if (local / ".git").exists():
         local_remote = _git_origin(local)
-        if remote and local_remote and _normalize_remote(remote) != _normalize_remote(
-            local_remote
+        if (
+            expected_remote
+            and local_remote
+            and _normalize_remote(expected_remote) != _normalize_remote(local_remote)
+            and not needs_clone
         ):
             if not getattr(args, "force", False):
                 return fail(
                     "REMOTE_MISMATCH",
-                    f"本机仓 remote（{local_remote}）与项目登记（{remote}）不一致；确认无误加 --force",
+                    f"本机仓 remote（{local_remote}）与项目登记（{expected_remote}）不一致；确认无误加 --force",
                     local_remote=local_remote,
-                    expected_remote=remote,
+                    expected_remote=expected_remote,
                 )
             warnings.append("REMOTE_MISMATCH_FORCED")
-    else:
+    elif not needs_clone:
         warnings.append("LOCAL_NOT_GIT_REPO")
 
-    operations: list[dict] = []
     store = load_local_store(root)
     biz = dict(store["businesses"].get(business, {}))
     biz[role] = str(local)
@@ -974,6 +1050,7 @@ def cmd_join(args: argparse.Namespace) -> int:
         "changed": operations,
         "warnings": warnings,
     }
+    remote = expected_remote or given_remote
     if remote:
         payload["remote"] = remote
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -1014,7 +1091,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     join.add_argument("--repo", default=".", help="文档仓根")
     join.add_argument("--role", required=True, choices=("be", "fe"))
-    join.add_argument("--local", required=True, help="本机代码仓目录")
+    join.add_argument("--local", default=None, help="本机代码仓目录；不存在时配合 --remote 作 clone 目标")
+    join.add_argument("--remote", default=None, help="远程 URL；本机没有代码仓时确认后 clone")
+    join.add_argument("--confirm-clone", action="store_true", help="确认执行 git clone")
     join.add_argument("--business", "--project", dest="business", default=None)
     join.add_argument("--force", action="store_true", help="remote 不匹配也继续")
     join.set_defaults(func=cmd_join)

@@ -18,7 +18,7 @@
 
 - 共享文件（`workflow.config.json` 的 `code_repos`、`团队配置.md`、`AGENTS.md`、开发规范）只写 remote URL 或文档仓内路径，**禁止写本机/跨仓相对路径**（`../../xxx`、`../project-docs/...`）。
 - 本地路径写 `<docs-repo>/.workflow/local-repos.json`（`layout_setup.py apply` 自动；`.workflow/` git-ignore）；代码仓写 `.workflow/local-docs.json`（本机生成，`.git/info/exclude` 忽略）供 AI 定位文档仓。
-- **新电脑/新开发切入（不重跑接入）**：clone 文档仓 + 自己负责的代码仓后跑 `layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]`；只写 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件、不重新提问；脚本比对代码仓 `origin` 与登记 remote，不一致报 `REMOTE_MISMATCH` 拒绝，确认后加 `--force`；`NOT_ONBOARDED` 表示文档仓未接入，走正常接入。
+- **新电脑/新开发切入（不重跑接入）**：clone 文档仓后（代码仓本机已有给 `--local`；没有给 `--remote` 由脚本确认后 clone），跑 `layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]` 或 `join --repo <docs-repo> --role be|fe --remote <url> [--local <clone 目标目录>] [--confirm-clone]`；只写 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件、不重新提问；脚本比对 remote / 代码仓 `origin` 与登记 remote，不一致报 `REMOTE_MISMATCH` 拒绝，确认后加 `--force`；未确认 clone 返回 `CLONE_CONFIRMATION_REQUIRED`（展示目标路径），确认后加 `--confirm-clone`；`NOT_ONBOARDED` 表示文档仓未接入，走正常接入。
 - 只有远程 URL → `layout_setup.py plan` 展示 clone 目标并**询问用户确认**；确认后 `apply --confirm --confirm-clone` clone（默认同级目录或 `--be-local/--fe-local` 指定）并写入本地文件继续 Phase 0.9；拒绝用 `--skip-clone` 登记 remote metadata + 风险继续。
 - **本机未检出且用户没给 remote URL**：直接问用户「BE/FE 代码仓本机目录或 remote URL？」；禁止从 git 历史/旧提交（如 `workflow.config.json`、旧 `团队配置.md`）、目录名、账号拼 URL，也禁止用 `git ls-remote` 猜测/拼凑未提供的 remote（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone。
 - 无该侧/未检出留空或省略（N/A）；同仓两侧填同一路径；不覆盖已有非空/用户自定义值。

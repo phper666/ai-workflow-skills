@@ -480,6 +480,90 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, forced)
         self.assertIn("REMOTE_MISMATCH_FORCED", forced["warnings"])
 
+    def test_join_remote_clones_after_confirmation(self) -> None:
+        be_src = self.make_repo("be-join-remote-src", root="remotes")
+        remote = str(be_src)
+        docs = self.make_repo("docs-join-remote", root="machine-new")
+        empty_be = self.make_repo("tmp-be", root="machine-new")
+        # 先用另一个本机目录接入并登记 remote
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(empty_be),
+            "--be-remote",
+            remote,
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        # 清掉本机登记，模拟新电脑只有 docs 仓
+        (docs / ".workflow/local-repos.json").unlink()
+        # 只给 remote：先返回 clone 确认，不 clone
+        code, pending = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--remote", remote
+        )
+        self.assertEqual(code, 2, pending)
+        self.assertEqual(pending["error"], "CLONE_CONFIRMATION_REQUIRED")
+        target = Path(pending["clone_target"])
+        self.assertEqual(target, (docs.parent / "be-join-remote-src").resolve())
+        self.assertFalse(target.exists())
+        # 给错 remote：clone 前就拒绝
+        code, mismatch = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--remote",
+            "https://github.com/other/wrong.git",
+        )
+        self.assertEqual(code, 1, mismatch)
+        self.assertEqual(mismatch["error"], "REMOTE_MISMATCH")
+        # 用户确认后 clone
+        code, joined = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--remote",
+            remote,
+            "--confirm-clone",
+        )
+        self.assertEqual(code, 0, joined)
+        self.assertTrue(joined["ok"])
+        self.assertEqual(joined["local"], str(target.resolve()))
+        self.assertTrue((target / ".git").is_dir())
+        self.assertIn(
+            ".workflow/local-docs.json", (target / ".git/info/exclude").read_text(encoding="utf-8")
+        )
+        self.assertIn(
+            {"op": "clone", "role": "be", "remote": remote, "path": str(target.resolve())},
+            joined["changed"],
+        )
+        code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
+        self.assertEqual(code, 0, where)
+        self.assertEqual(where["path"], str(target.resolve()))
+        # 指定 clone 目标目录
+        target2 = self.tmp / "machine-new" / "custom-be"
+        code, joined2 = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--remote",
+            remote,
+            "--local",
+            str(target2),
+            "--confirm-clone",
+        )
+        self.assertEqual(code, 0, joined2)
+        self.assertTrue((target2 / ".git").is_dir())
+
     def test_join_errors_not_onboarded_missing_dir_and_business(self) -> None:
         empty = self.make_repo("docs-join-empty")
         be = self.make_repo("be-join-e")
