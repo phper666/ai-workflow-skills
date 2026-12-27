@@ -105,6 +105,36 @@ class InstallTests(unittest.TestCase):
                 self.assertNotIn("team-workflow:begin", after)
                 self.assertIn("项目自定义行", after)
 
+    def test_opencode_installs_team_join_command_and_uninstalls(self) -> None:
+        proc = self.run_install("--platform", "opencode")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        link = self.home / ".config/opencode/commands/team-join.md"
+        self.assertTrue(link.is_symlink(), f"missing command symlink {link}")
+        self.assertEqual(
+            link.resolve(),
+            (REPO_ROOT / "adapters/platform/opencode/commands/team-join.md").resolve(),
+        )
+        self.assertIn("已链接命令 /team-join", proc.stdout)
+        # 已有同名实体文件不被覆盖
+        link.unlink()
+        link.write_text("---\ndescription: custom\n---\nmine\n", encoding="utf-8")
+        proc2 = self.run_install("--platform", "opencode")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
+        self.assertFalse(link.is_symlink())
+        self.assertEqual(link.read_text(encoding="utf-8"), "---\ndescription: custom\n---\nmine\n")
+        proc3 = self.run_install("--platform", "opencode", "--uninstall")
+        self.assertEqual(proc3.returncode, 0, proc3.stderr + proc3.stdout)
+        self.assertTrue(link.exists(), "uninstall must not delete user-owned command file")
+
+    def test_opencode_command_uninstall_removes_repo_symlink(self) -> None:
+        proc = self.run_install("--platform", "opencode")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        link = self.home / ".config/opencode/commands/team-join.md"
+        self.assertTrue(link.is_symlink())
+        proc2 = self.run_install("--platform", "opencode", "--uninstall")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
+        self.assertFalse(link.exists() or link.is_symlink())
+
     def test_conflict_detection_warns_but_installs(self) -> None:
         skills_dir = self.home / ".config/opencode/skills"
         fake = skills_dir / "commitizen-helper"

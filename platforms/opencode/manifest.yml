@@ -5,6 +5,7 @@ verified: true
 version_tested: "2.6.4"
 instructions_file: "~/.config/opencode/AGENTS.md"
 skills_dir: "~/.config/opencode/skills"
+commands_dir: "~/.config/opencode/commands"
 canonical_skills_dir: "~/.agents/skills"
 canonical_instructions: "~/.agents/AGENTS.md"
 install_mode: "agents-sync mirror; legacy menu default"
