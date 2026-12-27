@@ -380,9 +380,11 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         for repo in (docs, be, fe):
             gi = (repo / ".gitignore").read_text(encoding="utf-8")
-            self.assertIn("# team-workflow:gitignore:begin v1", gi)
-            self.assertIn("# team-workflow:gitignore:end v1", gi)
+            self.assertIn("# team-workflow:gitignore:begin v2", gi)
+            self.assertIn("# team-workflow:gitignore:end v2", gi)
             self.assertIn(".workflow/", gi)
+            self.assertIn(".workbuddy/", gi)
+            self.assertIn(".idea/", gi)
         self.assertIn("node_modules/", (docs / ".gitignore").read_text(encoding="utf-8"))
         self.assertIn("dist/", (be / ".gitignore").read_text(encoding="utf-8"))
         # 幂等：重复 apply 不重复写受管段
@@ -401,7 +403,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         for repo in (docs, be, fe):
             gi = (repo / ".gitignore").read_text(encoding="utf-8")
-            self.assertEqual(gi.count("# team-workflow:gitignore:begin v1"), 1)
+            self.assertEqual(gi.count("# team-workflow:gitignore:begin v2"), 1)
         # 已有 .workflow/ 规则（无受管段）不重复追加
         legacy = self.make_repo("legacy-gi")
         (legacy / ".gitignore").write_text(".workflow/\n", encoding="utf-8")
@@ -411,6 +413,20 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         gi = (legacy / ".gitignore").read_text(encoding="utf-8")
         self.assertEqual(gi.count(".workflow/"), 1)
+        # 旧受管段（v1）升级到 v2，不重复追加
+        old = self.make_repo("upgrade-gi")
+        (old / ".gitignore").write_text(
+            "dist/\n\n# team-workflow:gitignore:begin v1\n.workflow/\n# team-workflow:gitignore:end v1\n",
+            encoding="utf-8",
+        )
+        code, data = self.run_layout("apply", "--mode", "C", "--repo", str(old), "--confirm")
+        self.assertEqual(code, 0, data)
+        gi = (old / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("dist/", gi)
+        self.assertEqual(gi.count(".workflow/"), 1)
+        self.assertIn("# team-workflow:gitignore:begin v2", gi)
+        self.assertIn(".workbuddy/", gi)
+        self.assertIn(".idea/", gi)
 
     def test_validate_warns_local_paths_in_shared_config(self) -> None:
 
@@ -505,7 +521,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(pointer["docs_repo"], str(docs.resolve()))
         self.assertIn(".workflow/local-docs.json", (be_b / ".git/info/exclude").read_text(encoding="utf-8"))
         code_repo_gitignore = (be_b / ".gitignore").read_text(encoding="utf-8")
-        self.assertIn("# team-workflow:gitignore:begin v1", code_repo_gitignore)
+        self.assertIn("# team-workflow:gitignore:begin v2", code_repo_gitignore)
         self.assertIn(".workflow/", code_repo_gitignore)
         code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
         self.assertEqual(code, 0, where)

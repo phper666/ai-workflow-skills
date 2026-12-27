@@ -28,8 +28,19 @@ SETUP = SCRIPT_DIR / "setup.py"
 SYNC = SCRIPT_DIR / "template_sync.py"
 DOC_POINTER_BEGIN = "<!-- team-workflow-docs-pointer:begin -->"
 DOC_POINTER_END = "<!-- team-workflow-docs-pointer:end -->"
-GITIGNORE_BEGIN = "# team-workflow:gitignore:begin v1"
-GITIGNORE_END = "# team-workflow:gitignore:end v1"
+GITIGNORE_BEGIN = "# team-workflow:gitignore:begin v2"
+GITIGNORE_END = "# team-workflow:gitignore:end v2"
+GITIGNORE_BLOCK = "\n".join(
+    [
+        GITIGNORE_BEGIN,
+        "# 本机指针 / 临时证据",
+        ".workflow/",
+        "# 本机 AI 工具目录 / IDE",
+        ".workbuddy/",
+        ".idea/",
+        GITIGNORE_END,
+    ]
+)
 LOCAL_STORE_REL = ".workflow/local-repos.json"
 LOCAL_DOCS_REL = ".workflow/local-docs.json"
 LOCAL_HINT = (
@@ -72,9 +83,23 @@ def load_local_store(root: Path) -> dict:
 
 
 def ensure_gitignore_block(repo: Path, operations: list[dict]) -> None:
-    """受管段忽略 `.workflow/`；已有 `.workflow/` 规则时不重复写入，不覆盖用户内容。"""
+    """受管段忽略 `.workflow/`、`.workbuddy/`、`.idea/`；已有受管段则升级，已有无标记 `.workflow/` 规则时不重复写入。"""
     path = repo / ".gitignore"
     text = read(path)
+    begin_idx = next(
+        (i for i, line in enumerate(text.splitlines()) if line.startswith("# team-workflow:gitignore:begin")),
+        None,
+    )
+    if begin_idx is not None:
+        lines = text.splitlines()
+        end_idx = next(
+            (i for i in range(begin_idx + 1, len(lines)) if lines[i].startswith("# team-workflow:gitignore:end")),
+            None,
+        )
+        if end_idx is not None:
+            new_lines = lines[:begin_idx] + GITIGNORE_BLOCK.splitlines() + lines[end_idx + 1 :]
+            write_if_changed(path, "\n".join(new_lines) + "\n", operations, f"{repo.name}:.gitignore")
+            return
     lines = [line.strip() for line in text.splitlines()]
     if any(line in {".workflow", ".workflow/"} for line in lines):
         return
@@ -83,7 +108,7 @@ def ensure_gitignore_block(repo: Path, operations: list[dict]) -> None:
         new += "\n"
     if new:
         new += "\n"
-    new += f"{GITIGNORE_BEGIN}\n.workflow/\n{GITIGNORE_END}\n"
+    new += f"{GITIGNORE_BLOCK}\n"
     write_if_changed(path, new, operations, f"{repo.name}:.gitignore")
 
 

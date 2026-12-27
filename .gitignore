@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
 .idea/
+.workbuddy/
+.DS_Store
 .opencode/
 .ruff_cache/
