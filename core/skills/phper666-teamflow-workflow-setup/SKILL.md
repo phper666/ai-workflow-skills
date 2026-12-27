@@ -32,7 +32,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 先判定布局（已接入重跑时读 `docs/spec/团队配置.md` 的 `## 文档仓布局`，除非用户要求不改变布局）：
 
-- **A 独立文档仓**：当前目录必须是 docs repo 本地 checkout；BE/FE 代码仓独立（可选同仓）。单项目 docs 直接根 `docs/`；多项目共享 docs 用 `--project <id> --docs-root <rel>` 生成/更新根 `workflow.config.json`。
+- **A 独立文档仓**：当前目录必须是 docs repo 本地 checkout；BE/FE 代码仓独立（可选同仓）。单项目 docs 直接根 `docs/`；多项目共享 docs 用 `--project <id> --docs-root <rel>` 生成/更新根 `workflow.config.json`。共享文件（`workflow.config.json`/`团队配置.md`/`AGENTS.md`/开发规范）只写 remote URL，**不写本机路径或跨仓相对路径**。
 - **B 文档放 BE 代码仓**：当前目录是 BE 代码仓（docs 在 BE 仓内）；FE 为独立代码仓，只放代码/开发规范 + AGENTS 文档仓指针。PM/QA 需访问 BE 仓文档。
 - **C 单项目仓**：当前目录即唯一项目仓，代码与 `docs/` 同仓；BE/FE 若独立则不适用 C，改 A/B。
 - **远程 URL 规则**：文档仓必须本地 clone（不能只给 URL）；BE/FE 有本地路径直接用；只有远程 URL 时，用 `layout_setup.py plan` 展示将 clone 的目标路径并**询问用户确认**：确认后 `apply --confirm --confirm-clone`（自动 `git clone` 到默认同级目录或 `--be-local/--fe-local` 指定目标，然后写入 `local_path` 继续 Phase 0.9）；用户不确认用 `--skip-clone`（登记 remote metadata + 风险继续，不阻断）；不自动 push/commit。
@@ -42,6 +42,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
     [--be-local <path>|--be-remote <url>] [--fe-local <path>|--fe-remote <url>] [--docs-remote <url>]
   python3 <skill>/scripts/layout_setup.py apply ... --confirm [--confirm-clone|--skip-clone]
   python3 <skill>/scripts/layout_setup.py verify ...
+  python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]
   ```
   脚本会幂等建 docs/AGENTS/质量模板、写 `## 文档仓布局`/`## 代码仓本地路径`、Mode A 多项目更新 `workflow.config.json`、Phase 0.9 seed 开发规范、给拆分代码仓写 `team-workflow-docs-pointer` AGENTS 指针；输出变更清单，**不自动 commit/push**。
 - 多业务共享文档仓（方案 A）：根 `workflow.config.json` 只做路由元信息（不复制载体；`businesses`/`docs_root`/`code_repos`/`aliases`）；每业务 `<docs_root>/docs/spec/团队配置.md` 独立配 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）。
@@ -51,16 +52,19 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
 - **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**；完整流程见 `references/code-conventions-sop.md`。
-- **本地路径（本地优先；远程 URL 必须用户确认后 clone）**：优先 `docs/spec/团队配置.md` 的 `## 代码仓本地路径`（`be/fe.local_path`，支持 `~`、`${ENV_VAR}`/`$ENV_VAR` 与相对 docs 根路径）；其次 `workflow.config.json` 的 `code_repos`（仅本机可访问目录才用）；只有远程 URL 时按 Phase 0.8 的 `--confirm-clone` 流程 clone 后写入 `local_path`；用户拒绝 clone/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续：
+- **本地路径（自动发现，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配、旧 `local_path`）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）；检测不到才问用户「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件 > 旧 `local_path`。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
   ```yaml
   ## 代码仓本地路径
-  - be: { local_path: "${BE_REPO_PATH}" }
-  - fe: { local_path: "${FE_REPO_PATH}" }
+
+  > 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。
+  - be: { remote: "<remote URL>" }
+  - fe: { remote: "<remote URL>" }
   ```
+  旧 `local_path` 字段仍兼容读取（`${ENV_VAR}`/相对 docs 根路径可展开），新接入不再写入。
 - **落点（必须按以下执行）**：
   - 只存在一侧仓 → 另一侧标 N/A 跳过，不报错不阻断。
   - **同仓**（BE+FE 或代码+docs）：同一目录落 `backend-development-conventions.md` / `frontend-development-conventions.md`，仓根 `AGENTS.md` **同时链接**；**分仓**各仓只落对应规范并只建对应链接。
-  - **每仓**：用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm`（或 `layout_setup.py apply` 自动执行）从 `core/templates/` 的 `后端开发规范模板.md` / `前端开发规范模板.md` 复制到 `docs/development/`（写 provenance；已有不覆盖）；等价手工复制时也需保留 provenance；按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，附“代码质量/审查清单”链接（不写死个人绝对路径）；规范留代码仓，**不复制进共享 docs 仓**。
+  - **每仓**：用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm`（或 `layout_setup.py apply` 自动执行）从 `core/templates/` 的 `后端开发规范模板.md` / `前端开发规范模板.md` 复制到 `docs/development/`（写 provenance；已有不覆盖）；等价手工复制时也需保留 provenance；按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑；引用代码质量/审查清单用 **docs 仓 remote URL**（不写跨仓相对路径如 `../project-docs/...`；本机路径用 `layout_setup.py where` 解析）；规范留代码仓，**不复制进共享 docs 仓**。
   - 后续由 `phper666-teamflow-tech-design` §3.8 核对、`phper666-teamflow-implement-discipline` 执行；方案 A 可回填 `code_repos`（不提交机器绝对路径）。
 
 ### Phase 1：环境检测

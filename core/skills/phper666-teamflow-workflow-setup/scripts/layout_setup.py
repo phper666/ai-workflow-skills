@@ -28,6 +28,107 @@ SETUP = SCRIPT_DIR / "setup.py"
 SYNC = SCRIPT_DIR / "template_sync.py"
 DOC_POINTER_BEGIN = "<!-- team-workflow-docs-pointer:begin -->"
 DOC_POINTER_END = "<!-- team-workflow-docs-pointer:end -->"
+LOCAL_STORE_REL = ".workflow/local-repos.json"
+LOCAL_DOCS_REL = ".workflow/local-docs.json"
+LOCAL_HINT = (
+    "> 本机路径不入库：`layout_setup.py where` 自动解析"
+    "（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。"
+)
+
+
+def normalize_token(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_").upper()
+
+
+def env_var_name(project: str, role: str) -> str:
+    if project:
+        return f"AIWF_{normalize_token(project)}_{role.upper()}_REPO"
+    return f"AIWF_{role.upper()}_REPO"
+
+
+def looks_like_remote(value: str) -> bool:
+    v = value.strip()
+    if not v:
+        return False
+    if "://" in v or v.startswith("git@"):
+        return True
+    return bool(re.match(r"^[\w.-]+@[\w.-]+:", v))
+
+
+def load_local_store(root: Path) -> dict:
+    path = root / LOCAL_STORE_REL
+    if not path.is_file():
+        return {"version": 1, "businesses": {}}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"version": 1, "businesses": {}}
+    if not isinstance(data, dict) or not isinstance(data.get("businesses"), dict):
+        return {"version": 1, "businesses": {}}
+    data.setdefault("version", 1)
+    return data
+
+
+def ensure_gitignore_entry(repo: Path, entry: str, operations: list[dict]) -> None:
+    path = repo / ".gitignore"
+    text = read(path)
+    lines = [line.strip() for line in text.splitlines()]
+    if entry in lines or ".workflow/" in lines:
+        return
+    new = text
+    if new and not new.endswith("\n"):
+        new += "\n"
+    new += f"\n# 本机工作流路径（不入库）\n{entry}\n"
+    write_if_changed(path, new, operations, f"{repo.name}:.gitignore")
+
+
+def ensure_exclude_entry(repo: Path, entry: str, operations: list[dict]) -> None:
+    if (repo / ".git").exists():
+        path = repo / ".git/info/exclude"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = read(path)
+        if entry in [line.strip() for line in text.splitlines()]:
+            return
+        new = text
+        if new and not new.endswith("\n"):
+            new += "\n"
+        new += f"{entry}\n"
+        write_if_changed(path, new, operations, f"{repo.name}:.git/info/exclude")
+        return
+    ensure_gitignore_entry(repo, entry, operations)
+
+
+def write_local_docs_pointer(
+    local: Path,
+    docs_repo_root: Path,
+    docs_root_path: Path,
+    project: str,
+    operations: list[dict],
+) -> None:
+    payload = {
+        "business": project or "default",
+        "docs_repo": str(docs_repo_root),
+        "docs_root": str(docs_root_path),
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    write_if_changed(local / LOCAL_DOCS_REL, text, operations, f"{local.name}:{LOCAL_DOCS_REL}")
+    ensure_exclude_entry(local, LOCAL_DOCS_REL, operations)
+
+
+def read_team_repo_entry(team_path: Path, role: str) -> dict:
+    text = read(team_path)
+    for line in text.splitlines():
+        m = re.match(rf"^\s*[-*]?\s*{role}\s*[:：]\s*\{{(.*)\}}\s*$", line)
+        if not m:
+            continue
+        entry: dict[str, str] = {}
+        for part in m.group(1).split(","):
+            kv = part.split(":", 1)
+            if len(kv) != 2:
+                continue
+            entry[kv[0].strip()] = kv[1].strip().strip('"').strip("'")
+        return entry
+    return {}
 
 
 def read(path: Path) -> str:
@@ -125,19 +226,16 @@ def upsert_repo_section(text: str, repos: dict[str, dict]) -> str:
                 continue
             if line.strip():
                 existing_other.append(line)
-    lines = [line for line in existing_other if line.strip()]
+    lines = [LOCAL_HINT]
+    for line in existing_other:
+        if line.strip() and line.strip() != LOCAL_HINT:
+            lines.append(line.strip())
     for role in ("be", "fe"):
         if role not in repos or not repos[role]:
             continue
         repo = repos[role]
-        kv: list[str] = []
-        if repo.get("local"):
-            local_path = repo.get("local_path_written") or repo.get("local")
-            kv.append(f'local_path: "{local_path}"')
-        if repo.get("remote"):
-            kv.append(f'remote: "{repo["remote"]}"')
-        if kv:
-            lines.append(f"- {role}: {{ {', '.join(kv)} }}")
+        remote = repo.get("remote") or ""
+        lines.append(f'- {role}: {{ remote: "{remote}" }}')
     return upsert_section(text, heading, lines)
 
 
@@ -379,14 +477,25 @@ def cmd_apply(args: argparse.Namespace) -> int:
                 )
         warnings.extend(setup_out.get("warnings", []))
 
-    # 先计算写入团队配置的相对 local_path（避免机器绝对路径）
+    # 本机路径写入 git-ignored 本地文件（不写进提交内容）
+    docs_repo_root = Path(plan["repo"])
+    project_key = plan["project"] or "default"
+    store = load_local_store(docs_repo_root)
+    biz_local: dict[str, str] = dict(store["businesses"].get(project_key, {}))
     for role, repo in plan["repos"].items():
         if repo.get("local"):
-            local = Path(repo["local"])
-            try:
-                repo["local_path_written"] = os.path.relpath(local, docs_root_path)
-            except ValueError:
-                repo["local_path_written"] = str(local)
+            biz_local[role] = str(Path(repo["local"]).resolve())
+    if biz_local:
+        store["businesses"][project_key] = biz_local
+        store_text = json.dumps(store, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        if write_if_changed(
+            docs_repo_root / LOCAL_STORE_REL,
+            store_text,
+            operations,
+            LOCAL_STORE_REL,
+        ):
+            pass
+        ensure_gitignore_entry(docs_repo_root, ".workflow/", operations)
 
     # Mode A 多项目：更新 workflow.config.json
     if plan["mode"] == "A" and plan["project"]:
@@ -396,12 +505,16 @@ def cmd_apply(args: argparse.Namespace) -> int:
             entry = cfg["businesses"].setdefault(plan["project"], {})
             entry["display_name"] = args.display_name or plan["project"]
             entry["docs_root"] = plan["docs_root_rel"]
-            code_repos = entry.setdefault("code_repos", {})
+            existing_repos = entry.get("code_repos", {})
+            code_repos = {
+                k: v
+                for k, v in existing_repos.items()
+                if isinstance(v, str) and looks_like_remote(v)
+            } if isinstance(existing_repos, dict) else {}
             for role, repo in plan["repos"].items():
                 if repo.get("remote"):
                     code_repos[role] = repo["remote"]
-                elif repo.get("local_path_written"):
-                    code_repos[role] = repo["local_path_written"]
+            entry["code_repos"] = code_repos
             cfg_text = json.dumps(cfg, ensure_ascii=False, indent=2) + "\n"
             if write_if_changed(cfg_path, cfg_text, operations, "workflow.config.json"):
                 pass
@@ -415,9 +528,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
         existing = f"# 团队配置（{args.project or docs_root_path.name}）\n\n"
     repo_paths_for_config: dict[str, dict] = {}
     for role, repo in plan["repos"].items():
-        if repo.get("local") or repo.get("local_path_written"):
-            repo_paths_for_config[role] = repo
-        elif repo.get("remote"):
+        if repo.get("local") or repo.get("remote"):
             repo_paths_for_config[role] = repo
     layout_lines = [
         f"- mode: {plan['mode']}",
@@ -478,14 +589,32 @@ def cmd_apply(args: argparse.Namespace) -> int:
             agents_text = read(agents_path)
             if not agents_text:
                 agents_text = "# 项目\n\n"
-            rel = os.path.relpath(docs_root_path, local)
-            docs_display = args.docs_remote or rel
+            write_local_docs_pointer(
+                local,
+                Path(plan["repo"]),
+                docs_root_path,
+                plan["project"] or "",
+                operations,
+            )
+            docs_root_rel = plan["docs_root_rel"]
+            entry_rel = (
+                "docs/spec/团队配置.md"
+                if docs_root_rel == "."
+                else f"{docs_root_rel}/docs/spec/团队配置.md"
+            )
+            remote_docs = args.docs_remote or ""
+            if not remote_docs:
+                found = re.search(r"docs_repo_remote:\s*(\S+)", read(team_path))
+                if found:
+                    remote_docs = found.group(1)
+            docs_display = remote_docs or "未配置（见本机 .workflow/local-docs.json）"
             pointer_body = (
                 f"## 工作流文档仓\n\n"
                 f"- 仓库布局模式：{plan['mode']}\n"
-                f"- 文档事实源：`{docs_display}`（本机路径 `{rel}`）\n"
+                f"- 文档事实源（remote）：{docs_display}\n"
+                f"- 文档仓本机路径：读 `.workflow/local-docs.json`（本机生成、不入库）；缺失时跑 `layout_setup.py where --repo . --role docs`\n"
                 f"- 共识/契约/Design/QA/记录在文档仓；本仓只放代码、测试、`docs/development/` 开发规范\n"
-                f"- 文档入口：`{rel}/docs/spec/团队配置.md`"
+                f"- 文档入口（文档仓内）：`{entry_rel}`"
             )
             pointer_new = upsert_docs_pointer(agents_text, pointer_body)
             if write_if_changed(
@@ -575,6 +704,137 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if payload["ok"] else 1
 
 
+def resolve_business_root(root: Path, business: str | None) -> tuple[str, Path]:
+    cfg_path = root / "workflow.config.json"
+    if not cfg_path.is_file():
+        return "default", root
+    cfg = load_workflow_config(cfg_path)
+    businesses = cfg.get("businesses", {})
+    if not businesses:
+        return "default", root
+    wanted = (business or "").strip()
+    if not wanted:
+        if len(businesses) == 1:
+            key = next(iter(businesses))
+        else:
+            raise ValueError("BUSINESS_REQUIRED: 多业务文档仓需指定 --business")
+    else:
+        folded = wanted.casefold()
+        key = ""
+        for name, item in businesses.items():
+            names = [name, item.get("display_name", "")] + list(item.get("aliases", []))
+            if folded in {str(n).strip().casefold() for n in names if str(n).strip()}:
+                key = name
+                break
+        if not key:
+            raise ValueError(f"UNKNOWN_BUSINESS: {wanted}")
+    docs_root_rel = businesses[key].get("docs_root", key)
+    return key, (root / docs_root_rel).resolve()
+
+
+def cmd_where(args: argparse.Namespace) -> int:
+    root = Path(args.repo).resolve()
+
+    def emit(role: str, business: str, path: str, source: str) -> int:
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "role": role,
+                    "business": business,
+                    "path": path,
+                    "source": source,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    def fail(code: str, message: str, **extra: object) -> int:
+        print(
+            json.dumps(
+                {"ok": False, "error": code, "message": message, **extra},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 1
+
+    role = args.role
+    if role == "docs":
+        local_file = root / LOCAL_DOCS_REL
+        if local_file.is_file():
+            try:
+                data = json.loads(local_file.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                data = {}
+            path = data.get("docs_repo")
+            if path and Path(path).is_dir():
+                return emit("docs", data.get("business", "default"), str(Path(path).resolve()), LOCAL_DOCS_REL)
+        if (root / "docs/spec/团队配置.md").is_file() or (root / "workflow.config.json").is_file():
+            return emit("docs", "default", str(root), "repo")
+        env_path = os.environ.get("AIWF_DOCS_REPO", "")
+        if env_path and Path(expand_path(env_path, root)).is_dir():
+            return emit("docs", "default", str(expand_path(env_path, root)), "env:AIWF_DOCS_REPO")
+        return fail("DOCS_REPO_NOT_FOUND", "未找到文档仓本机路径：在文档仓根执行或用 .workflow/local-docs.json / AIWF_DOCS_REPO")
+
+    try:
+        business, docs_root = resolve_business_root(root, args.business)
+    except ValueError as exc:
+        code, _, message = str(exc).partition(":")
+        return fail(code.strip() or "CONFIG_ERROR", message.strip(), role=role)
+
+    # 1) 环境变量覆盖（业务专属名优先，其次通用名）
+    env_names = []
+    if business != "default":
+        env_names.append(env_var_name(business, role))
+    env_names.append(env_var_name("", role))
+    for name in env_names:
+        raw = os.environ.get(name, "")
+        if raw:
+            path = expand_path(raw, docs_root)
+            if path.is_dir():
+                return emit(role, business, str(path), f"env:{name}")
+
+    # 2) 本地忽略文件
+    store = load_local_store(root)
+    local = store["businesses"].get(business, {}).get(role)
+    if not local and business != "default":
+        local = store["businesses"].get("default", {}).get(role)
+    if local:
+        path = expand_path(local, root)
+        if path.is_dir():
+            return emit(role, business, str(path), LOCAL_STORE_REL)
+
+    # 3) 旧 local_path / 旧 code_repos 本地路径（兼容）
+    team_path = docs_root / "docs/spec/团队配置.md"
+    entry = read_team_repo_entry(team_path, role)
+    if entry.get("local_path"):
+        path = expand_path(entry["local_path"], docs_root)
+        if path.is_dir():
+            return emit(role, business, str(path), "legacy:local_path")
+    cfg_path = root / "workflow.config.json"
+    if cfg_path.is_file():
+        try:
+            cfg = load_workflow_config(cfg_path)
+            legacy = cfg.get("businesses", {}).get(business, {}).get("code_repos", {}).get(role)
+        except ValueError:
+            legacy = None
+        if isinstance(legacy, str) and legacy and not looks_like_remote(legacy):
+            path = expand_path(legacy, docs_root)
+            if path.is_dir():
+                return emit(role, business, str(path), "legacy:code_repos")
+
+    return fail(
+        "LOCAL_REPO_NOT_FOUND",
+        f"未解析到 {role} 本机路径：设置环境变量 {env_names[0]}，或运行 layout_setup.py apply 写入 .workflow/local-repos.json",
+        role=role,
+        business=business,
+        env=env_names[0],
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -599,6 +859,11 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--confirm-clone", action="store_true")
         p.add_argument("--skip-clone", action="store_true")
         p.set_defaults(func=fn)
+    where = sub.add_parser("where", help="解析本机代码仓/文档仓路径")
+    where.add_argument("--repo", default=".", help="文档仓根（或代码仓根查 docs）")
+    where.add_argument("--role", required=True, choices=("be", "fe", "docs"))
+    where.add_argument("--business", "--project", dest="business", default=None)
+    where.set_defaults(func=cmd_where)
     return parser
 
 

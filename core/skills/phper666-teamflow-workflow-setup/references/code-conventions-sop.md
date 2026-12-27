@@ -6,27 +6,21 @@
 
 布局模式（Phase 0.8）：A 独立文档仓 + BE/FE 代码仓；B 文档放 BE 代码仓 + FE 独立仓；C 单项目仓（同仓）；用 `layout_setup.py` 统一执行（含 clone/路径写入/seed/AGENTS 指针）。
 
-优先级：
-1. `docs/spec/团队配置.md` 的 `## 代码仓本地路径` 中对应 `be/fe.local_path`（支持 `~`、`${ENV_VAR}` / `$ENV_VAR` 与相对 docs 仓根路径）。
-2. `workflow.config.json` 的 `code_repos` 登记值（仅本机可访问目录才用）。
-3. 只有远程 URL → `layout_setup.py plan` 展示 clone 目标并**询问用户确认**；确认后 `apply --confirm --confirm-clone` clone（默认同级目录或 `--be-local/--fe-local` 指定）并写 `local_path` 继续 Phase 0.9；拒绝用 `--skip-clone` 登记 remote metadata + 风险继续。
-4. 缺失/不可访问且无远程 URL → 问用户本地 checkout 路径。
-
-> 文档仓必须本地 checkout（不能只给 URL）；不自动 push/commit；不自动 sudo。
-
-**团队配置字段（`docs/spec/团队配置.md` 新增/保留）**：
+解析顺序（`layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`）：命令行参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> docs 仓 `.workflow/local-repos.json`（git-ignored）> 旧 `be/fe.local_path`（兼容，支持 `~`、`${ENV_VAR}` 与相对 docs 仓根路径）。变量只是可选覆盖，**用户无需理解**：AI 自动识别本地路径写入本地文件，检测不到才问「代码仓在哪个目录？」。
 
 ```yaml
 ## 代码仓本地路径
-- be: { local_path: "${BE_REPO_PATH}", remote: "<可选 remote URL>" }
-- fe: { local_path: "${FE_REPO_PATH}", remote: "<可选 remote URL>" }
+
+> 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。
+- be: { remote: "<remote URL>" }
+- fe: { remote: "<remote URL>" }
 ```
 
-- `local_path` 可为本机绝对路径、相对 docs 仓根路径或 `${ENV}` 占位；共享文档仓推荐环境变量/相对路径，避免提交个人机器绝对路径。
-- 无该侧/未检出留空或省略；同仓两侧填同一路径。
-- 初始化确认路径后可回填空字段，不覆盖已有非空/用户自定义值。
-- `remote` 仅作仓库身份/后续 clone 线索；未 clone 不伪造 local_path。
-- 布局脚本额外写 `## 文档仓布局`（mode/project/docs_root/docs_repo_remote）；代码仓（A 的 BE/FE、B 的 FE）`AGENTS.md` 写 `team-workflow-docs-pointer` 段指向文档仓。
+- 共享文件（`workflow.config.json` 的 `code_repos`、`团队配置.md`、`AGENTS.md`、开发规范）只写 remote URL 或文档仓内路径，**禁止写本机/跨仓相对路径**（`../../xxx`、`../project-docs/...`）。
+- 本地路径写 `<docs-repo>/.workflow/local-repos.json`（`layout_setup.py apply` 自动；`.workflow/` git-ignore）；代码仓写 `.workflow/local-docs.json`（本机生成，`.git/info/exclude` 忽略）供 AI 定位文档仓。
+- 只有远程 URL → `layout_setup.py plan` 展示 clone 目标并**询问用户确认**；确认后 `apply --confirm --confirm-clone` clone（默认同级目录或 `--be-local/--fe-local` 指定）并写入本地文件继续 Phase 0.9；拒绝用 `--skip-clone` 登记 remote metadata + 风险继续。
+- 无该侧/未检出留空或省略（N/A）；同仓两侧填同一路径；不覆盖已有非空/用户自定义值。
+- 布局脚本额外写 `## 文档仓布局`（mode/project/docs_root/docs_repo_remote）；代码仓（A 的 BE/FE、B 的 FE）`AGENTS.md` 写 `team-workflow-docs-pointer` 段（remote URL + 本机路径读 `.workflow/local-docs.json`）。
 
 ## 按当前机器实际可用性处理
 
@@ -37,7 +31,7 @@
 
 ## 每仓落地
 
-1. 从 `core/templates/后端开发规范模板.md` / `core/templates/前端开发规范模板.md` 用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm` 复制到 `docs/development/`（写 provenance；已有不覆盖），按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑，并附“代码质量/审查清单”链接（指向本仓 `docs/quality/` 或可访问 docs 仓路径；多仓用可访问相对路径/链接，不写死个人绝对路径）；已有增量更新不覆盖定制。后续用 `template_sync.py check --repo <仓>` 检查源模板漂移（`update --confirm` 只更新未改动副本，不覆盖定制；旧无 provenance 文件先 `adopt --repo <仓>` 预览、`--confirm` 迁入受管，保留定制正文）。
+1. 从 `core/templates/后端开发规范模板.md` / `core/templates/前端开发规范模板.md` 用 `python3 <skill>/scripts/template_sync.py seed --template backend-development-conventions|frontend-development-conventions --dest <仓>/docs/development/<backend|frontend>-development-conventions.md --confirm` 复制到 `docs/development/`（写 provenance；已有不覆盖），按实际填技术栈/构建测试 lint/PR CI review 命令/目录边界/安全 DoD/已知坑；“代码质量/审查清单”链接用 **docs 仓 remote URL**（如 `https://github.com/<org>/<docs-repo>/blob/main/<docs_root>/docs/quality/代码质量标准.md`），禁止写跨仓相对路径；已有增量更新不覆盖定制。后续用 `template_sync.py check --repo <仓>` 检查源模板漂移（`update --confirm` 只更新未改动副本，不覆盖定制；旧无 provenance 文件先 `adopt --repo <仓>` 预览、`--confirm` 迁入受管，保留定制正文）。
 2. 仓根 `AGENTS.md` 增/改链接指向已落地的开发规范文件（不覆盖已有其它链接/约定），无则建最小导航；模式 A/B 拆分代码仓同时写 `team-workflow-docs-pointer` 文档仓指针（`layout_setup.py apply` 自动完成）。
 3. 规范留代码仓，**不复制进共享 docs 仓**，通用质量规范仍放 `docs/quality/`。
 4. 后续由 `phper666-teamflow-tech-design` §3.8 引用核对、`phper666-teamflow-implement-discipline` 读取执行；变化回 Phase 0.9 更新。

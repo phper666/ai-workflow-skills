@@ -206,7 +206,8 @@ class DevelopmentConventionsTests(unittest.TestCase):
             "N/A",
             "代码仓本地路径",
             "local_path",
-            "${BE_REPO_PATH}",
+            "AIWF_<BUSINESS>_<ROLE>_REPO",
+            "local-repos.json",
             "layout_setup.py",
             "文档仓布局",
         ):

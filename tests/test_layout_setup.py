@@ -97,8 +97,20 @@ class LayoutSetupTests(unittest.TestCase):
         )
         team = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
         self.assertIn("- mode: A", team)
-        self.assertIn("- be: { local_path:", team)
-        self.assertIn("- fe: { local_path:", team)
+        self.assertIn("- be: { remote:", team)
+        self.assertIn("- fe: { remote:", team)
+        self.assertNotIn("local_path:", team)
+        self.assertNotIn(str(be_clone), team)
+        store = json.loads(
+            (docs / ".workflow/local-repos.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(store["businesses"]["default"]["be"], str(be_clone.resolve()))
+        self.assertEqual(store["businesses"]["default"]["fe"], str(fe_clone.resolve()))
+        self.assertIn(".workflow/", (docs / ".gitignore").read_text(encoding="utf-8"))
+        local_docs = json.loads(
+            (be_clone / ".workflow/local-docs.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(local_docs["docs_repo"], str(docs.resolve()))
         self.assertIn(
             "team-workflow:begin", (docs / "AGENTS.md").read_text(encoding="utf-8")
         )
@@ -134,6 +146,22 @@ class LayoutSetupTests(unittest.TestCase):
         )
         cfg = json.loads((docs / "workflow.config.json").read_text(encoding="utf-8"))
         self.assertEqual(cfg["businesses"]["cxg"]["docs_root"], "cxg")
+        self.assertNotIn("be", cfg["businesses"]["cxg"].get("code_repos", {}))
+        team_text = (docs / "cxg/docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertNotIn(str(be), team_text)
+        self.assertNotIn("local_path:", team_text)
+        code, where_data = self.run_layout(
+            "where",
+            "--repo",
+            str(docs),
+            "--business",
+            "cxg",
+            "--role",
+            "be",
+        )
+        self.assertEqual(code, 0, where_data)
+        self.assertEqual(where_data["path"], str(be.resolve()))
+        self.assertEqual(where_data["source"], ".workflow/local-repos.json")
         code, verified = self.run_layout(
             "verify",
             "--mode",
@@ -237,6 +265,110 @@ class LayoutSetupTests(unittest.TestCase):
         team = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
         self.assertIn("remote:", team)
         self.assertNotIn("local_path:", team.split("- be:")[1].splitlines()[0])
+
+    def test_two_machines_same_shared_files_and_where_env_override(self) -> None:
+        remote = "https://github.com/example/ticket-triage-agent.git"
+        docs_a = self.make_repo("docs-a")
+        docs_b = self.make_repo("docs-b")
+        be_a = self.make_repo("be-a", root="machine-a")
+        be_b = self.make_repo("be-b", root="machine-b")
+        base = ["apply", "--mode", "A", "--project", "triage", "--docs-root", "triage", "--be-remote", remote, "--confirm"]
+        code, data = self.run_layout(*base, "--repo", str(docs_a), "--be-local", str(be_a))
+        self.assertEqual(code, 0, data)
+        code, data = self.run_layout(*base, "--repo", str(docs_b), "--be-local", str(be_b))
+        self.assertEqual(code, 0, data)
+        team_a = (docs_a / "triage/docs/spec/团队配置.md").read_text(encoding="utf-8")
+        team_b = (docs_b / "triage/docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertEqual(team_a, team_b)
+        self.assertNotIn(str(be_a), team_a)
+        self.assertNotIn(str(be_b), team_b)
+        cfg_a = json.loads((docs_a / "workflow.config.json").read_text(encoding="utf-8"))
+        cfg_b = json.loads((docs_b / "workflow.config.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg_a, cfg_b)
+        self.assertEqual(cfg_a["businesses"]["triage"]["code_repos"]["be"], remote)
+        # 各自本机 where 解析到各自路径
+        code, where_a = self.run_layout("where", "--repo", str(docs_a), "--role", "be")
+        self.assertEqual(code, 0, where_a)
+        self.assertEqual(where_a["path"], str(be_a.resolve()))
+        self.assertEqual(where_a["business"], "triage")
+        # 环境变量覆盖统一模板 AIWF_<BUSINESS>_<ROLE>_REPO
+        env = dict(**__import__("os").environ)
+        env["AIWF_TRIAGE_BE_REPO"] = str(be_b)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "where", "--repo", str(docs_a), "--role", "be"],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        override = json.loads(proc.stdout)
+        self.assertEqual(override["path"], str(be_b.resolve()))
+        self.assertEqual(override["source"], "env:AIWF_TRIAGE_BE_REPO")
+
+    def test_where_legacy_local_path_and_docs_role(self) -> None:
+        docs = self.make_repo("docs-legacy")
+        be = self.make_repo("legacy-be")
+        team = docs / "docs/spec/团队配置.md"
+        team.parent.mkdir(parents=True)
+        team.write_text(
+            "# 团队配置\n\n## 代码仓本地路径\n- be: { local_path: \""
+            + str(be)
+            + "\" }\n",
+            encoding="utf-8",
+        )
+        code, data = self.run_layout("where", "--repo", str(docs), "--role", "be")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["path"], str(be.resolve()))
+        self.assertEqual(data["source"], "legacy:local_path")
+        code, data = self.run_layout("where", "--repo", str(docs), "--role", "docs")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["path"], str(docs.resolve()))
+        code, missing = self.run_layout("where", "--repo", str(docs), "--role", "fe")
+        self.assertEqual(code, 1)
+        self.assertEqual(missing["error"], "LOCAL_REPO_NOT_FOUND")
+
+    def test_validate_warns_local_paths_in_shared_config(self) -> None:
+        docs = self.make_repo("docs-warn")
+        (docs / "biz/docs/spec").mkdir(parents=True)
+        (docs / "workflow.config.json").write_text(
+            json.dumps(
+                {
+                    "businesses": {
+                        "biz": {
+                            "docs_root": "biz",
+                            "code_repos": {"be": "../../be-repo"},
+                        }
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        (docs / "biz/docs/spec/团队配置.md").write_text(
+            "# 团队配置\n\n"
+            "## 项目载体\n"
+            "- platform: local-file\n"
+            '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
+            '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n\n'
+            "## 代码仓本地路径\n"
+            '- be: { local_path: "../be" }\n',
+            encoding="utf-8",
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(REPO_ROOT / "scripts/workflow_config.py"),
+                "validate",
+                "--repo",
+                str(docs),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["ok"], data)
+        codes = {w["code"] for w in data["warnings"]}
+        self.assertIn("LOCAL_PATH_IN_CODE_REPOS", codes)
+        self.assertIn("LOCAL_PATH_IN_TEAM_CONFIG", codes)
 
 
 if __name__ == "__main__":

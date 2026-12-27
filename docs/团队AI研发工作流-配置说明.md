@@ -17,7 +17,7 @@
 | worktree 模式 | 分支开发怎么建工作区 | ✅ 3 模式 | git-worktree |
 | 工具检查配置（可选） | `docs/spec/tools.json`：可只配部分能力或完全不配；不阻断流程；模板 `core/templates/tools.json` | — | implement-discipline / workflow-setup |
 | `ticket_automation`（可选） | 产品 ticket/子任务自动创建确认策略：`product_ticket` / `subtasks` = `confirm`（默认）或 `auto`（显式授权）；`close_ticket` 固定 `never`（不自动关单/改父状态） | 2 值（close 固定） | ticket_ai / story-to-contract |
-| 多业务文档仓（方案 A，可选） | 文档仓根 `workflow.config.json`（`businesses` → docs_root/aliases/code_repos 等路由元信息）+ 各业务 `<docs_root>/docs/spec/团队配置.md` 唯一载体源；校验脚本用 `--scope <business>` | — | workflow_config / 各校验脚本 |
+| 多业务文档仓（方案 A，可选） | 文档仓根 `workflow.config.json`（`businesses` → docs_root/aliases/code_repos 等路由元信息，**code_repos 只写 remote URL**）+ 各业务 `<docs_root>/docs/spec/团队配置.md` 唯一载体源；本机路径由 `layout_setup.py where` 解析（自动写 `.workflow/local-repos.json`，git-ignored；可选覆盖 `AIWF_<BUSINESS>_<ROLE>_REPO`，单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）；校验脚本用 `--scope <business>` | — | workflow_config / 各校验脚本 |
 
 ## 工具检查配置（docs/spec/tools.json，可选、不阻断流程）
 

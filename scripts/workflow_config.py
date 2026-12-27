@@ -296,19 +296,70 @@ def resolve_scope(repo: Path, scope: str | None = None) -> tuple[Path, dict]:
     return Path(info["docs_root"]), info
 
 
+def _looks_like_local_path(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    v = value.strip()
+    if not v:
+        return False
+    if "://" in v or v.startswith("git@") or re.match(r"^[\w.-]+@[\w.-]+:", v):
+        return False
+    return True
+
+
+def _collect_path_warnings(
+    business: str,
+    cfg_repos: object,
+    team: dict,
+) -> list[dict]:
+    warnings: list[dict] = []
+    if isinstance(cfg_repos, dict):
+        for role, value in cfg_repos.items():
+            if _looks_like_local_path(value):
+                warnings.append(
+                    {
+                        "code": "LOCAL_PATH_IN_CODE_REPOS",
+                        "business": business,
+                        "message": f"{business}.code_repos.{role} 是本机路径，共享配置只应写 remote URL（本机路径放 .workflow/local-repos.json）",
+                    }
+                )
+    team_repos = team.get("code_repos", {}) if isinstance(team, dict) else {}
+    if isinstance(team_repos, dict):
+        for role, entry in team_repos.items():
+            if not isinstance(entry, dict):
+                continue
+            for key in ("local_path", "local"):
+                if entry.get(key) and _looks_like_local_path(str(entry[key])):
+                    warnings.append(
+                        {
+                            "code": "LOCAL_PATH_IN_TEAM_CONFIG",
+                            "business": business,
+                            "message": f"{business} 团队配置 {role}.{key} 是本机路径，建议删除并改用 .workflow/local-repos.json / layout_setup.py where",
+                        }
+                    )
+    return warnings
+
+
 def validate_registry(repo: Path) -> dict:
     root = Path(repo).resolve()
     registry = load_registry(root)
     if registry is None:
         info = resolve_business(root)
+        team = {}
+        try:
+            team = parse_team_config(Path(info["docs_root"]) / "docs/spec/团队配置.md")
+        except ConfigError:
+            pass
         return {
             "ok": True,
             "repo": str(root),
             "registry": False,
             "businesses": [info["business_id"]],
             "violations": [],
+            "warnings": _collect_path_warnings(info["business_id"], {}, team),
         }
     violations: list[dict] = []
+    warnings: list[dict] = []
     seen_names: dict[str, str] = {}
     seen_roots: dict[str, str] = {}
     business_ids: list[str] = []
@@ -356,6 +407,9 @@ def validate_registry(repo: Path) -> dict:
                 violations.append(
                     {"code": "MISSING_TARGET", "message": f"{key} 缺少 ticket 目标"}
                 )
+            warnings.extend(
+                _collect_path_warnings(key, item.get("code_repos", {}), team)
+            )
         except ConfigError as exc:
             violations.append({"code": exc.code, "message": exc.message})
     return {
@@ -364,6 +418,7 @@ def validate_registry(repo: Path) -> dict:
         "registry": True,
         "businesses": business_ids,
         "violations": violations,
+        "warnings": warnings,
     }
 
 
