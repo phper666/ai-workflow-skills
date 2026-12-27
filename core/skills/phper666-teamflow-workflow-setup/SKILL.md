@@ -17,7 +17,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
    - **选项写全**：按候选全集给，不得只给推荐项、不得合并/省略；单题上限 4 项（部分客户端限制）时放最常用 4 个，其余候选名写进题干（`其余：xxx / yyy`）。
    - **候选全集（按本次要问的那组取，不增不减）**：
      - 布局：`A + BE/FE 双仓`、`A + 仅 BE`、`A + 仅 FE`、`B 文档放 BE 仓 + FE 独立仓`、`C 单项目仓`（超 4 项按上条把 B/C 放题干或分区问）
-     - 载体：`GitHub Issues`、`Jira`、`TAPD`、`飞书任务`、`Linear`、`OpenProject`、`本地文件（local-file）`（7 选 1）
+     - 载体：`phper666-teamflow-consensus-scan/references/载体适配.md` 列出的**全部平台候选**，一个不少（不得只给推荐项和本地文件两项）
      - 评审机制：`review-auto`、`self-check`、`review`、`gate`
      - 合并模式：`full`、`semi`、`manual`
      - worktree：`auto`、`always`、`manual`
