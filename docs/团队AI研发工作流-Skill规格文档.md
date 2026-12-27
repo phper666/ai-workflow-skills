@@ -50,7 +50,7 @@
 
 **Phases**（当前 `workflow-setup/SKILL.md`；确定性部分由 `core/skills/phper666-teamflow-workflow-setup/scripts/setup.py` 与 `template_sync.py` 辅助）：
 1. **全局就位（Phase 0.5）**：检查 canonical `~/.agents/AGENTS.md` 的 `team-workflow` 模板段（缺失/版本落后先询问再加载；平台适配层按 adapter 可选同步）
-2. **布局模式与多仓检查（Phase 0.8）**：判定 A 独立文档仓 / B 文档放 BE 仓 / C 单项目仓；多业务共享文档仓用 `workflow.config.json`（`businesses`/`docs_root`）与 `--scope`；远程代码仓 URL 仅用户确认后 `layout_setup.py --confirm-clone` clone 并写 `local_path`；文档仓必须本地 checkout
+2. **布局模式与多仓检查（Phase 0.8）**：判定 A 独立文档仓 / B 文档放 BE 仓 / C 单项目仓；多业务共享文档仓用 `workflow.config.json`（`businesses`/`docs_root`）与 `--scope`；远程代码仓 URL 仅用户确认后 `layout_setup.py --confirm-clone` clone，本机路径写入 docs 仓 `.workflow/local-repos.json`（git-ignored，共享文件只写 remote URL；解析用 `layout_setup.py where`）；文档仓必须本地 checkout
 3. **环境检测（Phase 1）**：识别可用 PM 载体（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，或 `local-file`）→ 决定 Q-items 适配器；确认本地文档仓库
 4. **可选工具检查配置（Phase 1.5）**：可跳过；按用户选择默认/自定义/不配置写 `docs/spec/tools.json`（选推荐默认时自动检测并安装缺失默认工具最新版，已有工具不升级；不阻断）
 5. **目录与模板（Phase 2）**：`setup.py plan/apply --confirm/verify` 幂等建目录、seed `docs/quality/` 质量基线并写 provenance、缺失时写 `AGENTS.md` 接入标记；其余模板生成时按需读 skill references，**不复制到项目**；旧无 provenance 副本用 `template_sync.py adopt` 迁移/保留定制

@@ -10,7 +10,7 @@
 | Q-items 载体 | 待确认项存哪 | 同上 | consensus-scan |
 | status_map | 抽象状态 → 载体实际状态 | 平台映射不同 | scan / story-to-contract |
 | 代码质量基线（docs/quality/） | `docs/quality/代码质量标准.md`（CQ-Sxxx）与 `docs/quality/代码审查清单.md`（CR-xxx）；初始化从模板 seed（已存在不覆盖） | — | implement-discipline / tech-design / lesson-deposit |
-| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.local_path`（本机路径 / 相对 docs 仓根 / `${ENV}` 占位；缺失或本机未检出=N/A） | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
+| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.remote`（remote URL，可入库）；本机路径不入库，由 `layout_setup.py where` 解析（写 `.workflow/local-repos.json`，git-ignored；旧 `local_path` 仅兼容）；缺失或本机未检出=N/A | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
 | 角色映射 | 角色 → 账号 | 谁负责谁 | scan / change-propagation |
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
@@ -69,17 +69,20 @@
 
 ## 代码仓本地路径（`docs/spec/团队配置.md`）
 
-用于 Phase 0.9 定位本机 BE/FE 代码仓并落开发规范；前后端可由不同人负责，**不要求同一台机器同时检出两边**：
+用于 Phase 0.9 定位本机 BE/FE 代码仓并落开发规范；前后端可由不同人负责、各自电脑路径不同，**不要求同一台机器同时检出两边**。共享文件只写 remote URL，本机路径不入库：
 
 ```yaml
 ## 代码仓本地路径
-- be: { local_path: "${BE_REPO_PATH}" }   # 本机路径 / 相对 docs 仓根 / ${ENV} 占位；没有留空
-- fe: { local_path: "../fe-repo" }         # 同仓可与 be 填同一路径
+> 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。
+- be: { remote: "https://github.com/org/be-repo.git" }
+- fe: { remote: "https://github.com/org/fe-repo.git" }   # 无前端仓写 N/A（未提供前端代码仓）
 ```
 
-- 解析支持 `~`、`${ENV_VAR}`/`$ENV_VAR`、相对 docs 仓根路径；值为空或目录不存在 → 该侧在本机标 N/A 跳过，不报错不阻断（前端同学可只初始化 FE，后端同学可只初始化 BE）。
-- 共享文档仓推荐环境变量占位或相对路径，不要提交个人机器绝对路径；本机初始化可回填空字段，不覆盖已有值。
-- 读取优先级：`团队配置.md` 的 `代码仓本地路径` > `workflow.config.json` 的 `code_repos`（仅本机可用目录）> 询问本地 checkout 路径；只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** clone 并写入 `local_path`；拒绝 clone 则保留 remote metadata 并记录“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit。
+- 本机路径落 `<docs 仓>/.workflow/local-repos.json`（`layout_setup.py apply` 自动写；`.workflow/` 已 git-ignore）；代码仓侧 `<代码仓>/.workflow/local-docs.json`（`.git/info/exclude` 忽略）供 AI 定位文档仓；
+- 解析：`python3 <skill>/scripts/layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`；优先级：参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> `.workflow/local-repos.json` > 旧 `local_path`；变量只是可选覆盖，**用户无需理解**；
+- 自动发现：`apply` 未传 `--be-local/--fe-local` 时按 `git remote get-url origin` 在同级目录匹配代码仓；匹配不到才问「代码仓在哪个目录？」；
+- 只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** `--confirm-clone` clone 并写入 local store；拒绝/未 clone/无路径则记“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit；该侧本机未检出 = N/A，不报错不阻断（前端可只初始化 FE，后端可只初始化 BE）；
+- 旧格式 `be: { local_path: ... }` 仍兼容读取（支持 `~`、`${ENV_VAR}`、相对 docs 仓根），新接入不再写入；提交到共享配置的本机路径会被 `workflow_config.py validate` 记 warning（非阻断）。
 
 ## 有模式的配置
 

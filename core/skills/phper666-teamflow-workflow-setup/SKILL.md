@@ -35,7 +35,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - **A 独立文档仓**：当前目录必须是 docs repo 本地 checkout；BE/FE 代码仓独立（可选同仓）。单项目 docs 直接根 `docs/`；多项目共享 docs 用 `--project <id> --docs-root <rel>` 生成/更新根 `workflow.config.json`。共享文件（`workflow.config.json`/`团队配置.md`/`AGENTS.md`/开发规范）只写 remote URL，**不写本机路径或跨仓相对路径**。
 - **B 文档放 BE 代码仓**：当前目录是 BE 代码仓（docs 在 BE 仓内）；FE 为独立代码仓，只放代码/开发规范 + AGENTS 文档仓指针。PM/QA 需访问 BE 仓文档。
 - **C 单项目仓**：当前目录即唯一项目仓，代码与 `docs/` 同仓；BE/FE 若独立则不适用 C，改 A/B。
-- **远程 URL 规则**：文档仓必须本地 clone（不能只给 URL）；BE/FE 有本地路径直接用；只有远程 URL 时，用 `layout_setup.py plan` 展示将 clone 的目标路径并**询问用户确认**：确认后 `apply --confirm --confirm-clone`（自动 `git clone` 到默认同级目录或 `--be-local/--fe-local` 指定目标，然后写入 `local_path` 继续 Phase 0.9）；用户不确认用 `--skip-clone`（登记 remote metadata + 风险继续，不阻断）；不自动 push/commit。
+- **远程 URL 规则**：文档仓必须本地 clone（不能只给 URL）；BE/FE 有本地路径直接用；只有远程 URL 时，用 `layout_setup.py plan` 展示将 clone 的目标路径并**询问用户确认**：确认后 `apply --confirm --confirm-clone`（自动 `git clone` 到默认同级目录或 `--be-local/--fe-local` 指定目标，然后把本机路径写入 docs 仓 `.workflow/local-repos.json`（git-ignored，不写共享文件）继续 Phase 0.9）；用户不确认用 `--skip-clone`（登记 remote metadata + 风险继续，不阻断）；不自动 push/commit。
 - **确定性布局命令**（推荐，幂等）：
   ```bash
   python3 <skill>/scripts/layout_setup.py plan --mode A|B|C --repo . [--project <id> --docs-root <rel>] \
