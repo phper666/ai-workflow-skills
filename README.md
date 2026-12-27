@@ -12,7 +12,7 @@
    ```bash
    curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/v1.6.3/install.sh | bash -s -- --ref v1.6.3
    ```
-   也可 clone 后 `bash install.sh --ref v1.6.3`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。
+   也可 clone 后 `bash install.sh --ref v1.6.3`（或省略 `--ref` 跟随 main）；指定平台/卸载：`bash install.sh --platform pi` / `bash install.sh --platform opencode --uninstall`。安装同时会装自定义命令 `/workflow-join`（输入 `/` 可见；WorkBuddy 桌面端重启后生效）。
 2. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 3. 跟着 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
 
@@ -96,6 +96,8 @@
 - 平台适配：`adapters/platform/` + `platforms/<name>/manifest.yml`（27 平台，支持等级与证据见 [平台支持](docs/platform-support.md)）。
 - 安装器自动完成：链接 14 个 skill 到 canonical `~/.agents/skills/` → 将全局 `team-workflow` 段幂等写入 `~/.agents/AGENTS.md` → 冲突检测 → 内置 `scripts/agents-sync --fix` 镜像各平台。可覆盖 `AGENTS_FILE`、`AGENTS_SKILLS_DIR`、`AGENTS_SYNC_BIN`、`SKILLS_DIR`、`REPO_URL`、`SKILLS_SRC_DIR`；`AGENTS_SYNC_BIN=none` 可回退 legacy。
 - AI 直接安装：clone 仓库后用 agent 打开说「安装」（执行 `bash install.sh`）；手动管理用内置 `scripts/agents-sync`（canonical `~/.agents/skills/` + 平台 symlink，规则 canonical `~/.agents/AGENTS.md`）。
+- 自定义命令：源文件单源 `adapters/commands/<name>.md`，命名统一 `workflow-` 前缀（当前 `/workflow-join`）；`scripts/install_commands.py` 按平台 `commands_dir` / `commands_format` 渲染安装（markdown 软链 / 纯 Markdown / Continue prompt / Gemini TOML），`install.sh` 自动安装与卸载。16 个平台有原生命令（含 opencode / claude-code / codex `/prompts:workflow-join` / WorkBuddy / CodeBuddy 等），其余 12 个平台用自然语言「加入团队研发流程」触发；完整表见 `adapters/platform/README.md`。
+- `.gitignore` 规范：接入/`join` 时由 `layout_setup.py` 在文档仓与代码仓维护受管段（v6：`.workflow/` 本机指针与证据、本机 AI/编辑器/IDE 目录、`.DS_Store` 等 OS 杂项）；共享事实（`docs/**`、`_index/`、`docs/development/*-development-conventions.md`、`AGENTS.md`）必须入库；不覆盖原有规则。详见 [配置说明](docs/团队AI研发工作流-配置说明.md)「`.gitignore` 规范」。
 
 ## 接入后的项目产物
 
@@ -110,7 +112,7 @@
 | `docs/quality/` · `docs/qa/` · `docs/records/` · `docs/lessons/` | CQ/CR 质量基线、QA 用例矩阵、实现/核验记录、经验沉淀 |
 | BE/FE 代码仓 `docs/development/` | `backend/frontend-development-conventions.md`（Phase 0.9 落到各自代码仓，不复制进共享 docs 仓） |
 
-仓布局支持 A/B/C：**A 独立文档仓 + BE/FE 代码仓**（远程代码仓 URL 需用户确认后 clone；本机路径写 docs 仓 `.workflow/local-repos.json` 不入库，解析用 `layout_setup.py where`）；**B 文档放 BE 代码仓 + FE 独立仓**；**C 单项目仓**。多业务共享文档仓（方案 A 布局）：仓根 `workflow.config.json` 做业务路由/元信息，各业务 `<docs_root>/docs/spec/团队配置.md` 为唯一载体源；脚本统一 `--scope <business>`。新电脑/新开发切入：`/workflow-join`（14 个平台原生斜杠命令，其余平台说「加入团队研发流程」或输入 `/workflow-join` 同样触发；调用 `layout_setup.py join`，只写本机路径指针，不重跑接入；缺信息逐项询问；代码仓可给本机目录或 remote URL，确认后 clone）。完整说明见 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md)。
+仓布局支持 A/B/C：**A 独立文档仓 + BE/FE 代码仓**（远程代码仓 URL 需用户确认后 clone；本机路径写 docs 仓 `.workflow/local-repos.json` 不入库，解析用 `layout_setup.py where`）；**B 文档放 BE 代码仓 + FE 独立仓**；**C 单项目仓**。多业务共享文档仓（方案 A 布局）：仓根 `workflow.config.json` 做业务路由/元信息，各业务 `<docs_root>/docs/spec/团队配置.md` 为唯一载体源；脚本统一 `--scope <business>`。新电脑/新开发切入：`/workflow-join`（16 个平台原生斜杠命令（含 WorkBuddy / CodeBuddy），其余平台说「加入团队研发流程」或输入 `/workflow-join` 同样触发；调用 `layout_setup.py join`，只写本机路径指针，不重跑接入；缺信息逐项询问；代码仓可给本机目录或 remote URL，确认后 clone）。完整说明见 [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md)。
 
 ## git 工具与 PR 合并
 
