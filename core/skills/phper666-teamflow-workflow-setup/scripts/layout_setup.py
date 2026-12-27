@@ -162,6 +162,38 @@ def run_json(cmd: list[str], cwd: Path | None = None) -> tuple[int, dict]:
     return proc.returncode, data
 
 
+def _normalize_remote(url: str) -> str:
+    value = url.strip().rstrip("/")
+    if value.endswith(".git"):
+        value = value[:-4]
+    return value.casefold()
+
+
+def find_local_by_remote(remote: str, roots: list[Path]) -> Path | None:
+    wanted = _normalize_remote(remote)
+    seen: set[Path] = set()
+    for root in roots:
+        if root is None or not root.is_dir():
+            continue
+        for candidate in [root, *sorted(root.iterdir())]:
+            if not candidate.is_dir():
+                continue
+            resolved = candidate.resolve()
+            if resolved in seen or resolved == root.resolve():
+                continue
+            seen.add(resolved)
+            if not (candidate / ".git").exists():
+                continue
+            proc = subprocess.run(
+                ["git", "-C", str(candidate), "remote", "get-url", "origin"],
+                capture_output=True,
+                text=True,
+            )
+            if proc.returncode == 0 and _normalize_remote(proc.stdout) == wanted:
+                return resolved
+    return None
+
+
 def repo_plan(
     role: str,
     local_arg: str | None,
@@ -174,6 +206,15 @@ def repo_plan(
     local: Path | None = default_local
     if local_arg:
         local = expand_path(local_arg, primary_repo)
+    elif local is None and remote_arg:
+        detected = find_local_by_remote(
+            remote_arg, [primary_repo.parent, Path.cwd()]
+        )
+        if detected is not None:
+            entry["local"] = str(detected)
+            entry["needs_clone"] = False
+            entry["detected"] = True
+            return entry
     if local is not None and local.exists() and local.is_dir():
         entry["local"] = str(local)
         entry["needs_clone"] = False
@@ -231,9 +272,11 @@ def upsert_repo_section(text: str, repos: dict[str, dict]) -> str:
         if line.strip() and line.strip() != LOCAL_HINT:
             lines.append(line.strip())
     for role in ("be", "fe"):
-        if role not in repos or not repos[role]:
+        repo = repos.get(role) or {}
+        if not repo or not (repo.get("local") or repo.get("remote")):
+            if role == "fe":
+                lines.append("- fe: N/A（未提供前端代码仓）")
             continue
-        repo = repos[role]
         remote = repo.get("remote") or ""
         lines.append(f'- {role}: {{ remote: "{remote}" }}')
     return upsert_section(text, heading, lines)

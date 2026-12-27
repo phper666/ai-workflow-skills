@@ -305,6 +305,34 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(override["path"], str(be_b.resolve()))
         self.assertEqual(override["source"], "env:AIWF_TRIAGE_BE_REPO")
 
+    def test_auto_detect_sibling_repo_by_git_remote(self) -> None:
+        be_src = self.make_repo("be-src", root="remotes")
+        docs = self.make_repo("docs-auto", root="machine-new")
+        clone = self.tmp / "machine-new" / "my-be-checkout"
+        subprocess.run(
+            ["git", "clone", "-q", str(be_src), str(clone)],
+            check=True,
+            capture_output=True,
+        )
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-remote",
+            str(be_src),
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["pending_clones"], [])
+        self.assertTrue(
+            (clone / "docs/development/backend-development-conventions.md").is_file()
+        )
+        code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
+        self.assertEqual(code, 0, where)
+        self.assertEqual(where["path"], str(clone.resolve()))
+
     def test_where_legacy_local_path_and_docs_role(self) -> None:
         docs = self.make_repo("docs-legacy")
         be = self.make_repo("legacy-be")
