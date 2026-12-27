@@ -380,8 +380,8 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         for repo in (docs, be, fe):
             gi = (repo / ".gitignore").read_text(encoding="utf-8")
-            self.assertIn("# team-workflow:gitignore:begin v5", gi)
-            self.assertIn("# team-workflow:gitignore:end v5", gi)
+            self.assertIn("# team-workflow:gitignore:begin v6", gi)
+            self.assertIn("# team-workflow:gitignore:end v6", gi)
             self.assertIn(".workflow/", gi)
             self.assertIn(".workbuddy/", gi)
             self.assertIn(".opencode/", gi)
@@ -392,6 +392,10 @@ class LayoutSetupTests(unittest.TestCase):
             self.assertIn(".aider*", gi)
             self.assertIn(".windsurf/", gi)
             self.assertIn(".factory/", gi)
+            self.assertIn(".droid/", gi)
+            self.assertIn(".kimi/", gi)
+            self.assertIn(".clinerules/", gi)
+            self.assertIn(".openclaw/", gi)
             self.assertIn(".DS_Store", gi)
         self.assertIn("node_modules/", (docs / ".gitignore").read_text(encoding="utf-8"))
         self.assertIn("dist/", (be / ".gitignore").read_text(encoding="utf-8"))
@@ -411,7 +415,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         for repo in (docs, be, fe):
             gi = (repo / ".gitignore").read_text(encoding="utf-8")
-            self.assertEqual(gi.count("# team-workflow:gitignore:begin v5"), 1)
+            self.assertEqual(gi.count("# team-workflow:gitignore:begin v6"), 1)
         # 已有 .workflow/ 规则（无受管段）不重复追加
         legacy = self.make_repo("legacy-gi")
         (legacy / ".gitignore").write_text(".workflow/\n", encoding="utf-8")
@@ -421,7 +425,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         gi = (legacy / ".gitignore").read_text(encoding="utf-8")
         self.assertEqual(gi.count(".workflow/"), 1)
-        # 旧受管段（v1）升级到 v5，不重复追加
+        # 旧受管段（v1）升级到 v6，不重复追加
         old = self.make_repo("upgrade-gi")
         (old / ".gitignore").write_text(
             "dist/\n\n# team-workflow:gitignore:begin v1\n.workflow/\n# team-workflow:gitignore:end v1\n",
@@ -432,7 +436,7 @@ class LayoutSetupTests(unittest.TestCase):
         gi = (old / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("dist/", gi)
         self.assertEqual(gi.count(".workflow/"), 1)
-        self.assertIn("# team-workflow:gitignore:begin v5", gi)
+        self.assertIn("# team-workflow:gitignore:begin v6", gi)
         self.assertIn(".workbuddy/", gi)
         self.assertIn(".idea/", gi)
         self.assertIn(".opencode/", gi)
@@ -531,7 +535,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(pointer["docs_repo"], str(docs.resolve()))
         self.assertIn(".workflow/local-docs.json", (be_b / ".git/info/exclude").read_text(encoding="utf-8"))
         code_repo_gitignore = (be_b / ".gitignore").read_text(encoding="utf-8")
-        self.assertIn("# team-workflow:gitignore:begin v5", code_repo_gitignore)
+        self.assertIn("# team-workflow:gitignore:begin v6", code_repo_gitignore)
         self.assertIn(".workflow/", code_repo_gitignore)
         code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
         self.assertEqual(code, 0, where)
