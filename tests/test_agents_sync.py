@@ -79,7 +79,37 @@ class BundledAgentsSyncTests(unittest.TestCase):
         )
         self.assertFalse(
             (self.home / ".workbuddy/AGENTS.md").exists(),
-            "WorkBuddy 桌面端不读全局 AGENTS.md，不应创建该入口",
+            "WorkBuddy 不读全局 AGENTS.md，应放 rules/agents.md",
+        )
+        wb_rules = self.home / ".workbuddy/rules/agents.md"
+        self.assertTrue(wb_rules.is_file(), wb_rules)
+        self.assertFalse(wb_rules.is_symlink(), wb_rules)
+        self.assertEqual(
+            wb_rules.read_text(encoding="utf-8"),
+            "---\n"
+            "description: 团队 AI 研发工作流与个人全局规则（来自 ~/.agents/AGENTS.md）\n"
+            "alwaysApply: true\n"
+            "enabled: true\n"
+            "---\n\n"
+            "# global rules\n",
+        )
+
+    def test_bundled_agents_sync_refreshes_workbuddy_rules(self) -> None:
+        fixed = self.run_sync("--fix")
+        self.assertEqual(fixed.returncode, 0, fixed.stdout + fixed.stderr)
+        report = self.run_sync()
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        self.assertIn("[instructions] ok=5", report.stdout)
+        wb_rules = self.home / ".workbuddy/rules/agents.md"
+        wb_rules.write_text("stale copy\n", encoding="utf-8")
+        stale = self.run_sync()
+        self.assertEqual(stale.returncode, 1, stale.stdout + stale.stderr)
+        self.assertIn("stale .workbuddy/rules/agents.md", stale.stdout)
+        fixed = self.run_sync("--fix")
+        self.assertEqual(fixed.returncode, 0, fixed.stdout + fixed.stderr)
+        self.assertIn("update .workbuddy/rules/agents.md", fixed.stdout)
+        self.assertTrue(
+            wb_rules.read_text(encoding="utf-8").endswith("# global rules\n")
         )
 
     def test_bundled_agents_sync_respects_local_skip_config(self) -> None:

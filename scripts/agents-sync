@@ -15,7 +15,8 @@ Instruction targets (symlink -> ~/.agents/AGENTS.md; active only if the agent di
   ~/.config/opencode/AGENTS.md, ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md,
   ~/.gemini/GEMINI.md, ~/.dsh/AGENTS.md, ~/.zcode/AGENTS.md, ~/.codebuddy/CODEBUDDY.md,
   ~/.pi/agent/AGENTS.md, ~/.qwen/QWEN.md
-  (WorkBuddy only mirrors skills; it does not read a user-level AGENTS.md — rules live in workspace AGENTS.md.)
+  WorkBuddy reads ~/.workbuddy/rules/agents.md: a generated copy (frontmatter + canonical),
+  active only if ~/.workbuddy exists.
 
 Usage:
   agents-sync [--fix] [--prune]          reconcile mirrors (no flags = read-only report)
@@ -48,8 +49,10 @@ Reconcile rules:
 
 Reconcile rules (instructions):
   - every installed agent's global rules file becomes a symlink -> ~/.agents/AGENTS.md
+  - WorkBuddy additionally gets ~/.workbuddy/rules/agents.md as a generated copy:
+    frontmatter (alwaysApply/enabled) + ~/.agents/AGENTS.md (WorkBuddy only loads rules from rules/)
   - --fix: wrong/broken link repointed; real file/dir archived under ~/.agents/agents-md-archive/<name>-<ts>/ then symlinked;
-           missing link created; if canonical AGENTS.md is missing, first existing real target file is adopted as canonical
+           missing link created; WorkBuddy copy written/refreshed; if canonical AGENTS.md is missing, first existing real target file is adopted as canonical
   - agent dirs that don't exist are skipped (no empty dirs created on fresh machines)
 """
 import fnmatch
@@ -82,6 +85,17 @@ INSTRUCTION_TARGETS = [
     (os.path.join(HOME, ".pi", "agent", "AGENTS.md"), os.path.join(HOME, ".pi", "agent")),
     (os.path.join(HOME, ".qwen", "QWEN.md"), os.path.join(HOME, ".qwen")),
 ]
+
+# WorkBuddy only loads rules from ~/.workbuddy/rules/*.md (with frontmatter), not a global AGENTS.md.
+WORKBUDDY_HOST = os.path.join(HOME, ".workbuddy")
+WORKBUDDY_RULES = os.path.join(WORKBUDDY_HOST, "rules", "agents.md")
+WORKBUDDY_RULES_HEADER = (
+    "---\n"
+    "description: 团队 AI 研发工作流与个人全局规则（来自 ~/.agents/AGENTS.md）\n"
+    "alwaysApply: true\n"
+    "enabled: true\n"
+    "---\n\n"
+)
 
 # (mirror skills dir, agent host dir that must exist for the mirror to be active)
 MIRRORS = [
@@ -188,6 +202,18 @@ def instruction_label(t):
     return "/".join(t.split(os.sep)[-2:])
 
 
+def workbuddy_rules_expected():
+    with open(AGENTS_CANON, encoding="utf-8") as f:
+        return WORKBUDDY_RULES_HEADER + f.read()
+
+
+def read_workbuddy_rules():
+    if os.path.isfile(WORKBUDDY_RULES) and not os.path.islink(WORKBUDDY_RULES):
+        with open(WORKBUDDY_RULES, encoding="utf-8") as f:
+            return f.read()
+    return None
+
+
 def instruction_archive_target(target, ts):
     base = AGENTS_ARCHIVE
     dest = os.path.join(base, f"{os.path.basename(target)}-{ts}")
@@ -265,6 +291,30 @@ def reconcile_instructions(fix=False, ts=None):
             pending += not fix
             if fix:
                 os.symlink(AGENTS_CANON, target)
+    wb_label = ".workbuddy/rules/agents.md"
+    if not os.path.isdir(WORKBUDDY_HOST):
+        print(f"  skip {wb_label} (agent dir not found: {WORKBUDDY_HOST})")
+    else:
+        expected = workbuddy_rules_expected()
+        actual = read_workbuddy_rules()
+        if actual == expected:
+            ok += 1
+        elif fix:
+            os.makedirs(os.path.dirname(WORKBUDDY_RULES), exist_ok=True)
+            tmp = f"{WORKBUDDY_RULES}.tmp.{os.getpid()}"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(expected)
+            os.replace(tmp, WORKBUDDY_RULES)
+            if actual is None:
+                added += 1
+                print(f"  write {wb_label} (frontmatter + canonical)")
+            else:
+                fixed += 1
+                print(f"  update {wb_label} (frontmatter + canonical)")
+        else:
+            pending += 1
+            state = "missing" if actual is None else "stale"
+            print(f"  {state} {wb_label} (run --fix; writes frontmatter + canonical)")
     print(f"[instructions] ok={ok} added={added} fixed={fixed} archived={archived}")
     return conflicts, pending
 
@@ -751,6 +801,15 @@ def cmd_doctor():
             print(f"  {label}: REAL FILE (not linked; run --fix to archive+symlink)")
         else:
             print(f"  {label}: missing (run --fix)")
+    wb_label = ".workbuddy/rules/agents.md"
+    if not os.path.isdir(WORKBUDDY_HOST):
+        print(f"  {wb_label}: skip (agent dir not found)")
+    elif not os.path.isfile(AGENTS_CANON):
+        print(f"  {wb_label}: canonical missing")
+    elif read_workbuddy_rules() == workbuddy_rules_expected():
+        print(f"  {wb_label}: generated copy (frontmatter + canonical)")
+    else:
+        print(f"  {wb_label}: missing/stale (run --fix)")
     r = reconcile(fix=False, prune=False)
     print("doctor:", "OK" if r == 0 else "DRIFT/CONFLICTS (run: agents-sync --fix [--prune])")
     return 0
