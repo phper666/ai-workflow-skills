@@ -8,7 +8,7 @@
 - **候选仓必须确认**：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配仓或同级目录自行发现的仓）必须展示路径与 remote 并等用户确认后 `apply`，不得静默初始化
 - **不自动提交**：接入完成后只输出变更清单并询问是否提交，不自动 `git commit` / `git push`；检查是否已接入以当前工作树为准（空仓/回滚后按首次接入）
 - **新电脑/新开发一键切入**：新增 `layout_setup.py join --repo <docs-repo> --role be|fe --local <dir> [--business <id>] [--force]`，并支持本机无代码仓时 `--remote <url> [--local <clone 目标目录>] [--confirm-clone]`：先返回 `CLONE_CONFIRMATION_REQUIRED`（展示 clone 目标），用户确认后再 clone；只写本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，不改共享文件/不重跑接入；校验给定 remote / 代码仓 `origin` 与共享登记 remote，不一致报 `REMOTE_MISMATCH` 默认拒绝（确认后 `--force`）；错误码 `NOT_ONBOARDED`/`LOCAL_OR_REMOTE_REQUIRED`/`LOCAL_NOT_FOUND`/`CLONE_FAILED`/`BUSINESS_REQUIRED`/`UNKNOWN_BUSINESS`；同步 SKILL、SOP、配置说明、快速上手；新增 4 组 join 测试
-- **触发命令 `/team-join`**：新增 `adapters/platform/opencode/commands/team-join.md`（OpenCode 自定义命令，`$ARGUMENTS` 接参，调用 `layout_setup.py join`，按错误码引导）；缺文档仓/项目业务/角色/代码仓位置时逐项提问（中文选项名 —— 作用，不猜路径/remote，不拿登记 remote 替用户决定）；`install.sh` 按平台 manifest 的 `commands_dir` 自动软链命令（`platforms/opencode/manifest.yml` 新增字段），`--uninstall` 同步清理；同步 `adapters/platform/opencode.md`、快速上手
+- **触发命令 `/bind-repo`**：新增 `adapters/platform/opencode/commands/bind-repo.md`（OpenCode 自定义命令，`$ARGUMENTS` 接参，调用 `layout_setup.py join`，按错误码引导）；缺文档仓/项目业务/角色/代码仓位置时逐项提问（中文选项名 —— 作用，不猜路径/remote，不拿登记 remote 替用户决定）；`install.sh` 按平台 manifest 的 `commands_dir` 自动软链命令（`platforms/opencode/manifest.yml` 新增字段），`--uninstall` 同步清理；同步 `adapters/platform/opencode.md`、快速上手
 - 同步 `docs/团队AI研发工作流-配置说明.md`（接入提问约定 + 候选仓确认/不猜 remote）；新增行为 eval 场景 `workflow-setup-ask-001`、`workflow-setup-missing-repo-001`（待 live 运行，已在 baseline waiver 登记）；README / `docs/快速上手.md` 版本 pin 暂保持 `v1.6.3`，打 tag `v1.6.4` 发布时再同步
 
 ## v1.6.3 — 2026-12-27（workflow-setup：提问规范 + 多机/多产品路径可移植）

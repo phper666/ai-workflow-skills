@@ -105,16 +105,16 @@ class InstallTests(unittest.TestCase):
                 self.assertNotIn("team-workflow:begin", after)
                 self.assertIn("项目自定义行", after)
 
-    def test_opencode_installs_team_join_command_and_uninstalls(self) -> None:
+    def test_opencode_installs_bind_repo_command_and_uninstalls(self) -> None:
         proc = self.run_install("--platform", "opencode")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        link = self.home / ".config/opencode/commands/team-join.md"
+        link = self.home / ".config/opencode/commands/bind-repo.md"
         self.assertTrue(link.is_symlink(), f"missing command symlink {link}")
         self.assertEqual(
             link.resolve(),
-            (REPO_ROOT / "adapters/platform/opencode/commands/team-join.md").resolve(),
+            (REPO_ROOT / "adapters/platform/opencode/commands/bind-repo.md").resolve(),
         )
-        self.assertIn("已链接命令 /team-join", proc.stdout)
+        self.assertIn("已链接命令 /bind-repo", proc.stdout)
         # 已有同名实体文件不被覆盖
         link.unlink()
         link.write_text("---\ndescription: custom\n---\nmine\n", encoding="utf-8")
@@ -129,7 +129,7 @@ class InstallTests(unittest.TestCase):
     def test_opencode_command_uninstall_removes_repo_symlink(self) -> None:
         proc = self.run_install("--platform", "opencode")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        link = self.home / ".config/opencode/commands/team-join.md"
+        link = self.home / ".config/opencode/commands/bind-repo.md"
         self.assertTrue(link.is_symlink())
         proc2 = self.run_install("--platform", "opencode", "--uninstall")
         self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
