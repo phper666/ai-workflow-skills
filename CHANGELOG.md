@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.6.3 — 2026-12-27（workflow-setup：提问规范 + 多机/多产品路径可移植）
+
+- **提问规范**：`phper666-teamflow-workflow-setup` 要求提问工具的每个选项带 ≤20 字 description（含义 + 代价/适用），完整列出全部选项，预设组合写清对应模式
+- **共享文件去本机路径**：团队配置/`workflow.config.json`/代码仓指针只写 remote URL；本机路径改存 `.workflow/local-repos.json`（docs 仓，`.gitignore` 忽略）与 `.workflow/local-docs.json`（代码仓，`.git/info/exclude` 忽略）；新增 `layout_setup.py where --role be|fe|docs [--business/--project]` 统一解析（参数 > env `AIWF_<BUSINESS>_<ROLE>_REPO` > local store > 旧字段兼容）
+- **自动发现**：`apply` 未传 `--be-local/--fe-local` 时按 `git remote get-url origin` 在同级目录匹配代码仓，命中则跳过 clone 流程
+- **校验告警**：`workflow_config.py validate` 对共享配置中的本机路径给出非阻断 warning（`LOCAL_PATH_IN_CODE_REPOS` / `LOCAL_PATH_IN_TEAM_CONFIG`）
+- **模板中立**：开发规范模板质量基线链接改用 `<docs-repo-remote-url>` 占位，不出现平台硬编码；文档同步 `docs/团队AI研发工作流-配置说明.md`
+- 测试：新增两台/多机不同路径同共享文件、`where` 解析与 env 覆盖、按 remote 自动发现、validate warning 用例；`tests.test_layout_setup` + `test_development_conventions` + `test_d1_layout` 16 tests OK
+- 版本 pin 同步 README / `docs/快速上手.md` → `v1.6.3`
+
 ## v1.6.2 — 2026-12-26（P2-2：扩展 live-model 行为场景 + 多轮触发复测）
 
 - 行为 eval 新增 2 个真实 live-model 场景（夹具 `real-intake-suite` / `real-intake-refresh`）：
