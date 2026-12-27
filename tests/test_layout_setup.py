@@ -267,33 +267,33 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertNotIn("local_path:", team.split("- be:")[1].splitlines()[0])
 
     def test_two_machines_same_shared_files_and_where_env_override(self) -> None:
-        remote = "https://github.com/example/ticket-triage-agent.git"
+        remote = "https://github.com/example/demo-app.git"
         docs_a = self.make_repo("docs-a")
         docs_b = self.make_repo("docs-b")
         be_a = self.make_repo("be-a", root="machine-a")
         be_b = self.make_repo("be-b", root="machine-b")
-        base = ["apply", "--mode", "A", "--project", "triage", "--docs-root", "triage", "--be-remote", remote, "--confirm"]
+        base = ["apply", "--mode", "A", "--project", "demo", "--docs-root", "demo", "--be-remote", remote, "--confirm"]
         code, data = self.run_layout(*base, "--repo", str(docs_a), "--be-local", str(be_a))
         self.assertEqual(code, 0, data)
         code, data = self.run_layout(*base, "--repo", str(docs_b), "--be-local", str(be_b))
         self.assertEqual(code, 0, data)
-        team_a = (docs_a / "triage/docs/spec/团队配置.md").read_text(encoding="utf-8")
-        team_b = (docs_b / "triage/docs/spec/团队配置.md").read_text(encoding="utf-8")
+        team_a = (docs_a / "demo/docs/spec/团队配置.md").read_text(encoding="utf-8")
+        team_b = (docs_b / "demo/docs/spec/团队配置.md").read_text(encoding="utf-8")
         self.assertEqual(team_a, team_b)
         self.assertNotIn(str(be_a), team_a)
         self.assertNotIn(str(be_b), team_b)
         cfg_a = json.loads((docs_a / "workflow.config.json").read_text(encoding="utf-8"))
         cfg_b = json.loads((docs_b / "workflow.config.json").read_text(encoding="utf-8"))
         self.assertEqual(cfg_a, cfg_b)
-        self.assertEqual(cfg_a["businesses"]["triage"]["code_repos"]["be"], remote)
+        self.assertEqual(cfg_a["businesses"]["demo"]["code_repos"]["be"], remote)
         # 各自本机 where 解析到各自路径
         code, where_a = self.run_layout("where", "--repo", str(docs_a), "--role", "be")
         self.assertEqual(code, 0, where_a)
         self.assertEqual(where_a["path"], str(be_a.resolve()))
-        self.assertEqual(where_a["business"], "triage")
+        self.assertEqual(where_a["business"], "demo")
         # 环境变量覆盖统一模板 AIWF_<BUSINESS>_<ROLE>_REPO
         env = dict(**__import__("os").environ)
-        env["AIWF_TRIAGE_BE_REPO"] = str(be_b)
+        env["AIWF_DEMO_BE_REPO"] = str(be_b)
         proc = subprocess.run(
             [sys.executable, str(SCRIPT), "where", "--repo", str(docs_a), "--role", "be"],
             capture_output=True,
@@ -303,7 +303,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         override = json.loads(proc.stdout)
         self.assertEqual(override["path"], str(be_b.resolve()))
-        self.assertEqual(override["source"], "env:AIWF_TRIAGE_BE_REPO")
+        self.assertEqual(override["source"], "env:AIWF_DEMO_BE_REPO")
 
     def test_auto_detect_sibling_repo_by_git_remote(self) -> None:
         be_src = self.make_repo("be-src", root="remotes")
