@@ -38,6 +38,8 @@ agent 做：判定仓布局 A/B/C（`layout_setup.py plan/apply --confirm`；远
 
 **产出**：项目"可开工"。团队没人需要学命令。
 
+**其他开发（新电脑/新成员）**：clone 文档仓后，对 AI 说 `/team-flow-join <文档仓目录> 后端 <代码仓目录或 remote URL>`（OpenCode 斜杠命令；前端说「前端」；多业务补业务名），或等价脚本 `layout_setup.py join`；只写本机路径指针，不改共享文件、不重跑接入。缺信息 AI 会逐项询问。
+
 ---
 
 ## 2. 产品经理
