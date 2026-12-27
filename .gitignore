@@ -5,3 +5,13 @@ __pycache__/
 .DS_Store
 .opencode/
 .ruff_cache/
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.swp
+*.swo
+Thumbs.db

@@ -28,8 +28,8 @@ SETUP = SCRIPT_DIR / "setup.py"
 SYNC = SCRIPT_DIR / "template_sync.py"
 DOC_POINTER_BEGIN = "<!-- team-workflow-docs-pointer:begin -->"
 DOC_POINTER_END = "<!-- team-workflow-docs-pointer:end -->"
-GITIGNORE_BEGIN = "# team-workflow:gitignore:begin v2"
-GITIGNORE_END = "# team-workflow:gitignore:end v2"
+GITIGNORE_BEGIN = "# team-workflow:gitignore:begin v3"
+GITIGNORE_END = "# team-workflow:gitignore:end v3"
 GITIGNORE_BLOCK = "\n".join(
     [
         GITIGNORE_BEGIN,
@@ -37,7 +37,11 @@ GITIGNORE_BLOCK = "\n".join(
         ".workflow/",
         "# 本机 AI 工具目录 / IDE",
         ".workbuddy/",
+        ".opencode/",
         ".idea/",
+        "# OS 杂项",
+        ".DS_Store",
+        "Thumbs.db",
         GITIGNORE_END,
     ]
 )
