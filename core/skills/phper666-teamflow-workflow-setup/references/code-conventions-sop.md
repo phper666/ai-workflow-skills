@@ -19,6 +19,7 @@
 - 共享文件（`workflow.config.json` 的 `code_repos`、`团队配置.md`、`AGENTS.md`、开发规范）只写 remote URL 或文档仓内路径，**禁止写本机/跨仓相对路径**（`../../xxx`、`../project-docs/...`）。
 - 本地路径写 `<docs-repo>/.workflow/local-repos.json`（`layout_setup.py apply` 自动；`.workflow/` git-ignore）；代码仓写 `.workflow/local-docs.json`（本机生成，`.git/info/exclude` 忽略）供 AI 定位文档仓。
 - 只有远程 URL → `layout_setup.py plan` 展示 clone 目标并**询问用户确认**；确认后 `apply --confirm --confirm-clone` clone（默认同级目录或 `--be-local/--fe-local` 指定）并写入本地文件继续 Phase 0.9；拒绝用 `--skip-clone` 登记 remote metadata + 风险继续。
+- **本机未检出且用户没给 remote URL**：直接问用户「BE/FE 代码仓本机目录或 remote URL？」；禁止从 git 历史/旧提交（如 `workflow.config.json`、旧 `团队配置.md`）、目录名、账号拼 URL，也禁止 `git ls-remote` 反查/试连猜仓；用户不提供则该侧 N/A 跳过，不 clone。
 - 无该侧/未检出留空或省略（N/A）；同仓两侧填同一路径；不覆盖已有非空/用户自定义值。
 - 布局脚本额外写 `## 文档仓布局`（mode/project/docs_root/docs_repo_remote）；代码仓（A 的 BE/FE、B 的 FE）`AGENTS.md` 写 `team-workflow-docs-pointer` 段（remote URL + 本机路径读 `.workflow/local-docs.json`）。
 
