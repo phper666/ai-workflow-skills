@@ -1,6 +1,6 @@
 # 平台支持矩阵
 
-> 更新日期：2026-12-24（矩阵实测结论沿用 2026-12-20 验收基线：19 条稳定触发 eval / 12 主场景；最新全量基线：触发 34 条 34/34、行为 24 场景 24/24，见 `evals/`）；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。M0–M2 已完成（T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；27 平台 manifest/能力矩阵已建立）；当前处于 M3/M4 扩展与补测：新增平台默认 Tier 3（仅 registry/安装映射，未实测），Cline / Gemini CLI / Kimi Code CLI / Qwen Code 已实测但保持 Tier 2 候选（配置与证据见各适配器文档）；正式 Tier 1/等价验收结论见 `docs/platform-acceptance-report.md`（opencode/pi Tier 1）。
+> 更新日期：2026-12-29（矩阵实测结论沿用 2026-12-20 验收基线：19 条稳定触发 eval / 12 主场景；最新 eval 状态见 `evals/README.md`：触发用例 41 条覆盖 15 个 skill（历史 39 条基线有效 39/39 + 新增 2 条单跑 2/2 PASS），行为场景 37 个（全量基线 33/33 + 新增单场景/waiver 待重跑））；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。M0–M2 已完成（T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；27 平台 manifest/能力矩阵已建立）；当前处于 M3/M4 扩展与补测：新增平台默认 Tier 3（仅 registry/安装映射，未实测），Cline / Gemini CLI / Kimi Code CLI / Qwen Code 已实测但保持 Tier 2 候选（配置与证据见各适配器文档）；正式 Tier 1/等价验收结论见 `docs/platform-acceptance-report.md`（opencode/pi Tier 1）。
 
 ## 平台状态
 

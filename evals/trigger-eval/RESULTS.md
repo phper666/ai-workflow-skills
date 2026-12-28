@@ -138,3 +138,12 @@
 - 聚焦范围：新增 5 条 intake 用例（`consensus-intake-001`~`005`）+ 历史偶发波动的 `comment-envelope-001`
 - 环境：opencode v2.6.7 / `opencode-go/deepseek-v4.1-flash`，每轮 fresh session，`--workers 3 --timeout 180`
 - 结果：**3 轮全部 6/6 PASS，累计 18/18 PASS，0 failed**（每轮约 267–287s）
+
+
+## 2026-12-28 新增 `git-resolve-conflicts` 触发用例（2 条，opencode）
+
+- 命令：`python3 evals/trigger-eval/run_eval.py --platform opencode --model opencode-go/deepseek-v4.1-flash --case git-resolve-conflicts-001 --case git-resolve-conflicts-002 --workers 1 --timeout 240 --output evals/trigger-eval/results/opencode-git-resolve-conflicts.json`
+- 结果：**2/2 PASS**（`should_trigger` 1/1、`should_not_trigger` 1/1）：
+  - `git-resolve-conflicts-001`：PASS，26.2s，触发 `phper666-git-resolve-conflicts`；
+  - `git-resolve-conflicts-002`：PASS，26.4s，触发 `phper666-git-rollback`（未误触发 resolve-conflicts）。
+- 说明：仅跑新增 2 条；历史 39 条基线保持原样，41 条全量待重跑。

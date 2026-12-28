@@ -1,6 +1,6 @@
 # 平台一致性与正式验收报告（2026-12-20）
 
-> 历史验收快照：本报告固定验收基线 `a0b7bb7` 与当时 19 条触发 eval / 12 主场景口径，不追改数字；当前全量触发 34 条（`evals/evals.json`）与行为 24 场景基线（`evals/workflow-behavior/results/baseline-20261224.json`）见 `evals/README.md`。
+> 历史验收快照：本报告固定验收基线 `a0b7bb7` 与当时 19 条触发 eval / 12 主场景口径，不追改数字；当前触发用例 41 条覆盖 15 个 skill（`evals/evals.json`；历史 39 条基线有效 39/39 + 新增 2 条单跑 2/2 PASS）与行为场景 37 个（全量基线 33/33 + 新增单场景/waiver 待重跑）见 `evals/README.md`。
 
 依据：`docs/团队AI研发工作流-平台一致性与验收标准.md` §6/§7/§8。  
 验收基线：`a0b7bb7`（干净 acceptance worktree；验收期间未修改 core skill / validator / fixture）。  

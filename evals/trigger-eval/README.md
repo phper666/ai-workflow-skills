@@ -1,6 +1,6 @@
 # 真实触发 Eval
 
-用真实 fresh session 执行 `evals/evals.json` 的 41 条用例（覆盖全部 15 个 skill，均含 should_trigger + should_not_trigger；其中 34 条为历史 live 基线，新增 5 条 intake 用例待 live 重跑；2026-12-28 新增 `git-resolve-conflicts-001/002` 已单跑 live 2/2 PASS，结果 `results/opencode-git-resolve-conflicts.json`），验证 skill 描述与全局路由能否让 agent 在正确场景加载目标 skill、且不在负向场景误加载。
+用真实 fresh session 执行 `evals/evals.json` 的 41 条用例（覆盖全部 15 个 skill，均含 should_trigger + should_not_trigger；历史 39 条基线有效 39/39（含 5 条 intake 用例），2026-12-28 新增 `git-resolve-conflicts-001/002` 已单跑 live 2/2 PASS，结果 `results/opencode-git-resolve-conflicts.json`），验证 skill 描述与全局路由能否让 agent 在正确场景加载目标 skill、且不在负向场景误加载。
 
 ## 判定规则
 

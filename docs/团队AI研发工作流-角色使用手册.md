@@ -250,7 +250,7 @@ agent：定点读变更摘要（grep/ctx_search 按规则号定位 `变更摘要
 
 ## 7. 全员 — git 工具规范
 
-**触发词**：`commit` / `提交` / `多需求并行` / `切换需求` / `回滚` / `撤销` / `提 PR` / `合并需求`。git 工具四件套（commit/worktree/rollback/pr）所有角色用，与需求标识机制强绑定（分支 = `feature/<需求标识>`）。
+**触发词**：`commit` / `提交` / `多需求并行` / `切换需求` / `回滚` / `撤销` / `提 PR` / `合并需求` / `解决冲突` / `rebase 冲突`。git 工具五件套（commit/worktree/rollback/pr/resolve-conflicts）所有角色用，与需求标识机制强绑定（分支 = `feature/<需求标识>`）。
 
 ### 7.1 commit（`phper666-git-commit`）
 
@@ -276,7 +276,13 @@ agent 固定三步：**先列历史看清**（status/log/branch/merge 图）→ 
 
 agent：按 `docs/spec/团队配置.md` 合并模式（需求级覆盖 > 项目级默认 > 问用户）：full = AI 提 PR + 合并 gate（slug 冲突检测）→ AI merge + 清理分支；semi = AI 提 PR → 等人工 approve → merge → 检测合并；manual = AI 提 PR → 人工 merge → 检测合并。合并前需求标识唯一性冲突自动改名（`m1→m1b`）并同步引用。
 
-### 7.5 staging BUG 修复（`phper666-teamflow-bugfix`，独立支线）
+### 7.5 merge/rebase 冲突解决（`phper666-git-resolve-conflicts`）
+
+> "解决冲突" / "rebase 冲突了" / "merge 冲突了"
+
+agent：先识别当前操作（merge/rebase/cherry-pick/revert）与 unmerged 文件 → 读 `base`/`ours`/`theirs` 与 commit/PR/issue 意图（rebase 时 ours=新基线、theirs=正在重放的提交）→ 机械冲突自动处理（imports/列表/版本/lockfile 重生成），语义冲突保留双方意图或按合并目标取舍并记录，高风险歧义问用户 → 清理冲突标记并跑 typecheck/tests/format → 按操作类型完成 `commit` / `rebase --continue` / `cherry-pick --continue` / `revert --continue`；不默认 `--abort`，不盲目选边。
+
+### 7.6 staging BUG 修复（`phper666-teamflow-bugfix`，独立支线）
 
 > "修 staging bug" / "staging 验证失败" / "patch 发版"
 
@@ -381,7 +387,8 @@ Day 12 BE:   "更新 DH-12 完成记录"                → 决策与踩坑沉�
 
 ---
 
-*手册版本：v2.4 · 日期：2026-12-24 · 同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、六类 PM 载体 + local-file、14 skill 计数与最新规则编号格式*
+*手册版本：v2.5 · 日期：2026-12-29 · 同步 15 skill 计数、git 五件套新增 `phper666-git-resolve-conflicts`、模板 v34、workflow-setup `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、最新规则编号格式*
+*历史：v2.4（2026-12-24）：同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、六类 PM 载体 + local-file、14 skill 计数与最新规则编号格式*
 *历史：v2.3（2026-12-22）：补 phper666-teamflow-bugfix + git 工具四件套（含 git-pr）+ workflow-setup Phase 0.9 代码仓开发规范 + 方案 A 多业务文档仓*
 *历史：v2.2（2026-12-17）：扫描统一产出同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate）*
 *历史：v2.1（2026-08-22）：新增「全员 — git 工具规范」节（git commit/worktree/rollback 三件套）· 需求标识/规则编号同步最新（CON-R-{需求标识}-{序号} 编号域）*
