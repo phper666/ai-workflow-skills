@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "slug": "m1",
   "module": "order",
   "title": "订单取消服务",
@@ -12,9 +12,15 @@
     "round": 0
   },
   "acceptance": {
-    "accepted_by": "产品-张三",
+    "accepted_by": "zhangsan",
     "confirmed_at": "2026-12-26T00:00:00Z",
     "confirmation_ref": "e2e-real-fixture"
+  },
+  "owners": {
+    "pm": "zhangsan",
+    "be": "lisi",
+    "fe": "wangwu",
+    "qa": "zhaoliu"
   },
   "baseline": {
     "prd": {

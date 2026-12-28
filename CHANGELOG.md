@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.7.0 — 2026-12-28（schema v2 破坏性升级：成员目录 + 需求级负责人 + workstreams/cross_team + 团队配置 roles id 列表）
+
+- **BREAKING：顶层成员目录** `团队成员目录.json`（文档仓根，全业务共用）：成员 `id/name/team/capabilities/accounts{platform}/status`；多平台账号并存；`workflow.config.json` 支持 `members` 指针；`workflow_config.py validate` 校验成员引用/能力/平台账号（`MISSING_PLATFORM_ACCOUNT` warning）与全量 inputs；`impact --member <id>` 只读列出团队配置/owners/lead/workstreams/cross_team/ticket 全部引用（离职人工替换，不自动顶替）
+- **BREAKING：`团队配置.md` 的 `roles` 改为成员 id 列表**（`pm: [zhangsan]` 等）；**不兼容旧 `{name,account}` 写法**（报 `LEGACY_TEAM_CONFIG`）；删除 primary/backup/责任分工旧模型
+- **BREAKING：`inputs/<slug>.json` schema 2**（旧 schema 1 报 `INTAKE_SCHEMA`）：必填 `owners`（pm/be/fe/qa → 成员 id 或数组）；PM=PRD 作者/`accepted_by`；BE/FE/QA 由 AI 提议候选、用户确认；同角色多人须 `lead`（owners 内）+ `workstreams`（`{id,name,scope,owners}` 覆盖每位 owner）；`cross_team`（`business?/sub_slug/role/contact/our_contact/scope/depends_on?/ticket?`；`backup_contact` 已移除报 `LEGACY_FIELD`）；`parent{ business?, slug }`；`baseline.prd` 支持 `kind: shared` + `business` + `sections`（一份 PRD 按章节切片，不复制）；校验 `validate-intake.sh` 改为 schema 2 并复用 `workflow_config.validate_input_data` + 基线文件/哈希/重复基线（正则精确匹配 slug）
+- **ticket_ai 拆票与分派**：读 `inputs` 的 owners/workstreams；产品票（PM）+ 按 `workstream × 角色 × owner` 各 1 张子任务（无 workstream 按 `角色 × owner`，无 owner 角色不建票）；本地票/远端 fields 带 `workstream/team/assigneeMemberId/负责人ID/labels member:<id>,workstream:<ws>`；平台账号按 `accounts[platform]` 解析，缺账号阻断、离职成员阻断；`apply --sync-assignees [--confirm]` 只同步未完成票负责人（Done/Closed 保留历史，多候选标 `skipped_ambiguous`）；`--title` 仅创建/预览时必填
+- **BUG 归属与指派脚本**：新增 `scripts/bug_assign.py`（`bug-assign.sh`）：`propose` 按需求 owners/workstreams 或团队 roles 名册给候选（`requires_confirmation=true`，不自动指派）；`assign` 校验 active/账号（`MEMBER_LEFT`/`MISSING_PLATFORM_ACCOUNT`），local-file 预览→`--confirm` 改工单回读，外部载体预览返回含平台账号的 adapter 载荷、确认返回 `ASSIGN_ADAPTER_REQUIRED`
+- **变更传播**：`ref_scan.py parse_team_roles` 适配新 roles id 列表 + 成员目录姓名解析
+- **SOP/模板/文档**：`input-metadata-template.json` schema 2；`需求输入接入.md` 新增 §3.5（成员目录/owners/lead/workstreams/跨团队 A+B/共享 PRD 切片/同模块迭代规则）；`consensus-doc` Phase 0 负责人确认；`ticket-ai-sop.md` 新增 §2.5 拆票与分派/sync/离职；`design-review-template.md` §0 设计负责人/协作设计/设计分工表/协作约定；`bugfix` 新增 BUG 归属与指派（QA 提单→AI 预判候选→确认→按账号 assign）；`workflow-setup` Phase 5 成员目录与 roles id 列表；配置说明新增「团队成员目录与需求负责人」章；全局模板 `AGENTS.global.md` 升级 v32（新增 schema v2 小节）
+- **测试**：更新 `test_workflow_business_ticket` / `test_intake` / `test_ref_scan` 为新 schema；新增 `tests/test_schema_v2_acceptance.py` 真实场景验收（多平台账号解析、同角色多人 workstreams 拆票、换人 sync 只改未完成、跨团队 A+B、共享 PRD 切片、离职影响清单、旧格式拒绝、Bug 归属候选、闭环 local-file 多角色/多业务）
+- **开发规范模板措辞**：头部保留规范文件名 `backend/frontend-development-conventions.md` 与「不要复制到 docs 仓」约束（修正模板头部压缩后的测试漂移）；`workflow-setup` 示例账号键改为平台中立占位（不出现具体平台 token）
+- 说明：`project-docs` 与业务代码仓本轮不提交（由用户回滚后按新 schema 重跑接入流程）
+
 ## v1.6.4 — 2026-12-27（workflow-setup：提问规范强制 + 禁止猜 remote / 候选仓确认 + 题干只写已验证事实）
 
 - **首次接入必须逐项提问**：布局/载体/评审机制/合并模式/worktree/工具检查逐项问，不得用模板默认、示例或“沿用上次选择”自动填完直接跑；重跑已接入且用户说沿用才可跳过

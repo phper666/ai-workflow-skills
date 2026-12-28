@@ -684,6 +684,26 @@ class Phase2AdapterTests(unittest.TestCase):
 
     def test_backfill_generates_pending_draft_only(self) -> None:
         repo = self.tmp / "legacy-repo"
+        repo.mkdir(parents=True, exist_ok=True)
+        (repo / "团队成员目录.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {
+                            "id": "zhangsan",
+                            "name": "张三",
+                            "team": "产品",
+                            "capabilities": ["pm"],
+                            "accounts": {},
+                            "status": "active",
+                        }
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
         prd = repo / "docs/prd/2026-12-25-m1-prd.md"
         prd.parent.mkdir(parents=True)
         prd.write_text("# 旧 PRD\n", encoding="utf-8")

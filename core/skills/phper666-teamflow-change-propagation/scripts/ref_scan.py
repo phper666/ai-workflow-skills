@@ -173,25 +173,57 @@ def scan(repo: Path, rules: list[str], includes: list[str]) -> dict:
     }
 
 
+def load_members_map(start: Path) -> dict[str, str]:
+    """向上查找顶层 团队成员目录.json，返回 id -> name。"""
+    for base in [start, *start.parents]:
+        candidate = base / "团队成员目录.json"
+        if not candidate.is_file():
+            continue
+        try:
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return {}
+        members = data.get("members") if isinstance(data, dict) else None
+        if not isinstance(members, list):
+            return {}
+        result: dict[str, str] = {}
+        for row in members:
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                result[row["id"]] = str(row.get("name") or row["id"])
+        return result
+    return {}
+
+
 def parse_team_roles(repo: Path, team_config: str) -> dict[str, str]:
+    """解析 roles 的 id 列表并映射为姓名（取该角色首个 id；schema v2 无旧对象写法）。"""
     path = Path(team_config)
     if not path.is_absolute():
         path = repo / path
     if not path.is_file():
         return {}
+    members = load_members_map(path.parent)
     roles: dict[str, str] = {}
+    in_roles = False
     for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        match = re.match(r"^\s*(pm|be|fe|qa)\s*:\s*(.+)$", line, re.IGNORECASE)
-        if not match:
+        if re.match(r"^\s*roles\s*[:：]\s*$", line):
+            in_roles = True
             continue
-        role, body = match.group(1).lower(), match.group(2).strip()
-        name_match = re.search(r"name\s*:\s*([^,}]+)", body)
-        if name_match:
-            name = name_match.group(1).strip().strip("\"'")
-        else:
-            name = body.split(",", 1)[0].strip().strip("\"'")
-        if name:
-            roles[role] = name
+        if in_roles:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if not line[:1].isspace():
+                in_roles = False
+                continue
+            match = re.match(
+                r"^\s+(pm|be|fe|qa)\s*:\s*\[(.*?)\]\s*(?:#.*)?$", line, re.IGNORECASE
+            )
+            if not match:
+                continue
+            role = match.group(1).lower()
+            ids = [item.strip().strip("\"'") for item in match.group(2).split(",") if item.strip()]
+            if ids:
+                first = ids[0]
+                roles[role] = members.get(first, first)
     return roles
 
 

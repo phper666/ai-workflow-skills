@@ -183,7 +183,23 @@ class LayoutSetupTests(unittest.TestCase):
             + "\n## 项目载体\n"
             + "- platform: local-file\n"
             + '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
-            + '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n',
+            + '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n'
+            + "\nroles:\n  pm: [zhangsan]\n  be: [lisi]\n  fe: [wangwu]\n  qa: [zhaoliu]\n",
+            encoding="utf-8",
+        )
+        (docs / "团队成员目录.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
+                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
+                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
+                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
             encoding="utf-8",
         )
         proc = subprocess.run(
@@ -465,8 +481,24 @@ class LayoutSetupTests(unittest.TestCase):
             "- platform: local-file\n"
             '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
             '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n\n'
+            "roles:\n  pm: [zhangsan]\n  be: [lisi]\n  fe: [wangwu]\n  qa: [zhaoliu]\n\n"
             "## 代码仓本地路径\n"
             '- be: { local_path: "../be" }\n',
+            encoding="utf-8",
+        )
+        (docs / "团队成员目录.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
+                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
+                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
+                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
             encoding="utf-8",
         )
         proc = subprocess.run(

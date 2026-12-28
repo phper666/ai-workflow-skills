@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v31 -->
+<!-- team-workflow:begin v32 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
@@ -39,6 +39,14 @@
 - **feature 分支 = 需求专属**（`feature/<需求标识>`：代码 + 契约/设计/记录/QA；需求标识隔离，合并不冲突）；需求不做→分支留着，下次继续
 - **fix/hotfix 分支**：`fix/<ticket-key>` 从 staging tag 拉出；`hotfix/<ticket-key>`（启用生产热修时）从生产 tag 拉出；均由 `phper666-teamflow-bugfix` 管理，PR 合回 main（如启用 release 维护分支则按团队配置并同步回 main）
 - **改共享文档前**先 merge 主分支最新；**固定时序**：共识定稿（主分支直推）→ 开 `feature/<需求标识>` → 契约/设计/记录在 feature 分支生成 → 代码实现 → 完成合并/不做留分支；契约/设计/记录不直接写主分支
+
+### 团队成员与需求负责人（schema v2）
+
+- **成员目录**：文档仓根 `团队成员目录.json`（id/name/team/capabilities/accounts{platform}/status）；`团队配置.md` 的 `roles` 只写成员 id 列表（旧 `{name,account}` 写法报 `LEGACY_TEAM_CONFIG`）。
+- **需求负责人**：`inputs/<slug>.json` schema 2 必填 `owners`（pm/be/fe/qa → 成员 id 或 id 数组）；PM=PRD 作者/`accepted_by`；BE/FE/QA 由 AI 读需求 + 角色候选名册**提议**、用户确认后落盘（AI 不自动拍板）。
+- **同角色多人**：优先拆成两个 slug；确需同 slug 多人 → `lead`（owners 内 Design 主笔/评审召集/ticket 协调）+ `workstreams`（`{id,name,scope,owners}` 覆盖每位 owner）；一份 Design/契约/QA、一个 `feature/<slug>` 分支；拆票按 `workstream × 角色 × owner` 各 1 张，`apply --sync-assignees` 只改未完成 ticket。
+- **跨团队**：同项目跨组=同需求多 owner/workstreams；跨项目/跨服务=主需求 A + 对方业务子需求 B（B `parent` 回链 A，A `cross_team` 引用 B；边界契约归提供方一份；A 的 Done 含 B 验收）；共享 PRD 按 `kind: shared + business + sections` 切片，不复制 PRD。
+- **Bug 指派**：QA 提单 → AI 预判归属+候选 → QA/负责人确认 → 按 `accounts[platform]` assign；离职（`status=left`）拦截新分配，`workflow_config.py validate/impact` 列引用清单，人工替换不自动顶替。
 
 ### PR 合并模式（feature → 主分支，走 PR）
 
@@ -132,4 +140,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **落点**：有实现记录时写入 `docs/records/<id>-record.md`（对应 Design Review 已有的不重复）；最终回复单列 `**品味/设计决策**` 小节（放在输出卡/收尾汇总前）。
 - **输出上限**：该小节最多列最重要的 ≤3 条，每条一行：`- 决策：<选了什么>｜备选：<其他选项>｜理由：<一句话>`；没有则整节省略，不写「无」。
 
-<!-- team-workflow:end v31 -->
+<!-- team-workflow:end v32 -->

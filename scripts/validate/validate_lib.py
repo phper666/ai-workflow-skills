@@ -742,17 +742,6 @@ def _is_iso8601(value: object) -> bool:
     return parsed.tzinfo is not None
 
 
-def _infer_intake_repo_root(path: Path) -> Path:
-    resolved = path.resolve()
-    if (
-        resolved.parent.name == "inputs"
-        and resolved.parent.parent.name == "spec"
-        and resolved.parent.parent.parent.name == "docs"
-    ):
-        return resolved.parents[3]
-    return Path.cwd().resolve()
-
-
 def _safe_intake_rel(root: Path, rel: object) -> tuple[Path | None, str]:
     if not isinstance(rel, str) or not rel.strip():
         return None, "路径必须为非空字符串"
@@ -771,7 +760,41 @@ def _safe_intake_rel(root: Path, rel: object) -> tuple[Path | None, str]:
     return resolved, ""
 
 
+def _load_workflow_config_module():
+    import importlib.util
+
+    lib_path = Path(__file__).resolve().parents[1] / "workflow_config.py"
+    spec = importlib.util.spec_from_file_location("_wf_config_for_intake", lib_path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _infer_intake_roots(path: Path, repo_root: Path | None) -> tuple[Path, Path]:
+    """返回 (docs_root, repo_root)。docs_root 为包含 docs/ 的业务文档目录。"""
+    resolved = path.resolve()
+    docs_root = (
+        resolved.parents[3]
+        if len(resolved.parents) > 3
+        and resolved.parent.name == "inputs"
+        and resolved.parents[1].name == "spec"
+        and resolved.parents[2].name == "docs"
+        else resolved.parent
+    )
+    if repo_root is not None:
+        return docs_root, repo_root.resolve()
+    for candidate in [docs_root, *docs_root.parents]:
+        if (candidate / "团队成员目录.json").is_file() or (
+            candidate / "workflow.config.json"
+        ).is_file():
+            return docs_root, candidate
+    return docs_root, docs_root
+
+
 def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
+    """schema 2 输入元数据校验：结构（workflow_config）+ 基线文件存在性/哈希。"""
     if not path.is_file():
         return [violation("FILE_NOT_FOUND", "输入元数据文件不存在", str(path))]
     try:
@@ -781,16 +804,21 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
     if not isinstance(data, dict):
         return [violation("INTAKE_OBJECT", "输入元数据必须是 JSON object", str(path))]
 
-    root = (repo_root or _infer_intake_repo_root(path)).resolve()
+    docs_root, repo = _infer_intake_roots(path, repo_root)
+    root = docs_root
     out: list[dict] = []
+
+    def safe_rel(base: Path, rel: object) -> tuple[Path | None, str]:
+        return _safe_intake_rel(base, rel)
+
     try:
-        rel_path = path.resolve().relative_to(root).as_posix()
+        rel_path = path.resolve().relative_to(docs_root).as_posix()
     except ValueError:
         rel_path = ""
-        out.append(violation("INTAKE_PATH", "输入元数据文件必须在仓库内", str(path)))
+        out.append(violation("INTAKE_PATH", "输入元数据文件必须在业务 docs 根内", str(path)))
 
-    if data.get("schema") != 1:
-        out.append(violation("INTAKE_SCHEMA", "schema 必须为 1", "schema"))
+    if data.get("schema") != 2:
+        out.append(violation("INTAKE_SCHEMA", "schema 必须为 2（新格式，不兼容 schema 1）", "schema"))
     slug = data.get("slug")
     valid_slug = isinstance(slug, str) and bool(INTAKE_SLUG_RE.fullmatch(slug))
     if not valid_slug:
@@ -826,7 +854,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
             )
         )
     ui_impact = data.get("ui_impact")
-    if not isinstance(ui_impact, bool):
+    if "ui_impact" in data and not isinstance(ui_impact, bool):
         out.append(violation("INTAKE_UI_IMPACT", "ui_impact 必须为布尔值", "ui_impact"))
     if not _is_iso8601(data.get("updated_at")):
         out.append(
@@ -912,7 +940,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                             "review.record",
                         )
                     )
-                record_path, err = _safe_intake_rel(root, record)
+                record_path, err = safe_rel(root, record)
                 if err:
                     out.append(violation("INTAKE_REVIEW_RECORD", err, "review.record"))
                 elif record_path is not None and not record_path.is_file():
@@ -944,7 +972,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                 )
         else:
             if record not in (None, ""):
-                record_path, err = _safe_intake_rel(root, record)
+                record_path, err = safe_rel(root, record)
                 if err:
                     out.append(violation("INTAKE_REVIEW_RECORD", err, "review.record"))
                 elif record_path is not None and not record_path.is_file():
@@ -1015,6 +1043,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                 "baseline",
             )
         )
+    prd_business = ""
     if isinstance(baseline, dict):
         if not acceptance_ok and review_status not in {"accepted"}:
             out.append(
@@ -1030,14 +1059,30 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                 violation("INTAKE_PRD", "baseline.prd 必须为对象", "baseline.prd")
             )
         else:
-            if prd.get("kind") not in {"external", "internal"}:
+            kind = prd.get("kind")
+            if kind not in {"external", "internal", "shared"}:
                 out.append(
                     violation(
                         "INTAKE_PRD",
-                        "baseline.prd.kind 必须为 external / internal",
+                        "baseline.prd.kind 必须为 external / internal / shared",
                         "baseline.prd.kind",
                     )
                 )
+            prd_business = str(prd.get("business") or "").strip()
+            if kind == "shared":
+                sections = prd.get("sections")
+                if (
+                    not isinstance(sections, list)
+                    or not sections
+                    or any(not isinstance(s, str) or not s.strip() for s in sections)
+                ):
+                    out.append(
+                        violation(
+                            "INTAKE_PRD_SECTIONS",
+                            "shared PRD 必须提供非空 sections（章节标题/编号/锚点数组）",
+                            "baseline.prd.sections",
+                        )
+                    )
             if (
                 not isinstance(prd.get("source_tool"), str)
                 or not prd["source_tool"].strip()
@@ -1067,10 +1112,12 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                         )
                     )
             prd_rel = prd.get("path")
-            prd_path, err = _safe_intake_rel(root, prd_rel)
+            # shared PRD 引用其他业务时按文档仓根解析；其余按当前业务 docs_root 解析
+            base = repo if (kind == "shared" and prd_business) else root
+            prd_path, err = safe_rel(base, prd_rel)
             if err:
                 out.append(violation("INTAKE_PRD_PATH", err, "baseline.prd.path"))
-            elif (
+            elif kind != "shared" and (
                 not isinstance(prd_rel, str)
                 or not prd_rel.startswith("docs/prd/")
                 or not prd_rel.endswith(".md")
@@ -1079,6 +1126,18 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                     violation(
                         "INTAKE_PRD_PATH",
                         "baseline.prd.path 必须位于 docs/prd/ 且为 .md 文件",
+                        "baseline.prd.path",
+                    )
+                )
+            elif kind == "shared" and (
+                not isinstance(prd_rel, str)
+                or not prd_rel.endswith(".md")
+                or "docs/prd/" not in prd_rel
+            ):
+                out.append(
+                    violation(
+                        "INTAKE_PRD_PATH",
+                        "shared PRD path 必须位于某个业务的 docs/prd/ 且为 .md 文件",
                         "baseline.prd.path",
                     )
                 )
@@ -1110,11 +1169,14 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                             "baseline.prd.sha256",
                         )
                     )
-                if valid_slug and (root / "docs/prd").is_dir():
+                if valid_slug and prd_path.is_relative_to(root) and (root / "docs/prd").is_dir():
+                    pattern = re.compile(rf"^\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(slug)}-prd\.md$")
                     duplicates = sorted(
                         item.relative_to(root).as_posix()
-                        for item in (root / "docs/prd").glob(f"*-{slug}-prd.md")
-                        if item.is_file() and item.resolve() != prd_path
+                        for item in (root / "docs/prd").glob("*-prd.md")
+                        if item.is_file()
+                        and pattern.match(item.name)
+                        and item.resolve() != prd_path
                     )
                     if duplicates:
                         out.append(
@@ -1163,12 +1225,10 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                     )
             else:
                 p_rel = prototype.get("path")
-                p_path, err = _safe_intake_rel(root, p_rel)
+                p_path, err = safe_rel(root, p_rel)
                 if err:
                     out.append(
-                        violation(
-                            "INTAKE_PROTOTYPE_PATH", err, "baseline.prototype.path"
-                        )
+                        violation("INTAKE_PROTOTYPE_PATH", err, "baseline.prototype.path")
                     )
                 elif not isinstance(p_rel, str) or not p_rel.startswith(
                     "docs/prototype/"
@@ -1323,9 +1383,7 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                                     value = screen.get(field)
                                     if value is not None and (
                                         not isinstance(value, list)
-                                        or any(
-                                            not isinstance(item, str) for item in value
-                                        )
+                                        or any(not isinstance(item, str) for item in value)
                                     ):
                                         out.append(
                                             violation(
@@ -1335,12 +1393,15 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                                             )
                                         )
                     if valid_slug and (root / "docs/prototype").is_dir():
+                        pattern = re.compile(
+                            rf"^\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(slug)}-prototype$"
+                        )
                         duplicates = sorted(
                             item.relative_to(root).as_posix()
-                            for item in (root / "docs/prototype").glob(
-                                f"*-{slug}-prototype"
-                            )
-                            if item.is_dir() and item.resolve() != p_path
+                            for item in (root / "docs/prototype").glob("*-prototype")
+                            if item.is_dir()
+                            and pattern.match(item.name)
+                            and item.resolve() != p_path
                         )
                         if duplicates:
                             out.append(
@@ -1350,6 +1411,50 @@ def validate_intake(path: Path, repo_root: Path | None = None) -> list[dict]:
                                     "baseline.prototype.path",
                                 )
                             )
+
+    # 成员目录 / owners / lead / workstreams / cross_team / parent / shared PRD
+    wc = _load_workflow_config_module()
+    if wc is not None:
+        registry = None
+        try:
+            registry = wc.load_registry(repo)
+        except wc.ConfigError as exc:
+            out.append(violation(exc.code, exc.message, "workflow.config.json"))
+        business_id = docs_root.name if docs_root.name != "docs" else "default"
+        if isinstance(registry, dict):
+            for key, item in registry.get("businesses", {}).items():
+                if not isinstance(item, dict):
+                    continue
+                if (repo / str(item.get("docs_root", key))).resolve() == docs_root.resolve():
+                    business_id = key
+                    break
+        members: dict[str, dict] = {}
+        try:
+            members, _path = wc.load_members(repo, registry)
+        except wc.ConfigError as exc:
+            out.append(violation(exc.code, exc.message, str(repo / "团队成员目录.json")))
+        else:
+            team_platform = ""
+            try:
+                team_platform = wc.parse_team_config(
+                    docs_root / "docs/spec/团队配置.md"
+                )["platform"]
+            except wc.ConfigError:
+                team_platform = ""
+            payload_violations, _warns = wc.validate_input_data(
+                data,
+                path=path,
+                business_id=business_id,
+                docs_root=docs_root,
+                root=repo,
+                members=members,
+                registry=registry,
+                platform=team_platform,
+            )
+            for item in payload_violations:
+                out.append(
+                    violation(item.get("code", ""), item.get("message", ""), item.get("file", ""))
+                )
     return out
 
 

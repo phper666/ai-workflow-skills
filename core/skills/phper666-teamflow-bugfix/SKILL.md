@@ -17,6 +17,18 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
 - **PR 目标分支**：默认 `main`（若团队在 `团队配置.md` 明确启用 release 维护分支，则合到该分支并同步回 main）；合并仍遵循团队合并模式（full/semi/manual），合并后清理 `fix/<ticket-key>` 分支/worktree。
 - 质量门禁：复现证据 + 回归测试 + PR CI 自动 review 通过 + 人工代码 review；修复不通过不得 patch 发版。
 
+## BUG 归属与指派（QA 提单 → 确认 → assign）
+
+1. **QA 提单**：先由 QA 识别范围（模块/环境/现象），提交 bug ticket（字段：环境、staging tag、复现、期望/实际、证据）；不直接猜负责人。
+2. **AI 预判归属与候选**：
+   - 属于需求内 bug → 读该需求 `inputs/<slug>.json`（`owners` + 最新 `workstreams`）与对应 ticket（`模块/需求标识/工作流`），给出候选负责人（成员 id）+ 依据（工作流/最近提交/模块边界）；
+   - 独立线上 bug（无对应需求）→ 读代码归属/模块 + 团队 `roles` 候选名册给出候选，**不自动拍板**；
+   - 边界不清/跨团队 → 依据 `cross_team` 双方对接人（`contact`/`our_contact`）对账，定责后指派，争议升级到 `lead`/双方负责人。
+3. **QA/负责人确认** → 按成员目录 `accounts[platform]` 得到平台账号 → assign（回读确认已挂上；缺账号报 `MISSING_PLATFORM_ACCOUNT`，`local-file` 写姓名+负责人ID）。未确认前保持未指派。脚本入口（确定性、只提议不拍板）：
+   - 候选：`python3 scripts/bug_assign.py propose --repo <docs-repo> --business <id|alias> [--slug <需求标识>] [--role be|fe|qa|pm] [--ticket-key <KEY>]`（有 `--slug` 读 inputs 的 owners/workstreams；无 slug 读团队 `roles` 名册；`requires_confirmation=true`）
+   - 指派：`python3 scripts/bug_assign.py assign --repo <docs-repo> --business <id|alias> --member <成员id> --ticket-key <KEY> [--confirm]`（local-file 预览→`--confirm` 改工单并回读；外部载体预览返回含平台账号的 adapter 载荷，确认后返回 `ASSIGN_ADAPTER_REQUIRED` 提示交由平台 adapter 执行；离职 `MEMBER_LEFT`、缺账号 `MISSING_PLATFORM_ACCOUNT` 直接拒绝）
+4. **换人/离职处理**：成员 `status=left` 时 `workflow_config.py impact --member <id>` 列出全部引用，由负责人人工把未完成 ticket 转派给新的 owner（`ticket_ai.py apply --sync-assignees --confirm` 只改未完成票；已完成保留历史）；请假不改目录，只临时改未完成 ticket。
+
 ## 标准流程
 
 1. **读 bug ticket / 证据**：ticket key、环境、staging tag/版本、复现步骤、日志/截图、期望/实际、影响范围；确认 bug 属于 staging 已发布版本。

@@ -94,10 +94,20 @@ class WorkflowMetricsTests(unittest.TestCase):
 
 
     def test_metrics_with_business_scope_and_hyphenated_ids(self) -> None:
+        self.write(
+            "multi/团队成员目录.json",
+            json.dumps({"schema": 1, "members": [
+                {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
+                {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
+                {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
+                {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+            ]}, ensure_ascii=False),
+        )
         team = (
             "# 团队配置\n- platform: local-file\n"
             "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
             "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n"
+            "roles:\n  pm: [zhangsan]\n  be: [lisi]\n  fe: [wangwu]\n  qa: [zhaoliu]\n"
         )
         self.write(
             "multi/workflow.config.json",

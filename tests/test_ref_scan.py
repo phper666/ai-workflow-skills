@@ -129,9 +129,28 @@ class RefScanTests(unittest.TestCase):
         team_config = self.tmp / "docs/spec/团队配置.md"
         team_config.write_text(
             "roles:\n"
-            "  pm: { name: local-user, account: local-user }\n"
-            "  be: { name: local-user, account: local-user }\n"
-            "  qa: { name: local-user, account: local-user }\n",
+            "  pm: [local-user]\n"
+            "  be: [local-user]\n"
+            "  qa: [local-user]\n",
+            encoding="utf-8",
+        )
+        (self.tmp / "团队成员目录.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {
+                            "id": "local-user",
+                            "name": "local-user",
+                            "team": "研发",
+                            "capabilities": ["pm", "be", "qa"],
+                            "accounts": {"jira": "local-user"},
+                            "status": "active",
+                        }
+                    ],
+                },
+                ensure_ascii=False,
+            ),
             encoding="utf-8",
         )
         impact = self.tmp / "docs/spec/影响清单-CON-R-m1-001.md"

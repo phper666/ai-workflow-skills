@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "slug": "<slug>",
   "module": "<module>",
   "title": "<需求标题>",
@@ -12,10 +12,20 @@
     "round": 0
   },
   "acceptance": {
-    "accepted_by": "<产品/PM>",
+    "accepted_by": "<成员id：产品/PM，须在顶层 团队成员目录.json 中>",
     "confirmed_at": "<YYYY-MM-DDTHH:MM:SSZ>",
     "confirmation_ref": "<聊天/会议/评论引用>"
   },
+  "owners": {
+    "pm": "<成员id>",
+    "be": "<成员id 或 id数组；无此角色省略>",
+    "fe": "<成员id 或 id数组；无此角色省略>",
+    "qa": "<成员id 或 id数组；无此角色省略>"
+  },
+  "lead": null,
+  "workstreams": [],
+  "cross_team": [],
+  "parent": null,
   "baseline": {
     "prd": {
       "kind": "external",

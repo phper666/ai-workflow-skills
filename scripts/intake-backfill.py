@@ -95,7 +95,7 @@ def build_draft(repo: Path, draft: dict) -> tuple[dict, str]:
         "",
     ]
     data = {
-        "schema": 1,
+        "schema": 2,
         "slug": slug,
         "module": "<待确认模块>",
         "title": f"历史需求迁移：{slug}",
@@ -107,6 +107,7 @@ def build_draft(repo: Path, draft: dict) -> tuple[dict, str]:
             "record": draft["review_path"],
             "round": 1,
         },
+        "owners": {},
         "acceptance": None,
         "baseline": None,
         "updated_at": now,

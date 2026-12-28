@@ -49,6 +49,22 @@ class IntakeTests(unittest.TestCase):
         self.inputs = self.root / "docs/spec/inputs"
         self.inputs.mkdir(parents=True)
         self.input_file = self.inputs / "m1.json"
+        (self.root / "团队成员目录.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {"id": "zhangsan", "name": "产品-张三", "team": "产品", "capabilities": ["pm"], "accounts": {"jira": "zhangsan"}, "status": "active"},
+                        {"id": "lisi", "name": "后端-李四", "team": "后端", "capabilities": ["be"], "accounts": {"jira": "lisi"}, "status": "active"},
+                        {"id": "wangwu", "name": "前端-王五", "team": "前端", "capabilities": ["fe"], "accounts": {"jira": "wangwu"}, "status": "active"},
+                        {"id": "zhaoliu", "name": "测试-赵六", "team": "QA", "capabilities": ["qa"], "accounts": {"jira": "zhaoliu"}, "status": "active"},
+                    ],
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
     def write(self, rel: str, content: str) -> Path:
         path = self.root / rel
@@ -68,7 +84,7 @@ class IntakeTests(unittest.TestCase):
         )
         (proto / "screens/S-01-cancel.png").write_bytes(b"fake-png")
         data = {
-            "schema": 1,
+            "schema": 2,
             "slug": "m1",
             "module": "order",
             "title": "订单取消",
@@ -80,8 +96,14 @@ class IntakeTests(unittest.TestCase):
                 "record": None,
                 "round": 0,
             },
+            "owners": {
+                "pm": "zhangsan",
+                "be": "lisi",
+                "fe": "wangwu",
+                "qa": "zhaoliu",
+            },
             "acceptance": {
-                "accepted_by": "产品-张三",
+                "accepted_by": "zhangsan",
                 "confirmed_at": NOW,
                 "confirmation_ref": "2026-12-25 需求接入对话",
             },
@@ -425,7 +447,7 @@ class IntakeTests(unittest.TestCase):
         agents = (REPO_ROOT / "core/templates/AGENTS.global.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("team-workflow:begin v31", agents)
+        self.assertIn("team-workflow:begin v32", agents)
         self.assertIn("接入需求 / 外部 PRD+原型", agents)
         self.assertIn("docs/spec/inputs", agents)
         review_template = (
@@ -439,7 +461,7 @@ class IntakeTests(unittest.TestCase):
                 / "core/skills/phper666-teamflow-consensus-doc/references/input-metadata-template.json"
             ).read_text(encoding="utf-8")
         )
-        self.assertEqual(metadata_template["schema"], 1)
+        self.assertEqual(metadata_template["schema"], 2)
 
 
 if __name__ == "__main__":

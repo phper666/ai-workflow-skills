@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "members": [
+    {
+      "id": "zhangsan",
+      "name": "张三",
+      "team": "产品",
+      "capabilities": [
+        "pm"
+      ],
+      "accounts": {
+        "jira": "zhangsan"
+      },
+      "status": "active"
+    },
+    {
+      "id": "lisi",
+      "name": "李四",
+      "team": "后端",
+      "capabilities": [
+        "be"
+      ],
+      "accounts": {
+        "jira": "lisi"
+      },
+      "status": "active"
+    },
+    {
+      "id": "wangwu",
+      "name": "王五",
+      "team": "前端",
+      "capabilities": [
+        "fe"
+      ],
+      "accounts": {
+        "jira": "wangwu"
+      },
+      "status": "active"
+    },
+    {
+      "id": "zhaoliu",
+      "name": "赵六",
+      "team": "QA",
+      "capabilities": [
+        "qa"
+      ],
+      "accounts": {
+        "jira": "zhaoliu"
+      },
+      "status": "active"
+    }
+  ]
+}

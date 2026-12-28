@@ -2,12 +2,15 @@
 
 > 目标：让 AI 读取已确认的 PRD/共识/Design/契约/QA，自动生成并（在授权与 adapter 就绪时）创建**产品需求 ticket + BE/FE/QA 子任务**，并回读校验、防重复、留链接。
 >
-> **当前实现状态（2026-12-22）**：
-> - 已实现 `scripts/ticket_ai.py` + `scripts/workflow_config.py`：支持方案 A 多业务文档仓（`workflow.config.json` + 各业务 `docs/spec/团队配置.md`，ticket/q-item 目标按业务配置与白名单；预览输出 target 含 business/site/project_key/ticket/q_item）；
+> **当前实现状态（2026-12-28，schema v2）**：
+> - 已实现 `scripts/ticket_ai.py` + `scripts/workflow_config.py`：支持方案 A 多业务文档仓（根 `团队成员目录.json` + `workflow.config.json` + 各业务 `docs/spec/团队配置.md`，ticket/q-item 目标按业务配置与白名单；预览输出 target 含 business/site/project_key/ticket/q_item）；
+> - 负责人来源：`inputs/<slug>.json`（schema 2）的 `owners`（成员 id）+ `workstreams`；平台账号由 `团队成员目录.json` 的 `accounts[platform]` 解析（`local-file` 用姓名）；非 local-file 缺平台账号报 `MISSING_PLATFORM_ACCOUNT`，离职成员报 `MEMBER_LEFT`（`status=left` 拦截新分配）；不再从团队配置 `roles` 取姓名/账号；
 > - `local-file` 载体已实现产品 ticket + BE/FE/QA 子任务的 `plan` / `apply`（预览、confirm/auto 策略、`createItem` 落盘、回读、防重复；重复 apply 全量复用）；
 > - 其他载体（Jira/TAPD/飞书任务/GitHub/Linear/OpenProject）：带 `--adapter-command` 时 `plan` 先 `listItems`（按 business/module/slug 过滤并校验 key 属于目标项目）复用已有产品/子任务（重复执行不重复建单），`apply` 执行 `createItem` 并逐项 `readItem` 回读 key/parent（不匹配报 `READBACK_MISMATCH`）；无 adapter 时 apply 明确拒绝（禁止无 adapter 直接建单）；
 > - `团队配置.md`（`ticket_automation` 策略）可解析 `product_ticket / subtasks / close_ticket`（缺省 confirm/confirm/never；close 固定 never）；`story-to-contract` 内置仅 BE 子任务预览/确认仍保留，统一入口用 `ticket_ai.py`；
-> - q-item 目标：local-file 用 `qitem_local.py --repo docs-repo --business <business>` 从业务团队配置 `q-item 载体` 解析目录并默认 `Q-<business>-001` 前缀；非 local-file 载体拒绝（由对应平台 adapter 写入）。
+> - q-item 目标：local-file 用 `qitem_local.py --repo docs-repo --business <business>` 从业务团队配置 `q-item 载体` 解析目录并默认 `Q-<business>-001` 前缀；非 local-file 载体拒绝（由对应平台 adapter 写入）；
+> - 拆票规则：产品 ticket（PM）+ 按 `workstream × 角色 × owner` 各建 1 张子任务（无 workstream 则 `角色 × owner`；无 owner 的角色不建票）；同角色多人由 `workstreams` 分工覆盖每位 owner；仅 `owners` 中存在该角色才建对应子任务；
+> - 换人同步：`ticket_ai.py apply --sync-assignees [--confirm]` 按最新 `inputs` 的 `owners/workstreams` 只更新**未完成** ticket 的负责人（`Done/Closed` 保留历史；同工作流命中多候选标 `skipped_ambiguous` 不猜）；local-file 直接改文件并回读；
 
 ## 0. 前提与安全边界
 
@@ -34,7 +37,8 @@
 - Design Review 文档路径/状态（frozen）
 - 契约 md + OpenAPI（冻结或待冻结状态按模式判断）
 - QA 验收用例矩阵路径
-- `docs/spec/团队配置.md`（角色映射/负责人/载体标识）
+- `docs/spec/团队配置.md`（载体标识/平台/ticket_automation 策略）与根 `团队成员目录.json`（成员 id/姓名/能力/多平台账号/在职状态）
+- `docs/spec/inputs/<slug>.json`（schema 2：`owners`、`lead`、`workstreams`、`cross_team`）
 - 代码仓链接（BE/FE 仓库、分支/PR 约定）
 
 ## 2. 标准流程
@@ -70,6 +74,17 @@ adapter 协议（`--adapter-command`，stdin 单条 operation JSON，stdout JSON
 - `createItem`: `{"action":"createItem","kind":"product_ticket|subtask","target":{...},"fields":{...}}` → `{"ok":true,"key":"CXG-101","url":"..."}`
 - `readItem`: `{"action":"readItem","key":"CXG-101","target":{...}}` → `{"ok":true,"item":{"key":"CXG-101","parent":"CXG-100"}}`
 ```
+
+## 2.5 拆票与分派规则（schema v2）
+
+- **票从需求负责人派生，不从团队名册派生**：`build_ticket_specs` 读 `inputs/<slug>.json`；`owners.pm` 建产品 ticket；`owners.be/fe/qa` 建子任务；某角色无 owner 则该角色不建票。
+- **单人单票**：`owners.<role>` 单人 → 1 张该角色子任务，标题 `[ROLE·姓名] <module>-<slug>：<标题>`。
+- **workstream 拆票**：`workstreams` 中某角色有 `be/fe/...` 时，按「每个 workstream × 该角色每位 owner」各建 1 张子任务；标题 `[ROLE·姓名][<ws_id>] <module>-<slug>：<ws_name>`；描述带工作范围与负责人（`姓名（id）`）；`workstreams.owners` 的 id 必须在 `owners.<role>` 内，且多人角色的每位 owner 都必须被至少一个 workstream 覆盖（`validate-intake` 强校验）。
+- **跨团队**：对方业务子需求 B 用其业务 `ticket_ai.py --business <对方业务> --slug <B slug>` 拆票，B 的 `parent` 写回 A 的 slug（`inputs/B.json` 的 `parent`）；A 的 ticket 描述引用 `cross_team` 的 `sub_slug/business/contact/ticket`；A 拆票只在 A 业务内生成 A 的负责人票，不代建 B 票。
+- **人员变更**：改 `inputs` 的 `owners`（或 `workstreams`）→ `apply --sync-assignees` 预览待改清单 → `--confirm` 只更新未完成 ticket（`Done/Closed` 不动，保留历史归属）；`lead` 变更时人工同步 Design §0 与工单协调人，不在 sync 自动改文件内容。
+- **离职/请假**：`status=left` 成员被 `validate` 报 `MEMBER_LEFT`、`impact` 列出全部引用（团队配置/owners/lead/workstreams/cross_team/ticket），由负责人人工替换（不自动顶替）；请假不改目录，只临时改未完成 ticket 负责人。
+- **平台账号**：远端 `assignee` 用 `accounts[platform]`（Jira/TAPD/飞书/Linear 等），缺账号报 `MISSING_PLATFORM_ACCOUNT`（在 `workflow_config.py validate` 中为 warning、在拆票时阻断）；`local-file` 落 `- 负责人：姓名` 与 `- 负责人ID：<id>`。
+- **工单模板字段**：本地 ticket 固定含 `编号/标题/类型/角色/父 ticket/模块/需求标识/工作流/状态/优先级/负责人/负责人ID/团队`；远端 fields 含 `assignee/assigneeId/assigneeName/assigneeMemberId/team/workstream/labels: <business>,<module>,<slug>,<ROLE>,member:<id>,workstream:<ws>`。
 
 ## 3. 工单模板
 

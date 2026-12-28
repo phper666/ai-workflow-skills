@@ -11,7 +11,7 @@
 | status_map | 抽象状态 → 载体实际状态 | 平台映射不同 | scan / story-to-contract |
 | 代码质量基线（docs/quality/） | `docs/quality/代码质量标准.md`（CQ-Sxxx）与 `docs/quality/代码审查清单.md`（CR-xxx）；初始化从模板 seed（已存在不覆盖） | — | implement-discipline / tech-design / lesson-deposit |
 | 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.remote`（remote URL，可入库）；本机路径不入库，由 `layout_setup.py where` 解析（写 `.workflow/local-repos.json`，git-ignored；旧 `local_path` 仅兼容）；缺失或本机未检出=N/A | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
-| 角色映射 | 角色 → 账号 | 谁负责谁 | scan / change-propagation |
+| 团队成员与角色 | 文档仓根 `团队成员目录.json`（id/姓名/能力/多平台账号/在职状态）+ 各业务 `团队配置.md` 的 `roles: [成员id]`；需求级负责人写 `inputs/<slug>.json` 的 `owners/lead/workstreams`（schema 2） | 成员状态 active/left；同角色多人 | scan / change-propagation / ticket_ai / bugfix |
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
 | worktree 模式 | 分支开发怎么建工作区 | ✅ 3 模式 | git-worktree |
@@ -44,6 +44,42 @@
 - 改工具/扩展：新增/修改 provider → 改 `docs/spec/tools.json` → validate/preflight（仅已配置项）；不改 skill 代码。
 - 质量知识库：`docs/quality/代码质量标准.md`（CQ-Sxxx）、`docs/quality/代码审查清单.md`（CR-xxx）；经验 `docs/lessons/` 可升级为 CQ/CR/工具规则/测试（`promoted_to`）。
 - QA 验收用例：`docs/qa/<id>-<slug>-test-cases.md`（TC-xxx，关联需求标识/共识版本/规则编号/验收编号/契约场景）；QA 契约复核生成、冻结时定稿；交付就绪核验（合并前）只查矩阵就绪，PR 合并后上线验收阶段执行。
+
+## 团队成员目录与需求负责人（schema v2）
+
+**顶层成员目录**（文档仓根 `团队成员目录.json`，全业务共用，`workflow.config.json` 可用 `members` 指向它）：
+
+```json
+{
+  "schema": 1,
+  "members": [
+    {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"],
+     "accounts": {"jira": "zhangsan", "feishu": "ou_xxx"}, "status": "active"},
+    {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"],
+     "accounts": {"jira": "lisi"}, "status": "active"}
+  ]
+}
+```
+
+- `id` 全局唯一（小写字母/数字/连字符）；`capabilities`: pm/be/fe/qa；`accounts` 按平台存账号（`local-file` 用姓名）；`status`: active|left。
+- 业务 `团队配置.md` 的 `roles` 只写 id 列表（**不兼容旧 `{name,account}` 写法**，旧格式校验报 `LEGACY_TEAM_CONFIG`）：
+
+```yaml
+roles:
+  pm: [zhangsan]
+  be: [lisi, wangwu]
+  fe: [zhaowei]
+  qa: [zhaoliu]
+```
+
+**需求负责人**（`docs/spec/inputs/<slug>.json`，schema 2 必填 `owners`）：
+
+- PM = PRD 作者 / `acceptance.accepted_by`；BE/FE/QA = AI 读需求 + 角色候选名册**提议**，用户确认后写入 `owners`（AI 不自动拍板）。
+- 同角色多人：优先拆成两个 slug；确需同 slug → `lead`（owners 内，Design 主笔/评审召集/工单协调）+ `workstreams: [{id,name,scope,owners}]`（覆盖该角色每位 owner）；一份 Design/契约/QA、一个 `feature/<slug>` 分支。
+- 跨团队：同项目跨组=同需求多 owner/workstreams；跨项目/跨服务=主需求 A + 对方业务子需求 B（B `parent` 回链 A，A `cross_team` 引用 B；边界契约归提供方一份；A Done 含 B 验收）。
+- 共享 PRD：`baseline.prd.kind: shared` + `business` + `sections`（按章节切片，不复制 PRD），`path` 相对文档仓根。
+- 校验：`python3 scripts/workflow_config.py validate --repo <docs-repo>`（成员引用/能力/平台账号/inputs 全量）；`python3 scripts/workflow_config.py impact --repo <docs-repo> --member <id>`（离职前只读列引用清单，人工替换，不自动顶替）。
+- 换人：改 `inputs` 的 `owners`/`workstreams` 后 `python3 scripts/ticket_ai.py apply --sync-assignees [--confirm]` 只更新未完成 ticket（已完成保留历史）。
 
 ## 工单自动创建策略（ticket_automation，可选）
 

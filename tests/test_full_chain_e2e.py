@@ -299,7 +299,7 @@ class FullChainE2ETests(unittest.TestCase):
         prd_dst = self.root / prd_rel
         shutil.copy2(staged_md, prd_dst)
         metadata = {
-            "schema": 1,
+            "schema": 2,
             "slug": "p1",
             "module": "coupon",
             "title": "优惠券兑换（PDF PRD）",
@@ -311,8 +311,9 @@ class FullChainE2ETests(unittest.TestCase):
                 "record": None,
                 "round": 0,
             },
+            "owners": {"pm": "zhangsan", "be": "lisi", "fe": "wangwu", "qa": "zhaoliu"},
             "acceptance": {
-                "accepted_by": "产品-陈七",
+                "accepted_by": "zhangsan",
                 "confirmed_at": "2026-12-26T00:00:00Z",
                 "confirmation_ref": "pdf-conversion-e2e",
             },

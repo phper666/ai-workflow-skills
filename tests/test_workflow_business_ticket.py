@@ -24,16 +24,32 @@ class BusinessFixture(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="workflow-business-"))
         self.addCleanup(lambda: shutil.rmtree(self.tmp, ignore_errors=True))
         self.write(
+            "团队成员目录.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {"jira": "zhangsan"}, "status": "active"},
+                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {"jira": "lisi"}, "status": "active"},
+                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {"jira": "wangwu"}, "status": "active"},
+                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {"jira": "zhaoliu"}, "status": "active"},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+        )
+        self.write(
             "workflow.config.json",
             json.dumps(
                 {
                     "version": 1,
+                    "members": "团队成员目录.json",
                     "businesses": {
                         "cxg": {
                             "display_name": "CXG",
                             "docs_root": "cxg",
                             "aliases": ["CXG"],
-                            "owners": {"pm": "张三"},
+                            "owners": {"pm": "zhangsan"},
                             "code_repos": {
                                 "be": "git@example/cxg-be",
                                 "fe": "git@example/cxg-fe",
@@ -62,10 +78,10 @@ class BusinessFixture(unittest.TestCase):
             '- ticket 载体: { idType: project_key, id: "CXG", site: "cxg.atlassian.net" }\n'
             '- q-item 载体: { idType: project_key, id: "CXG", site: "cxg.atlassian.net" }\n\n'
             "roles:\n"
-            "  pm: { name: 张三, account: zhangsan }\n"
-            "  be: { name: 李四, account: lisi }\n"
-            "  fe: { name: 王五, account: wangwu }\n"
-            "  qa: { name: 赵六, account: zhaoliu }\n\n"
+            "  pm: [zhangsan]\n"
+            "  be: [lisi]\n"
+            "  fe: [wangwu]\n"
+            "  qa: [zhaoliu]\n\n"
             "## 工单自动创建\n"
             "- product_ticket: confirm\n- subtasks: confirm\n- close_ticket: never\n\n"
             "## 代码仓本地路径\n"
@@ -79,10 +95,10 @@ class BusinessFixture(unittest.TestCase):
             '- ticket 载体: { idType: project_key, id: "SAAS" }\n'
             '- q-item 载体: { idType: project_key, id: "SAAS" }\n\n'
             "roles:\n"
-            "  pm: { name: 张三, account: zhangsan }\n"
-            "  be: { name: 李四, account: lisi }\n"
-            "  fe: { name: 王五, account: wangwu }\n"
-            "  qa: { name: 赵六, account: zhaoliu }\n",
+            "  pm: [zhangsan]\n"
+            "  be: [lisi]\n"
+            "  fe: [wangwu]\n"
+            "  qa: [zhaoliu]\n",
         )
         self.write(
             "internal/docs/spec/团队配置.md",
@@ -91,12 +107,90 @@ class BusinessFixture(unittest.TestCase):
             '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
             '- q-item 载体: { idType: local-file, id: "docs/spec/q-items" }\n\n'
             "roles:\n"
-            "  pm: { name: 张三, account: zhangsan }\n"
-            "  be: { name: 李四, account: lisi }\n"
-            "  fe: { name: 王五, account: wangwu }\n"
-            "  qa: { name: 赵六, account: zhaoliu }\n\n"
+            "  pm: [zhangsan]\n"
+            "  be: [lisi]\n"
+            "  fe: [wangwu]\n"
+            "  qa: [zhaoliu]\n\n"
             "## 工单自动创建\n"
             "- product_ticket: confirm\n- subtasks: confirm\n- close_ticket: never\n",
+        )
+        for business in ("cxg", "saas-mall", "internal"):
+            for slug in ("m1", "m2", "coupon-m1"):
+                self.write_input(
+                    business,
+                    "coupon",
+                    slug,
+                    owners={
+                        "pm": "zhangsan",
+                        "be": "lisi",
+                        "fe": "wangwu",
+                        "qa": "zhaoliu",
+                    },
+                )
+
+    def write_input(
+        self,
+        business: str,
+        module: str,
+        slug: str,
+        *,
+        owners: dict,
+        lead: str | None = None,
+        workstreams: list | None = None,
+        title: str = "优惠券",
+    ) -> Path:
+        import hashlib
+
+        prd_rel = f"docs/prd/2026-12-25-{slug}-prd.md"
+        prd_path = self.write(
+            f"{business}/{prd_rel}", f"# {title}\n\n- {module}/{slug} 需求基线\n"
+        )
+        payload = {
+            "schema": 2,
+            "slug": slug,
+            "module": module,
+            "title": title,
+            "source_mode": "external",
+            "ui_impact": False,
+            "review": {
+                "required": False,
+                "status": "not_required",
+                "record": None,
+                "round": 0,
+            },
+            "acceptance": {
+                "accepted_by": "zhangsan",
+                "confirmed_at": "2026-12-25T12:00:00Z",
+                "confirmation_ref": "接入对话",
+            },
+            "owners": owners,
+            "baseline": {
+                "prd": {
+                    "kind": "external",
+                    "path": prd_rel,
+                    "source_url": None,
+                    "source_tool": "feishu",
+                    "source_version": "v1.0",
+                    "fetched_at": "2026-12-25T12:00:00Z",
+                    "sha256": hashlib.sha256(prd_path.read_bytes()).hexdigest(),
+                },
+                "prototype": {
+                    "status": "not_applicable",
+                    "path": None,
+                    "tool": "none",
+                    "fetched_at": None,
+                    "sha256": None,
+                },
+            },
+            "updated_at": "2026-12-25T12:00:00Z",
+        }
+        if lead:
+            payload["lead"] = lead
+        if workstreams:
+            payload["workstreams"] = workstreams
+        return self.write(
+            f"{business}/docs/spec/inputs/{slug}.json",
+            json.dumps(payload, ensure_ascii=False, indent=2),
         )
 
     def write(self, rel: str, content: str) -> Path:

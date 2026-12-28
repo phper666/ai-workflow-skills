@@ -1,29 +1,15 @@
 #!/usr/bin/env python3
-"""AI 工单拆解自动化（std-lib only）。
+"""AI 工单拆解自动化（stdlib only，schema v2，无旧格式兼容）。
 
 按 ticket-ai-sop.md：
-  解析 business -> 校验团队配置 target -> 生成产品 ticket + BE/FE/QA 子任务草稿
+  解析 business -> 校验团队成员/账号与 inputs/<slug>.json
+  -> 生成产品 ticket（PM）+ 按 workstream×角色×owner 拆子任务（BE/FE/QA）
   -> 预览（默认）-> 确认/策略校验 -> 创建 -> 回读校验 -> 防重复。
-status：仅 local-file 载体，--confirm 后原子更新 T-*.md 状态、追加状态变更行并回读校验；同状态 noop。
+  `apply --sync-assignees --confirm` 只把未完成 ticket 的负责人同步为最新 owners（已完成不动）。
 
-载体支持：
-- local-file：直接读写 <docs_root>/<team ticket 载体 id>/T-*.md（内置实现）；
-- 其他载体（Jira/TAPD/飞书任务/GitHub/Linear/OpenProject）：plan 输出标准 operations；
-  apply 需通过 --adapter-command "<cmd>" 把每个 operation JSON 从 stdin 传给外部 adapter，
-  adapter stdout 返回 JSON：
-    listItems: {"ok":true,"items":[{"key":"CXG-1","kind":"product_ticket","module":"...","slug":"...","role":"PM","parent":null}]}
-    createItem: {"ok":true,"key":"...","url":"..."}
-    readItem: {"ok":true,"item":{"key":"...","parent":"...","title":"..."}}
-  带 --adapter-command 时先 listItems 按 module/slug 复用已有产品 ticket/子任务（重复执行不重复建单），
-  创建后逐项 readItem 回读校验 key/parent；没有 --adapter-command 时 apply 明确拒绝。
-
-示例：
-  python3 scripts/ticket_ai.py plan --repo docs-repo --business cxg \
-    --module coupon --slug m1 --title "优惠券自动选券" --parent CXG-100 --design <path>
-  python3 scripts/ticket_ai.py apply --repo docs-repo --business cxg ... --confirm
-  python3 scripts/ticket_ai.py status --repo docs-repo --business cxg \
-    --ticket-key T-cxg-002 --status Done --confirm --note "上线验收通过"
-退出码：0 成功/预览/状态更新；1 业务/校验/执行失败；2 用法/配置错误。
+载体：
+- local-file：直接读写 <docs_root>/<ticket 载体 id>/T-*.md；
+- 其他载体：plan 输出 standard operations；apply 需 --adapter-command。
 """
 
 from __future__ import annotations
@@ -37,12 +23,19 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from workflow_config import ConfigError, resolve_business
+from workflow_config import (
+    ConfigError,
+    account_for_platform,
+    normalize_owners,
+    resolve_business,
+    validate_input_data,
+)
 
 TICKET_ID_RE = re.compile(r"^T(?:-[A-Za-z0-9]+)*-\d{3}$")
 TICKET_STATUSES = ("Backlog", "Todo", "In Progress", "Verify", "Done", "Blocked")
 ROLES = ("BE", "FE", "QA")
 ROLE_CONFIG_KEY = {"BE": "be", "FE": "fe", "QA": "qa", "PM": "pm"}
+DONE_STATUSES = {"Done", "Closed"}
 
 
 def fail(code: str, message: str) -> dict:
@@ -76,8 +69,11 @@ def parse_ticket_file(path: Path) -> dict:
     fields: dict[str, str] = {}
     for line in lines:
         match = re.match(r"^- ([^：:]+)[：:]\s*(.*)$", line)
-        if match and match.group(1) not in fields:
+        if match and match.group(1).strip() not in fields:
             fields[match.group(1).strip()] = match.group(2).strip()
+    assignee_id = fields.get("负责人ID", "").strip()
+    if not assignee_id:
+        assignee_id = fields.get("负责人", "").split("（", 1)[0].split("(", 1)[0].strip()
     return {
         "path": str(path),
         "key": fields.get("编号") or (header.group(1) if header else path.stem),
@@ -89,8 +85,13 @@ def parse_ticket_file(path: Path) -> dict:
         "parent": ""
         if fields.get("父 ticket", "") in ("—", "-")
         else fields.get("父 ticket", ""),
+        "workstream": ""
+        if fields.get("工作流", "") in ("—", "-", "")
+        else fields.get("工作流", ""),
+        "team": fields.get("团队", ""),
         "status": fields.get("状态", ""),
         "assignee": fields.get("负责人", ""),
+        "assignee_id": assignee_id,
         "text": text,
     }
 
@@ -128,9 +129,131 @@ def link_lines(args: argparse.Namespace) -> list[str]:
     return links or ["  - 待补充（创建时未提供文档链接）"]
 
 
-def assignee_for(team: dict, role: str) -> str:
-    record = team.get("roles", {}).get(ROLE_CONFIG_KEY[role], {})
-    return record.get("name", "") if isinstance(record, dict) else ""
+def input_path(info: dict, slug: str) -> Path:
+    return Path(info["docs_root"]) / "docs/spec/inputs" / f"{slug}.json"
+
+
+def load_requirement_input(info: dict, slug: str) -> dict:
+    path = input_path(info, slug)
+    if not path.is_file():
+        raise ConfigError(
+            "INPUT_NOT_FOUND",
+            f"缺少需求输入基线: {path}（schema 2，含 owners/lead/workstreams）",
+        )
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ConfigError("INVALID_INPUT", f"{path}: JSON 解析失败: {exc}") from exc
+    violations, _warnings = validate_input_data(
+        data,
+        path=path,
+        business_id=info["business_id"],
+        docs_root=Path(info["docs_root"]),
+        root=Path(info["repo"]),
+        members=info["members"],
+        registry=info.get("registry"),
+        platform=info["team_config"]["platform"],
+    )
+    if violations:
+        detail = "; ".join(f"{v['code']}: {v['message']}" for v in violations[:5])
+        raise ConfigError(violations[0].get("code") or "INVALID_INPUT", detail)
+    return data
+
+
+def resolve_owner(info: dict, member_id: str, platform: str) -> dict:
+    member = info["members"].get(member_id)
+    if not member:
+        raise ConfigError("UNKNOWN_MEMBER", f"未知成员 id: {member_id}")
+    if member.get("status") != "active":
+        raise ConfigError("MEMBER_LEFT", f"成员 {member_id} 非在职（status={member.get('status')}）")
+    account = account_for_platform(member, platform)
+    if platform != "local-file" and not account:
+        raise ConfigError(
+            "MISSING_PLATFORM_ACCOUNT",
+            f"成员 {member_id} 缺少平台 {platform} 账号（团队成员目录.json accounts）",
+        )
+    return {
+        "id": member_id,
+        "name": member["name"],
+        "account": account,
+        "team": member.get("team", ""),
+    }
+
+
+def _as_ids(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value.strip()] if value.strip() else []
+    if isinstance(value, list):
+        return [str(v).strip() for v in value if str(v).strip()]
+    return []
+
+
+def build_ticket_specs(info: dict, data: dict, args: argparse.Namespace) -> list[dict]:
+    platform = info["team_config"]["platform"]
+    owners = normalize_owners(data)
+    workstreams = data.get("workstreams") if isinstance(data.get("workstreams"), list) else []
+    specs: list[dict] = []
+
+    pm_ids = owners.get("pm") or []
+    if not pm_ids:
+        raise ConfigError("MISSING_OWNER", "缺少 owners.pm（或 acceptance.accepted_by）")
+    pm_owner = resolve_owner(info, pm_ids[0], platform)
+    specs.append(
+        {
+            "kind": "product_ticket",
+            "role": "PM",
+            "workstream": "",
+            "workstream_name": "",
+            "scope": "",
+            "owner": pm_owner,
+            "title": args.title,
+        }
+    )
+    for role in ROLES:
+        role_key = ROLE_CONFIG_KEY[role]
+        role_ids = owners.get(role_key) or []
+        if not role_ids:
+            continue
+        ws_entries: list[tuple[dict, list[str]]] = []
+        for ws in workstreams:
+            if not isinstance(ws, dict):
+                continue
+            ws_owner_val = (ws.get("owners") or {}).get(role_key)
+            ids = _as_ids(ws_owner_val)
+            if ids:
+                ws_entries.append((ws, ids))
+        if ws_entries:
+            for ws, ids in ws_entries:
+                for mid in ids:
+                    owner = resolve_owner(info, mid, platform)
+                    ws_id = str(ws.get("id", ""))
+                    ws_name = str(ws.get("name", "")) or ws_id
+                    specs.append(
+                        {
+                            "kind": "subtask",
+                            "role": role,
+                            "workstream": ws_id,
+                            "workstream_name": ws_name,
+                            "scope": str(ws.get("scope", "")),
+                            "owner": owner,
+                            "title": f"[{role}·{owner['name']}][{ws_id}] {args.module}-{args.slug}：{ws_name}",
+                        }
+                    )
+        else:
+            for mid in role_ids:
+                owner = resolve_owner(info, mid, platform)
+                specs.append(
+                    {
+                        "kind": "subtask",
+                        "role": role,
+                        "workstream": "",
+                        "workstream_name": "",
+                        "scope": "",
+                        "owner": owner,
+                        "title": f"[{role}·{owner['name']}] {args.module}-{args.slug}：{args.title}",
+                    }
+                )
+    return specs
 
 
 def product_description(args: argparse.Namespace) -> str:
@@ -145,24 +268,27 @@ def product_description(args: argparse.Namespace) -> str:
     )
 
 
-def subtask_description(role: str, args: argparse.Namespace) -> str:
+def subtask_description(role: str, args: argparse.Namespace, spec: dict) -> str:
     links = "\n".join(link_lines(args))
     if role == "BE":
-        scope = (
-            "- 后端实现：接口/数据/逻辑/错误码/鉴权/幂等/测试，按 Design/契约/共识执行"
-        )
+        scope = "- 后端实现：接口/数据/逻辑/错误码/鉴权/幂等/测试，按 Design/契约/共识执行"
         dod = "- 后端单元/接口测试通过；实现记录留痕；代码/PR CI 通过"
     elif role == "FE":
-        scope = (
-            "- 前端实现与联调：页面/状态/接口对接/错误与空态，按 Design/契约/UI规范执行"
-        )
+        scope = "- 前端实现与联调：页面/状态/接口对接/错误与空态，按 Design/契约/UI规范执行"
         dod = "- 前端测试/构建/PR CI 通过；联调通过；UI 规范检查通过"
     else:
         scope = "- QA 测试与验收：按 QA 验收用例矩阵执行场景/边界/异常测试"
         dod = "- 用例 PASS/FAIL/BLOCKED + 证据；缺陷跟踪闭环；QA 准出"
+    ws = spec.get("workstream", "")
+    owner = spec.get("owner", {})
+    ws_line = (
+        f"- 工作流：{ws}（{spec.get('workstream_name', '')}；范围：{spec.get('scope', '')}）\n"
+        if ws
+        else "- 工作流：—（按角色整体）\n"
+    )
     return (
         f"## 1. 背景目标\n\n{args.title}（{args.module}/{args.slug}）\n\n"
-        f"## 2. 范围\n\n{scope}\n\n"
+        f"## 2. 范围\n\n{scope}\n{ws_line}- 负责人：{owner.get('name', '')}（{owner.get('id', '')}）\n\n"
         "## 3. 验收\n\n- 绑定父产品 ticket 的 AC/共识规则/QA 用例\n\n"
         "## 4. 依赖与待确认项\n\n- 开发前 Design Review 文档 + 契约均须 frozen；P0 待确认项 = 0\n\n"
         f"## 5. 产物与导航\n\n{links}\n\n"
@@ -180,6 +306,8 @@ def ticket_markdown(
     role: str,
     parent: str,
     assignee: str,
+    assignee_id: str,
+    workstream: str,
     priority: str,
     description: str,
     business_id: str,
@@ -193,10 +321,12 @@ def ticket_markdown(
         f"- 父 ticket：{parent}\n"
         f"- 模块：{module}\n"
         f"- 需求标识：{slug}\n"
+        f"- 工作流：{workstream or '—'}\n"
         f"- 状态：Todo\n"
         f"- 优先级：{priority}\n"
         f"- 负责人：{assignee}\n"
-        f"- 业务：{business_id}\n\n"
+        f"- 负责人ID：{assignee_id}\n"
+        f"- 团队：{business_id}\n\n"
         f"{description}"
     )
 
@@ -204,16 +334,16 @@ def ticket_markdown(
 def plan_local(info: dict, args: argparse.Namespace) -> dict:
     ticket_dir = local_ticket_dir(info)
     team = info["team_config"]
-    tickets = scan_tickets(ticket_dir)
     business_id = info["business_id"]
     policy = team["ticket_automation"]
+    data = load_requirement_input(info, args.slug)
+    specs = build_ticket_specs(info, data, args)
+    tickets = scan_tickets(ticket_dir)
 
     parent_ticket: dict | None = None
     if args.parent:
         if not TICKET_ID_RE.fullmatch(args.parent):
-            raise ConfigError(
-                "INVALID_PARENT", f"local-file parent 编号不合法: {args.parent}"
-            )
+            raise ConfigError("INVALID_PARENT", f"local-file parent 编号不合法: {args.parent}")
         matches = [t for t in tickets if t["key"] == args.parent]
         if not matches:
             raise ConfigError("PARENT_NOT_FOUND", f"父 ticket 不存在: {args.parent}")
@@ -245,11 +375,13 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
             product_key = next_local_key(ticket_dir, business_id)
             product_action = "create"
             product_needs_create = True
+            pm = specs[0]["owner"]
             operations.append(
                 {
                     "action": "createItem",
                     "kind": "product_ticket",
                     "role": "PM",
+                    "workstream": "",
                     "target": {
                         "platform": team["platform"],
                         "idType": team["ticket"]["idType"],
@@ -262,43 +394,64 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
                         "module": args.module,
                         "slug": args.slug,
                         "description": product_description(args),
+                        "assignee": pm["account"] or None,
+                        "assigneeName": pm["name"],
+                        "assigneeMemberId": pm["id"],
+                        "team": business_id,
                     },
                 }
             )
 
     role_items: list[dict] = []
-    for role in ROLES:
-        existing = [
-            t
-            for t in tickets
-            if t.get("kind") == "Subtask"
-            and t.get("role") == role
-            and t.get("parent") == product_key
-            and t.get("module") == args.module
-            and t.get("slug") == args.slug
-        ]
+    used_keys = {op.get("key") for op in operations if op.get("key")}
+    for spec in specs:
+        if spec["kind"] != "subtask":
+            continue
+        role = spec["role"]
+        ws = spec.get("workstream", "")
+        owner = spec["owner"]
+        existing = None
+        for t in tickets:
+            if (
+                t.get("kind") == "Subtask"
+                and t.get("role") == role
+                and t.get("parent") == product_key
+                and t.get("module") == args.module
+                and t.get("slug") == args.slug
+                and (t.get("workstream") or "") == ws
+            ):
+                existing = t
+                break
         if existing:
             role_items.append(
                 {
                     "kind": "subtask",
                     "role": role,
+                    "workstream": ws,
+                    "assignee": owner["id"],
+                    "assignee_name": owner["name"],
+                    "assignee_mismatch": (existing.get("assignee_id") or "") != owner["id"],
+                    "current_assignee": existing.get("assignee_id") or existing.get("assignee", ""),
+                    "title": spec["title"],
                     "action": "reuse",
-                    "key": existing[0]["key"],
+                    "key": existing["key"],
                     "parent": product_key,
                 }
             )
             continue
         key = next_local_key(ticket_dir, business_id)
-        used = {op["key"] for op in operations} | {
-            r.get("key") for r in role_items if r.get("key")
-        }
-        while key in used:
+        while key in used_keys:
             numeric = int(key.rsplit("-", 1)[1]) + 1
             key = key.rsplit("-", 1)[0] + f"-{numeric:03d}"
+        used_keys.add(key)
         role_items.append(
             {
                 "kind": "subtask",
                 "role": role,
+                "workstream": ws,
+                "assignee": owner["id"],
+                "assignee_name": owner["name"],
+                "title": spec["title"],
                 "action": "create",
                 "key": key,
                 "parent": product_key,
@@ -309,6 +462,7 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
                 "action": "createItem",
                 "kind": "subtask",
                 "role": role,
+                "workstream": ws,
                 "target": {
                     "platform": team["platform"],
                     "idType": team["ticket"]["idType"],
@@ -317,11 +471,17 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
                 "key": key,
                 "parent": product_key,
                 "fields": {
-                    "title": f"[{role}] {args.module}-{args.slug}：{args.title}",
+                    "title": spec["title"],
                     "type": "Subtask",
                     "module": args.module,
                     "slug": args.slug,
-                    "description": subtask_description(role, args),
+                    "role": role,
+                    "workstream": ws,
+                    "team": business_id,
+                    "assignee": owner["account"] or None,
+                    "assigneeName": owner["name"],
+                    "assigneeMemberId": owner["id"],
+                    "description": subtask_description(role, args, spec),
                 },
             }
         )
@@ -354,7 +514,6 @@ def plan_local(info: dict, args: argparse.Namespace) -> dict:
 def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
     policy = info["team_config"]["ticket_automation"]
     ticket_dir = Path(plan["ticket_dir"])
-    team = info["team_config"]
     business_id = info["business_id"]
     created: list[dict] = []
     reused: list[dict] = []
@@ -362,7 +521,6 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
     def check_policy(kind: str) -> bool:
         return not (policy.get(kind) == "confirm" and not args.confirm)
 
-    # policy + confirm gate
     if plan["product_needs_create"] and not check_policy("product_ticket"):
         raise ConfigError(
             "CONFIRM_REQUIRED",
@@ -377,59 +535,43 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
         )
     ticket_dir.mkdir(parents=True, exist_ok=True)
 
-    # create product first
     for op in plan["operations"]:
         key = op["key"]
         path = ticket_dir / f"{key}.md"
         if path.exists():
             if op["kind"] == "product_ticket":
                 reused.append(
-                    {
-                        "kind": "product_ticket",
-                        "key": key,
-                        "data": parse_ticket_file(path),
-                    }
+                    {"kind": "product_ticket", "key": key, "data": parse_ticket_file(path)}
                 )
                 continue
-            raise ConfigError(
-                "KEY_COLLISION", f"目标 ticket 文件已存在但非预期复用: {path}"
-            )
-        if op["kind"] == "product_ticket":
-            assignee = assignee_for(team, "PM")
-            priority = args.priority or "待确认"
-            text = ticket_markdown(
-                key=key,
-                module=args.module,
-                slug=args.slug,
-                title=args.title,
-                kind="Story",
-                role="PM",
-                parent="—",
-                assignee=assignee,
-                priority=priority,
-                description=op["fields"]["description"],
-                business_id=business_id,
-            )
-        else:
-            role = op["role"]
-            assignee = assignee_for(team, role)
-            priority = args.priority or "待确认"
-            text = ticket_markdown(
-                key=key,
-                module=args.module,
-                slug=args.slug,
-                title=op["fields"]["title"],
-                kind="Subtask",
-                role=role,
-                parent=op["parent"],
-                assignee=assignee,
-                priority=priority,
-                description=op["fields"]["description"],
-                business_id=business_id,
-            )
+            raise ConfigError("KEY_COLLISION", f"目标 ticket 文件已存在但非预期复用: {path}")
+        fields = op["fields"]
+        is_product = op["kind"] == "product_ticket"
+        text = ticket_markdown(
+            key=key,
+            module=args.module,
+            slug=args.slug,
+            title=fields["title"],
+            kind="Story" if is_product else "Subtask",
+            role=op["role"],
+            parent="—" if is_product else op["parent"],
+            assignee=fields.get("assigneeName") or fields.get("assignee") or "",
+            assignee_id=fields.get("assigneeMemberId") or "",
+            workstream=fields.get("workstream") or "",
+            priority=args.priority or "待确认",
+            description=fields["description"],
+            business_id=business_id,
+        )
         path.write_text(text, encoding="utf-8")
         created.append(
-            {"kind": op["kind"], "role": op["role"], "key": key, "path": str(path)}
+            {
+                "kind": op["kind"],
+                "role": op["role"],
+                "workstream": op.get("workstream", ""),
+                "assignee": fields.get("assigneeMemberId") or "",
+                "key": key,
+                "path": str(path),
+            }
         )
 
     for sub in plan["subtrees"]:
@@ -438,12 +580,12 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
                 {
                     "kind": "subtask",
                     "role": sub["role"],
+                    "workstream": sub.get("workstream", ""),
                     "key": sub["key"],
                     "parent": sub["parent"],
                 }
             )
 
-    # readback verification
     readback: list[dict] = []
     for item in created:
         parsed = parse_ticket_file(Path(item["path"]))
@@ -466,6 +608,8 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
                 and parsed["parent"] == plan["parent_ticket"]
                 and parsed["module"] == args.module
                 and parsed["slug"] == args.slug
+                and parsed["workstream"] == (item.get("workstream") or "")
+                and parsed["assignee_id"] == item.get("assignee")
                 and "## 6. DoD" in parsed["text"]
             )
         readback.append({"key": item["key"], "ok": ok, "parent": parsed["parent"]})
@@ -481,6 +625,81 @@ def apply_local(info: dict, args: argparse.Namespace, plan: dict) -> dict:
         "reused": reused,
         "readback": readback,
         "requires_confirmation": False,
+    }
+
+
+def sync_assignees_local(info: dict, args: argparse.Namespace) -> dict:
+    """只把未完成 ticket 的 assignee 同步到最新 owners/workstreams；已完成不动。"""
+    team = info["team_config"]
+    platform = team["platform"]
+    ticket_dir = local_ticket_dir(info)
+    data = load_requirement_input(info, args.slug)
+    owners = normalize_owners(data)
+    workstreams = data.get("workstreams") if isinstance(data.get("workstreams"), list) else []
+
+    def expected_ids(role: str, workstream: str) -> list[str]:
+        role_key = ROLE_CONFIG_KEY.get(role, "")
+        if workstream:
+            for ws in workstreams:
+                if not isinstance(ws, dict) or str(ws.get("id", "")) != workstream:
+                    continue
+                ids = _as_ids((ws.get("owners") or {}).get(role_key))
+                if ids:
+                    return ids
+        return owners.get(role_key, [])
+
+    updated: list[dict] = []
+    skipped_done: list[dict] = []
+    skipped_ambiguous: list[dict] = []
+    unchanged: list[dict] = []
+    tickets = scan_tickets(ticket_dir)
+    for ticket in tickets:
+        if ticket.get("module") != args.module or ticket.get("slug") != args.slug:
+            continue
+        if ticket.get("kind") != "Subtask":
+            continue
+        entry = {
+            "key": ticket["key"],
+            "role": ticket.get("role", ""),
+            "workstream": ticket.get("workstream", ""),
+            "status": ticket.get("status", ""),
+            "from": ticket.get("assignee_id") or ticket.get("assignee", ""),
+        }
+        if ticket.get("status") in DONE_STATUSES:
+            skipped_done.append(entry)
+            continue
+        ids = expected_ids(ticket.get("role", ""), ticket.get("workstream", ""))
+        if len(ids) != 1:
+            entry["candidates"] = ids
+            skipped_ambiguous.append(entry)
+            continue
+        target = resolve_owner(info, ids[0], platform)
+        entry["to"] = target["id"]
+        entry["to_name"] = target["name"]
+        if (ticket.get("assignee_id") or "") == target["id"]:
+            unchanged.append(entry)
+            continue
+        updated.append(entry)
+        if args.confirm:
+            path = Path(ticket["path"])
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for idx, line in enumerate(lines):
+                if re.match(r"^- 负责人[：:]\s*", line):
+                    lines[idx] = f"- 负责人：{target['name']}"
+                elif re.match(r"^- 负责人ID[：:]\s*", line):
+                    lines[idx] = f"- 负责人ID：{target['id']}"
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            parsed = parse_ticket_file(path)
+            if parsed.get("assignee_id") != target["id"]:
+                raise ConfigError("READBACK_MISMATCH", f"负责人回读不一致: {ticket['key']}")
+    return {
+        "ok": True,
+        "mode": "sync_applied" if args.confirm else "sync_preview",
+        "requires_confirmation": bool(updated) and not args.confirm,
+        "updated": updated,
+        "unchanged": unchanged,
+        "skipped_done": skipped_done,
+        "skipped_ambiguous": skipped_ambiguous,
     }
 
 
@@ -524,6 +743,32 @@ def _remote_role(item: dict) -> str:
     return ""
 
 
+def _remote_workstream(item: dict) -> str:
+    ws = item.get("workstream")
+    if isinstance(ws, str):
+        return ws
+    labels = item.get("labels")
+    if isinstance(labels, list):
+        for label in labels:
+            text = str(label)
+            if text.startswith("workstream:"):
+                return text.split(":", 1)[1]
+    return ""
+
+
+def _remote_member(item: dict) -> str:
+    mid = item.get("assigneeMemberId")
+    if isinstance(mid, str):
+        return mid
+    labels = item.get("labels")
+    if isinstance(labels, list):
+        for label in labels:
+            text = str(label)
+            if text.startswith("member:"):
+                return text.split(":", 1)[1]
+    return ""
+
+
 def _remote_is_product(item: dict) -> bool:
     kind = str(item.get("kind", "")).lower()
     typ = str(item.get("type", "")).lower()
@@ -532,9 +777,7 @@ def _remote_is_product(item: dict) -> bool:
     return not item.get("parent") and typ == "story"
 
 
-def list_existing_remote(
-    info: dict, args: argparse.Namespace, target: dict
-) -> list[dict]:
+def list_existing_remote(info: dict, args: argparse.Namespace, target: dict) -> list[dict]:
     listing = adapter_exec(
         args.adapter_command,
         {
@@ -577,6 +820,8 @@ def plan_remote(info: dict, args: argparse.Namespace) -> dict:
     }
     policy = team["ticket_automation"]
     project_target = target["idType"].lower() in PROJECT_KEY_TYPES
+    data = load_requirement_input(info, args.slug)
+    specs = build_ticket_specs(info, data, args)
     existing = list_existing_remote(info, args, target) if args.adapter_command else []
 
     parent = args.parent
@@ -598,23 +843,15 @@ def plan_remote(info: dict, args: argparse.Namespace) -> dict:
     if parent:
         product_action = "reuse"
     else:
-        existing_product = next(
-            (item for item in existing if _remote_is_product(item)), None
-        )
+        existing_product = next((item for item in existing if _remote_is_product(item)), None)
         if existing_product:
             product_key = str(existing_product["key"])
             product_action = "reuse"
-            reused.append(
-                {
-                    "kind": "product_ticket",
-                    "role": "PM",
-                    "key": product_key,
-                    "parent": None,
-                }
-            )
+            reused.append({"kind": "product_ticket", "role": "PM", "key": product_key, "parent": None})
         else:
             product_action = "create"
             product_needs_create = True
+            pm = specs[0]["owner"]
             operations.append(
                 {
                     "action": "createItem",
@@ -627,13 +864,17 @@ def plan_remote(info: dict, args: argparse.Namespace) -> dict:
                         "type": "Story",
                         "projectKey": target["id"] if project_target else None,
                         "description": product_description(args),
-                        "labels": [info["business_id"], args.module, args.slug],
-                        "assignee": assignee_for(team, "PM") or None,
+                        "labels": [info["business_id"], args.module, args.slug, "PM", f"member:{pm['id']}"],
+                        "assignee": pm["account"],
+                        "assigneeId": pm["account"],
+                        "assigneeName": pm["name"],
+                        "assigneeMemberId": pm["id"],
+                        "team": info["business_id"],
                     },
                 }
             )
 
-    existing_subtasks: dict[str, str] = {}
+    existing_subtasks: list[dict] = []
     if product_key:
         for item in existing:
             if _remote_is_product(item):
@@ -641,51 +882,79 @@ def plan_remote(info: dict, args: argparse.Namespace) -> dict:
             returned_parent = item.get("parent")
             if returned_parent and str(returned_parent) != product_key:
                 continue
-            role = _remote_role(item)
-            if role and role not in existing_subtasks:
-                existing_subtasks[role] = str(item["key"])
+            existing_subtasks.append(item)
 
     role_items = []
-    for role in ROLES:
-        if role in existing_subtasks:
-            key = existing_subtasks[role]
-            reused.append(
-                {
-                    "kind": "subtask",
-                    "role": role,
-                    "key": key,
-                    "parent": product_key,
-                }
-            )
+    for spec in specs:
+        if spec["kind"] != "subtask":
+            continue
+        role = spec["role"]
+        ws = spec.get("workstream", "")
+        owner = spec["owner"]
+        matched = None
+        for item in existing_subtasks:
+            if _remote_role(item) != role or _remote_workstream(item) != ws:
+                continue
+            member = _remote_member(item)
+            if member and member != owner["id"]:
+                continue
+            matched = item
+            break
+        if matched:
+            key = str(matched["key"])
+            reused.append({"kind": "subtask", "role": role, "workstream": ws, "key": key, "parent": product_key})
             role_items.append(
                 {
                     "kind": "subtask",
                     "role": role,
+                    "workstream": ws,
+                    "assignee": owner["id"],
                     "action": "reuse",
                     "key": key,
                     "parent": product_key,
                 }
             )
             continue
+        labels = [info["business_id"], args.module, args.slug, role, f"member:{owner['id']}"]
+        if ws:
+            labels.append(f"workstream:{ws}")
         op = {
             "action": "createItem",
             "kind": "subtask",
             "role": role,
+            "workstream": ws,
             "target": target,
             "parent": product_key,
             "parent_from_operation": 0 if product_needs_create else None,
             "fields": {
-                "title": f"[{role}] {args.module}-{args.slug}：{args.title}",
+                "title": spec["title"],
                 "type": "Sub-task",
                 "projectKey": target["id"] if project_target else None,
                 "parent": product_key,
-                "description": subtask_description(role, args),
-                "labels": [info["business_id"], args.module, args.slug, role],
-                "assignee": assignee_for(team, role) or None,
+                "module": args.module,
+                "slug": args.slug,
+                "role": role,
+                "workstream": ws,
+                "description": subtask_description(role, args, spec),
+                "labels": labels,
+                "assignee": owner["account"],
+                "assigneeId": owner["account"],
+                "assigneeName": owner["name"],
+                "assigneeMemberId": owner["id"],
+                "team": info["business_id"],
             },
         }
         operations.append(op)
-        role_items.append({"kind": "subtask", "role": role, "action": "create"})
+        role_items.append(
+            {
+                "kind": "subtask",
+                "role": role,
+                "workstream": ws,
+                "assignee": owner["id"],
+                "action": "create",
+                "parent": product_key,
+            }
+        )
     return {
         "ok": True,
         "mode": "preview",
@@ -775,17 +1044,10 @@ def apply_remote(info: dict, args: argparse.Namespace, plan: dict) -> dict:
         result = adapter_exec(args.adapter_command, op_payload)
         key = result.get("key")
         if not key:
-            raise ConfigError(
-                "ADAPTER_BAD_RESPONSE", f"createItem 未返回 key: {result}"
-            )
+            raise ConfigError("ADAPTER_BAD_RESPONSE", f"createItem 未返回 key: {result}")
         if op.get("kind") == "product_ticket" and plan["product_needs_create"]:
             created_product_key = key
-        # target project allowlist check on returned key where applicable
-        if plan["carrier"]["ticket"]["idType"].lower() in {
-            "project_key",
-            "projectkey",
-            "project",
-        }:
+        if plan["carrier"]["ticket"]["idType"].lower() in PROJECT_KEY_TYPES:
             expected_prefix = plan["carrier"]["ticket"]["id"]
             if not str(key).upper().startswith(expected_prefix.upper() + "-"):
                 raise ConfigError(
@@ -796,30 +1058,24 @@ def apply_remote(info: dict, args: argparse.Namespace, plan: dict) -> dict:
             {
                 "kind": op["kind"],
                 "role": op["role"],
+                "workstream": op.get("workstream", ""),
+                "assignee": op.get("fields", {}).get("assigneeMemberId", ""),
                 "key": key,
                 "url": result.get("url", ""),
             }
         )
-        # readback
         read = adapter_exec(
             args.adapter_command,
-            {
-                "action": "readItem",
-                "key": key,
-                "target": plan["carrier"]["ticket"],
-            },
+            {"action": "readItem", "key": key, "target": plan["carrier"]["ticket"]},
         )
         item = read.get("item") if isinstance(read.get("item"), dict) else read
         if item.get("key") is None or str(item.get("key")) != str(key):
             raise ConfigError(
-                "READBACK_MISMATCH",
-                f"回读 key 不一致: {key} vs {item.get('key')}",
+                "READBACK_MISMATCH", f"回读 key 不一致: {key} vs {item.get('key')}"
             )
         if op.get("kind") == "subtask":
             expected_parent = (
-                created_product_key
-                if plan["product_needs_create"]
-                else plan["parent_ticket"]
+                created_product_key if plan["product_needs_create"] else plan["parent_ticket"]
             )
             returned_parent = item.get("parent")
             if returned_parent and str(returned_parent) != str(expected_parent):
@@ -903,21 +1159,22 @@ def build_args() -> argparse.ArgumentParser:
         p = sub.add_parser(action)
         p.add_argument("--repo", default=".")
         p.add_argument("--business")
-        p.add_argument(
-            "--parent", help="已有产品 ticket key（父 ticket）；省略则创建产品 ticket"
-        )
+        p.add_argument("--parent", help="已有产品 ticket key（父 ticket）；省略则创建产品 ticket")
         p.add_argument("--ticket-key", help="用于从 URL/key 反查 business")
         p.add_argument("--module", required=True)
         p.add_argument("--slug", required=True)
-        p.add_argument("--title", required=True)
+        p.add_argument("--title")
         p.add_argument("--prd")
         p.add_argument("--consensus")
         p.add_argument("--design")
         p.add_argument("--contract")
         p.add_argument("--qa")
         p.add_argument("--priority", help="优先级（省略写待确认，不猜测）")
+        p.add_argument("--confirm", action="store_true", help="确认创建（policy=confirm 时必须）")
         p.add_argument(
-            "--confirm", action="store_true", help="确认创建（policy=confirm 时必须）"
+            "--sync-assignees",
+            action="store_true",
+            help="只同步未完成 ticket 的负责人为最新 owners（配 --confirm 才写）",
         )
         p.add_argument(
             "--adapter-command",
@@ -929,9 +1186,7 @@ def build_args() -> argparse.ArgumentParser:
     status.add_argument("--ticket-key", required=True)
     status.add_argument("--status", required=True, choices=TICKET_STATUSES)
     status.add_argument("--note", default="")
-    status.add_argument(
-        "--confirm", action="store_true", help="确认更新 local-file ticket 状态"
-    )
+    status.add_argument("--confirm", action="store_true", help="确认更新 local-file ticket 状态")
     return parser
 
 
@@ -950,24 +1205,27 @@ def main(argv: list[str] | None = None) -> int:
         )
         if args.action == "status":
             if not is_local:
-                raise ConfigError(
-                    "STATUS_LOCAL_ONLY",
-                    "仅 local-file 支持 status；外部载体请用平台 adapter",
-                )
+                raise ConfigError("STATUS_LOCAL_ONLY", "仅 local-file 支持 status；外部载体请用平台 adapter")
             result = status_local(info, args)
-        elif args.action == "plan":
-            result = plan_local(info, args) if is_local else plan_remote(info, args)
+        elif args.action == "apply" and getattr(args, "sync_assignees", False):
+            if not is_local:
+                raise ConfigError("SYNC_LOCAL_ONLY", "仅 local-file 支持 sync-assignees 本地同步")
+            result = sync_assignees_local(info, args)
         else:
-            if is_local:
-                plan = plan_local(info, args)
-                result = apply_local(info, args, plan)
+            if not args.title:
+                raise ConfigError("TITLE_REQUIRED", "创建/预览拆票需 --title")
+            if args.action == "plan":
+                result = plan_local(info, args) if is_local else plan_remote(info, args)
             else:
-                plan = plan_remote(info, args)
-                result = apply_remote(info, args, plan)
-            if not result.get("ok", False):
-                print(json.dumps(result, ensure_ascii=False, indent=2))
-                return 1
-            # close_ticket is always never and never performed by this tool
+                if is_local:
+                    plan = plan_local(info, args)
+                    result = apply_local(info, args, plan)
+                else:
+                    plan = plan_remote(info, args)
+                    result = apply_remote(info, args, plan)
+                if not result.get("ok", False):
+                    print(json.dumps(result, ensure_ascii=False, indent=2))
+                    return 1
     except ConfigError as exc:
         result = fail(exc.code, exc.message)
         print(json.dumps(result, ensure_ascii=False, indent=2))

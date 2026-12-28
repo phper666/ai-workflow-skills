@@ -154,21 +154,41 @@ mkdir -p docs/spec docs/spec/inputs docs/api docs/qa docs/quality docs/prd docs/
 - **统一 6 态模板**：`Backlog → Todo → In Progress → Verify → Done` + `Blocked`；**ticket**：完整走 6 态；**Q-items 映射** open=Todo、answered=Verify、closed=Done（Blocked 同样有效；复核不通过 Verify→Todo 打回）。
 - 按 `phper666-teamflow-consensus-scan/references/载体适配.md` 执行检查与补齐（无法自动补时告知用户配置后重跑本阶段）；结果写入 `docs/spec/团队配置.md` 的 status_map（抽象状态 → 载体实际状态名/guid），供 `phper666-teamflow-consensus-scan` 闭环。
 
-### Phase 5：角色账号登记
+### Phase 5：团队成员目录与角色登记（schema v2）
 
-在 `docs/spec/团队配置.md` 建角色映射段：
+1. **顶层成员目录**：文档仓根建 `团队成员目录.json`（一份，所有业务共用）：
+
+```json
+{
+  "schema": 1,
+  "members": [
+    {
+      "id": "zhangsan",
+      "name": "张三",
+      "team": "产品",
+      "capabilities": ["pm"],
+      "accounts": {"carrier-a": "zhangsan", "carrier-b": "acct-123"},
+      "status": "active"
+    }
+  ]
+}
+```
+
+- `id` 唯一（小写字母/数字/连字符）；`capabilities`：pm/be/fe/qa；`accounts` 按平台存账号（多平台并存，新增平台只加 key）；`status`: active|left（离职置 left 即拦截新分配，不删记录）。
+- `workflow.config.json` 可用 `"members": "团队成员目录.json"` 指定路径（默认即此文件名）。
+2. 各业务 `docs/spec/团队配置.md` 的 `roles` 只写成员 id 列表（**不再兼容 `{name,account}` 旧写法**，旧写法校验报 `LEGACY_TEAM_CONFIG`）：
 
 ```yaml
 roles:
-  pm:   { name: 赵六, account: <可选，用于自动挂载> }
-  be:   { name: 张三, account: ... }
-  fe:   { name: 李四, account: ... }
-  qa:   { name: 王五, account: ... }
+  pm: [zhangsan]
+  be: [lisi, wangwu]
+  fe: [zhaowei]
+  qa: [zhaoliu]
 ```
 
-- 不知道账号 → 只记名字，挂载退化“指定人名”；中途加入/换角色直接编辑文件增改一行，不重跑 skill。
-- **角色管归属，需求标识管唯一性（分离）**：角色 `name`=归属（问题挂载/影响清单责任人）；需求标识=唯一性（文档名/规则编号）；新角色加入只配角色不改已有文档名；配置只登记“角色 | name | 负责需求”。
-- 供 `phper666-teamflow-consensus-scan`（问题挂载）与 `phper666-teamflow-change-propagation`（影响清单指派）使用。
+- 角色名册只是「该角色候选池 + 影响清单责任人取首位」；**具体需求谁负责由 `inputs/<slug>.json` 的 `owners`/`lead`/`workstreams` 按需求确认**，拆票与平台指派按 members 的 `accounts[platform]` 解析。
+- 不知道某平台账号 → `accounts` 缺该 key，校验给出 `MISSING_PLATFORM_ACCOUNT` warning，拆票时阻断；`local-file` 载体用姓名显示。
+- 中途加入/换人/离职：直接编辑成员目录与角色 id 列表（离职改 `status: left` 并替换 roles/owners 引用），不重跑 skill；用 `python3 scripts/workflow_config.py validate --repo <docs-repo>` 校验成员引用、能力、平台账号与 inputs 全量校验；`python3 scripts/workflow_config.py impact --repo <docs-repo> --member <id>` 只读列出该成员全部引用（团队配置/owners/lead/workstreams/cross_team/ticket），人工替换。
 
 ### Phase 5.5–5.7：合并 / 评审 / worktree 模式配置（两级表）
 

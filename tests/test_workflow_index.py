@@ -18,6 +18,7 @@ TEAM_CONFIG = (
     "- platform: local-file\n"
     "- ticket 载体: { idType: local-file, id: \"docs/spec/tickets\" }\n"
     "- q-item 载体: { idType: local-file, id: \"docs/spec/q-items\" }\n"
+    "roles:\n  pm: [zhangsan]\n  be: [lisi]\n  fe: [wangwu]\n  qa: [zhaoliu]\n"
 )
 
 
@@ -103,6 +104,15 @@ class WorkflowIndexTests(unittest.TestCase):
         root = self.tmp / "docs-repo"
         (root / "cxg/docs/spec").mkdir(parents=True)
         (root / "saas-mall/docs/spec").mkdir(parents=True)
+        (root / "团队成员目录.json").write_text(
+            json.dumps({"schema": 1, "members": [
+                {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
+                {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
+                {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
+                {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+            ]}, ensure_ascii=False),
+            encoding="utf-8",
+        )
         (root / "workflow.config.json").write_text(
             json.dumps(
                 {
