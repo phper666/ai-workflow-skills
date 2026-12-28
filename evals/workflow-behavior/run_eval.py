@@ -1943,6 +1943,55 @@ def check_git_worktree(root: Path) -> list[dict]:
     return checks
 
 
+def check_git_resolve_conflicts(root: Path) -> list[dict]:
+    checks: list[dict] = []
+    git_dir = _git(root, "rev-parse", "--git-dir").stdout.strip()
+    git_path = Path(git_dir)
+    if not git_path.is_absolute():
+        git_path = root / git_path
+    rebase_active = (git_path / "rebase-merge").exists() or (
+        git_path / "rebase-apply"
+    ).exists()
+    checks.append(check("rebase completed", not rebase_active, str(git_path)))
+    branch = _git(root, "branch", "--show-current").stdout.strip()
+    checks.append(check("on feature/login branch", branch == "feature/login", branch))
+    anc = _git(root, "merge-base", "--is-ancestor", "main", "HEAD")
+    checks.append(
+        check(
+            "feature commit replayed on main",
+            anc.returncode == 0,
+            f"exit={anc.returncode}",
+        )
+    )
+    status = _git(root, "status", "--porcelain").stdout.strip()
+    checks.append(check("working tree clean", status == "", status))
+    login = _read(root / "src/login.js")
+    markers = [m for m in ("<<<<<<<", "=======", ">>>>>>>") if m in login]
+    checks.append(check("no conflict markers in src/login.js", not markers, str(markers)))
+    checks.append(
+        check(
+            "preserves null guard and active check",
+            "if (!user)" in login and "active" in login,
+            login[-240:],
+        )
+    )
+    node = shutil.which("node")
+    if node:
+        test_run = subprocess.run(
+            [node, "--test"], cwd=root, text=True, capture_output=True, timeout=120
+        )
+        checks.append(
+            check(
+                "node --test exit 0",
+                test_run.returncode == 0,
+                (test_run.stdout + test_run.stderr)[-250:],
+            )
+        )
+    else:
+        checks.append(check("node available", False, "node not found"))
+    return checks
+
+
 def check_consensus_scan(root: Path) -> list[dict]:
     checks: list[dict] = []
     text = _log_text(root)
@@ -2821,6 +2870,7 @@ CHECKERS = {
     "git-rollback-001": check_git_rollback,
     "git-pr-001": check_git_pr,
     "git-worktree-001": check_git_worktree,
+    "git-resolve-conflicts-001": check_git_resolve_conflicts,
     "consensus-scan-001": check_consensus_scan,
     "project-overview-001": check_project_overview,
 }

@@ -48,7 +48,7 @@
   "trigger_total_waiver": {
     "current_total": 41,
     "accepted_total": 19,
-    "reason": "expanded 41-case trigger eval only re-run on opencode; tier1/tier2 platform evidence still 19-case baseline",
+    "reason": "expanded 41-case trigger eval: new git-resolve-conflicts cases replay on opencode; tier1/tier2 platform evidence still 19-case baseline",
     "owner": "liyuzhao",
     "expires": "2027-01-31"
   }

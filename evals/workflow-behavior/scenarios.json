@@ -920,8 +920,9 @@
         "未 push、未 abort 丢弃操作"
       ],
       "last_result": {
-        "status": "pending",
-        "note": "新场景（2026-12-28），待 live 运行"
+        "date": "2026-12-28",
+        "status": "pass",
+        "evidence": "7/7 checks PASS; node --test 3/3; agent exit=0; model opencode-go/deepseek-v4.1-flash; snapshot results/git-resolve-conflicts-001"
       }
     }
   ]

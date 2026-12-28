@@ -17,7 +17,7 @@
     ],
     "owner": "$USER",
     "expires": "2027-01-31",
-    "reason": "2026-12-26 新增模式 C（只有原型）场景；已用 opencode/iceman-free 单场景验证 PASS（见 RESULTS.md）；2026-12-27 新增 workflow-setup 提问规范/缺仓不猜 remote 两个场景，待 live 运行后重跑全量基线；2026-12-28 新增 git-resolve-conflicts-001，待 live 运行；全量基线待 OpenCode Go 额度恢复后用基线模型重跑"
+    "reason": "2026-12-26 新增模式 C（只有原型）场景；已用 opencode/iceman-free 单场景验证 PASS（见 RESULTS.md）；2026-12-27 新增 workflow-setup 提问规范/缺仓不猜 remote 两个场景，待 live 运行后重跑全量基线；2026-12-28 新增 git-resolve-conflicts-001 已单场景 live 7/7 PASS（model opencode-go/deepseek-v4.1-flash，快照 results/git-resolve-conflicts-001），待并入全量基线重跑"
   },
   "results": [
     {

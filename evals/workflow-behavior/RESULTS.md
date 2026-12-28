@@ -7,6 +7,8 @@
 ## 汇总
 
 > 2026-12-27 新增 `workflow-setup-ask-001`（提问规范）与 `workflow-setup-missing-repo-001`（缺仓不猜 remote）两个场景，尚未 live 运行；断言检查器已在 `run_eval.py` 注册，`coverage_waiver` 已登记，待运行后补结果。
+>
+> 2026-12-28 新增 `git-resolve-conflicts-001`（rebase 冲突解决）单场景 live PASS：7/7 checks PASS，`node --test` 3/3，agent exit=0，模型 `opencode-go/deepseek-v4.1-flash`，产物快照 `results/git-resolve-conflicts-001/`（全量基线待重跑，`coverage_waiver` 已更新说明）。
 
 | 场景 | 断言 | 结论 | 关键产出 |
 |:--|:--:|:--:|:--|

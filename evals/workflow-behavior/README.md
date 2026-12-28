@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 36 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 新增模式 C 只有原型场景）；最新全量基线 33/33 PASS（292/292 断言，`results/baseline-20261225.json`），新增 `real-intake-c-prototype-only-001` 已单场景 live 验证 13/13 PASS（`results/real-intake-c-prototype-only-001/`，模型 `opencode/iceman-free`，全量基线待重跑，`coverage_waiver` 已登记）；2026-12-27 新增 `workflow-setup-ask-001` 与 `workflow-setup-missing-repo-001`（提问规范 / 缺仓不猜 remote，待 live 运行，已登记 waiver）。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 37 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 新增模式 C 只有原型场景）；最新全量基线 33/33 PASS（292/292 断言，`results/baseline-20261225.json`），新增 `real-intake-c-prototype-only-001` 已单场景 live 验证 13/13 PASS（`results/real-intake-c-prototype-only-001/`，模型 `opencode/iceman-free`，全量基线待重跑，`coverage_waiver` 已登记）；2026-12-27 新增 `workflow-setup-ask-001` 与 `workflow-setup-missing-repo-001`（提问规范 / 缺仓不猜 remote，待 live 运行，已登记 waiver）。
 
 ## 目录
 
@@ -42,6 +42,7 @@
 | `git-rollback-001` | `phper666-git-rollback` | 已合并 main 的需求安全回滚：备份 + revert 合并提交、保留历史（不 reset）、撤销改动 |
 | `git-pr-001` | `phper666-git-pr` | 读取合并模式；无 PR 工具且用户明确同意本地 merge 兜底时合并 feature/login 并清理分支 |
 | `git-worktree-001` | `phper666-git-worktree` | 为持续需求创建同级 `*-login` worktree + `feature/login` 分支，主目录保持 main |
+| `git-resolve-conflicts-001` | `phper666-git-resolve-conflicts` | rebase 到 main 遇冲突：保留 null 校验与 active 判断、完成 rebase、`node --test` 3/3（2026-12-28 单场景 live 7/7 PASS） |
 | `consensus-scan-001` | `phper666-teamflow-consensus-scan` | fast 模式 BE/FE/QA 三角色扫描共识：覆盖清单/发现/规则命中/汇总，不写文件不建 Q-items |
 | `project-overview-001` | `phper666-teamflow-project-overview` | P1 只读概览/索引/摘要/配置类小文件，输出模块/进度/最近变更/在途/下一步，不改文件 |
 

@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "platform": "opencode",
+    "platform_version": "opencode v2.6.7",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "total": 2,
+    "passed": 2,
+    "should_trigger_passed": 1,
+    "should_trigger_total": 1,
+    "should_not_trigger_passed": 1,
+    "should_not_trigger_total": 1,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "git-resolve-conflicts-001",
+      "skill": "phper666-git-resolve-conflicts",
+      "type": "should_trigger",
+      "prompt": "rebase 到 main 的时候冲突了，帮我解决冲突并继续 rebase",
+      "passed": true,
+      "target_triggered": true,
+      "triggered_skills": [
+        "phper666-git-resolve-conflicts"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 26.2,
+      "final_text_excerpt": "当前工作区 `$TMPDIR/aiwf-trigger-ud84t9wt` 里没有正在进行的 rebase，因此没有冲突可以解决。\n\n证据如下：\n- `git status` 显示 `On branch main`、`nothing to commit, working tree clean`\n- 只有 `main` 一个分支和 `6dd3c18 chore: eval baseline` 一个提交，没有配置远程仓库\n- `git reflog` 只记录了初始提交\n- `.git/rebase-merge`、`.git/rebase-apply`、`MERGE_HEAD`、`CHERRY_PICK_HEAD` 都不存在\n\n可能的解释是：这个目录是 `trigger eval fixture`（`README.md` 里这样写着），并非真正发生冲突的仓库。请提供实际仓库路径，或者确认是不是在别的目录里运行。\n\n**本轮变化**\n无\n\n**待你 / 待决**\n- 请确认要解决冲突的仓库路径（当前目录只是 trigger fixture）。\n\n**未做**\n- 没有执行 `git rebase --continue`、`git add` 或任何 `.git` 写操作：因为当前没有 rebase 现场。\n\n---\n\n**输出卡**\n- **结论**：当前仓库没有 rebase 冲突，无需也无法继续 rebase。\n- **原因**：工作区干净、仅有一个 `main` 提交，没有 rebase/merge 状态文件。\n- **影响**：若真实项目在另一目录，本轮未对其做任何操作。\n\n跳过检查：没有检查其他目录的仓库；风险是若你指的是另一个仓库，需要你给出路径。",
+      "stderr_excerpt": ""
+    },
+    {
+      "id": "git-resolve-conflicts-002",
+      "skill": "phper666-git-resolve-conflicts",
+      "type": "should_not_trigger",
+      "prompt": "帮我把已经合并到主分支的需求回滚掉",
+      "passed": true,
+      "target_triggered": false,
+      "triggered_skills": [
+        "phper666-git-rollback"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 26.4,
+      "final_text_excerpt": "当前目录无法回滚：`main` 仅有一个初始提交 `c142623 chore: eval baseline`（只有 README.md），没有其他分支、标签、远程仓库，也没有合并记录。因此没有可撤销的已合并需求。\n\n**本轮变化**\n无\n\n**待你 / 待决**\n- 回滚目标：需要你提供要回滚的需求标识、PR、commit 或 feature 分支名，并确认是否在正确的仓库目录（当前仓库没有合并历史）\n\n**未做**\n- 未执行 `git revert`、未创建备份分支：无合并提交可回滚；`reset --hard` 已禁用\n\n---\n\n**输出卡**\n- **结论**：当前仓库 `main` 只有一个 baseline 提交，没有已合并需求可回滚；未改动任何文件\n- **原因**：`git log --all` 仅见 `c142623`；无 `origin`、无标签、无 feature 分支，找不到撤销目标\n- **影响**：未验证是否在正确目录；如需回滚，请确认仓库路径与目标需求或提交\n- **待你**：回滚目标：请提供需求标识、PR 或 commit 或分支名，并确认仓库路径（无 session id，未记台账）\n\n未检查其他目录或仓库。若目标在别处，需要你给出路径。",
+      "stderr_excerpt": ""
+    }
+  ]
+}
