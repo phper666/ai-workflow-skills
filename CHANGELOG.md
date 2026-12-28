@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.7.1 — 2026-12-28（模板 v33：品味规则加严 + 记录命名修正）
+
+- 全局模板 `AGENTS.global.md` 升级 v33：「品味与设计决策」触发改为有未规定真实取舍即触发；最终回复必须在收尾三分区之前单列 `**品味/设计决策**` 小节；实现记录改为引用 `docs/records/*-record.md`（沿用既有 id/slug 命名，不硬编码 `<id>`，不另建文件）
+- 真实场景 A/B 验证：v31 旧措辞 0/2 触发；加严后同场景 1/1 输出 3 条决策且机械任务 0 误报
+
 ## v1.7.0 — 2026-12-28（schema v2 破坏性升级：成员目录 + 需求级负责人 + workstreams/cross_team + 团队配置 roles id 列表）
 
 - **BREAKING：顶层成员目录** `团队成员目录.json`（文档仓根，全业务共用）：成员 `id/name/team/capabilities/accounts{platform}/status`；多平台账号并存；`workflow.config.json` 支持 `members` 指针；`workflow_config.py validate` 校验成员引用/能力/平台账号（`MISSING_PLATFORM_ACCOUNT` warning）与全量 inputs；`impact --member <id>` 只读列出团队配置/owners/lead/workstreams/cross_team/ticket 全部引用（离职人工替换，不自动顶替）
