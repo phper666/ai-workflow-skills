@@ -934,7 +934,10 @@ class SchemaV2AcceptanceTests(SchemaAcceptanceBase):
             git(target, "add", "-A")
             git(target, "commit", "-qm", "chore: seed docs repo")
         remote = self.tmp / "remote.git"
-        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+        subprocess.run(
+            ["git", "init", "-q", "--bare", "--initial-branch=main", str(remote)],
+            check=True,
+        )
         git(docs1, "remote", "add", "origin", str(remote))
         git(docs1, "push", "-q", "-u", "origin", "main")
 
