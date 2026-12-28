@@ -53,7 +53,7 @@ AGENTS_SECTION = """<!-- team-workflow:begin -->
 - 文档地图：docs/spec/（共识/规则索引/团队配置/tools.json/变更摘要）、docs/spec/inputs/<slug>.json（输入元数据）、docs/spec/输入索引.md（由 inputs 生成）、docs/api/（契约）、docs/qa/、docs/quality/、docs/design/、docs/prd/、docs/prototype/、docs/ui/、docs/lessons/
 - 载体：Q-items 见 docs/spec/团队配置.md；工具配置见 docs/spec/tools.json（未配置/未验证风险会记录）
 - 设计与评审（Design-first）：所有产品需求必产共识/契约/QA/Design Review 四件套；新需求使用 `phper666-teamflow-tech-design/references/design-review-template.md`（含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游）；评审通过/frozen 后再冻结契约；开发前 Design Review 文档与契约均须 frozen；外部接口固定可 Contract-first
-- 项目专属：<红线/约定，按项目补充>
+- 项目专属：<只写跨人一致的稳定约定/红线与布局（mode/docs_root）；禁止写本机路径或「本机无代码仓/某角色暂未接入」等单机或易变状态，接入状态用 layout_setup.py status 查>
 <!-- team-workflow:end -->"""
 
 

@@ -23,7 +23,8 @@
 - 只有远程 URL → `layout_setup.py plan` 展示 clone 目标并**询问用户确认**；确认后 `apply --confirm --confirm-clone` clone（默认同级目录或 `--be-local/--fe-local` 指定）并写入本地文件继续 Phase 0.9；拒绝用 `--skip-clone` 登记 remote metadata + 风险继续。
 - **本机未检出且用户没给 remote URL**：直接问用户「BE/FE 代码仓本机目录或 remote URL？」；禁止从 git 历史/旧提交（如 `workflow.config.json`、旧 `团队配置.md`）、目录名、账号拼 URL，也禁止用 `git ls-remote` 猜测/拼凑未提供的 remote（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone。
 - 无该侧/未检出留空或省略（N/A）；同仓两侧填同一路径；不覆盖已有非空/用户自定义值。
-- 布局脚本额外写 `## 文档仓布局`（mode/project/docs_root/docs_repo_remote）；代码仓（A 的 BE/FE、B 的 FE）`AGENTS.md` 写 `team-workflow-docs-pointer` 段（remote URL + 本机路径读 `.workflow/local-docs.json`）。
+- 布局脚本额外写 `## 文档仓布局`（mode/project/docs_root/docs_repo_remote）；代码仓（A 的 BE/FE、B 的 FE）`AGENTS.md` 写 `team-workflow-docs-pointer` 段（remote URL + 本仓开发规范路径 + `.workflow/local-docs.json` 本机路径说明 + 接入状态判定提示）。
+- **多人状态查询与共享 AGENTS 纪律**：只读 `python3 <skill>/scripts/layout_setup.py status --repo <代码仓或文档仓>` 一次看清 `remote_registered`（共享登记）、`committed_onboarded`（HEAD 已提交、别人 pull 可见）/`worktree_onboarded`（仅当前工作区）、`local_bound`（本机已写 `.workflow/local-docs.json`）。共享 `AGENTS.md` 禁止写「本机无代码仓/某角色暂未接入」等单机状态；本机 join 不回改共享 `AGENTS.md` 的本机描述。
 
 ## 按当前机器实际可用性处理
 

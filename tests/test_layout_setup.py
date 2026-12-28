@@ -824,6 +824,73 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, ok)
         self.assertEqual(ok["business"], "a1")
 
+    def test_status_separates_committed_worktree_and_local_binding(self) -> None:
+        remote = "https://github.com/example/status-be.git"
+        docs = self.make_repo("docs-status")
+        be_a = self.make_repo("be-status-a")
+        self.git(be_a, "remote", "add", "origin", remote)
+        self._onboarded_docs(docs, remote, be_a)
+
+        # 1) 已 join 但产物未提交：只有本机工作区可见
+        before = subprocess.run(
+            ["git", "-C", str(be_a), "status", "--porcelain"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+        code, st1 = self.run_layout("status", "--repo", str(be_a))
+        after = subprocess.run(
+            ["git", "-C", str(be_a), "status", "--porcelain"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+        self.assertEqual(code, 0, st1)
+        self.assertEqual(before, after, "status 必须只读，不改工作区")
+        self.assertTrue(st1["worktree_onboarded"])
+        self.assertFalse(st1["committed_onboarded"])
+        self.assertTrue(st1["local_bound"])
+        self.assertIn("尚未 commit", st1["summary"])
+
+        # 2) 提交入库后：committed_onboarded 变 True
+        self.git(be_a, "add", "AGENTS.md", ".gitignore", "docs/development")
+        self.git(be_a, "commit", "-qm", "chore: onboard workflow")
+        code, st2 = self.run_layout("status", "--repo", str(be_a), "--role", "be")
+        self.assertEqual(code, 0, st2)
+        self.assertTrue(st2["committed_onboarded"])
+        self.assertTrue(st2["local_bound"])
+        self.assertTrue(st2["remote_match"])
+        self.assertIn("可直接开发", st2["summary"])
+
+        # 3) 另一台电脑 clone：仓库已接入但本机未 join
+        be_b = self.tmp / "machine-b" / "be-clone"
+        be_b.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["git", "clone", "-q", str(be_a), str(be_b)],
+            check=True, capture_output=True,
+        )
+        self.git(be_b, "remote", "set-url", "origin", remote)
+        code, st3 = self.run_layout("status", "--repo", str(be_b))
+        self.assertEqual(code, 0, st3)
+        self.assertTrue(st3["committed_onboarded"])
+        self.assertFalse(st3["local_bound"])
+        self.assertIn("/workflow-join", "".join(st3["next_actions"]))
+
+        # 4) 本机 join 后三层齐备
+        code, _ = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--local", str(be_b)
+        )
+        self.assertEqual(code, 0)
+        code, st4 = self.run_layout("status", "--repo", str(be_b))
+        self.assertEqual(code, 0, st4)
+        self.assertTrue(st4["committed_onboarded"])
+        self.assertTrue(st4["local_bound"])
+        self.assertTrue(st4["remote_match"])
+
+        # 5) 文档仓视角：共享登记 + 各代码仓本机状态
+        code, st_docs = self.run_layout("status", "--repo", str(docs))
+        self.assertEqual(code, 0, st_docs)
+        self.assertEqual(st_docs["scope"], "docs")
+        self.assertTrue(st_docs["roles"]["be"]["remote_registered"])
+        self.assertTrue(st_docs["roles"]["be"]["code_repo_status"]["local_bound"])
+        self.assertFalse(st_docs["roles"]["fe"]["remote_registered"])
+
 
 if __name__ == "__main__":
     unittest.main()

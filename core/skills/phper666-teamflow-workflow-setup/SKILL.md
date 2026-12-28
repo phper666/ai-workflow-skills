@@ -61,11 +61,13 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
   python3 <skill>/scripts/layout_setup.py apply ... --confirm [--confirm-clone|--skip-clone]
   python3 <skill>/scripts/layout_setup.py verify ...
   python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]
+  python3 <skill>/scripts/layout_setup.py status --repo <代码仓或文档仓目录> [--role be|fe|docs] [--business <id>]
   python3 <skill>/scripts/layout_setup.py join --repo . --role be|fe --local <本机代码仓目录> [--business <id>] [--force]
   python3 <skill>/scripts/layout_setup.py join --repo . --role be|fe --remote <remote URL> [--local <clone 目标目录>] [--confirm-clone] [--business <id>] [--force]
   ```
   脚本会幂等建 docs/AGENTS/质量模板、写 `## 文档仓布局`/`## 代码仓本地路径`、Mode A 多项目更新 `workflow.config.json`、Phase 0.9 seed 开发规范、给拆分代码仓写 `team-workflow-docs-pointer` AGENTS 指针；输出变更清单，**不自动 commit/push**。 同时给文档仓与代码仓 `.gitignore` 维护受管段 `# team-workflow:gitignore:begin v6 … end`（忽略 `.workflow/`、本机 AI 工具/编辑器/IDE 本地配置目录、OS 杂项目录，完整列表见配置说明「`.gitignore` 规范」，不覆盖原有内容；旧受管段自动升级；已有无标记 `.workflow/` 规则不重复写）。
 - **新电脑/新开发切入（不重跑接入）**：文档仓已接入并提交后，其他人只需 clone 文档仓 +（本机已有代码仓就直接用；没有则跑 join 给 `--remote` 并**等用户确认后**加 `--confirm-clone` clone），跑 `layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]`（或 `--remote <url> [--local <目标目录>] --confirm-clone`）：写入本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`；同时执行 Phase 0.9（在代码仓 `docs/development/` seed 对应开发规范（已存在不覆盖），并按布局模式写代码仓 `AGENTS.md` 的 `team-workflow-docs-pointer` 指针段）；若共享 `团队配置.md` / `workflow.config.json` 中该角色尚未登记 remote（如 `N/A`），用登记 remote / 本机 `origin` 补写（**只写 remote 不写本机路径**，结果 `shared_config_updated` 列出改动，提示用户确认后 commit，不自动提交）；已登记 remote 时不改共享文件、不重新提问/初始化；脚本校验 remote 与本机仓 `origin` 与共享配置登记的一致性，不一致默认拒绝（`REMOTE_MISMATCH`），确认无误才加 `--force`。join 失败按错误码处理：`NOT_ONBOARDED`（文档仓未接入 → 走正常接入）、`LOCAL_OR_REMOTE_REQUIRED`（要本机目录或 remote URL）、`LOCAL_NOT_FOUND`（目录不对 → 问用户或给 `--remote` clone）、`CLONE_CONFIRMATION_REQUIRED`（展示 clone 目标并确认后加 `--confirm-clone`）、`CLONE_FAILED`（remote 不可达/无权限）、`BUSINESS_REQUIRED`/`UNKNOWN_BUSINESS`（多业务文档仓需 `--business`）、`REMOTE_MISMATCH`（展示两侧 remote 让用户确认）；join 后直接按团队流程开发，不需要重跑 `workflow-setup`。
+- **多人接入状态判定（三层分开，先跑只读 `status` 不猜）**：`layout_setup.py status --repo <代码仓或文档仓>`（只读、不写文件/不 clone/不 commit）区分：① `remote_registered`（文档仓 `团队配置.md` 是否已登记该角色 remote，共享事实）；② `committed_onboarded` vs `worktree_onboarded`（代码仓 `AGENTS.md` 指针 + `docs/development/` 规范是已提交到 HEAD、全团队 pull 可见，还是仅某人工作区未提交）；③ `local_bound`（本机 `.workflow/local-docs.json` 已写且可解析，即本机已 join）。A 开发本机 join 了 ≠ 仓库已提交接入 ≠ B 电脑已绑定；代码仓/文档仓各自用 `status` 看结论与 `next_actions`，不把别人本机状态当成全团队状态。
 - 多业务共享文档仓（方案 A）：根 `workflow.config.json` 只做路由元信息（不复制载体；`businesses`/`docs_root`/`code_repos`/`aliases`）；每业务 `<docs_root>/docs/spec/团队配置.md` 独立配 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）。
 - 工单策略可选 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单 `scripts/workflow_config.py`，工单拆解 `scripts/ticket_ai.py`；校验加 `--scope <business>`。
 - 根 `workflow-index.py build` 生成 `_index/`；BE/FE 规范按 **Phase 0.9**；staging BUG 走 `phper666-teamflow-bugfix`（不强制四件套）。
@@ -188,11 +190,12 @@ roles:
 - 文档地图：docs/spec/（共识/规则索引/团队配置/tools.json/变更摘要）、docs/spec/inputs/<slug>.json（输入元数据）、docs/spec/输入索引.md（由 inputs 生成）、docs/api/（契约）、docs/qa/、docs/quality/、docs/design/、docs/prd/、docs/prototype/、docs/ui/、docs/lessons/
 - 载体：Q-items 见 docs/spec/团队配置.md；工具配置见 docs/spec/tools.json（未配置/未验证风险会记录）
 - 设计与评审（Design-first）：所有产品需求必产共识/契约/QA/Design Review 四件套；新需求使用 `phper666-teamflow-tech-design/references/design-review-template.md`（含流程图/数据库表字段设计/API 接口与数据结构/依赖服务与上下游）；评审通过/frozen 后再冻结契约；开发前 Design Review 文档与契约均须 frozen；外部接口固定可 Contract-first
-- 项目专属：<红线/约定，按项目补充>
+- 项目专属：<只写跨人一致的稳定约定/红线与布局（mode/docs_root）；禁止写本机路径或「本机无代码仓/某角色暂未接入」等单机或易变状态，接入状态用 layout_setup.py status 查>
 <!-- team-workflow:end -->
 ```
 
 写入规则（幂等+可回滚）：已有 `team-workflow` 标记 → 只替换标记内内容（不追加）；无标记 → 末尾追加不动已有内容；旧版未标记导航段/完整管道段 → 替换为新项目段；删除标记段即完整移除；全局模板写入前必须向用户确认。
+- **`AGENTS.md`「项目专属」纪律（共享文件不写单机状态）**：只写布局事实（如 `mode=A`、`docs_root=<业务目录>`）与稳定业务约定/红线，并指向 `<docs_root>/docs/spec/团队配置.md` 查角色 remote 登记、用 `layout_setup.py status --repo <目录>` 查实时接入状态；**禁止**写「本机无代码仓」「BE/FE 暂未接入/已接入（仅按当前机器判断）」「本机绝对路径」。后续 `join` 只改各机 gitignored `.workflow/`，不回改共享 `AGENTS.md` 造成互相覆盖或状态失真。
 
 ### Phase 7：存量模式（--existing 或项目已有存量文档）
 

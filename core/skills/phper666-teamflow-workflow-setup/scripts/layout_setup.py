@@ -987,9 +987,11 @@ def seed_role_dev_convention_and_pointer(
             f"## 工作流文档仓\n\n"
             f"- 仓库布局模式：{mode}\n"
             f"- 文档事实源（remote）：{docs_display}\n"
-            f"- 文档仓本机路径：读 `.workflow/local-docs.json`（本机生成、不入库）；缺失时跑 `layout_setup.py where --repo . --role docs`\n"
-            f"- 共识/契约/Design/QA/记录在文档仓；本仓只放代码、测试、`docs/development/` 开发规范\n"
-            f"- 文档入口（文档仓内）：`{entry_rel}`"
+            f"- 本仓开发规范：`docs/development/{filename}`\n"
+            f"- 文档入口（文档仓内）：`{entry_rel}`\n"
+            f"- 文档仓本机路径：读 `.workflow/local-docs.json`（本机生成、不入库）或用 `layout_setup.py where --repo . --role docs` 解析（只读）\n"
+            f"- 接入状态：本段 + 开发规范已 commit 才是全团队可见的「仓库已接入」；`.workflow/local-docs.json` 只代表本机已绑定。查询用 `layout_setup.py status --repo .`\n"
+            f"- 未接入/本机未绑定：跑 `/workflow-join`；共识/契约/Design/QA/记录在文档仓，本仓只放代码、测试与开发规范"
         )
         write_if_changed(
             agents_path,
@@ -1248,6 +1250,235 @@ def cmd_join(args: argparse.Namespace) -> int:
     return 0
 
 
+def _git_show_head(repo: Path, rel: str) -> str | None:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), "show", f"HEAD:{rel}"],
+        capture_output=True,
+        text=True,
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _code_onboarding_status(local: Path, role: str | None = None) -> dict:
+    """只读判定代码仓接入状态：区分工作区、HEAD 已提交、本机绑定三层。"""
+    agents_rel = "AGENTS.md"
+    agents_head = _git_show_head(local, agents_rel)
+    agents_work = read(local / agents_rel)
+
+    def convention_rel(name: str) -> str:
+        return f"docs/development/{name}-development-conventions.md"
+
+    wanted = [role] if role in ("be", "fe") else ["be", "fe"]
+    conv_rels = [
+        convention_rel("backend" if r == "be" else "frontend") for r in wanted
+    ]
+    effective_role = role
+    if effective_role not in ("be", "fe"):
+        has_be = (local / convention_rel("backend")).is_file()
+        has_fe = (local / convention_rel("frontend")).is_file()
+        effective_role = (
+            "be" if has_be and not has_fe else ("fe" if has_fe and not has_be else None)
+        )
+
+    def check_set(head: bool) -> dict:
+        pointer = (
+            (agents_head is not None and DOC_POINTER_BEGIN in agents_head)
+            if head
+            else (DOC_POINTER_BEGIN in agents_work)
+        )
+        conv = any(
+            (
+                _git_show_head(local, rel) is not None
+                if head
+                else (local / rel).is_file()
+            )
+            for rel in conv_rels
+        )
+        gi = (
+            _git_show_head(local, ".gitignore")
+            if head
+            else read(local / ".gitignore")
+        )
+        return {
+            "agents_pointer": pointer,
+            "dev_convention": conv,
+            "gitignore_managed": bool(gi and "# team-workflow:gitignore:begin" in gi),
+        }
+
+    work = check_set(head=False)
+    committed = check_set(head=True)
+    work_onboarded = work["agents_pointer"] and work["dev_convention"]
+    committed_onboarded = committed["agents_pointer"] and committed["dev_convention"]
+
+    where_rc, where_data = run_json(
+        [sys.executable, str(Path(__file__).resolve()), "where", "--repo", str(local), "--role", "docs"]
+    )
+    where_ok = where_rc == 0 and bool(where_data.get("ok"))
+    local_docs_file = (local / LOCAL_DOCS_REL).is_file()
+    docs_in_same_repo = where_ok and where_data.get("source") == "repo"
+    local_bound = where_ok and (local_docs_file or docs_in_same_repo)
+    docs_repo_local = where_data.get("path") if where_ok else None
+    business = ""
+    if local_docs_file:
+        try:
+            meta = json.loads(read(local / LOCAL_DOCS_REL))
+            business = meta.get("business", "") if isinstance(meta, dict) else ""
+        except json.JSONDecodeError:
+            meta = {}
+        if not docs_repo_local and isinstance(meta, dict) and meta.get("docs_repo"):
+            cand = Path(str(meta["docs_repo"]))
+            if cand.is_dir():
+                docs_repo_local = str(cand.resolve())
+
+    expected_remote = ""
+    docs_root_for_cfg = None
+    if local_docs_file:
+        try:
+            meta = json.loads(read(local / LOCAL_DOCS_REL))
+            if isinstance(meta, dict) and meta.get("docs_root"):
+                docs_root_for_cfg = Path(str(meta["docs_root"]))
+        except json.JSONDecodeError:
+            pass
+    if docs_root_for_cfg and effective_role in ("be", "fe"):
+        expected_remote = read_team_repo_entry(
+            docs_root_for_cfg / "docs/spec/团队配置.md", effective_role
+        ).get("remote", "")
+    elif docs_repo_local and effective_role in ("be", "fe"):
+        expected_remote = read_team_repo_entry(
+            Path(docs_repo_local) / "docs/spec/团队配置.md", effective_role
+        ).get("remote", "")
+
+    origin = _git_origin(local)
+    remote_match = None
+    if expected_remote and origin:
+        remote_match = _normalize_remote(expected_remote) == _normalize_remote(origin)
+
+    actions: list[str] = []
+    if not work_onboarded:
+        summary = "本仓未接入工作流（缺少 AGENTS 指针或开发规范）"
+        actions.append("跑 /workflow-join 绑定并生成规范，或按模式跑接入流程")
+    elif not committed_onboarded:
+        summary = "仅本机工作区有接入产物，尚未 commit：其他开发 pull 后仍看不到"
+        actions.append("提交并推送 AGENTS.md、.gitignore、docs/development/ 开发规范后，别人 pull 才可见")
+    elif not local_bound:
+        summary = "仓库已接入（已提交入库），但本机尚未绑定文档仓（未 join）"
+        actions.append("本机跑 /workflow-join 写 .workflow/local-docs.json（不重跑项目接入）")
+    elif remote_match is False:
+        summary = "仓库已接入且本机已绑定，但本仓 origin 与文档仓登记 remote 不一致"
+        actions.append("核对 origin 与团队配置 remote；确认无误后用 join --force 更新登记")
+    else:
+        summary = "仓库已接入（已提交入库）且本机已绑定，可直接开发"
+
+    return {
+        "ok": True,
+        "repo": str(local),
+        "role": effective_role or "both",
+        "worktree_onboarded": work_onboarded,
+        "committed_onboarded": committed_onboarded,
+        "worktree_checks": work,
+        "committed_checks": committed,
+        "local_bound": local_bound,
+        "local_docs_file": local_docs_file,
+        "docs_repo_local": docs_repo_local,
+        "business": business,
+        "origin_remote": origin,
+        "expected_remote": expected_remote or None,
+        "remote_match": remote_match,
+        "summary": summary,
+        "next_actions": actions,
+        "where_rc": where_rc,
+    }
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    """只读状态查询：绝不写文件、不 clone、不 commit。"""
+    repo = Path(args.repo).resolve()
+    args_role = getattr(args, "role", None)
+    has_code_signal = (
+        (repo / LOCAL_DOCS_REL).is_file()
+        or DOC_POINTER_BEGIN in read(repo / "AGENTS.md")
+        or (repo / "docs/development/backend-development-conventions.md").is_file()
+        or (repo / "docs/development/frontend-development-conventions.md").is_file()
+    )
+    if args_role in ("be", "fe"):
+        is_code_scope = True
+    elif args_role == "docs":
+        is_code_scope = False
+    elif has_code_signal:
+        is_code_scope = True
+    else:
+        is_code_scope = not (
+            (repo / "docs/spec/团队配置.md").is_file()
+            or (repo / "workflow.config.json").is_file()
+        )
+    if is_code_scope:
+        payload = _code_onboarding_status(
+            repo, role=args_role if args_role in ("be", "fe") else None
+        )
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    try:
+        business, docs_root = resolve_business_root(repo, getattr(args, "business", None))
+    except ValueError as exc:
+        code, _, message = str(exc).partition(":")
+        print(json.dumps({"ok": False, "error": code.strip(), "message": message.strip()}, ensure_ascii=False))
+        return 1
+    team_path = docs_root / "docs/spec/团队配置.md"
+    mode_m = re.search(r"^\s*[-*]?\s*mode\s*[:：]\s*([ABC])\b", read(team_path), re.M)
+    mode = mode_m.group(1) if mode_m else "A"
+    roles: dict[str, object] = {}
+    for r in ("be", "fe"):
+        entry = read_team_repo_entry(team_path, r)
+        registered = _configured_remote(repo, docs_root, business, r)
+        where_args = [sys.executable, str(Path(__file__).resolve()), "where", "--repo", str(repo), "--role", r]
+        if business != "default":
+            where_args += ["--business", business]
+        wrc, wdata = run_json(where_args)
+        local_path = wdata.get("path") if wrc == 0 and wdata.get("ok") else None
+        if not local_path and entry.get("local_path"):
+            cand = expand_path(entry["local_path"], docs_root)
+            if cand.is_dir():
+                local_path = str(cand.resolve())
+        code_status = None
+        if local_path:
+            code_status = _code_onboarding_status(Path(local_path), role=r)
+        if not registered and not local_path:
+            summary = "该角色 remote 未登记且本机未检出（如项目无此角色为 N/A；否则尚未接入）"
+        elif not registered:
+            summary = "remote 未在团队配置登记，但本机已解析到代码仓目录"
+        elif code_status is None:
+            summary = "remote 已登记，但本机未检出/未 join 该代码仓（本机维度，不代表别人未接入）"
+        else:
+            summary = "remote 已登记；代码仓状态：" + code_status["summary"]
+        roles[r] = {
+            "remote_registered": bool(registered),
+            "remote": registered or None,
+            "origin_remote_in_config": entry.get("remote") or None,
+            "local_path": local_path,
+            "local_resolved": local_path is not None,
+            "code_repo_status": code_status,
+            "summary": summary,
+        }
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "scope": "docs",
+                "repo": str(repo),
+                "business": business,
+                "mode": mode,
+                "docs_root": str(docs_root),
+                "team_config": str(team_path),
+                "roles": roles,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -1277,8 +1508,13 @@ def build_parser() -> argparse.ArgumentParser:
     where.add_argument("--role", required=True, choices=("be", "fe", "docs"))
     where.add_argument("--business", "--project", dest="business", default=None)
     where.set_defaults(func=cmd_where)
+    status = sub.add_parser("status", help="只读查询代码仓/文档仓接入状态（区分已提交、工作区与本机绑定）")
+    status.add_argument("--repo", default=".", help="代码仓目录或文档仓目录")
+    status.add_argument("--role", default=None, choices=("be", "fe", "docs"))
+    status.add_argument("--business", "--project", dest="business", default=None)
+    status.set_defaults(func=cmd_status)
     join = sub.add_parser(
-        "join", help="新电脑/新开发：写入本机路径指针（不改共享文件、不重新接入）"
+        "join", help="新电脑/新开发：写本机指针并补开发规范（必要时补 remote，不重跑接入）"
     )
     join.add_argument("--repo", default=".", help="文档仓根")
     join.add_argument("--role", required=True, choices=("be", "fe"))
