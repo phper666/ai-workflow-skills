@@ -16,6 +16,7 @@
 - **WorkBuddy / CodeBuddy 命令支持**：WorkBuddy 桌面端自定义命令目录 `~/.workbuddy/commands/`（项目级 `.codebuddy/commands/`），`install_commands.py` 内置该目标、`install.sh` 检测到 `~/.workbuddy` 时自动安装/卸载；`codebuddy` manifest 增加 `commands_dir: ~/.codebuddy/commands`（原生 `/workflow-join`），原 13 个无命令平台降为 12 个
 - **触发命令 `/workflow-join` 全平台适配**：命令单源 `adapters/commands/workflow-join.md`，`scripts/install_commands.py` 按 manifest `commands_dir` + `commands_format` 安装（markdown 软链 / 纯 Markdown / Continue prompt / Gemini TOML），`install.sh` 自动安装与卸载、不覆盖用户同名文件；16 个平台原生安装（opencode/claude-code/codebuddy/workbuddy/codex/qwen-code/pi/droid/roo-code/crush/amp/cursor/windsurf/cline/continue/gemini-cli，Codex 为 `/prompts:workflow-join`）；其余 12 平台通过全局 AGENTS 路由 + skill 描述用自然语言「加入团队研发流程」或 `/workflow-join` 文本触发；全局模板 `AGENTS.global.md` 升级 v30（新增 join 路由），`workflow-setup` SKILL 描述与「模式判定」补 join 子流程（不重跑接入）；缺文档仓/项目业务/角色/代码仓位置时逐项提问；同步 `adapters/platform/README.md`、`docs/platform-support.md`、`快速上手`、配置说明、README
 - 同步 `docs/团队AI研发工作流-配置说明.md`（接入提问约定 + 候选仓确认/不猜 remote）；新增行为 eval 场景 `workflow-setup-ask-001`、`workflow-setup-missing-repo-001`（待 live 运行，已在 baseline waiver 登记）；README / `docs/快速上手.md` 版本 pin 暂保持 `v1.6.3`，打 tag `v1.6.4` 发布时再同步
+- 全局模板 `AGENTS.global.md` 升级 v31（`通用编码纪律` 后新增「品味与设计决策」：非平凡实现当场记录提示词未规定的品味/设计决策及备选，有实现记录写 `docs/records/<id>-record.md`，最终回复列 ≤3 条；机械改动省略）
 
 ## v1.6.3 — 2026-12-27（workflow-setup：提问规范 + 多机/多产品路径可移植）
 
