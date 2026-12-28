@@ -650,11 +650,6 @@ def cmd_apply(args: argparse.Namespace) -> int:
     write_if_changed(team_path, new_team, operations, "docs/spec/团队配置.md")
 
     # 代码仓：Phase 0.9 seed 开发规范 + 文档仓指针
-    docs_ptr_for_roles: set[str] = set()
-    if plan["mode"] == "A":
-        docs_ptr_for_roles = {"be", "fe"}
-    elif plan["mode"] == "B":
-        docs_ptr_for_roles = {"fe"}
     for role, repo in plan["repos"].items():
         local_raw = repo.get("local")
         if not local_raw:
@@ -663,41 +658,18 @@ def cmd_apply(args: argparse.Namespace) -> int:
         if not local.is_dir():
             continue
         ensure_gitignore_block(local, operations)
-        template_id = (
-            "backend-development-conventions"
-            if role == "be"
-            else "frontend-development-conventions"
+        seed_role_dev_convention_and_pointer(
+            local,
+            role,
+            plan["mode"],
+            plan["repo"],
+            plan["docs_root_rel"],
+            args.docs_remote or "",
+            operations,
+            warnings,
+            templates_args,
         )
-        filename = (
-            "backend-development-conventions.md"
-            if role == "be"
-            else "frontend-development-conventions.md"
-        )
-        dest = local / "docs/development" / filename
-        rc, seed_out = run_json(
-            [
-                sys.executable,
-                str(SYNC),
-                "seed",
-                "--template",
-                template_id,
-                "--dest",
-                str(dest),
-                "--confirm",
-                *templates_args,
-            ]
-        )
-        if rc != 0:
-            warnings.append(f"{role} 开发规范 seed 失败: {seed_out}")
-        elif seed_out.get("action") not in {"exists", "exists_customized"}:
-            operations.append(
-                {"op": "seed-dev-convention", "role": role, "path": str(dest)}
-            )
-        if role in docs_ptr_for_roles:
-            agents_path = local / "AGENTS.md"
-            agents_text = read(agents_path)
-            if not agents_text:
-                agents_text = "# 项目\n\n"
+        if role in docs_ptr_roles_for_mode(plan["mode"]):
             write_local_docs_pointer(
                 local,
                 Path(plan["repo"]),
@@ -705,31 +677,6 @@ def cmd_apply(args: argparse.Namespace) -> int:
                 plan["project"] or "",
                 operations,
             )
-            docs_root_rel = plan["docs_root_rel"]
-            entry_rel = (
-                "docs/spec/团队配置.md"
-                if docs_root_rel == "."
-                else f"{docs_root_rel}/docs/spec/团队配置.md"
-            )
-            remote_docs = args.docs_remote or ""
-            if not remote_docs:
-                found = re.search(r"docs_repo_remote:\s*(\S+)", read(team_path))
-                if found:
-                    remote_docs = found.group(1)
-            docs_display = remote_docs or "未配置（见本机 .workflow/local-docs.json）"
-            pointer_body = (
-                f"## 工作流文档仓\n\n"
-                f"- 仓库布局模式：{plan['mode']}\n"
-                f"- 文档事实源（remote）：{docs_display}\n"
-                f"- 文档仓本机路径：读 `.workflow/local-docs.json`（本机生成、不入库）；缺失时跑 `layout_setup.py where --repo . --role docs`\n"
-                f"- 共识/契约/Design/QA/记录在文档仓；本仓只放代码、测试、`docs/development/` 开发规范\n"
-                f"- 文档入口（文档仓内）：`{entry_rel}`"
-            )
-            pointer_new = upsert_docs_pointer(agents_text, pointer_body)
-            if write_if_changed(
-                agents_path, pointer_new, operations, f"{role}:AGENTS.md"
-            ):
-                pass
 
     payload = {
         "ok": not errors,
@@ -969,6 +916,118 @@ def _configured_remote(root: Path, docs_root: Path, business: str, role: str) ->
     return remote or ""
 
 
+
+def docs_ptr_roles_for_mode(mode: str) -> set[str]:
+    if mode == "A":
+        return {"be", "fe"}
+    if mode == "B":
+        return {"fe"}
+    return set()
+
+
+def seed_role_dev_convention_and_pointer(
+    local: Path,
+    role: str,
+    mode: str,
+    docs_repo_root: Path | str,
+    docs_root_rel: str,
+    remote_docs: str,
+    operations: list[dict],
+    warnings: list[str],
+    templates_args: list[str] | None = None,
+) -> None:
+    """Phase 0.9：在代码仓 seed 开发规范，并按布局模式写 AGENTS 文档仓指针（幂等）。"""
+    if role not in ("be", "fe"):
+        return
+    if not remote_docs:
+        found = re.search(
+            r"docs_repo_remote:\s*(\S+)",
+            read(Path(docs_repo_root) / docs_root_rel / "docs/spec/团队配置.md"),
+        )
+        if found:
+            remote_docs = found.group(1)
+    if not remote_docs:
+        remote_docs = _git_origin(Path(docs_repo_root))
+    template_id = (
+        "backend-development-conventions"
+        if role == "be"
+        else "frontend-development-conventions"
+    )
+    filename = f"{template_id}.md"
+    dest = local / "docs/development" / filename
+    rc, seed_out = run_json(
+        [
+            sys.executable,
+            str(SYNC),
+            "seed",
+            "--template",
+            template_id,
+            "--dest",
+            str(dest),
+            "--confirm",
+            *(templates_args or []),
+        ]
+    )
+    if rc != 0:
+        warnings.append(f"{role} 开发规范 seed 失败: {seed_out}")
+    elif seed_out.get("action") not in {"exists", "exists_customized"}:
+        operations.append(
+            {"op": "seed-dev-convention", "role": role, "path": str(dest)}
+        )
+    if role in docs_ptr_roles_for_mode(mode):
+        agents_path = local / "AGENTS.md"
+        agents_text = read(agents_path) or "# 项目\n\n"
+        entry_rel = (
+            "docs/spec/团队配置.md"
+            if docs_root_rel == "."
+            else f"{docs_root_rel}/docs/spec/团队配置.md"
+        )
+        docs_display = remote_docs or "未配置（见本机 .workflow/local-docs.json）"
+        pointer_body = (
+            f"## 工作流文档仓\n\n"
+            f"- 仓库布局模式：{mode}\n"
+            f"- 文档事实源（remote）：{docs_display}\n"
+            f"- 文档仓本机路径：读 `.workflow/local-docs.json`（本机生成、不入库）；缺失时跑 `layout_setup.py where --repo . --role docs`\n"
+            f"- 共识/契约/Design/QA/记录在文档仓；本仓只放代码、测试、`docs/development/` 开发规范\n"
+            f"- 文档入口（文档仓内）：`{entry_rel}`"
+        )
+        write_if_changed(
+            agents_path,
+            upsert_docs_pointer(agents_text, pointer_body),
+            operations,
+            f"{role}:AGENTS.md",
+        )
+
+
+def ensure_team_config_role_remote(
+    team_path: Path, role: str, remote: str
+) -> bool:
+    """当 `## 代码仓本地路径` 中该角色未登记 remote（如 N/A）时补写 remote，不写本机路径。"""
+    if not remote:
+        return False
+    text = read(team_path)
+    entry = read_team_repo_entry(team_path, role)
+    if entry.get("remote"):
+        return False
+    pattern = re.compile(
+        r"(?ms)^##\s+代码仓本地路径[ \t]*\r?\n.*?(?=^##\s|\Z)"
+    )
+    m = pattern.search(text)
+    if not m:
+        return False
+    block = m.group(0)
+    line_re = re.compile(rf"(?m)^\s*[-*]?\s*{role}\s*[:：].*$")
+    new_line = f'- {role}: {{ remote: "{remote}" }}'
+    if line_re.search(block):
+        new_block = line_re.sub(new_line, block, count=1)
+    else:
+        new_block = block.rstrip() + f"\n{new_line}\n"
+    new_text = text[: m.start()] + new_block + text[m.end() :]
+    ops: list[dict] = []
+    changed = write_if_changed(team_path, new_text, ops, "")
+    return changed
+
+
 def _default_clone_target(root: Path, role: str, remote: str) -> Path:
     remote_name = remote.rstrip("/").split("/")[-1]
     if remote_name.endswith(".git"):
@@ -1107,6 +1166,67 @@ def cmd_join(args: argparse.Namespace) -> int:
         local, root, docs_root, "" if business == "default" else business, operations
     )
     ensure_gitignore_block(local, operations)
+
+    team_path = docs_root / "docs/spec/团队配置.md"
+    team_text = read(team_path)
+    mode_m = re.search(r"(?m)^\s*[-*]\s*mode\s*:\s*([ABC])\s*$", team_text)
+    mode = mode_m.group(1) if mode_m else "A"
+    try:
+        docs_root_rel = docs_root.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        docs_root_rel = "."
+    if not docs_root_rel:
+        docs_root_rel = "."
+    remote_docs = ""
+    remote_m = re.search(r"docs_repo_remote:\s*(\S+)", team_text)
+    if remote_m:
+        remote_docs = remote_m.group(1)
+    elif (root / ".git").exists():
+        remote_docs = _git_origin(root)
+
+    seed_role_dev_convention_and_pointer(
+        local,
+        role,
+        mode,
+        root,
+        docs_root_rel,
+        remote_docs,
+        operations,
+        warnings,
+    )
+
+    # 补齐共享登记中缺失的代码仓 remote（仅 remote，不写本机路径；不自动 commit/push）
+    code_remote = expected_remote or given_remote or _git_origin(local)
+    shared_updates: list[str] = []
+    if ensure_team_config_role_remote(team_path, role, code_remote):
+        shared_updates.append(str(team_path))
+        operations.append(
+            {"op": "update-team-config-remote", "role": role, "path": str(team_path)}
+        )
+    cfg_path = root / "workflow.config.json"
+    if cfg_path.is_file():
+        try:
+            cfg = load_workflow_config(cfg_path)
+            entry = cfg.get("businesses", {}).get(business, {})
+            repos_cfg = entry.get("code_repos")
+            repos_cfg = dict(repos_cfg) if isinstance(repos_cfg, dict) else {}
+            if code_remote and not repos_cfg.get(role):
+                repos_cfg[role] = code_remote
+                entry["code_repos"] = repos_cfg
+                cfg["businesses"][business] = entry
+                write_if_changed(
+                    cfg_path,
+                    json.dumps(cfg, ensure_ascii=False, indent=2) + "\n",
+                    operations,
+                    "workflow.config.json",
+                )
+                shared_updates.append(str(cfg_path))
+        except ValueError as exc:
+            warnings.append(f"workflow.config.json 更新跳过: {exc}")
+    if shared_updates:
+        warnings.append(
+            "已补全共享配置中的代码仓 remote（" + ", ".join(shared_updates) + "），未自动 commit/push，请确认后提交"
+        )
     payload: dict[str, object] = {
         "ok": True,
         "business": business,
@@ -1114,6 +1234,10 @@ def cmd_join(args: argparse.Namespace) -> int:
         "local": str(local),
         "docs_repo": str(root),
         "docs_root": str(docs_root),
+        "dev_convention": str(
+            local / "docs/development" / f"{'backend' if role == 'be' else 'frontend'}-development-conventions.md"
+        ),
+        "shared_config_updated": shared_updates,
         "changed": operations,
         "warnings": warnings,
     }

@@ -38,7 +38,7 @@ agent 做：判定仓布局 A/B/C（`layout_setup.py plan/apply --confirm`；远
 
 **产出**：项目"可开工"。团队没人需要学命令。
 
-**其他开发（新电脑/新成员）**：clone 文档仓后，对 AI 说 `/workflow-join <文档仓目录> 后端 <代码仓目录或 remote URL>`（OpenCode 斜杠命令；前端说「前端」；多业务补业务名），或等价脚本 `layout_setup.py join`；只写本机路径指针，不改共享文件、不重跑接入。缺信息 AI 会逐项询问。
+**其他开发（新电脑/新成员）**：clone 文档仓后，对 AI 说 `/workflow-join <文档仓目录> 后端 <代码仓目录或 remote URL>`（OpenCode 斜杠命令；前端说「前端」；多业务补业务名），或等价脚本 `layout_setup.py join`；写本机路径指针并在代码仓补 `docs/development/` 开发规范与 `AGENTS.md` 文档仓指针，不重跑接入；若共享配置尚未登记该代码仓 remote 会补写 remote 并提示确认提交（不自动 commit）。缺信息 AI 会逐项询问。
 
 ---
 

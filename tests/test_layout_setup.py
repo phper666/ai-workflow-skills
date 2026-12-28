@@ -537,6 +537,13 @@ class LayoutSetupTests(unittest.TestCase):
         code_repo_gitignore = (be_b / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("# team-workflow:gitignore:begin v6", code_repo_gitignore)
         self.assertIn(".workflow/", code_repo_gitignore)
+        self.assertTrue(
+            (be_b / "docs/development/backend-development-conventions.md").is_file()
+        )
+        self.assertIn(
+            "team-workflow-docs-pointer",
+            (be_b / "AGENTS.md").read_text(encoding="utf-8"),
+        )
         code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
         self.assertEqual(code, 0, where)
         self.assertEqual(where["path"], str(be_b.resolve()))
@@ -546,6 +553,90 @@ class LayoutSetupTests(unittest.TestCase):
         )
         self.assertEqual(code, 0, again)
         self.assertEqual(again["changed"], [])
+
+    def test_join_seeds_conventions_and_backfills_missing_remote(self) -> None:
+        remote = "https://github.com/example/demo-be.git"
+        docs = self.make_repo("docs-join-na")
+        be_a = self.make_repo("be-join-na-a")
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--project",
+            "demo",
+            "--docs-root",
+            "demo",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be_a),
+            "--be-remote",
+            remote,
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        # 模拟此前代码仓未接入时 AI 写入的 N/A 占位
+        team_path = docs / "demo/docs/spec/团队配置.md"
+        t = team_path.read_text(encoding="utf-8")
+        t = t.replace(
+            f'- be: {{ remote: "{remote}" }}',
+            "- be: N/A（本机未找到代码仓；后续通过命令接入）",
+        )
+        team_path.write_text(t, encoding="utf-8")
+        cfg_path = docs / "workflow.config.json"
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        cfg["businesses"]["demo"]["code_repos"] = {}
+        cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        be_b = self.make_repo("be-join-na-b", root="machine-b")
+        self.git(be_b, "remote", "add", "origin", remote)
+        code, data = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--business",
+            "demo",
+            "--role",
+            "be",
+            "--local",
+            str(be_b),
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue(
+            (be_b / "docs/development/backend-development-conventions.md").is_file()
+        )
+        self.assertIn(
+            "team-workflow-docs-pointer",
+            (be_b / "AGENTS.md").read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            "demo/docs/spec/团队配置.md",
+            (be_b / "AGENTS.md").read_text(encoding="utf-8"),
+        )
+        team_after = team_path.read_text(encoding="utf-8")
+        self.assertIn(f'- be: {{ remote: "{remote}" }}', team_after)
+        self.assertNotIn("- be: N/A", team_after)
+        cfg_after = json.loads(cfg_path.read_text(encoding="utf-8"))
+        self.assertEqual(cfg_after["businesses"]["demo"]["code_repos"]["be"], remote)
+        self.assertTrue(data["shared_config_updated"])
+        self.assertTrue(any("未自动 commit/push" in w for w in data["warnings"]))
+
+        # 幂等：再跑一次无变更
+        code, again = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--business",
+            "demo",
+            "--role",
+            "be",
+            "--local",
+            str(be_b),
+        )
+        self.assertEqual(code, 0, again)
+        self.assertEqual(again["changed"], [])
+        self.assertEqual(again["shared_config_updated"], [])
+        self.assertEqual(again["warnings"], [])
 
     def test_join_remote_mismatch_needs_force(self) -> None:
         remote = "https://github.com/example/app.git"
