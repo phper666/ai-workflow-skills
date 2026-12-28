@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8.0 — 2026-12-28（新增 phper666-git-resolve-conflicts；模板 v34）
+
+- 新增 `phper666-git-resolve-conflicts`：merge/rebase/cherry-pick/revert 冲突解决（识别操作与现场 → 读 base/ours/theirs 与提交意图 → 机械/语义冲突分类 → 验证 → 按操作类型完成 commit / --continue；不默认 `--abort`，不盲目选边）
+- 全局模板升级 v34：常见路由与 git 工具优先级补充冲突解决 skill；`git-pr` / `git-worktree` / `bugfix` / `git-rollback` 衔接引用
+- 仓库 skill 清单 14 → 15（10 teamflow + 5 git），安装器/README/规格文档同步
+
 ## v1.7.1 — 2026-12-28（模板 v33：品味规则加严 + 记录命名修正）
 
 - 全局模板 `AGENTS.global.md` 升级 v33：「品味与设计决策」触发改为有未规定真实取舍即触发；最终回复必须在收尾三分区之前单列 `**品味/设计决策**` 小节；实现记录改为引用 `docs/records/*-record.md`（沿用既有 id/slug 命名，不硬编码 `<id>`，不另建文件）

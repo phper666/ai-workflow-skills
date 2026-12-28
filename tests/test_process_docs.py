@@ -37,7 +37,7 @@ class ProcessDocsTests(unittest.TestCase):
             self.assertIn(token, embedded)
         html = self.read("docs/ai-team-workflow.html")
         for token in (
-            "14 skills",
+            "15 skills",
             "接入初始化",
             "Phase 0.9",
             "workflow.config.json",

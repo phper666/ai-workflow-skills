@@ -1,13 +1,13 @@
 # ai-workflow-skills — 仓库导航（给 AI 代理）
 
-本仓库是 **14 个 phper666-\* skills 的源码与分发仓库**（团队 AI 研发工作流 + git 工具规范）：
-consensus-doc / consensus-scan / story-to-contract / tech-design / implement-discipline / change-propagation / lesson-deposit / workflow-setup / project-overview / bugfix / git-commit / git-worktree / git-rollback / git-pr
+本仓库是 **15 个 phper666-\* skills 的源码与分发仓库**（团队 AI 研发工作流 + git 工具规范）：
+consensus-doc / consensus-scan / story-to-contract / tech-design / implement-discipline / change-propagation / lesson-deposit / workflow-setup / project-overview / bugfix / git-commit / git-worktree / git-rollback / git-pr / git-resolve-conflicts
 
 ## 当用户要求「安装 / 接入 / 弄到我的 agent 里」时
 
 执行：`bash install.sh`
 
-脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 14 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 把 `core/templates/AGENTS.global.md` 的 `team-workflow` 导航段幂等写入全局 `~/.agents/AGENTS.md`（无标记追加，有标记替换）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
+脚本自动完成：克隆（若已在仓库内则跳过，直接使用当前目录）→ 链接 15 个 skill 到 canonical `~/.agents/skills/`（无 agents-sync 时按平台 manifest 目录或 `SKILLS_DIR`）→ 把 `core/templates/AGENTS.global.md` 的 `team-workflow` 导航段幂等写入全局 `~/.agents/AGENTS.md`（无标记追加，有标记替换）→ 冲突检测（`scripts/detect-git-conflicts.sh` 扫描 git 同类 skill）→ 仓库内置 `scripts/agents-sync --fix` 镜像各平台（含 Pi `~/.pi/agent/AGENTS.md`；`AGENTS_SYNC_BIN=none` 可禁用回退 legacy）。
 
 安装后在**目标业务项目**里对 AI 说「给这个项目接入研发工作流」（运行 `phper666-teamflow-workflow-setup`）；首次使用可让 AI 按 `docs/快速上手.md` 带跑。
 

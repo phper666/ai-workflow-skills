@@ -70,7 +70,7 @@ class InstallTests(unittest.TestCase):
                 proc = self.run_install("--platform", platform)
                 self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
                 names = self.skill_names()
-                self.assertEqual(len(names), 14)
+                self.assertEqual(len(names), 15)
                 for name in names:
                     link = skills_dir / name
                     self.assertTrue(link.is_symlink(), f"missing symlink {link}")

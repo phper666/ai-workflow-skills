@@ -52,3 +52,4 @@ push/提 PR 前最小检查，不 push 后等 CI 兜底：
 - 分支模型：feature 需求 PR head 必须是 `feature/<需求标识>`；需求不做则保留分支不合并；合并后按团队约定标记完成（变更摘要/影响清单），必要时走 `phper666-teamflow-change-propagation`。
 - 清理：`git branch -d feature/<需求标识>`（未合并会拒删）；若用 worktree，`git worktree list` 确认后 `git worktree remove <path>` + `git worktree prune`，并确认主目录已切回 main（`git branch --show-current`）。合并即清理 worktree，不等 ticket Done。
 - 改共享文档前先 merge 主分支最新；禁 raw force：历史重写用 `--force-with-lease`，禁 `git push --force`（与 `phper666-git-rollback` 的 reset 仅本地未推送一致）。
+- merge / rebase / cherry-pick / revert 遇冲突 → 按 `phper666-git-resolve-conflicts` 解决（读意图、保留双方或记录取舍、跑检查、完成操作），再回到本流程继续 PR 合并。

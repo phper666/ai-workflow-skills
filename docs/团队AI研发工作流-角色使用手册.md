@@ -15,7 +15,7 @@
 | 前端 | `phper666-teamflow-consensus-scan`（FE 视角）+ `phper666-teamflow-story-to-contract`（复核） | 每基线 + 每契约 |
 | QA | `phper666-teamflow-consensus-scan`（QA 视角）+ `phper666-teamflow-story-to-contract`（复核/核验） | 每基线 + 每契约 + 交付前 |
 | AI/责任人 | `phper666-teamflow-change-propagation` | 共识规则变更时 |
-| 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` | 提交 / 多需求并行 / 回滚 / 提 PR 合并时 |
+| 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` / `phper666-git-resolve-conflicts` | 提交 / 多需求并行 / 回滚 / 提 PR 合并 / merge-rebase 冲突时 |
 | 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | staging/预发 bug 修复、patch.x 版本 |
 
 **流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付就绪核验 → PR 合并/QA 上线验收 → 变更传播 → 沉淀

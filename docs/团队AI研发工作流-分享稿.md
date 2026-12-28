@@ -53,11 +53,11 @@
 
 ---
 
-## 0:07–0:11 方案：这不是 14 个提示词，是一套研发流水线
+## 0:07–0:11 方案：这不是 15 个提示词，是一套研发流水线
 
-（Slide：流程图 + 14 个 skill 一页图；可放 GitHub Pages 流程图）
+（Slide：流程图 + 15 个 skill 一页图；可放 GitHub Pages 流程图）
 
-`ai-workflow-skills` 把整条研发流水线做成了 **14 个可安装的 skills + 一份全局规则 + 一个平台适配层**。
+`ai-workflow-skills` 把整条研发流水线做成了 **15 个可安装的 skills + 一份全局规则 + 一个平台适配层**。
 
 一条主线跑完整条链：
 
@@ -66,7 +66,7 @@
 旁边还有两个独立能力：
 
 - **Bugfix 流程**：从 staging tag 拉 fix 分支 → 复现 → 回归 → patch 版本；
-- **Git 四件套**：规范 commit / worktree 并行 / 安全 rollback / PR 合并流程。
+- **Git 五件套**：规范 commit / worktree 并行 / 安全 rollback / PR 合并 / merge-rebase 冲突解决。
 
 它有三条铁律：
 
@@ -168,7 +168,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 
 第一个需求 **10 分钟** 可以跑通最小闭环。**不需要一次全量切换**：
 
-- 第一周：先装 git 四件套和项目概览；
+- 第一周：先装 git 五件套和项目概览；
 - 第二周：挑一个真实小需求，跑共识 → 契约 → TDD → 交付就绪核验 → 合并后上线验收；
 - 第三周：接入团队评审、合并模式、工单载体，把经验沉淀成自己的规则。
 
@@ -192,7 +192,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/phper666/ai-workflow-skills/
 
 ### Q1：流程会不会太重、太慢？
 
-> 不会强制所有任务走全流程。明确小任务/散任务走轻量实现；只有需要追溯、跨角色协作的需求才进完整链路。git 四件套和项目概览也可以单独先用。
+> 不会强制所有任务走全流程。明确小任务/散任务走轻量实现；只有需要追溯、跨角色协作的需求才进完整链路。git 五件套和项目概览也可以单独先用。
 
 ### Q2：AI 会不会越权乱改、乱合并？
 

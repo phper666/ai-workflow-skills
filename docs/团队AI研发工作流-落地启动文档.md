@@ -90,7 +90,7 @@ docs/
 |:-----|:---------|:-----|
 | `phper666-teamflow-story-to-contract` skill | 6/7/8/9/14 的核心 | 已提供，合规评估见附录 A（历史快照） |
 | `phper666-teamflow-tech-design` skill（判级/技术方案） | 10/11 | 已提供，所有产品需求按判级产出精简/完整 Design Review |
-| `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` skill（git 工具四件套） | 提交 / 多需求并行 / 回滚 / PR 合并 | 已提供，全员按需触发 |
+| `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` / `phper666-git-resolve-conflicts` skill（git 工具五件套） | 提交 / 多需求并行 / 回滚 / PR 合并 / 冲突解决 | 已提供，全员按需触发 |
 | `phper666-teamflow-bugfix` skill（staging BUG 修复，含 `patch_version.py`） | BUG 独立支线 | 已提供，staging/预发 bug 修复；不强制四件套，不自动关单/发版 |
 | BE/FE 代码仓开发规范（`后端开发规范模板.md` / `前端开发规范模板.md`） | 项目接入初始化 | `workflow-setup` Phase 0.9 落到各自代码仓 `docs/development/` + 仓根 `AGENTS.md` 链接；拆分代码仓写 `team-workflow-docs-pointer`；不复制进 docs 仓 |
 | UI 规范（`docs/ui/UI规范.md`，模板 `core/templates/UI规范模板.md`） | 复杂 UI 原型后提取，前端实现做视觉基准 | 已提供，随 UI 类需求落地启用 |

@@ -52,6 +52,7 @@ git revert <commit1>..<commit2>   # 撤一段范围（按提交顺序反向逐�
 - 保留完整历史，可追溯（revert 自己也是 commit）
 - 不重写历史，不破坏他人（其他人已基于该提交拉取也不受影响）
 - 撤销后确认：`git log --oneline` 看到反向 commit，改动已无
+- revert 遇冲突 → 按 `phper666-git-resolve-conflicts` 解决后 `git revert --continue`；不默认 abort
 
 ## 危险模式（reset --hard）——仅限本地未推送
 

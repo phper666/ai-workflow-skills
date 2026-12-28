@@ -1,6 +1,6 @@
 # D1 平台分层试点报告
 
-> 历史试点快照（`feature/d1-pilot` / 基线 `9bb00ce`）：文中“13 个 skill”等数字为当时状态；当前为 14 个 skill（10 teamflow + 4 git），最新基线与验收见 `README.md` / `docs/platform-acceptance-report.md` / `evals/README.md`。
+> 历史试点快照（`feature/d1-pilot` / 基线 `9bb00ce`）：文中“13 个 skill”等数字为当时状态；当前为 15 个 skill（10 teamflow + 5 git），最新基线与验收见 `README.md` / `docs/platform-acceptance-report.md` / `evals/README.md`。
 
 - 试点分支：`feature/d1-pilot`（独立 worktree；`main` 保持 `9bb00ce` 未改，原有流程未受影响）
 - 基线：`9bb00ce`

@@ -91,3 +91,4 @@ git worktree add --track -b feature/<需求标识> <path> origin/main
   任一不满足 → 不清理，报告具体原因（如"分支未合并"、"有未提交改动"）
 
 - **存活期 = 代码分支生命周期**：PR 合并即清，稳态下 worktree 数 = 在途代码分支数，防 worktree 目录爆炸
+- **并行分支冲突**：合回/更新主分支遇 merge/rebase 冲突 → 按 `phper666-git-resolve-conflicts` 解决（优先由写了该改动的会话处理），解决后回到 `phper666-git-pr` 收尾

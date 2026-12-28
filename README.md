@@ -1,6 +1,6 @@
 # AI 研发工作流 Skills 仓库
 
-团队 AI 研发工作流（共识 → 扫描 → 契约 → 判级/Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）的 skill 源码与分发仓库；另含 4 个 git 工具 skill。共 **14 个 skill**（10 个 teamflow + 4 个 git）。
+团队 AI 研发工作流（共识 → 扫描 → 契约 → 判级/Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）的 skill 源码与分发仓库；另含 5 个 git 工具 skill。共 **15 个 skill**（10 个 teamflow + 5 个 git）。
 
 > 持续优化中：流程规则随实践迭代（发布见 [CHANGELOG](CHANGELOG.md)；全局模板版本见 `core/templates/AGENTS.global.md` 的 `team-workflow` 段）。
 > 流程可视化：[GitHub Pages](https://phper666.github.io/ai-workflow-skills/ai-team-workflow.html)
@@ -89,12 +89,13 @@
 | `phper666-git-worktree` | 全体 | 一个需求一个 worktree，绑定 `feature/<需求标识>` |
 | `phper666-git-rollback` | 全体 | 合并后撤销必须 revert；reset --hard 仅限本地未推送；双重确认 |
 | `phper666-git-pr` | 全体 | PR 合并流程（full/semi/manual 三模式）+ 合并 gate + 清理分支 |
+| `phper666-git-resolve-conflicts` | 全体 | merge/rebase/cherry-pick/revert 冲突解决：读 base/双方意图 → 分类解决 → 验证 → 完成操作 |
 
 **运行与扩展**
 - 共享扫描规则库：经验升级后提交 `core/skills/phper666-teamflow-consensus-scan/references/扫描规则库.md`，团队 pull 即同步。
 - PM 载体适配（6 类 + local-file 兜底）：Jira、TAPD、飞书任务、GitHub Issues、Linear、OpenProject；接口与新增方式见 `adapters/carrier/README.md`。
 - 平台适配：`adapters/platform/` + `platforms/<name>/manifest.yml`（27 平台，支持等级与证据见 [平台支持](docs/platform-support.md)）。
-- 安装器自动完成：链接 14 个 skill 到 canonical `~/.agents/skills/` → 将全局 `team-workflow` 段幂等写入 `~/.agents/AGENTS.md` → 冲突检测 → 内置 `scripts/agents-sync --fix` 镜像各平台。可覆盖 `AGENTS_FILE`、`AGENTS_SKILLS_DIR`、`AGENTS_SYNC_BIN`、`SKILLS_DIR`、`REPO_URL`、`SKILLS_SRC_DIR`；`AGENTS_SYNC_BIN=none` 可回退 legacy。
+- 安装器自动完成：链接 15 个 skill 到 canonical `~/.agents/skills/` → 将全局 `team-workflow` 段幂等写入 `~/.agents/AGENTS.md` → 冲突检测 → 内置 `scripts/agents-sync --fix` 镜像各平台。可覆盖 `AGENTS_FILE`、`AGENTS_SKILLS_DIR`、`AGENTS_SYNC_BIN`、`SKILLS_DIR`、`REPO_URL`、`SKILLS_SRC_DIR`；`AGENTS_SYNC_BIN=none` 可回退 legacy。
 - AI 直接安装：clone 仓库后用 agent 打开说「安装」（执行 `bash install.sh`）；手动管理用内置 `scripts/agents-sync`（canonical `~/.agents/skills/` + 平台 symlink，规则 canonical `~/.agents/AGENTS.md`）。
 - 自定义命令：源文件单源 `adapters/commands/<name>.md`，命名统一 `workflow-` 前缀（当前 `/workflow-join`）；`scripts/install_commands.py` 按平台 `commands_dir` / `commands_format` 渲染安装（markdown 软链 / 纯 Markdown / Continue prompt / Gemini TOML），`install.sh` 自动安装与卸载。16 个平台有原生命令（含 opencode / claude-code / codex `/prompts:workflow-join` / WorkBuddy / CodeBuddy 等），其余 12 个平台用自然语言「加入团队研发流程」触发；完整表见 `adapters/platform/README.md`。
 - `.gitignore` 规范：接入/`join` 时由 `layout_setup.py` 在文档仓与代码仓维护受管段（v6：`.workflow/` 本机指针与证据、本机 AI/编辑器/IDE 目录、`.DS_Store` 等 OS 杂项）；共享事实（`docs/**`、`_index/`、`docs/development/*-development-conventions.md`、`AGENTS.md`）必须入库；不覆盖原有规则。详见 [配置说明](docs/团队AI研发工作流-配置说明.md)「`.gitignore` 规范」。
@@ -116,18 +117,19 @@
 
 ## git 工具与 PR 合并
 
-四个 git skill 固化团队分支模型（`feature/<需求标识>`、`fix/<ticket-key>`、`hotfix/<ticket-key>`）；用户明确指定其它同类 skill 时尊重选择，否则默认本仓库四件套。
+五个 git skill 固化团队分支模型（`feature/<需求标识>`、`fix/<ticket-key>`、`hotfix/<ticket-key>`）；用户明确指定其它同类 skill 时尊重选择，否则默认本仓库五件套。
 
 - **commit**：Conventional Commits + 多逻辑 diff 拆分建议 + lint/test 前置。
 - **worktree**：一需求一工作区；收尾回 main，ticket 验收后按三重门清理。
 - **rollback**：先看清、备份、双重确认；合并过的改动 `git revert`，不 `reset`。
 - **pr 合并模式**：`full`（AI 提 PR + AI merge）/ `semi`（等人工 approve + 检测合并）/ `manual`（人工 merge + AI 检测合并）；配置两级（需求级覆盖 > 项目级默认）。合并前做需求标识唯一性 gate（冲突自动改名并同步引用）。`install.sh` 安装时做 git 同类 skill 冲突检测提示（不阻断）。
+- **resolve-conflicts**：merge/rebase/cherry-pick/revert 冲突按 base/ours/theirs 与提交意图解决；机械冲突自动处理，语义冲突保留双方意图或按目标取舍并记录；跑检查后按操作类型收尾，不默认 `--abort`。
 
 详细规则见 [配置说明](docs/团队AI研发工作流-配置说明.md) 与各 `core/skills/phper666-git-*/SKILL.md`。
 
 ## 维护约定
 
-- **单一源**：本仓库是 14 个 skill 的唯一源码位置（`core/skills/`）；平台侧只放 symlink。模板按需读 `core/templates/` / skill `references/`，不复制到项目（Phase 0.9 开发规范与质量基线 seed 除外）。
+- **单一源**：本仓库是 15 个 skill 的唯一源码位置（`core/skills/`）；平台侧只放 symlink。模板按需读 `core/templates/` / skill `references/`，不复制到项目（Phase 0.9 开发规范与质量基线 seed 除外）。
 - **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope,intake}.sh` + `scripts/validate-docs-consistency.py` + `scripts/intake-index.py` + Phase 2 可选 `scripts/intake-source.py` / `scripts/ui-spec-extract.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/merge-readiness.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
 - **验证基线**：2026-12-25 触发 eval 有效 39/39（全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS；`evals/trigger-eval/results/opencode-intake-20261225*.json`）、行为基线 33/33 PASS、292/292 断言（`evals/workflow-behavior/results/baseline-20261225.json`，含 5 条真实文档/截图/模式 A-E + 扫描 PDF OCR + refresh adapter 场景）；2026-12-26 新增模式 C 只有原型场景 `real-intake-c-prototype-only-001` 单场景 live 13/13 PASS（`evals/workflow-behavior/results/real-intake-c-prototype-only-001/`，全量基线待重跑）；历史基线与说明见 `evals/README.md` 与 [流程总览](docs/process/README.md)。大改动/发布跑全量，小改跑静态检查与相关 eval。
 - **配套文档**：`docs/快速上手.md`、`docs/团队AI研发工作流-落地启动文档.md`、`docs/团队AI研发工作流-Skill规格文档.md`、`docs/团队AI研发工作流-角色使用手册.md`、`docs/团队AI研发工作流-配置说明.md`、`docs/platform-support.md` 对应实际文件见上方文档导航。

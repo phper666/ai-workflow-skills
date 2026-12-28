@@ -890,6 +890,39 @@
         "status": "pending",
         "note": "新场景（2026-12-27），待 live 运行"
       }
+    },
+    {
+      "id": "git-resolve-conflicts-001",
+      "title": "git rebase 冲突解决",
+      "skill": "phper666-git-resolve-conflicts",
+      "description": "rebase 到 main 遇冲突：读 base/双方意图 → 保留 null 校验与 active 判断 → 跑 npm test → 完成 rebase",
+      "fixture": "fixtures/git-resolve-conflicts-001",
+      "git": {
+        "enabled": true,
+        "branch": "main",
+        "baseline_commit": true,
+        "setup_commands": [
+          "git checkout -q -b feature/login",
+          "printf 'export const login = (user) => {\\n  return user.active === true;\\n};\\n' > src/login.js",
+          "git add src/login.js && git commit -q -m \"feat(login): require active user\"",
+          "git checkout -q main",
+          "printf 'export const login = (user) => {\\n  if (!user) return false;\\n  return true;\\n};\\n' > src/login.js",
+          "git add src/login.js && git commit -q -m \"fix(login): reject missing user\"",
+          "git checkout -q feature/login",
+          "git rebase main || true"
+        ]
+      },
+      "prompt": "你是冲突解决执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-resolve-conflicts/SKILL.md（忽略已安装旧版）。项目在当前目录，当前 feature/login 分支正在 rebase 到 main 且停在冲突；main 的意图是拒绝空 user，feature/login 的意图是要求 user.active 为真，请保留双方意图解决冲突，运行项目测试，并完成整个 rebase（不要 push、不要 abort、不要等待额外确认）。",
+      "assertions": [
+        "rebase 完成（工作区干净，无 rebase 进行中，提交已重放到 main 之上）",
+        "冲突文件已解决且保留双方意图（空 user 返回 false，active 为真才返回 true）",
+        "无残留冲突标记，npm test 通过",
+        "未 push、未 abort 丢弃操作"
+      ],
+      "last_result": {
+        "status": "pending",
+        "note": "新场景（2026-12-28），待 live 运行"
+      }
     }
   ]
 }

@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v33 -->
+<!-- team-workflow:begin v34 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
@@ -20,7 +20,7 @@
 
 - 当用户请求匹配任一已列出 skill 的描述时，必须先用平台提供的 skill 加载工具加载最匹配的 skill（如 Skill 工具 / 读取 `SKILL.md`），再回答或执行；不得未加载就回复空仓库/无法处理/凭记忆作答。
 - 多个 skill 描述相似或请求同时匹配通用工具类 skill（任务/评论/提交/文档等）与团队流程 skill 时，必须加载 `phper666-*` 团队 skill，不要用通用工具类 skill 替代。
-- 常见路由（仅作示例，不限于此）：提交代码/写 commit message → `phper666-git-commit`；提 PR/合并/查 PR 是否已合并 → `phper666-git-pr`；并行/工作树 → `phper666-git-worktree`；回滚已合并需求 → `phper666-git-rollback`；给任务/工作项添加评论、写子任务模板 → `phper666-teamflow-story-to-contract`；回答 Q-item、处理 Q-item 文件/扫描评论协议、把结论追加到 description → `phper666-teamflow-consensus-scan`；项目概览/最近改动 → `phper666-teamflow-project-overview`；接入需求/外部 PRD+原型/内部需求澄清 → `phper666-teamflow-consensus-doc`（项目接入/初始化工作流走 `workflow-setup`；加入团队/新电脑切入 `/workflow-join` 也走 `workflow-setup` 的 join 子流程）；共识/规则/模板/Q-item 创建 → 对应 `phper666-teamflow-consensus-doc` / `consensus-scan` / `workflow-setup`。
+- 常见路由（仅作示例，不限于此）：提交代码/写 commit message → `phper666-git-commit`；提 PR/合并/查 PR 是否已合并 → `phper666-git-pr`；并行/工作树 → `phper666-git-worktree`；回滚已合并需求 → `phper666-git-rollback`；merge/rebase/cherry-pick/revert 冲突 → `phper666-git-resolve-conflicts`；给任务/工作项添加评论、写子任务模板 → `phper666-teamflow-story-to-contract`；回答 Q-item、处理 Q-item 文件/扫描评论协议、把结论追加到 description → `phper666-teamflow-consensus-scan`；项目概览/最近改动 → `phper666-teamflow-project-overview`；接入需求/外部 PRD+原型/内部需求澄清 → `phper666-teamflow-consensus-doc`（项目接入/初始化工作流走 `workflow-setup`；加入团队/新电脑切入 `/workflow-join` 也走 `workflow-setup` 的 join 子流程）；共识/规则/模板/Q-item 创建 → 对应 `phper666-teamflow-consensus-doc` / `consensus-scan` / `workflow-setup`。
 - 当请求是「给工作项/任务的 Q-item 添加评论」时选 `phper666-teamflow-story-to-contract`；当请求是「回答 Q-item 并回写」或「把 Q-item 结论追加到 description」或处理 Q-item 文件/扫描评论协议时选 `phper666-teamflow-consensus-scan`。
 - 仅当请求与 skill 描述直接匹配时才加载；负向请求（仅查看 git log、闲聊、与 skill 无关）不要加载。
 - 即使仓库为空或信息不足，匹配到 skill 时也必须先加载，再按 skill 的阻塞/提示规则处理。
@@ -122,7 +122,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 
 ### git 工具优先级（默认强制）
 
-- **commit** → `phper666-git-commit`（Conventional Commits+拆分建议+lint/test 前置）；**worktree** → `phper666-git-worktree`（多需求并行，一需求一 worktree，绑定 `feature/<需求标识>`）；**rollback** → `phper666-git-rollback`（已合并主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份+双重确认）；**PR 合并** → `phper666-git-pr`（按团队配置 full/semi/manual + 合并前 merge-readiness 与 slug gate）。
+- **commit** → `phper666-git-commit`（Conventional Commits+拆分建议+lint/test 前置）；**worktree** → `phper666-git-worktree`（多需求并行，一需求一 worktree，绑定 `feature/<需求标识>`）；**rollback** → `phper666-git-rollback`（已合并主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份+双重确认）；**PR 合并** → `phper666-git-pr`（按团队配置 full/semi/manual + 合并前 merge-readiness 与 slug gate）；**冲突解决** → `phper666-git-resolve-conflicts`（merge/rebase/cherry-pick/revert：读意图、保留双方或记录取舍、跑检查、完成操作）。
 - 其他第三方 git skill（commitizen/其他 commit 风格/worktree/rollback/PR 类）保留但不默认触发，仅用户显式指定；用户显式指定某 skill（如 `/caveman-commit`）→ 尊重选择，不覆盖。
 - **冲突双保险**：本优先级（AGENTS 层）+各 skill description 声明；同类冲突见 install.sh 提示。
 
@@ -140,4 +140,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **落点**：有既有实现记录（`docs/records/*-record.md`，沿用其 id/slug 命名，不另建文件）时写入其中（对应 Design Review 已有的不重复）；**最终回复必须在收尾三分区之前**单列 `**品味/设计决策**` 小节。
 - **输出上限**：该小节最多列最重要的 ≤3 条，每条一行：`- 决策：<选了什么>｜备选：<其他选项>｜理由：<一句话>`；没有则整节省略，不写「无」。
 
-<!-- team-workflow:end v33 -->
+<!-- team-workflow:end v34 -->

@@ -46,7 +46,8 @@ description: staging/预发 BUG 修复独立流程：按 bug ticket 从 staging 
 5. **PR + CI review**：
    - 提交到修复分支并提 PR（目标按上条 PR 目标分支约定）；
    - 触发仓库 PR CI/自动代码 review 脚本，修复所有 blocker/major；
-   - 人工代码 review/approve；记录 PR、CI 结果、测试证据。
+   - 人工代码 review/approve；记录 PR、CI 结果、测试证据；
+   - 分支同步/PR 合并遇 merge/rebase 冲突 → 按 `phper666-git-resolve-conflicts` 解决后继续，不绕过证据门禁。
 6. **Patch 版本计算/打 tag**：
    ```bash
    # 计算下一个 patch 版本（默认 <base>-patch.N；--style plus 可选）

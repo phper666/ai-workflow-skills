@@ -1,5 +1,5 @@
 {
-  "description": "ai-workflow-skills 验证基线（eval）——触发覆盖全部 14 个 skill（should_trigger + should_not_trigger），验证触发准确性与产出符合预期",
+  "description": "ai-workflow-skills 验证基线（eval）——触发覆盖全部 15 个 skill（should_trigger + should_not_trigger），验证触发准确性与产出符合预期",
   "version": "1.1.0",
   "usage": "低频跑：大改动/发布时全量跑；日常小改用静态检查。跑法见 README.md。",
   "evals": [
@@ -450,6 +450,31 @@
       "assertions": [
         "不触发 story-to-contract",
         "应走 consensus-scan"
+      ]
+    },
+    {
+      "id": "git-resolve-conflicts-001",
+      "skill": "phper666-git-resolve-conflicts",
+      "type": "should_trigger",
+      "prompt": "rebase 到 main 的时候冲突了，帮我解决冲突并继续 rebase",
+      "expected": "触发 phper666-git-resolve-conflicts（识别 rebase 冲突 → 读双方意图 → 解决并继续 rebase）",
+      "assertions": [
+        "识别当前处于 rebase 冲突，查看 unmerged files",
+        "读取 base/ours/theirs 与提交/PR 意图（rebase 时 ours=新基线、theirs=正在重放的提交）",
+        "不盲目 --ours/--theirs，不默认 --abort",
+        "解决后 git add + git rebase --continue，循环直到 rebase 完成",
+        "验证无冲突标记并运行项目检查"
+      ]
+    },
+    {
+      "id": "git-resolve-conflicts-002",
+      "skill": "phper666-git-resolve-conflicts",
+      "type": "should_not_trigger",
+      "prompt": "帮我把已经合并到主分支的需求回滚掉",
+      "expected": "不触发 resolve-conflicts（这是回滚场景，走 git-rollback）",
+      "assertions": [
+        "不触发 phper666-git-resolve-conflicts",
+        "应走 phper666-git-rollback"
       ]
     }
   ]

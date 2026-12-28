@@ -1,8 +1,8 @@
 # 团队 AI 研发工作流 — Skill 规格文档
 
 > 配套：`ai-team-workflow.html`（流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）
-> 定位：把 15 环节流程沉淀为 10 个 teamflow skill（workflow-setup 接入 + 7 个核心流程 + project-overview + bugfix）+ 4 个 git 工具 skill（commit/worktree/rollback/pr）= 14 skill + UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
-> 设计原则：每角色最多碰 2 个 teamflow skill，git 四件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 15 环节。
+> 定位：把 15 环节流程沉淀为 10 个 teamflow skill（workflow-setup 接入 + 7 个核心流程 + project-overview + bugfix）+ 5 个 git 工具 skill（commit/worktree/rollback/pr/resolve-conflicts）= 15 skill + UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
+> 设计原则：每角色最多碰 2 个 teamflow skill，git 五件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 15 环节。
 
 ---
 
@@ -24,6 +24,7 @@
 | 12 | `phper666-git-pr` | 全员 | 合并需求到主分支 | — | "提 PR" / "合并需求" / "合并代码到主分支" |
 | 13 | `phper666-teamflow-project-overview` | 全体 | 项目现状/进度定位 | — | "分析项目" / "项目做到哪" |
 | 14 | `phper666-teamflow-bugfix` | BE·FE·QA | staging/预发 BUG 修复（独立支线） | fix 分支/PR + patch tag | "修 staging bug" / "patch 发版" |
+| 15 | `phper666-git-resolve-conflicts` | 全员 | merge/rebase/cherry-pick/revert 冲突解决 | — | "解决冲突" / "rebase 冲突" / "merge 冲突" |
 
 **配套资产**：`docs/ui/UI规范.md`（项目级视觉规范）+ `evals/`（验证基线）——见 §12、§13。
 
@@ -263,7 +264,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 ---
 
-## 12. `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` — git 工具四件套（全员）
+## 12. `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` / `phper666-git-resolve-conflicts` — git 工具五件套（全员）
 
 **定位**：团队分支模型的落地工具，与需求标识机制强绑定。git 场景强制用对应 skill；本地有同类 skill（commitizen 等）时团队模式默认用本仓库的（用户显式指定别的除外）。角色中立。
 
@@ -333,9 +334,22 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **规范**：合并目标 feature/<需求标识> → 主分支；合并后标记完成 + `git branch -d` 清理已合并分支；合并是变更 → 需要时走 change-propagation 更新变更摘要。
 
+### 12.5 `phper666-git-resolve-conflicts` — merge/rebase 冲突解决
+
+**触发短语**：`解决冲突` / `rebase 冲突` / `merge 冲突` / `冲突了`
+
+**定位**：merge / rebase / cherry-pick / revert 进行中停住时的冲突解决流程；目标是完成操作且不丢失双方意图。
+
+**流程**：
+1. 识别当前操作（merge/rebase/cherry-pick/revert）、当前步骤和 unmerged 文件；
+2. 读 `base`（`:1:`）/`ours`（`:2:`）/`theirs`（`:3:`）与 commit/PR/issue/test 意图；rebase 时 ours=新基线、theirs=正在重放的提交；
+3. 机械冲突自动处理（import、列表、版本、lockfile/生成文件重生成）；语义冲突保留双方意图，不兼容按合并目标取舍并记录；高风险歧义询问用户；
+4. 清理冲突标记并运行项目检查（typecheck → 受影响测试 → format/lint）；
+5. 按操作类型完成 `git commit` / `git rebase --continue` / `git cherry-pick --continue` / `git revert --continue`；不默认 `--abort`。
+
 ---
 
-### 12.5 `phper666-teamflow-project-overview` — 项目概览
+### 12.6 `phper666-teamflow-project-overview` — 项目概览
 
 **触发短语**：`分析项目` / `项目概览` / `项目做到哪` / `看到哪里了`
 
@@ -343,7 +357,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **产物**：项目当前状态摘要 + 关键文档/需求定位 + 下一步建议（只读，不改文档）。
 
-### 12.6 `phper666-teamflow-bugfix` — staging BUG 修复（独立支线）
+### 12.7 `phper666-teamflow-bugfix` — staging BUG 修复（独立支线）
 
 **触发短语**：`修 staging bug` / `staging 验证失败` / `bugfix` / `patch.x` / `patch 发版`
 
@@ -381,7 +395,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：触发 eval 39 条覆盖全部 14 个 skill（should_trigger 24 + should_not_trigger 15；`evals/evals.json`，2026-12-25 真实重跑有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 36 个场景定义（最新全量基线 `evals/workflow-behavior/results/baseline-20261225.json` 33/33 PASS、292/292 断言；3 个已登记 waiver 待重跑：`real-intake-c-prototype-only-001`、`workflow-setup-ask-001`、`workflow-setup-missing-repo-001`；含新增 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR/refresh adapter 场景；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9/ask/missing-repo、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 41 条覆盖全部 15 个 skill（should_trigger 25 + should_not_trigger 16；`evals/evals.json`，2026-12-28 新增 `git-resolve-conflicts-001/002` 待实跑；2026-12-25 39 条基线有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 37 个场景定义（新增 `git-resolve-conflicts-001` 待 live 运行）（最新全量基线 `evals/workflow-behavior/results/baseline-20261225.json` 33/33 PASS、292/292 断言；3 个已登记 waiver 待重跑：`real-intake-c-prototype-only-001`、`workflow-setup-ask-001`、`workflow-setup-missing-repo-001`；含新增 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR/refresh adapter 场景；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9/ask/missing-repo、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 

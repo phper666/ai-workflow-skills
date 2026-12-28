@@ -145,7 +145,7 @@
 
 ### 5.3 T2：触发 eval（当前全量 34 条；历史验收稳定集 19 条）
 
-当前 `evals/evals.json` 共 34 条，覆盖全部 14 个 skill（`should_trigger` 20 + `should_not_trigger` 14）：
+当前 `evals/evals.json` 共 41 条，覆盖全部 15 个 skill（`should_trigger` 25 + `should_not_trigger` 16）：
 - 最新基线：`evals/trigger-eval/results/opencode-expanded-baseline.json` 34/34 PASS（opencode v2.6.6 / `opencode-go/deepseek-v4.1-flash`）；
 - `should_not_trigger` 必须**全部通过**；`should_trigger` 判定以目标 skill 实际被加载为准（超时/exit_code 另记）；
 - 失败项需记录原始 prompt、平台/模型、实际输出；
@@ -291,7 +291,7 @@
 | 原缺口 | 当前状态 / 证据 |
 |:--|:--|
 | 适配器描述过期（Jira/TAPD） | 已统一 6 载体适配器 + `adapters/carrier/interface.md`（`jira/tapd/feishu-task/github/linear/openproject`） |
-| skill 数量口径 13 vs 12 | 当前统一 14 个 skill（10 teamflow + 4 git）；`install.sh`/README/模板统计已对齐 |
+| skill 数量口径 13 vs 12 | 当前统一 15 个 skill（10 teamflow + 5 git）；`install.sh`/README/模板统计已对齐 |
 | 共识节数 14 vs 15 | 共识模板 15 节；文档与模板一致 |
 | `install.sh`/`workflow-setup` 硬编码 opencode | platform manifest + `adapters/platform/` + `agents-sync`；按平台映射/降级 |
 | 无确定性校验器/CI | `scripts/validate/*` + `workflow-check.py` + `validate-docs-consistency.py` + CI |
