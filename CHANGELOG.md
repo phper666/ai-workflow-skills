@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7.1 — 2026-12-29（workflow-setup：即便本机已有代码仓也必须逐仓确认 git 地址；共享配置禁写空 remote）
+
+- **必须询问代码仓 git 地址**：布局 A/B 下无论本机是否已有 BE/FE 仓库目录，都必须逐仓向用户确认 git 地址（remote URL）；本机仓可只读 `git remote get-url origin` 展示后让用户确认，不得从历史/配置/目录名猜测；用户明确无远程才记 N/A 并提示多机限制
+- **`layout_setup.py` 修复**：`plan` 新增 `missing_remotes` 与 `REMOTE_URL_MISSING` 警告；已给出本机路径但缺 remote 时共享 `团队配置.md` 写 `N/A（未提供 git 地址…）`，不再写空 `remote: ""`；`workflow.config.json` 仍只回填真实 remote
+- **SOP/SKILL**：Phase 0.8/0.9 明确「本机已有目录也要问 remote」，并说明 `plan` 警告含义；新增测试 `test_mode_a_local_without_remote_warns_and_never_writes_empty_remote`
+
 ## v1.8.0 — 2026-12-28（新增 phper666-git-resolve-conflicts；模板 v34）
 
 - 新增 `phper666-git-resolve-conflicts`：merge/rebase/cherry-pick/revert 冲突解决（识别操作与现场 → 读 base/ours/theirs 与提交意图 → 机械/语义冲突分类 → 验证 → 按操作类型完成 commit / --continue；不默认 `--abort`，不盲目选边）

@@ -343,7 +343,12 @@ def upsert_repo_section(text: str, repos: dict[str, dict]) -> str:
                 lines.append("- fe: N/A（未提供前端代码仓）")
             continue
         remote = repo.get("remote") or ""
-        lines.append(f'- {role}: {{ remote: "{remote}" }}')
+        if remote:
+            lines.append(f'- {role}: {{ remote: "{remote}" }}')
+        else:
+            lines.append(
+                f"- {role}: N/A（未提供 git 地址；本机路径见 .workflow/local-repos.json）"
+            )
     return upsert_section(text, heading, lines)
 
 
@@ -443,11 +448,22 @@ def build_plan(args: argparse.Namespace) -> dict:
         for role, repo in repos.items()
         if repo.get("needs_clone")
     ]
+    missing_remotes: list[str] = []
     for role, repo in repos.items():
         if repo.get("missing_local"):
             warnings.append(
                 f"{role} 本地路径不存在且无远程 URL: {repo['missing_local']}"
             )
+        if repo.get("local") and not repo.get("remote"):
+            missing_remotes.append(role)
+            warnings.append(
+                f"{role} 已有本地仓库但未提供 git 地址（remote URL）：请向用户确认并传 --{role}-remote；"
+                f"用户明确无远程时保持 N/A（仅本机可用，其他成员无法 clone/校验 remote）"
+            )
+    if missing_remotes:
+        warnings.append(
+            "REMOTE_URL_MISSING: " + ",".join(missing_remotes) + "（共享团队配置不会写空 remote）"
+        )
     return {
         "mode": mode,
         "repo": str(primary),
@@ -456,6 +472,7 @@ def build_plan(args: argparse.Namespace) -> dict:
         "docs_root_path": str(docs_root_path),
         "project_root": str(project_root),
         "repos": repos,
+        "missing_remotes": missing_remotes,
         "pending_clones": pending_clones,
         "needs_clone_confirmation": bool(pending_clones),
         "warnings": warnings,

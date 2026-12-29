@@ -122,6 +122,28 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertFalse(again["changed"], again)
         self.assertEqual(again["operations"], [])
 
+    def test_mode_a_local_without_remote_warns_and_never_writes_empty_remote(self) -> None:
+        docs = self.make_repo("docs-local-only")
+        be = self.make_repo("be-local-only")
+        code, plan = self.run_layout(
+            "plan", "--mode", "A", "--repo", str(docs), "--be-local", str(be)
+        )
+        self.assertEqual(code, 0, plan)
+        self.assertEqual(plan["plan"]["missing_remotes"], ["be"])
+        self.assertTrue(
+            any("REMOTE_URL_MISSING" in w for w in plan["plan"]["warnings"]), plan
+        )
+        code, applied = self.run_layout(
+            "apply", "--mode", "A", "--repo", str(docs), "--be-local", str(be), "--confirm"
+        )
+        self.assertEqual(code, 0, applied)
+        team = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertNotIn('remote: ""', team)
+        self.assertIn("N/A（未提供 git 地址", team)
+        self.assertTrue(
+            any("未提供 git 地址" in w for w in applied["warnings"]), applied
+        )
+
     def test_mode_a_multi_project_docs_root(self) -> None:
         docs = self.make_repo("docs-multi")
         be = self.make_repo("be-multi")
