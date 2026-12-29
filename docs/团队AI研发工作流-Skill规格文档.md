@@ -1,6 +1,6 @@
 # 团队 AI 研发工作流 — Skill 规格文档
 
-> 配套：`ai-team-workflow.html`（流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）
+> 配套：`ai-team-workflow.html`（流程可视化）· `ai-workflow-scenarios.html` / `ai-workflow-scenarios.svg`（全部支持场景流程图）· `团队AI研发工作流-落地启动文档.md`（落地手册）
 > 定位：把 15 环节流程沉淀为 10 个 teamflow skill（workflow-setup 接入 + 7 个核心流程 + project-overview + bugfix）+ 5 个 git 工具 skill（commit/worktree/rollback/pr/resolve-conflicts）= 15 skill + UI 规范 + 验证基线，分角色使用，可插拔接入任意项目。
 > 设计原则：每角色最多碰 2 个 teamflow skill，git 五件套全员按需；触发用自然语言短句；写权分区无冲突；覆盖全部 15 环节。
 
@@ -23,7 +23,7 @@
 | 11 | `phper666-git-rollback` | 全员 | 回滚/撤销时 | — | "回滚" / "撤销" / "撤掉这个需求" |
 | 12 | `phper666-git-pr` | 全员 | 合并需求到主分支 | — | "提 PR" / "合并需求" / "合并代码到主分支" |
 | 13 | `phper666-teamflow-project-overview` | 全体 | 项目现状/进度定位 | — | "分析项目" / "项目做到哪" |
-| 14 | `phper666-teamflow-bugfix` | BE·FE·QA | staging/预发 BUG 修复（独立支线） | fix 分支/PR + patch tag | "修 staging bug" / "patch 发版" |
+| 14 | `phper666-teamflow-bugfix` | BE·FE·QA | 发布环境（staging/预发等，按团队）BUG 修复（独立支线） | fix 分支/PR + patch tag | "修 staging bug" / "预发 bug" / "patch 发版" |
 | 15 | `phper666-git-resolve-conflicts` | 全员 | merge/rebase/cherry-pick/revert 冲突解决 | — | "解决冲突" / "rebase 冲突" / "merge 冲突" |
 
 **配套资产**：`docs/ui/UI规范.md`（项目级视觉规范）+ `evals/`（验证基线）——见 §12、§13。
@@ -54,7 +54,7 @@
 2. **布局模式与多仓检查（Phase 0.8）**：判定 A 独立文档仓 / B 文档放 BE 仓 / C 单项目仓；多业务共享文档仓用 `workflow.config.json`（`businesses`/`docs_root`）与 `--scope`；远程代码仓 URL 仅用户确认后 `layout_setup.py --confirm-clone` clone，本机路径写入 docs 仓 `.workflow/local-repos.json`（git-ignored，共享文件只写 remote URL；解析用 `layout_setup.py where`）；文档仓必须本地 checkout
 3. **环境检测（Phase 1）**：识别可用 PM 载体（Jira / TAPD / 飞书任务 / GitHub Issues / Linear / OpenProject，或 `local-file`）→ 决定 Q-items 适配器；确认本地文档仓库
 4. **可选工具检查配置（Phase 1.5）**：可跳过；按用户选择默认/自定义/不配置写 `docs/spec/tools.json`（选推荐默认时自动检测并安装缺失默认工具最新版，已有工具不升级；不阻断）
-5. **目录与模板（Phase 2）**：`setup.py plan/apply --confirm/verify` 幂等建目录、seed `docs/quality/` 质量基线并写 provenance、缺失时写 `AGENTS.md` 接入标记；其余模板生成时按需读 skill references，**不复制到项目**；旧无 provenance 副本用 `template_sync.py adopt` 迁移/保留定制
+5. **目录与模板（Phase 2）**：`setup.py plan/apply --confirm/verify` 幂等建目录、seed `docs/quality/` 质量基线并写 provenance、缺失时写 `AGENTS.md` 接入标记；其余模板生成时按需读 skill references，**不复制到项目**；无 provenance 副本按 unmanaged 报告并跳过，不覆盖、不迁移
 6. **规则索引与载体（Phase 3–4.5）**：建 `docs/spec/规则索引.md`（`CON-R-{需求标识}-{序号}` 起，存量 `CON-R001` 兼容）；初始化 Q-items 载体地址（`docs/spec/团队配置.md`）并按 `adapters/carrier/setup.md` 做状态就绪检查/status_map
 7. **角色账号与模式配置（Phase 5–5.7）**：登记角色→账号映射（`roles`）；在 `docs/spec/团队配置.md` 写三张两级表（合并模式 full/semi/manual、评审机制 self-check/review/review-auto/gate、worktree 模式 auto/always/manual）；切模式只改配置
 8. **代码仓开发规范与导航（Phase 0.9 / Phase 6 / Phase 7）**：Phase 0.9 用 `layout_setup.py apply` 或 `template_sync.py seed` 把 BE/FE 开发规范落到各自代码仓 `docs/development/` 并在仓根 `AGENTS.md` 链接（拆分仓写 `team-workflow-docs-pointer` 文档仓指针；不复制进共享 docs 仓）；Phase 6 写项目 `AGENTS.md` 的 `team-workflow` 接入短段（模板全文留全局）；`--existing` / 已有存量文档走 Phase 7 增量接入，不重写存量
@@ -74,10 +74,10 @@
 - 产品/PM 确认后保存唯一当前 accepted 基线：`inputs/<slug>.json` + `docs/prd/<首次日期>-<slug>-prd.md` + UI 类 `docs/prototype/<首次日期>-<slug>-prototype/`；后续接受更新覆盖同一路径，禁止 `snapshots/` 历史快照目录；PRD/原型冲突、不可读或未确认不落基线。
 - 触发支持自然语言语义 + 固定口令兜底（同一 SOP）；入口不清只问一句，不默认切审查模式。
 - 阶段边界：审查问题 `R-xxx`（`inputs/<slug>-review.md`）→ 共识草稿 §11 `U-xxx` → 共识基线发布后 `consensus-scan`/PM 反向提问创建正式 `Q-xxx` 并绑定当前共识版本；已关闭 R/U 不重复建 Q。
-- 校验：`validate-intake.sh` + `intake-index.py` 生成/校验 `docs/spec/输入索引.md`；旧项目没有 inputs 仍兼容原 PRD/原型路径。
+- 校验：`validate-intake.sh` + `intake-index.py` 生成/校验 `docs/spec/输入索引.md`；所有需求必须有 `inputs/<slug>.json`（不兼容无元数据旧路径）。
 
 **Phases**：
-1. **建文档**：从 accepted 基线（兼容旧 PRD/原型）按 15 节模板采集业务事实（流程/状态机/权限/字段/规则/枚举/第三方/未决项/页面/后端任务/端差异）；关键规则建编号+事实来源；显式记录未决项（§11 `U-xxx`）、适用范围、不做事项
+1. **建文档**：从 accepted 基线（`inputs/<slug>.json` + PRD/原型）按 15 节模板采集业务事实（流程/状态机/权限/字段/规则/枚举/第三方/未决项/页面/后端任务/端差异）；关键规则建编号+事实来源；显式记录未决项（§11 `U-xxx`）、适用范围、不做事项
 2. **需求标识 + 命名规范**：共识文档命名 `共识-{模块}-{需求标识}.md`（如 `共识-桌面壳-m1.md`）。**需求标识** = 复杂需求用 PRD slug（PRD 文件名 slug，如 `2026-08-14-m1-prd.md` → `m1`），常规需求用需求 slug（手给短标识如 `login`）；无 PRD 的常规需求 → 建共识时手给需求 slug，检测 `docs/` 已用 slug 避免重复（有 → 改 `login2`）；intake 自动推导并检查跨 inputs/共识/契约冲突。同模块不同需求文档名不冲突，各需求独立隔离
 3. **规则编号**：关键业务规则稳定编号 `CON-R-{需求标识}-{序号}` 起（如 `CON-R-m1-001`——**各需求独立编号域，不撞号**）；查 `docs/spec/规则索引.md` 现有编号避免冲突；存量 `CON-R001` 历史编号不重排（新规则用新格式）
 4. **发布基线**：升版本号+更新时间；绑定 accepted 输入基线（`inputs/<slug>.json`）、原型、Jira Epic/父需求、来源链接；生成扫描通知（范围+截止时间）
@@ -357,17 +357,17 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **产物**：项目当前状态摘要 + 关键文档/需求定位 + 下一步建议（只读，不改文档）。
 
-### 12.7 `phper666-teamflow-bugfix` — staging BUG 修复（独立支线）
+### 12.7 `phper666-teamflow-bugfix` — 发布环境 BUG 修复（独立支线）
 
-**触发短语**：`修 staging bug` / `staging 验证失败` / `bugfix` / `patch.x` / `patch 发版`
+**触发短语**：`修 staging bug` / `预发 bug` / `staging 验证失败` / `bugfix` / `patch.x` / `patch 发版`
 
-**定位**：产品/QA 在 staging/预发发现实现 bug 时的独立轻量流程，不强制共识/契约/Design 四件套；若发现规则/契约错误则回 Q-item/变更传播更新四件套后再修。
+**定位**：产品/QA 在任一发布验证环境（test/uat/preprod/staging 等，团队自定义、不限环境数量；不绑固定两环境）发现实现 bug 时的独立轻量流程，不强制共识/契约/Design 四件套；若发现规则/契约错误则回 Q-item/变更传播更新四件套后再修。
 
 **流程**：
-1. 从 staging 对应 tag 拉 `fix/<ticket-key>` 分支；复现并记录证据；
+1. 从目标环境对应发布基线（优先 tag，无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>` 分支；复现并记录证据；
 2. 失败测试/TDD 修复 + 回归；提交 PR 走 CI 自动 review + 人工 review；
-3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <staging-tag> [--style dash|plus]` 计算下一个 `patch.x`（`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
-4. 人工发版 staging → 产品/QA 验证通过后人工关单；不自动关单/改父状态/猜负责人。
+3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布基线> [--style dash|plus]` 计算下一个 `patch.x`（`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
+4. 人工发版到目标环境 → 产品/QA 验证通过后人工关单；按团队发布流程晋级后续环境/生产；不自动关单/改父状态/猜负责人。
 5. 产物：修复记录可写 `docs/records/<ticket>-bugfix-record.md`；可复用经验按 lesson-deposit 沉淀。
 
 ## 13. UI 规范（`docs/ui/UI规范.md`）
@@ -395,7 +395,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：触发 eval 41 条覆盖全部 15 个 skill（should_trigger 25 + should_not_trigger 16；`evals/evals.json`，2026-12-28 新增 `git-resolve-conflicts-001/002` 单跑 live 2/2 PASS（`evals/trigger-eval/results/opencode-git-resolve-conflicts.json`）；2026-12-25 39 条基线有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 37 个场景定义（新增 `git-resolve-conflicts-001` 单场景 live 7/7 PASS，`results/git-resolve-conflicts-001/`）（最新全量基线 `evals/workflow-behavior/results/baseline-20261225.json` 33/33 PASS、292/292 断言；4 个已登记 waiver/待全量重跑：`real-intake-c-prototype-only-001`、`workflow-setup-ask-001`、`workflow-setup-missing-repo-001`、`git-resolve-conflicts-001`；含新增 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR/refresh adapter 场景；覆盖 git commit/pr/rollback/worktree、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9/ask/missing-repo、tech-design 复杂/常规）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 41 条覆盖全部 15 个 skill（should_trigger 25 + should_not_trigger 16；`evals/evals.json`，2026-12-28 新增 `git-resolve-conflicts-001/002` 单跑 live 2/2 PASS（`evals/trigger-eval/results/opencode-git-resolve-conflicts.json`）；2026-12-25 39 条基线有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 37 个场景定义（**2026-12-29 全量基线 37/37 PASS、326/326 断言**，`evals/workflow-behavior/results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers；含新增 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR/refresh adapter + 模式 C 只有原型场景 + workflow-setup ask/missing-repo + git-resolve-conflicts；覆盖 git commit/pr/rollback/worktree/resolve-conflicts、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9/ask/missing-repo、tech-design 复杂/常规；历史 2026-12-25 基线 33/33 保留 `baseline-20261225.json`）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 

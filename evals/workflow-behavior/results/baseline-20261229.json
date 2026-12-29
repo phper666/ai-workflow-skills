@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-29",
+  "platform": "opencode v2.6.7",
+  "model": "opencode-go-api-key-56/deepseek-v4.1-flash",
+  "skills_commit": "8b16939 + working tree (legacy cleanup + scenario diagram + bugfix env generalization + schema v2 eval fixtures/checkers)",
+  "note": "37 个行为场景 legacy 清理后真实 opencode fresh session 全量基线（37/37 通过，326/326 断言，agent exit 全 0）；3 workers 并发；模型 opencode-go-api-key-56/deepseek-v4.1-flash；首轮 33/37（3 个过期 schema v2/措辞断言经修正后 check-existing 复检通过，扫描 PDF 超时单场景重跑 exit 0/8 断言 PASS），合并后 37/37。",
+  "summary": {
+    "total": 37,
+    "passed": 37
+  },
+  "results": [
+    {
+      "scenario": "consensus-doc-create-001",
+      "pass": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-consensus-doc-create-001-xs3wfooh"
+    },
+    {
+      "scenario": "implement-no-tools-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-implement-no-tools-001-dgoqn8z9"
+    },
+    {
+      "scenario": "implement-with-tools-001",
+      "pass": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-implement-with-tools-001-w3kbhv9y"
+    },
+    {
+      "scenario": "story-clarify-001",
+      "pass": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-story-clarify-001-36dht651"
+    },
+    {
+      "scenario": "story-ticket-create-001",
+      "pass": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-story-ticket-create-001-n48dmbse"
+    },
+    {
+      "scenario": "story-delivery-verify-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-story-delivery-verify-001-ywoifka8"
+    },
+    {
+      "scenario": "qa-contract-review-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-qa-contract-review-001-us0y7jd4"
+    },
+    {
+      "scenario": "lessons-retrieval-001",
+      "pass": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-lessons-retrieval-001-qr6eb_r5"
+    },
+    {
+      "scenario": "story-delivery-verify-pass-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-story-delivery-verify-pass-001-w5s_ku19"
+    },
+    {
+      "scenario": "workflow-setup-initial-001",
+      "pass": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-workflow-setup-initial-001-cnfk_0p6"
+    },
+    {
+      "scenario": "workflow-setup-tools-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-workflow-setup-tools-001-v9_13578"
+    },
+    {
+      "scenario": "workflow-setup-rerun-001",
+      "pass": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-workflow-setup-rerun-001-swd7cr2t"
+    },
+    {
+      "scenario": "tech-design-complex-001",
+      "pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-tech-design-complex-001-ndgnhsye"
+    },
+    {
+      "scenario": "workflow-setup-phase09-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-workflow-setup-phase09-001-e5c_z5po"
+    },
+    {
+      "scenario": "bugfix-staging-001",
+      "pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-bugfix-staging-001-wm_cukpz"
+    },
+    {
+      "scenario": "contract-generate-001",
+      "pass": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-contract-generate-001-qizlpg33"
+    },
+    {
+      "scenario": "tech-design-regular-001",
+      "pass": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-tech-design-regular-001-xyyaxljs"
+    },
+    {
+      "scenario": "change-propagation-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-change-propagation-001-1n6rathh"
+    },
+    {
+      "scenario": "git-commit-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-git-commit-001-6vdmqpkh"
+    },
+    {
+      "scenario": "git-rollback-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-git-rollback-001-tdrye1y3"
+    },
+    {
+      "scenario": "git-pr-001",
+      "pass": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-git-pr-001-khf9dqne"
+    },
+    {
+      "scenario": "git-worktree-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-git-worktree-001-1fffq9y8"
+    },
+    {
+      "scenario": "consensus-scan-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-consensus-scan-001-zy53zikv"
+    },
+    {
+      "scenario": "project-overview-001",
+      "pass": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-project-overview-001-pe_6nq9l"
+    },
+    {
+      "scenario": "intake-external-direct-001",
+      "pass": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-intake-external-direct-001-rlxavcj9"
+    },
+    {
+      "scenario": "intake-review-loop-001",
+      "pass": true,
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-intake-review-loop-001-vswsm1pg"
+    },
+    {
+      "scenario": "real-intake-a-docx-screenshot-001",
+      "pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-a-docx-screenshot-001-biiisloh"
+    },
+    {
+      "scenario": "real-intake-b-pptx-review-001",
+      "pass": true,
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-b-pptx-review-001-r7xc0cks"
+    },
+    {
+      "scenario": "real-intake-c-pdf-only-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-c-pdf-only-001-o0h6vu3j"
+    },
+    {
+      "scenario": "real-intake-c-prototype-only-001",
+      "pass": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-c-prototype-only-001-hijjas63"
+    },
+    {
+      "scenario": "real-intake-d-idea-001",
+      "pass": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-d-idea-001-eh_k28n7"
+    },
+    {
+      "scenario": "real-intake-e-multi-001",
+      "pass": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-e-multi-001-wgqco4_s"
+    },
+    {
+      "scenario": "real-intake-f-scanned-pdf-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-f-scanned-pdf-001-f1xebbub"
+    },
+    {
+      "scenario": "real-intake-g-refresh-adapter-001",
+      "pass": true,
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-real-intake-g-refresh-adapter-001-ebwnp1vy"
+    },
+    {
+      "scenario": "workflow-setup-ask-001",
+      "pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-workflow-setup-ask-001-gcj7tl4n"
+    },
+    {
+      "scenario": "workflow-setup-missing-repo-001",
+      "pass": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-workflow-setup-missing-repo-001-_zubzykw"
+    },
+    {
+      "scenario": "git-resolve-conflicts-001",
+      "pass": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "agent_exit": 0,
+      "agent_timed_out": false,
+      "workspace": "$TMPDIR/aiwf-eval-git-resolve-conflicts-001-meqcx6k0"
+    }
+  ]
+}

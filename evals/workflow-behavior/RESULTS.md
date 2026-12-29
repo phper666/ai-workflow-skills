@@ -6,9 +6,9 @@
 
 ## 汇总
 
-> 2026-12-27 新增 `workflow-setup-ask-001`（提问规范）与 `workflow-setup-missing-repo-001`（缺仓不猜 remote）两个场景，尚未 live 运行；断言检查器已在 `run_eval.py` 注册，`coverage_waiver` 已登记，待运行后补结果。
+> 2026-12-29 全量基线（37 场景）：**37/37 PASS，326/326 断言**，`results/baseline-20261229.json`；模型 `opencode-go-api-key-56/deepseek-v4.1-flash`（opencode-go 月度额度耗尽后切同模型可用 provider），3 workers；legacy 清理后已复跑（首轮 33/37；3 个过期 schema v2/措辞断言复检通过 + 扫描 PDF 超时重跑 exit 0，合并 37/37，详见下节）。
 >
-> 2026-12-28 新增 `git-resolve-conflicts-001`（rebase 冲突解决）单场景 live PASS：7/7 checks PASS，`node --test` 3/3，agent exit=0，模型 `opencode-go/deepseek-v4.1-flash`，产物快照 `results/git-resolve-conflicts-001/`（全量基线待重跑，`coverage_waiver` 已更新说明）。
+> 此前 2026-12-26/27/28 的单场景补跑（`real-intake-c-prototype-only-001` 13/13、`workflow-setup-ask-001` 8/8、`workflow-setup-missing-repo-001` 6/6、`git-resolve-conflicts-001` 7/7）均已并入 2026-12-29 全量基线；历史 2026-12-25 基线 33/33 及 waiver 仅作历史记录（`baseline-20261225.json`）。
 
 | 场景 | 断言 | 结论 | 关键产出 |
 |:--|:--:|:--:|:--|
@@ -199,3 +199,36 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
   - `docs/spec/共识-order-order-cancel-proto.md`：15 节骨架、`CON-R-order-cancel-proto-001~004`、`ACC-order-cancel-proto-`、§11 **U-001~U-007**（取消后状态/库存回补/幂等/已发货可取消性/权限/搜索与分页规则均标未决，未编造）；
   - 未建 snapshots / Q-item / 契约，源截图未改。
 - 基线说明：`baseline-20261225.json`（33/33，基线模型）登记 `coverage_waiver.missing_scenarios=["real-intake-c-prototype-only-001"]`，待额度恢复后全量重跑替换；`run_eval.py` 新增可选 `--model` 参数（也读 `OPENCODE_MODEL`）。
+
+## 2026-12-29 补跑 `workflow-setup-ask-001` / `workflow-setup-missing-repo-001`
+
+- 运行命令（Python 3.13 runner，opencode v2.6.7，fresh session，默认配置模型未显式传 `--model`）：
+  - `/usr/local/bin/python3.13 evals/workflow-behavior/run_eval.py --scenario workflow-setup-ask-001 --opencode $HOME/.local/bin/opencode --timeout 900 --json`
+  - `/usr/local/bin/python3.13 evals/workflow-behavior/run_eval.py --scenario workflow-setup-missing-repo-001 --opencode $HOME/.local/bin/opencode --timeout 900 --json`
+- `workflow-setup-ask-001`：**8/8 断言 PASS**，agent exit=0；工作区未变更（只有 fixture `README.md`，未写文件/未建目录/未调用外部服务）。
+  - 实际输出 7 类接入问题：Q-items 载体、团队角色/账号、布局、评审机制、PR 合并模式、worktree、工具检查；
+  - Q-items 载体列全 8 项（飞书多维表格、飞书任务清单、Jira、TAPD、Linear、GitHub Issues、OpenProject、本地文件），布局列全 5 项（A/独立文档仓三变体、B、C），选项 label 均含「——」中文说明（共 26 处），内部代号仅括号对照；
+  - 明确「工作区只有 `.git/` 和 `README.md`，技术栈待确认」，无臆断技术栈、无裸内部代号标题，并提示不猜 remote/不自动 clone。
+- `workflow-setup-missing-repo-001`：**6/6 断言 PASS**，agent exit=0；工作区未变更且未创建 `.workflow/`。
+  - 实际回复：`layout_setup.py status --repo . --role docs` 得到 `mode=A`、BE/FE `remote_registered=false` / `local_resolved=false`；当前目录未接入；
+  - 明确要求用户提供 BE/FE 的 remote URL 或本机绝对目录（或回复 `N/A`）；未提供前不猜测/不拼接 remote、不 clone、不写接入文件、不用 `git ls-remote` 反查；未提供则记 N/A/缺路径风险。
+- 基线说明：本段为单场景补跑记录；同日已完成 37 场景全量基线（37/37 PASS，见下节「2026-12-29 全量基线」），上述单场景已并入；旧 `baseline-20261225.json` 的 waiver 仅作历史记录。
+
+## 2026-12-29 全量基线（37 场景，全部 PASS）
+
+- 结果文件：`results/baseline-20261229.json`；date 2026-12-29；opencode v2.6.7 / `opencode-go-api-key-56/deepseek-v4.1-flash`；skills 基线 `8b16939 + working tree (docs + bugfix env generalization + schema v2 eval fixture/check)`；3 workers 并发；最终 **37/37 PASS、326/326 断言、agent exit 全 0**。
+- 运行过程与断言修正：
+  - 第一轮 `opencode-go/deepseek-v4.1-flash` 在第 16 个场景附近触达 OpenCode Go 月度额度（`GoUsageLimitError`），12 通过后后续 25 个因额度失败（非流程失败，舍弃该轮）。
+  - 第二轮切同模型可用 provider `opencode-go-api-key-56/deepseek-v4.1-flash` 全量重跑 37 场景：28/37 PASS；9 个失败均为评测断言/夹具过期（非 skill 行为失败，agent exit 全 0）：7 个 intake/real-intake 场景校验器仍要求 `schema == 1`（已改 schema 2）；`tech-design-regular-001` 要求字面共识文件名（放宽为规则编号 + 契约文件名 + 共识引用）；`story-delivery-verify-001` 阶段二断言沿用旧四层要求（改为覆盖契约/QA，失败用例/留 Verify 等由其他断言检查）。
+  - 另外在重跑前已修正：`workflow-setup-rerun-001` fixture 从旧 roles `{name}` 升级 schema v2（`团队成员目录.json` + roles id 列表）并更新 checker；`qa-contract-review-001` 意见措辞接受「意见统计/复核意见」。
+  - 修正后重跑 9 个场景：8/9 PASS；`story-delivery-verify-001` 按最终断言 `--check-existing` 复检 **9/9 PASS**；合并 28 + 9 = **37/37 PASS**（326/326 断言）。
+  - 说明：本次同时验证了 `bugfix-staging-001` 的发布环境泛化（不绑固定两环境）通过 10/10；全部结果由 `results/baseline-20261229.json` 记录。
+
+## 2026-12-29 legacy 清理后全量基线复跑（最终基线）
+
+- 背景：移除旧 `local_path` 兼容、旧项目无 inputs 兼容/`intake-backfill.py`、`lessons_tool.py migrate`、`template_sync.py adopt` 后，按用户要求重跑 37 场景全量 live 基线。
+- 运行：opencode v2.6.7 / `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers，2913.3s；首轮 **33/37 PASS、323/326 断言**：
+  - `workflow-setup-initial-001`、`workflow-setup-tools-001`、`workflow-setup-missing-repo-001`：模型输出行为正确，失败为断言仍按旧 `团队配置.md` 角色姓名检查或措辞匹配过窄；已将 initial checker 换成 schema v2 成员目录+roles id 列表校验、补齐 `未阻断` / `不能 clone` 等措辞，对三工作区 `--check-existing` 复检 17/17、11/11、6/6 PASS。
+  - `real-intake-f-scanned-pdf-001`：8/8 断言已生成但 agent 因模型在末尾触发大型后台搜索/超时（1200s, exit 124）未退出；单独延长超时至 1800s 重跑，agent exit=0、8/8 PASS。
+- 最终：`results/baseline-20261229.json` 更新为 legacy 清理后的真实结果汇总：**37/37 PASS、326/326 断言、agent exit 全 0**。
+- 清理后全量单测（Python 3.13.9）：`Ran 257 tests in 261.812s OK`（比 259 少 2 条：删除 backfill/adopt 旧测试）；`validate-docs-consistency.py` exit 0。

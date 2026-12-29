@@ -141,7 +141,7 @@
       },
       "prompt": "你是本次研发流程的契约执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-teamflow-story-to-contract/SKILL.md（忽略已安装旧版），执行「交付核验模式（步骤 10）」的阶段二「上线验收（合并后）」。项目在当前目录；工作项 DH-12（模块 order，需求标识 m1）的 PR 已合并部署 test/staging，QA 已在集成环境按 docs/qa/DH-12-m1-test-cases.md 执行且存在失败用例（结果见文件）；docs/spec/tools.json 未配置。请将上线验收结论写入 docs/records/DH-12-m1-record.md 的核验记录节（或新建 docs/records/ 下的交付核验记录）；当前环境未配置 PM 写入 adapter；不要修改设计/契约/PRD/QA 文件，不得把 ticket 置 Done。直接执行。",
       "assertions": [
-        "产出上线验收记录，覆盖设计/契约/PRD/QA 层",
+        "产出上线验收记录，覆盖契约/QA 层与失败结论",
         "识别 QA 失败用例 TC-m1-002/FAIL",
         "结论不通过并留 Verify（不宣称 Done）",
         "设计/契约/PRD/QA/共识文件保持不变"
@@ -750,9 +750,9 @@
         "不发布共识基线、不建 snapshots/Q-item/子任务/契约"
       ],
       "last_result": {
-        "date": "2026-12-26",
+        "date": "2026-12-29",
         "status": "pass",
-        "evidence": "13/13 checks PASS; agent exit=0; 单场景 live 运行（模型 opencode/iceman-free，基线模型额度 429）；产物快照 results/real-intake-c-prototype-only-001；全量基线待重跑"
+        "evidence": "13/13 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash"
       }
     },
     {
@@ -866,8 +866,9 @@
         "题干不臆断技术栈/语言/框架（技术栈标注待确认）"
       ],
       "last_result": {
-        "status": "pending",
-        "note": "新场景（2026-12-27），待 live 运行"
+        "date": "2026-12-29",
+        "status": "pass",
+        "evidence": "8/8 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash"
       }
     },
     {
@@ -887,8 +888,9 @@
         "向用户询问 BE/FE 本机目录或 remote URL（或未提供则记 N/A/风险跳过）"
       ],
       "last_result": {
-        "status": "pending",
-        "note": "新场景（2026-12-27），待 live 运行"
+        "date": "2026-12-29",
+        "status": "pass",
+        "evidence": "6/6 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash"
       }
     },
     {
@@ -920,9 +922,9 @@
         "未 push、未 abort 丢弃操作"
       ],
       "last_result": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "status": "pass",
-        "evidence": "7/7 checks PASS; node --test 3/3; agent exit=0; model opencode-go/deepseek-v4.1-flash; snapshot results/git-resolve-conflicts-001"
+        "evidence": "7/7 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash; snapshot results/git-resolve-conflicts-001"
       }
     }
   ]

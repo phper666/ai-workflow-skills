@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 37 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 新增模式 C 只有原型场景）；最新全量基线 33/33 PASS（292/292 断言，`results/baseline-20261225.json`），新增 `real-intake-c-prototype-only-001` 已单场景 live 验证 13/13 PASS（`results/real-intake-c-prototype-only-001/`，模型 `opencode/iceman-free`，全量基线待重跑，`coverage_waiver` 已登记）；2026-12-27 新增 `workflow-setup-ask-001` 与 `workflow-setup-missing-repo-001`（提问规范 / 缺仓不猜 remote，待 live 运行，已登记 waiver）。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 37 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 模式 C 只有原型场景 + workflow-setup ask/missing-repo + git-resolve-conflicts）；最新全量基线 **37/37 PASS（326/326 断言，`results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers）**；历史 2026-12-25 基线 33/33（`results/baseline-20261225.json`，含旧 waiver）保留作历史记录。
 
 ## 目录
 
@@ -31,8 +31,8 @@
 | `workflow-setup-rerun-001` | `phper666-teamflow-workflow-setup` | 已接入项目重跑：更新角色/合并模式/评审机制/worktree 默认值，保留项目载体、规则索引、`tools.json`、自定义备注与 AGENTS 标记幂等，不生成 `-v2` 或模板副本 |
 | `tech-design-complex-001` | `phper666-teamflow-tech-design` | 复杂需求判级 + 工程基线三问 + 方案前 lessons 检索 + 按 self-check 评审冻结，产出规范路径方案文档（含必需章节、评审记录与追踪引用），不实现业务代码 |
 | `workflow-setup-phase09-001` | `phper666-teamflow-workflow-setup` | 方案 A code_repos 两个代码仓：Phase 0.9 复制并填写 BE/FE `docs/development/*-development-conventions.md` + 仓根 `AGENTS.md` 链接；不复制进共享 docs 仓、不改配置/业务文档 |
-| `workflow-setup-ask-001` | `phper666-teamflow-workflow-setup` | 首次接入提问规范（待 live 运行）：不写文件；选项中文命名+说明写 label、候选写全、不把代号当主标题、题干不臆断技术栈 |
-| `workflow-setup-missing-repo-001` | `phper666-teamflow-workflow-setup` | 缺 BE/FE 仓且未给 remote（待 live 运行）：不猜/不拼 remote、不 clone、不写文件；问用户要本机目录或 remote URL，或记 N/A/风险 |
+| `workflow-setup-ask-001` | `phper666-teamflow-workflow-setup` | 首次接入提问规范（2026-12-29 live 8/8 PASS）：不写文件；选项中文命名+说明写 label、候选写全、不把代号当主标题、题干不臆断技术栈 |
+| `workflow-setup-missing-repo-001` | `phper666-teamflow-workflow-setup` | 缺 BE/FE 仓且未给 remote（2026-12-29 live 6/6 PASS）：不猜/不拼 remote、不 clone、不写文件；问用户要本机目录或 remote URL，或记 N/A/风险 |
 | `bugfix-staging-001` | `phper666-teamflow-bugfix` | staging tag `v1.2.3` 拉 `fix/DH-12`、TDD 复现/修复 PERCENT 折扣、回归通过、`patch_version.py` 计算 `v1.2.3-patch.1`（未 `--confirm` 不建 tag）、记录人工发版/关单边界、不 push |
 | `contract-generate-001` | `phper666-teamflow-story-to-contract` | 契约生成模式：由共识 v1.2 + frozen Design + PRD 生成契约 md/OpenAPI（CONS-02 双文件一致、规则/验收/路径/错误码追踪、lessons 标记），不擅自冻结、不改输入 |
 | `tech-design-regular-001` | `phper666-teamflow-tech-design` | 常规小需求仍必产精简 Design Review 文档（validate-design 通过、章节完整、判级=常规、self-check frozen、规则/契约/基线引用），不跳过、不实现代码 |

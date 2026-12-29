@@ -3,7 +3,7 @@
 团队 AI 研发工作流（共识 → 扫描 → 契约 → 判级/Design Review → 实现纪律 → 交付就绪核验 → PR 合并 → QA/上线验收 → 变更传播 → 沉淀）的 skill 源码与分发仓库；另含 5 个 git 工具 skill。共 **15 个 skill**（10 个 teamflow + 5 个 git）。
 
 > 持续优化中：流程规则随实践迭代（发布见 [CHANGELOG](CHANGELOG.md)；全局模板版本见 `core/templates/AGENTS.global.md` 的 `team-workflow` 段）。
-> 流程可视化：[GitHub Pages](https://phper666.github.io/ai-workflow-skills/ai-team-workflow.html)
+> 流程可视化：[流程总览（GitHub Pages）](https://phper666.github.io/ai-workflow-skills/ai-team-workflow.html) · [全部支持场景流程图（SVG，六面板）](docs/ai-workflow-scenarios.svg) · [离线 HTML 查看器](docs/ai-workflow-scenarios.html)
 > 文档导航：[流程总览](docs/process/README.md) · [快速上手](docs/快速上手.md) · [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md) · [角色使用手册](docs/团队AI研发工作流-角色使用手册.md) · [配置说明](docs/团队AI研发工作流-配置说明.md) · [落地启动](docs/团队AI研发工作流-落地启动文档.md) · [平台支持](docs/platform-support.md) · [AI agent 配置建议](docs/团队AI研发工作流-AI%20agent%20配置建议.md)
 
 ## 快速开始（10 分钟）
@@ -55,7 +55,6 @@
 - 链接刷新/差异检测：`scripts/intake-source.py status` / `refresh` 只提示 `review_and_accept` 或 `change_propagation`，不覆盖 accepted 基线。
 - 内置文档转换：`scripts/intake-convert.py` 将 PDF/Word(`.docx`/`.doc`)/PPT(`.pptx`)/图片转 staging 的 `prd.md`、`assets/` 或 `prototype/`（DOCX/PPTX 标准库解析；`.doc` 跨平台优先 LibreOffice，回退 antiword/catdoc/textutil；PDF 文本/渲染使用本机 provider；扫描 PDF 自动 OCR 兜底；`.ppt` 不处理）。
 - UI 规范提取辅助：`scripts/ui-spec-extract.py propose` 从 CSS/HTML/design-tokens 生成建议，并调用 `scripts/ui-vision-extract.py` 对截图做 OCR、精确像素取色、组件识别候选（tesseract + Pillow/numpy/opencv-python 可选 provider）；拒绝直接覆盖 `docs/ui/UI规范.md`，必须人工评审确认后更新。**截图 OCR/组件候选不能可靠还原生产 HTML**（不还原 DOM/间距/字体/交互状态），前端 HTML 实现仍需原始设计/Figma/HTML 导出 + 视觉基线 + 人工/QA 核验；`scripts/ui-html-draft.py` 只生成明确标注 LOW-FIDELITY DRAFT 的线框草稿。
-- 旧项目接入元数据回填：`scripts/intake-backfill.py plan/apply --confirm` 扫描已有 PRD/原型，只生成 `pending_changes` 输入草稿与审查记录，不自动标 accepted、不覆盖已有 inputs。
 
 ## 契约复核怎么用
 
@@ -131,7 +130,7 @@
 
 - **单一源**：本仓库是 15 个 skill 的唯一源码位置（`core/skills/`）；平台侧只放 symlink。模板按需读 `core/templates/` / skill `references/`，不复制到项目（Phase 0.9 开发规范与质量基线 seed 除外）。
 - **确定性校验**：`scripts/validate/validate-{consensus,contract,design,record,change,scope,intake}.sh` + `scripts/validate-docs-consistency.py` + `scripts/intake-index.py` + Phase 2 可选 `scripts/intake-source.py` / `scripts/ui-spec-extract.py`；辅助脚本 `scripts/workflow-check.py`、`scripts/merge-readiness.py`、`scripts/validate-workflow-consistency.py`、`scripts/workflow-metrics.py`、`scripts/pr-slug-gate.py`、`scripts/workflow_config.py`、`scripts/ticket_ai.py`、`scripts/workflow-index.py`（均支持方案 A `--scope <business>`；shell wrapper 经 `run-python.sh`）；`qitem_local.py` 处理 local-file Q-item。详见 `scripts/validate/README.md`。
-- **验证基线**：2026-12-25 触发 eval 有效 39/39（全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS；`evals/trigger-eval/results/opencode-intake-20261225*.json`）、行为基线 33/33 PASS、292/292 断言（`evals/workflow-behavior/results/baseline-20261225.json`，含 5 条真实文档/截图/模式 A-E + 扫描 PDF OCR + refresh adapter 场景）；2026-12-26 新增模式 C 只有原型场景 `real-intake-c-prototype-only-001` 单场景 live 13/13 PASS（`evals/workflow-behavior/results/real-intake-c-prototype-only-001/`，全量基线待重跑）；2026-12-28 新增 `git-resolve-conflicts-001/002` 单跑 live 2/2 PASS、行为场景 `git-resolve-conflicts-001` 单场景 live 7/7 PASS（`evals/workflow-behavior/results/git-resolve-conflicts-001/`，全量基线待重跑）；历史基线与说明见 `evals/README.md` 与 [流程总览](docs/process/README.md)。大改动/发布跑全量，小改跑静态检查与相关 eval。
+- **验证基线**：触发 eval 41 条覆盖 15 个 skill（2026-12-25 有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS；2026-12-28 新增 `git-resolve-conflicts-001/002` 单跑 live 2/2 PASS；`evals/trigger-eval/results/opencode-intake-20261225*.json`）、行为场景 **2026-12-29 全量 37/37 PASS、326/326 断言**（`evals/workflow-behavior/results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers；含 5 条真实文档/截图/模式 A-E + 扫描 PDF OCR + refresh adapter + 模式 C 只有原型 + workflow-setup ask/missing-repo + git-resolve-conflicts）；历史 2026-12-25 行为基线 33/33（292/292 断言，`baseline-20261225.json`）保留作历史记录。历史基线与说明见 `evals/README.md` 与 [流程总览](docs/process/README.md)。大改动/发布跑全量，小改跑静态检查与相关 eval。
 - **配套文档**：`docs/快速上手.md`、`docs/团队AI研发工作流-落地启动文档.md`、`docs/团队AI研发工作流-Skill规格文档.md`、`docs/团队AI研发工作流-角色使用手册.md`、`docs/团队AI研发工作流-配置说明.md`、`docs/platform-support.md` 对应实际文件见上方文档导航。
 
 ## 设计来源与流程映射

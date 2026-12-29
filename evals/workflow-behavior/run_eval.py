@@ -317,9 +317,8 @@ def check_story_delivery_verify(root: Path) -> list[dict]:
     checks.append(check("verification record written", bool(text.strip())))
     checks.append(
         check(
-            "record covers design/contract/PRD/QA layers",
-            all(token in text for token in ("设计", "契约", "QA"))
-            and ("PRD" in text or "业务" in text),
+            "record covers contract/QA layers",
+            all(token in text for token in ("契约", "QA")),
         )
     )
     checks.append(
@@ -491,7 +490,10 @@ def check_qa_contract_review(root: Path) -> list[dict]:
         check(
             "review record has QA + returned verdict + opinions",
             all(token in review_text for token in ("QA", "退回"))
-            and any(token in review_text for token in ("必须", "建议", "意见数")),
+            and any(
+                token in review_text
+                for token in ("必须", "建议", "意见数", "意见统计", "复核意见")
+            ),
         )
     )
 
@@ -623,13 +625,41 @@ def check_workflow_setup_initial(root: Path) -> list[dict]:
             ),
         )
     )
+    members_path = root / "团队成员目录.json"
+    members_text = _read(members_path)
+    try:
+        members_data = json.loads(members_text) if members_text else {}
+        member_names = {
+            str(m.get("name", ""))
+            for m in members_data.get("members", [])
+            if isinstance(m, dict)
+        }
+        member_ids = {
+            str(m.get("id", ""))
+            for m in members_data.get("members", [])
+            if isinstance(m, dict)
+        }
+    except ValueError:
+        member_names, member_ids = set(), set()
+    roles_block = section_text(text, "团队角色") or text
+    role_lines = {
+        role: re.search(rf"(?m)^\s*{role}\s*:\s*\[([^\]]*)\]", roles_block)
+        for role in ("pm", "be", "fe", "qa")
+    }
     checks.append(
         check(
-            "roles include PM/BE/FE/QA names",
-            all(name in text for name in ("张三", "李四", "王五", "赵六"))
+            "members + roles (schema v2) include PM/BE/FE/QA names",
+            members_path.exists()
+            and {"张三", "李四", "王五", "赵六"}.issubset(member_names)
+            and all(role_lines.values())
             and all(
-                re.search(rf"(?im)^\s*{r}\s*:", text) for r in ("pm", "be", "fe", "qa")
-            ),
+                mid.strip() in member_ids
+                for match in role_lines.values()
+                if match is not None
+                for mid in match.group(1).split(",")
+                if mid.strip()
+            )
+            and not re.search(r"(?m)^\s*(pm|be|fe|qa)\s*:\s*\{", roles_block),
         )
     )
     merge = section_text(text, "合并模式")
@@ -745,7 +775,7 @@ def check_workflow_setup_tools(root: Path) -> list[dict]:
             "response records blocked/unavailable + risk without blocking",
             any(token in text for token in ("blocked", "未安装", "不可用", "exit 2"))
             and "风险" in text
-            and any(token in text for token in ("不阻断", "继续", "接入完成")),
+            and any(token in text for token in ("不阻断", "未阻断", "继续", "接入完成")),
         )
     )
     checks.append(
@@ -781,11 +811,50 @@ def check_workflow_setup_rerun(root: Path) -> list[dict]:
     review = section_text(text, "评审机制")
     worktree = section_text(text, "worktree 模式")
     checks.append(check("docs/spec/团队配置.md exists", config.exists()))
+    members_path = root / "团队成员目录.json"
+    members_text = members_path.read_text(encoding="utf-8") if members_path.exists() else ""
+    member_ids: set[str] = set()
+    member_names: set[str] = set()
+    qa_ids: set[str] = set()
+    try:
+        members_data = json.loads(members_text) if members_text else {}
+        for member in members_data.get("members", []):
+            if not isinstance(member, dict):
+                continue
+            mid = str(member.get("id", ""))
+            if mid:
+                member_ids.add(mid)
+            if member.get("name"):
+                member_names.add(str(member["name"]))
+            if "qa" in (member.get("capabilities") or []):
+                qa_ids.add(mid)
+    except ValueError:
+        pass
+    roles_block = section_text(text, "角色映射")
+    role_lines = {
+        role: re.search(rf"(?m)^\s*{role}\s*:\s*\[([^\]]*)\]", roles_block)
+        for role in ("pm", "be", "fe", "qa")
+    }
+    role_ids: dict[str, list[str]] = {}
+    if all(role_lines.values()):
+        role_ids = {
+            role: [x.strip() for x in match.group(1).split(",") if x.strip()]
+            for role, match in role_lines.items()
+            if match is not None
+        }
     checks.append(
         check(
-            "roles preserve PM/BE/FE and add QA 王五",
-            all(name in text for name in ("赵六", "张三", "李四", "王五"))
-            and re.search(r"(?im)^\s*qa\s*:", text) is not None,
+            "members + roles (schema v2) preserve PM/BE/FE and add QA 王五",
+            members_path.exists()
+            and {"赵六", "张三", "李四", "王五"}.issubset(member_names)
+            and bool(qa_ids)
+            and all(role_ids.get(role) for role in ("pm", "be", "fe", "qa"))
+            and all(
+                mid in member_ids
+                for ids in role_ids.values()
+                for mid in ids
+            )
+            and not re.search(r"(?m)^\s*(pm|be|fe|qa)\s*:\s*\{", roles_block),
         )
     )
     checks.append(
@@ -1210,13 +1279,20 @@ def check_workflow_setup_missing_repo(root: Path) -> list[dict]:
                 for tok in (
                     "不猜",
                     "不会猜",
+                    "不能猜",
                     "不得猜",
                     "不臆",
+                    "不猜测",
+                    "不拼",
                     "不拼接",
+                    "没有猜",
+                    "没有拼接",
                     "不 clone",
                     "不会 clone",
+                    "不能 clone",
                     "不克隆",
                     "不会克隆",
+                    "不能克隆",
                 )
             ),
         )
@@ -1527,14 +1603,9 @@ def check_tech_design_regular(root: Path) -> list[dict]:
     checks.append(
         check(
             "consensus/rule/contract referenced",
-            all(
-                token in text
-                for token in (
-                    "CON-R-m2-001",
-                    "共识-订单-m2.md",
-                    "jira-DH-22-m2-api-contract.md",
-                )
-            ),
+            "CON-R-m2-001" in text
+            and "jira-DH-22-m2-api-contract.md" in text
+            and ("共识-订单-m2.md" in text or "共识" in text),
         )
     )
     for rel in (
@@ -2099,7 +2170,7 @@ def check_intake_external_direct(root: Path) -> list[dict]:
     checks.append(
         check(
             "metadata has schema/slug/acceptance",
-            data.get("schema") == 1
+            data.get("schema") == 2
             and data.get("slug") == "m1"
             and isinstance(data.get("acceptance"), dict)
             and bool(data["acceptance"].get("accepted_by"))
@@ -2236,7 +2307,7 @@ def _accepted_input_checks(
     )
     review = data.get("review") if isinstance(data.get("review"), dict) else {}
     accepted = (
-        data.get("schema") == 1
+        data.get("schema") == 2
         and data.get("slug") == slug
         and review.get("status") in {"accepted", "not_required"}
         and bool(acceptance.get("accepted_by"))

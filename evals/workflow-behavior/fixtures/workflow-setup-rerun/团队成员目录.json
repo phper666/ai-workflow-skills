@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "members": [
+    {
+      "id": "zhaoliu",
+      "name": "赵六",
+      "team": "产品",
+      "capabilities": ["pm"],
+      "accounts": {},
+      "status": "active"
+    },
+    {
+      "id": "zhangsan",
+      "name": "张三",
+      "team": "后端",
+      "capabilities": ["be"],
+      "accounts": {},
+      "status": "active"
+    },
+    {
+      "id": "lisi",
+      "name": "李四",
+      "team": "前端",
+      "capabilities": ["fe"],
+      "accounts": {},
+      "status": "active"
+    }
+  ]
+}

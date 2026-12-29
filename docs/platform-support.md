@@ -1,6 +1,6 @@
 # 平台支持矩阵
 
-> 更新日期：2026-12-29（矩阵实测结论沿用 2026-12-20 验收基线：19 条稳定触发 eval / 12 主场景；最新 eval 状态见 `evals/README.md`：触发用例 41 条覆盖 15 个 skill（历史 39 条基线有效 39/39 + 新增 2 条单跑 2/2 PASS），行为场景 37 个（全量基线 33/33 + 新增单场景/waiver 待重跑））；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。M0–M2 已完成（T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；27 平台 manifest/能力矩阵已建立）；当前处于 M3/M4 扩展与补测：新增平台默认 Tier 3（仅 registry/安装映射，未实测），Cline / Gemini CLI / Kimi Code CLI / Qwen Code 已实测但保持 Tier 2 候选（配置与证据见各适配器文档）；正式 Tier 1/等价验收结论见 `docs/platform-acceptance-report.md`（opencode/pi Tier 1）。
+> 更新日期：2026-12-29（矩阵实测结论沿用 2026-12-20 验收基线：19 条稳定触发 eval / 12 主场景；最新 eval 状态见 `evals/README.md`：触发用例 41 条覆盖 15 个 skill（历史 39 条基线有效 39/39 + 新增 2 条单跑 2/2 PASS），行为场景 37 个（2026-12-29 全量基线 37/37 PASS、326/326 断言））；等级定义与通过标准见 `docs/团队AI研发工作流-平台一致性与验收标准.md` §3/§6。M0–M2 已完成（T0 一致性由 `scripts/validate-docs-consistency.py` + CI 保证；D1 试点报告见 `docs/d1-pilot-report.md`；27 平台 manifest/能力矩阵已建立）；当前处于 M3/M4 扩展与补测：新增平台默认 Tier 3（仅 registry/安装映射，未实测），Cline / Gemini CLI / Kimi Code CLI / Qwen Code 已实测但保持 Tier 2 候选（配置与证据见各适配器文档）；正式 Tier 1/等价验收结论见 `docs/platform-acceptance-report.md`（opencode/pi Tier 1）。
 
 ## 平台状态
 
@@ -38,7 +38,7 @@
 ## 自定义命令 `/workflow-join`
 
 - 16 个平台有原生全局命令安装（目录/格式见 `adapters/platform/README.md`）：opencode / claude-code / codebuddy / workbuddy / codex / qwen-code / pi / droid / roo-code / crush / amp / cursor / windsurf / cline / continue / gemini-cli（`install.sh` 自动安装，`--uninstall` 清理，不覆盖用户同名文件；Codex 调用为 `/prompts:workflow-join`）。
-- 其余 13 个平台无独立全局命令机制（或未验证）：靠全局 AGENTS 路由 + workflow-setup skill 描述，直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/workflow-join ...` 同样触发。
+- 其余 12 个平台无独立全局命令机制（或未验证）：靠全局 AGENTS 路由 + workflow-setup skill 描述，直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/workflow-join ...` 同样触发。
 - 命令本身不依赖斜杠机制：无原生命令的平台用户输入 `/workflow-join` 作为文本，AI 按全局路由加载 workflow-setup 并执行 join 子流程。
 
 ## 验证记录
