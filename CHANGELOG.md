@@ -4,7 +4,7 @@
 
 - **必须询问代码仓 git 地址**：布局 A/B 下无论本机是否已有 BE/FE 仓库目录，都必须逐仓向用户确认 git 地址（remote URL）；本机仓可只读 `git remote get-url origin` 展示后让用户确认，不得从历史/配置/目录名猜测；用户明确无远程才记 N/A 并提示多机限制
 - **`layout_setup.py` 修复**：`plan` 新增 `missing_remotes` 与 `REMOTE_URL_MISSING` 警告；已给出本机路径但缺 remote 时共享 `团队配置.md` 写 `N/A（未提供 git 地址…）`，不再写空 `remote: ""`；`workflow.config.json` 仍只回填真实 remote
-- **SOP/SKILL**：Phase 0.8/0.9 明确「本机已有目录也要问 remote」，并说明 `plan` 警告含义；新增测试 `test_mode_a_local_without_remote_warns_and_never_writes_empty_remote`
+- **同类问题排查补齐**：① `layout_setup.py` 文档仓 remote 未传 `--docs-remote` 时读取本机 docs 仓 `origin` 回填 `docs_repo_remote`，读不到则告警 `DOCS_REMOTE_MISSING`（plan/verify 均提示）；② `verify` 对「本机仓已有但未登记 remote」给出警告；③ `join` 在共享 N/A 且本机仓无 `origin` 时不再静默：输出 `remote_missing: true` + `REMOTE_URL_MISSING` 警告，支持 `join --local <dir> --remote <url>` 只补共享 remote 不 clone，并校验给定 remote 与本机 origin 不一致（`REMOTE_MISMATCH`）；④ `workflow_config.py validate` 对团队配置 `N/A` 或空 remote 输出 `MISSING_REPO_REMOTE` warning；⑤ 配置说明 / code-conventions-SOP / SKILL 同步「已有本地仓也必须确认 remote、不得留空」；新增 `test_join_warns_missing_remote_and_backfills_from_given_remote`；`test_layout_setup` 18 tests OK、关联回归 42 tests OK
 
 ## v1.8.0 — 2026-12-28（新增 phper666-git-resolve-conflicts；模板 v34）
 

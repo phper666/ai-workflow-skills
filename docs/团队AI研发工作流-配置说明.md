@@ -10,7 +10,7 @@
 | Q-items 载体 | 待确认项存哪 | 同上 | consensus-scan |
 | status_map | 抽象状态 → 载体实际状态 | 平台映射不同 | scan / story-to-contract |
 | 代码质量基线（docs/quality/） | `docs/quality/代码质量标准.md`（CQ-Sxxx）与 `docs/quality/代码审查清单.md`（CR-xxx）；初始化从模板 seed（已存在不覆盖） | — | implement-discipline / tech-design / lesson-deposit |
-| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.remote`（remote URL，可入库）；本机路径不入库，由 `layout_setup.py where` 解析（写 `.workflow/local-repos.json`，git-ignored；共享配置 `local_path` 不兼容读取）；缺失或本机未检出=N/A | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
+| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.remote`（remote URL，可入库）；本机路径不入库，由 `layout_setup.py where` 解析（写 `.workflow/local-repos.json`，git-ignored；共享配置 `local_path` 不兼容读取）；**即使本机已有仓也必须确认 remote**，用户明确无远程才写 `N/A（未提供 git 地址…）`（`workflow_config.py validate` 报 `MISSING_REPO_REMOTE` warning） | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
 | 团队成员与角色 | 文档仓根 `团队成员目录.json`（id/姓名/能力/多平台账号/在职状态）+ 各业务 `团队配置.md` 的 `roles: [成员id]`；需求级负责人写 `inputs/<slug>.json` 的 `owners/lead/workstreams`（schema 2） | 成员状态 active/left；同角色多人 | scan / change-propagation / ticket_ai / bugfix |
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
@@ -147,7 +147,7 @@ roles:
   - 共享 `AGENTS.md`（文档仓业务目录 `AGENTS.md` / 根 `AGENTS.md`）的「项目专属」**只写稳定布局（mode/docs_root）与业务红线**，禁止写「本机无代码仓」「BE/FE 暂未接入」等单机或易变状态，实时状态一律用 `status` 查；
 - 自动发现：`apply` 未传 `--be-local/--fe-local` 时按 `git remote get-url origin` 在同级目录匹配代码仓；匹配不到才问「代码仓在哪个目录？」；
 - 候选仓确认：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配标记或同级目录自行发现的仓）必须先让用户确认路径与 remote，不得静默采用；
-- 不猜 remote：本机未检出且用户未给 remote URL 时直接问用户要本机目录或 remote URL；不得从 git 历史/旧配置/目录名/账号猜测或拼凑，也不得用 `git ls-remote` 反查（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone；
+- 不猜 remote：**无论本机是否已有代码仓都必须问 git 地址（remote URL）**（本机仓可读 `origin` 展示让用户确认）；不得从 git 历史/旧配置/目录名/账号猜测或拼凑，也不得用 `git ls-remote` 反查（用户明确给出的 URL 可用它验证可达性）；用户明确无远程才该侧 N/A（共享配置写 `N/A（未提供 git 地址…）`，不写空 `remote: ""`，`layout_setup.py plan` 告警 `REMOTE_URL_MISSING`、`workflow_config.py validate` 告警 `MISSING_REPO_REMOTE`）；文档仓 remote 未传 `--docs-remote` 时 `layout_setup.py` 读取本机 docs 仓 `origin` 回填，读不到则告警 `DOCS_REMOTE_MISSING`；
 - 只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** `--confirm-clone` clone 并写入 local store；拒绝/未 clone/无路径则记“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit；该侧本机未检出 = N/A，不报错不阻断（前端可只初始化 FE，后端可只初始化 BE）；
 - 旧格式 `be: { local_path: ... }` 不再兼容读取；共享配置只写 remote，本机路径存 `.workflow/local-repos.json`；提交到共享配置的本机路径会被 `workflow_config.py validate` 记 warning（提示清理，不参与解析）。
 

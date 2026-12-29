@@ -267,7 +267,9 @@ def repo_plan(
     *,
     default_local: Path | None = None,
 ) -> dict:
-    entry: dict = {"role": role, "local": None, "remote": remote_arg or ""}
+    remote_arg = (remote_arg or "").strip()
+    local_arg = (local_arg or "").strip() or None
+    entry: dict = {"role": role, "local": None, "remote": remote_arg}
     local: Path | None = default_local
     if local_arg:
         local = expand_path(local_arg, primary_repo)
@@ -464,6 +466,14 @@ def build_plan(args: argparse.Namespace) -> dict:
         warnings.append(
             "REMOTE_URL_MISSING: " + ",".join(missing_remotes) + "（共享团队配置不会写空 remote）"
         )
+    docs_remote_arg = (args.docs_remote or "").strip()
+    docs_remote = docs_remote_arg or _git_origin(primary)
+    docs_remote_source = "arg" if docs_remote_arg else ("origin" if docs_remote else "missing")
+    if not docs_remote:
+        warnings.append(
+            "DOCS_REMOTE_MISSING: 文档仓未提供 git 地址（--docs-remote）且本机仓无 origin；"
+            "共享指针/配置将无法记录文档仓 remote，请询问用户后重跑"
+        )
     return {
         "mode": mode,
         "repo": str(primary),
@@ -473,6 +483,8 @@ def build_plan(args: argparse.Namespace) -> dict:
         "project_root": str(project_root),
         "repos": repos,
         "missing_remotes": missing_remotes,
+        "docs_remote": docs_remote,
+        "docs_remote_source": docs_remote_source,
         "pending_clones": pending_clones,
         "needs_clone_confirmation": bool(pending_clones),
         "warnings": warnings,
@@ -660,8 +672,9 @@ def cmd_apply(args: argparse.Namespace) -> int:
         f"- project: {plan['project'] or '-'}",
         f"- docs_root: {plan['docs_root_rel']}",
     ]
-    if args.docs_remote:
-        layout_lines.append(f"- docs_repo_remote: {args.docs_remote}")
+    docs_remote = plan.get("docs_remote") or ""
+    if docs_remote:
+        layout_lines.append(f"- docs_repo_remote: {docs_remote}")
     new_team = upsert_section(existing, "文档仓布局", layout_lines)
     new_team = upsert_repo_section(new_team, repo_paths_for_config)
     write_if_changed(team_path, new_team, operations, "docs/spec/团队配置.md")
@@ -681,7 +694,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
             plan["mode"],
             plan["repo"],
             plan["docs_root_rel"],
-            args.docs_remote or "",
+            docs_remote,
             operations,
             warnings,
             templates_args,
@@ -732,6 +745,10 @@ def build_verify(args: argparse.Namespace) -> dict:
     if rc != 0 or not verify_out.get("ok"):
         errors.extend(verify_out.get("errors", [f"setup verify failed: {verify_out}"]))
     warnings.extend(verify_out.get("warnings", []))
+    if not plan.get("docs_remote"):
+        warnings.append(
+            "文档仓未提供 git 地址（--docs-remote）且本机仓无 origin；请询问用户后补写 docs_repo_remote"
+        )
     team_path = docs_root_path / "docs/spec/团队配置.md"
     team_text = read(team_path)
     if not team_text:
@@ -746,6 +763,11 @@ def build_verify(args: argparse.Namespace) -> dict:
         if not local_raw:
             continue
         local = Path(local_raw)
+        if not repo.get("remote"):
+            warnings.append(
+                f"{role} 本机仓已存在但共享配置未登记 git 地址（remote URL）："
+                f"请向用户确认后重跑 apply --{role}-remote <url>"
+            )
         filename = (
             "backend-development-conventions.md"
             if role == "be"
@@ -1136,6 +1158,7 @@ def cmd_join(args: argparse.Namespace) -> int:
         )
 
     assert local is not None
+    local_remote = ""
     if (local / ".git").exists():
         local_remote = _git_origin(local)
         if (
@@ -1150,6 +1173,21 @@ def cmd_join(args: argparse.Namespace) -> int:
                     f"本机仓 remote（{local_remote}）与项目登记（{expected_remote}）不一致；确认无误加 --force",
                     local_remote=local_remote,
                     expected_remote=expected_remote,
+                )
+            warnings.append("REMOTE_MISMATCH_FORCED")
+        if (
+            not expected_remote
+            and given_remote
+            and local_remote
+            and _normalize_remote(given_remote) != _normalize_remote(local_remote)
+            and not needs_clone
+        ):
+            if not getattr(args, "force", False):
+                return fail(
+                    "REMOTE_MISMATCH",
+                    f"给定 remote（{given_remote}）与本机仓 origin（{local_remote}）不一致；确认无误加 --force",
+                    local_remote=local_remote,
+                    expected_remote=given_remote,
                 )
             warnings.append("REMOTE_MISMATCH_FORCED")
     elif not needs_clone:
@@ -1196,7 +1234,14 @@ def cmd_join(args: argparse.Namespace) -> int:
     )
 
     # 补齐共享登记中缺失的代码仓 remote（仅 remote，不写本机路径；不自动 commit/push）
-    code_remote = expected_remote or given_remote or _git_origin(local)
+    code_remote = expected_remote or given_remote or local_remote or _git_origin(local)
+    remote_missing = False
+    if not code_remote and local_remote == "" and (local / ".git").exists():
+        remote_missing = True
+        warnings.append(
+            "REMOTE_URL_MISSING: 本机仓无 origin 且共享配置未登记该角色 remote；"
+            "请向用户确认 git 地址后重跑 join --local <目录> --remote <url>（只补 remote，不 clone）"
+        )
     shared_updates: list[str] = []
     if ensure_team_config_role_remote(team_path, role, code_remote):
         shared_updates.append(str(team_path))
@@ -1238,6 +1283,7 @@ def cmd_join(args: argparse.Namespace) -> int:
             local / "docs/development" / f"{'backend' if role == 'be' else 'frontend'}-development-conventions.md"
         ),
         "shared_config_updated": shared_updates,
+        "remote_missing": remote_missing,
         "changed": operations,
         "warnings": warnings,
     }

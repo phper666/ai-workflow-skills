@@ -45,6 +45,9 @@ CODE_REPO_SECTION_RE = re.compile(
 CODE_REPO_LINE_RE = re.compile(
     r"(?m)^\s*[-*]?\s*(be|fe)\s*[:：]\s*\{(.+?)\}\s*(?:#.*)?$", re.IGNORECASE
 )
+CODE_REPO_NA_RE = re.compile(
+    r"(?m)^\s*[-*]?\s*(be|fe)\s*[:：]\s*(N/?A.*)$", re.IGNORECASE
+)
 MEMBER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -222,6 +225,8 @@ def parse_code_repos(text: str) -> dict[str, dict[str, str]]:
         kv = parse_kv_body(body)
         if kv:
             repos[role.lower()] = {key: value for key, value in kv.items() if value}
+    for role, _body in CODE_REPO_NA_RE.findall(match.group(1)):
+        repos.setdefault(role.lower(), {})
     return repos
 
 
@@ -456,6 +461,14 @@ def _collect_path_warnings(business: str, cfg_repos: object, team: dict) -> list
         for role, entry in team_repos.items():
             if not isinstance(entry, dict):
                 continue
+            if not entry.get("remote") and not any(entry.get(k) for k in ("local_path", "local")):
+                warnings.append(
+                    {
+                        "code": "MISSING_REPO_REMOTE",
+                        "business": business,
+                        "message": f"{business} 团队配置 {role} 未登记 remote URL（N/A 或空值）：多机无法 clone/remote 校验，请向负责人确认 git 地址",
+                    }
+                )
             for key in ("local_path", "local"):
                 if entry.get(key) and _looks_like_local_path(str(entry[key])):
                     warnings.append(

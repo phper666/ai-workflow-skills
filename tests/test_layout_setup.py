@@ -143,6 +143,111 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertTrue(
             any("未提供 git 地址" in w for w in applied["warnings"]), applied
         )
+        # 文档仓本身无 origin 且未传 --docs-remote：plan 警告，不写空 docs_repo_remote
+        self.assertEqual(plan["plan"]["docs_remote_source"], "missing")
+        self.assertTrue(
+            any("DOCS_REMOTE_MISSING" in w for w in plan["plan"]["warnings"]), plan
+        )
+        self.assertNotIn("docs_repo_remote:", team)
+        code, verified = self.run_layout(
+            "verify", "--mode", "A", "--repo", str(docs), "--be-local", str(be)
+        )
+        self.assertEqual(code, 0, verified)
+        self.assertTrue(
+            any("未登记 git 地址" in w for w in verified["warnings"]), verified
+        )
+
+    def test_join_warns_missing_remote_and_backfills_from_given_remote(self) -> None:
+        docs = self.make_repo("docs-join-no-remote")
+        be = self.make_repo("be-join-no-origin")
+        code, applied = self.run_layout(
+            "apply", "--mode", "A", "--repo", str(docs), "--be-local", str(be), "--confirm"
+        )
+        self.assertEqual(code, 0, applied)
+        (docs / "docs/spec/团队配置.md").write_text(
+            (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+            + "\n## 项目载体\n"
+            + "- platform: local-file\n"
+            + '- ticket 载体: { idType: local-file, id: "docs/spec/tickets" }\n'
+            + '- q-item 载体: { idType: local-file, id: "docs/spec/qitems" }\n'
+            + "\nroles:\n  pm: [zhangsan]\n  be: [lisi]\n  fe: [wangwu]\n  qa: [zhaoliu]\n",
+            encoding="utf-8",
+        )
+        (docs / "团队成员目录.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "members": [
+                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
+                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
+                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
+                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        code, joined = self.run_layout(
+            "join", "--repo", str(docs), "--role", "be", "--local", str(be)
+        )
+        self.assertEqual(code, 0, joined)
+        self.assertTrue(joined["remote_missing"])
+        self.assertTrue(
+            any("REMOTE_URL_MISSING" in w for w in joined["warnings"]), joined
+        )
+        # 共享配置仍为 N/A，且 workflow_config 校验给出 MISSING_REPO_REMOTE 警告
+        team_text = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertIn("N/A（未提供 git 地址", team_text)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(REPO_ROOT / "scripts/workflow_config.py"),
+                "validate",
+                "--repo",
+                str(docs),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        payload = json.loads(proc.stdout)
+        self.assertIn("MISSING_REPO_REMOTE", {w["code"] for w in payload["warnings"]})
+
+        # 带 --remote 重跑 join：只补共享 remote，不 clone/不写本机路径
+        remote = "https://github.com/example/be-join.git"
+        code, fixed = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--local",
+            str(be),
+            "--remote",
+            remote,
+        )
+        self.assertEqual(code, 0, fixed)
+        self.assertFalse(fixed["remote_missing"])
+        team_after = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
+        self.assertIn(f'- be: {{ remote: "{remote}" }}', team_after)
+        self.assertNotIn(str(be), team_after)
+        self.assertTrue(fixed.get("shared_config_updated"))
+        # 已登记 remote 后校验不再有 MISSING_REPO_REMOTE
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(REPO_ROOT / "scripts/workflow_config.py"),
+                "validate",
+                "--repo",
+                str(docs),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        payload = json.loads(proc.stdout)
+        self.assertFalse(
+            any("be 未登记" in w["message"] for w in payload["warnings"]), payload
+        )
 
     def test_mode_a_multi_project_docs_root(self) -> None:
         docs = self.make_repo("docs-multi")
