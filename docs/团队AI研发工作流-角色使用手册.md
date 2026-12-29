@@ -1,6 +1,6 @@
 # 团队 AI 研发工作流 — 角色使用手册
 
-> 配套：`ai-team-workflow.html`（流程可视化）· `团队AI研发工作流-落地启动文档.md`（落地手册）· `团队AI研发工作流-Skill规格文档.md`（skill 规格）
+> 配套：`ai-team-workflow.html`（流程可视化）· `ai-workflow-scenarios.html` / `ai-workflow-scenarios.svg`（全部支持场景流程图）· `团队AI研发工作流-落地启动文档.md`（落地手册）· `团队AI研发工作流-Skill规格文档.md`（skill 规格）
 > 定位：每个角色的"怎么用"手册。核心承诺：**每角色只需记住 2-3 个 skill 的触发句，其余全是 agent 干活。**
 
 ---
@@ -16,7 +16,7 @@
 | QA | `phper666-teamflow-consensus-scan`（QA 视角）+ `phper666-teamflow-story-to-contract`（复核/核验） | 每基线 + 每契约 + 交付前 |
 | AI/责任人 | `phper666-teamflow-change-propagation` | 共识规则变更时 |
 | 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` / `phper666-git-resolve-conflicts` | 提交 / 多需求并行 / 回滚 / 提 PR 合并 / merge-rebase 冲突时 |
-| 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | staging/预发 bug 修复、patch.x 版本 |
+| 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | 发布环境（staging/预发等）bug 修复、patch.x 版本 |
 
 **流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付就绪核验 → PR 合并/QA 上线验收 → 变更传播 → 沉淀
 
@@ -67,7 +67,7 @@ agent 做：判定仓布局 A/B/C（`layout_setup.py plan/apply --confirm`；远
 ### 2.1 建共识文档（从 accepted 基线提取，不重写）
 > "建立订单模块共识，PRD 在 docs/prd/订单.md，原型链接是这个"
 
-agent：读 accepted PRD/原型基线（旧项目兼容原路径）→ 按 15 节提取（流程/状态机/权限/字段/规则）→ 出草稿（§1 记录输入基线；未定项写 §11 `U-xxx`）→ 你逐节确认 → 建规则编号（`CON-R-m1-012：订单取消后库存自动回补`，各需求独立编号域）。PRD 里的"待定/稍后"进入未决项，不编造。
+agent：读 accepted PRD/原型基线（以 `docs/spec/inputs/<slug>.json` 为入口，不兼容无 inputs 元数据的旧路径）→ 按 15 节提取（流程/状态机/权限/字段/规则）→ 出草稿（§1 记录输入基线；未定项写 §11 `U-xxx`）→ 你逐节确认 → 建规则编号（`CON-R-m1-012：订单取消后库存自动回补`，各需求独立编号域）。PRD 里的"待定/稍后"进入未决项，不编造。
 
 **纪律**：你的 PRD 写得越结构化，共识越准；PRD 有洞，共识显式标洞，不帮你补。
 
@@ -282,11 +282,11 @@ agent：按 `docs/spec/团队配置.md` 合并模式（需求级覆盖 > 项目�
 
 agent：先识别当前操作（merge/rebase/cherry-pick/revert）与 unmerged 文件 → 读 `base`/`ours`/`theirs` 与 commit/PR/issue 意图（rebase 时 ours=新基线、theirs=正在重放的提交）→ 机械冲突自动处理（imports/列表/版本/lockfile 重生成），语义冲突保留双方意图或按合并目标取舍并记录，高风险歧义问用户 → 清理冲突标记并跑 typecheck/tests/format → 按操作类型完成 `commit` / `rebase --continue` / `cherry-pick --continue` / `revert --continue`；不默认 `--abort`，不盲目选边。
 
-### 7.6 staging BUG 修复（`phper666-teamflow-bugfix`，独立支线）
+### 7.6 发布环境 BUG 修复（`phper666-teamflow-bugfix`，独立支线）
 
-> "修 staging bug" / "staging 验证失败" / "patch 发版"
+> "修 staging bug" / "预发 bug" / "staging 验证失败" / "patch 发版"
 
-agent：按 bug ticket 从 staging 对应 tag 拉 `fix/<ticket-key>` → 复现证据 → TDD 修复 + 回归 → PR CI/自动 review → `patch_version.py` 计算 `patch.x`（`--confirm` 才打本地 tag，不 push/不发版）→ 人工发 staging → 产品/QA 验证通过后人工关单。规则/契约错误回 Q-item/变更传播，不用 patch 绕过契约；不强制四件套。
+agent：按 bug ticket 的目标环境（staging/预发/test/uat/preprod 等，团队可多环境，不固定两个）从对应发布基线（优先 tag，无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>` → 复现证据 → TDD 修复 + 回归 → PR CI/自动 review → `patch_version.py` 计算 `patch.x`（`--confirm` 才打本地 tag，不 push/不发版）→ 人工发目标环境 → 产品/QA 验证通过后人工关单；后续环境晋级按团队发布流程。规则/契约错误回 Q-item/变更传播，不用 patch 绕过契约；不强制四件套。
 
 ---
 

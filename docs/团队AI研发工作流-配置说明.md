@@ -10,7 +10,7 @@
 | Q-items 载体 | 待确认项存哪 | 同上 | consensus-scan |
 | status_map | 抽象状态 → 载体实际状态 | 平台映射不同 | scan / story-to-contract |
 | 代码质量基线（docs/quality/） | `docs/quality/代码质量标准.md`（CQ-Sxxx）与 `docs/quality/代码审查清单.md`（CR-xxx）；初始化从模板 seed（已存在不覆盖） | — | implement-discipline / tech-design / lesson-deposit |
-| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.remote`（remote URL，可入库）；本机路径不入库，由 `layout_setup.py where` 解析（写 `.workflow/local-repos.json`，git-ignored；旧 `local_path` 仅兼容）；缺失或本机未检出=N/A | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
+| 代码仓本地路径 | `## 代码仓本地路径` 的 `be/fe.remote`（remote URL，可入库）；本机路径不入库，由 `layout_setup.py where` 解析（写 `.workflow/local-repos.json`，git-ignored；共享配置 `local_path` 不兼容读取）；缺失或本机未检出=N/A | — | workflow-setup Phase 0.9 / tech-design / implement-discipline |
 | 团队成员与角色 | 文档仓根 `团队成员目录.json`（id/姓名/能力/多平台账号/在职状态）+ 各业务 `团队配置.md` 的 `roles: [成员id]`；需求级负责人写 `inputs/<slug>.json` 的 `owners/lead/workstreams`（schema 2） | 成员状态 active/left；同角色多人 | scan / change-propagation / ticket_ai / bugfix |
 | 合并模式 | PR 合并怎么走 | ✅ 3 模式 | git-pr |
 | 评审机制 | 技术方案怎么评审 | ✅ 4 模式 | tech-design |
@@ -18,6 +18,7 @@
 | 工具检查配置（可选） | `docs/spec/tools.json`：可只配部分能力或完全不配；不阻断流程；模板 `core/templates/tools.json` | — | implement-discipline / workflow-setup |
 | `ticket_automation`（可选） | 产品 ticket/子任务自动创建确认策略：`product_ticket` / `subtasks` = `confirm`（默认）或 `auto`（显式授权）；`close_ticket` 固定 `never`（不自动关单/改父状态） | 2 值（close 固定） | ticket_ai / story-to-contract |
 | 多业务文档仓（方案 A，可选） | 文档仓根 `workflow.config.json`（`businesses` → docs_root/aliases/code_repos 等路由元信息，**code_repos 只写 remote URL**）+ 各业务 `<docs_root>/docs/spec/团队配置.md` 唯一载体源；本机路径由 `layout_setup.py where` 解析（自动写 `.workflow/local-repos.json`，git-ignored；可选覆盖 `AIWF_<BUSINESS>_<ROLE>_REPO`，单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）；校验脚本用 `--scope <business>` | — | workflow_config / 各校验脚本 |
+| 发布环境（可选） | `## 发布环境`：团队自定环境标识/用途/发布引用/验证方（可只有 test/prod，也可 test/uat/preprod/staging/prod 等多环境；**不假设固定两环境**）；bugfix 按 bug ticket 的目标环境 + 发布基线执行 | 任意团队环境模型 | bugfix / 发布验收 |
 
 ## 工具检查配置（docs/spec/tools.json，可选、不阻断流程）
 
@@ -96,6 +97,22 @@ roles:
 - `ticket_ai.py plan|apply` 按该策略执行；预览输出 `business / site / project_key / ticket / q_item`；local-file 直接落盘，外部载体需 `--adapter-command`（`listItems` 去重复用、`createItem`、`readItem` 回读校验）；
 - 载体附加字段可写在 `ticket 载体` / `q-item 载体`（如 `{ idType: project_key, id: "CXG", site: "cxg.atlassian.net" }`）；q-item local-file 由 `qitem_local.py --business <id|alias>` 解析。
 
+## 发布环境（可选，不绑定环境数量）
+
+不同团队环境拓扑不同：可以只有 test + 生产，也可以有 dev/test/uat/preprod/staging/prod 或多套并行环境。工作流**不假设固定两/三环境**；`bugfix` 以 bug ticket 记录的**目标环境 + 该环境发布基线**（优先 git tag；无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>`，`patch_version.py --base` 传该基线；验证后按团队发布流程晋级后续环境/生产，生产 hotfix 仅团队启用时使用。
+
+可选在 `docs/spec/团队配置.md` 写：
+
+```yaml
+## 发布环境
+- env: test      # 团队自定义名字，不限数量
+  purpose: 集成测试
+  ref: tag | commit | pipeline   # 该环境当前部署版本的基线来源
+  verifier: QA
+```
+
+未配置时按 bug ticket/用户确认的目标环境与基线执行，不猜、不默认只有 staging。
+
 ## 接入提问约定（workflow-setup）
 
 - 首次接入必须逐项提问布局/载体/评审机制/合并模式/worktree/工具检查，不得用模板默认、示例或“沿用上次选择”自动填完直接跑；只有重跑已接入项目且用户说沿用才可跳过；
@@ -115,14 +132,14 @@ roles:
 
 ```yaml
 ## 代码仓本地路径
-> 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。
+> 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json`）。
 - be: { remote: "https://github.com/org/be-repo.git" }
 - fe: { remote: "https://github.com/org/fe-repo.git" }   # 无前端仓写 N/A（未提供前端代码仓）
 ```
 
 - 本机路径落 `<docs 仓>/.workflow/local-repos.json`（`layout_setup.py apply` 自动写；`.workflow/` 已 git-ignore）；代码仓侧 `<代码仓>/.workflow/local-docs.json`（`.git/info/exclude` 忽略）供 AI 定位文档仓；
 - **新电脑/新开发切入**：支持斜杠命令的 16 个平台安装后可直接用 `/workflow-join`（如 OpenCode / Claude Code / CodeBuddy / WorkBuddy / Codex `/prompts:workflow-join` / Gemini CLI / Qwen / Pi / Cursor / Windsurf / Cline / Continue 等，见 `adapters/platform/README.md`），其他平台说「加入团队研发流程」或输入 `/workflow-join` 同样触发；也可 clone 文档仓后（代码仓本机已有直接给目录；没有就给 remote 由 join 确认后 clone），跑 `python3 <skill>/scripts/layout_setup.py join --repo <docs-repo> --role be|fe --local <代码仓目录> [--business <id>]` 或 `join --repo <docs-repo> --role be|fe --remote <url> [--local <clone 目标目录>] [--confirm-clone] [--business <id>]`；写本机 `.workflow/local-repos.json` 与代码仓 `.workflow/local-docs.json`，并在代码仓补 Phase 0.9 开发规范（`docs/development/`）与 `AGENTS.md` 文档仓指针；仅当共享 `团队配置.md` / `workflow.config.json` 未登记该角色 remote（如 `N/A`）时补写 remote（只写 remote，不写本机路径，结果 `shared_config_updated` 提示确认后提交）；已登记时不改共享文件、不重跑接入；remote 与本机仓 `origin` 与登记不一致默认拒绝（`REMOTE_MISMATCH`），确认无误加 `--force`；clone 未确认返回 `CLONE_CONFIRMATION_REQUIRED`（展示目标路径），确认后才加 `--confirm-clone`；
-- 解析：`python3 <skill>/scripts/layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`；优先级：参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> `.workflow/local-repos.json` > 旧 `local_path`；变量只是可选覆盖，**用户无需理解**（注意 `where` 只解析路径、不写 `.workflow/local-docs.json`）；
+- 解析：`python3 <skill>/scripts/layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`；优先级：参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> `.workflow/local-repos.json`；变量只是可选覆盖，**用户无需理解**（注意 `where` 只解析路径、不写 `.workflow/local-docs.json`）；
 - **多人开发怎么判断“有没有接入”（三层分离，只读命令 `status`）**：`python3 <skill>/scripts/layout_setup.py status --repo <代码仓或文档仓> [--role be|fe] [--business <id>]`（只读，不写文件、不 clone、不 commit）：
   - `remote_registered`：文档仓 `团队配置.md` 是否已登记该角色 remote（共享事实，所有人 pull 后一致）；
   - `worktree_onboarded` / `committed_onboarded`：代码仓 `AGENTS.md` 指针 + `docs/development/` 规范是否在工作区存在 / **已 commit 到 HEAD**。若仅 `worktree_onboarded=true`，说明只有接入者本机有产物、还没提交推送，其他开发 pull 后依然看不到，需先提交；
@@ -132,7 +149,7 @@ roles:
 - 候选仓确认：AI 自己搜到的候选仓（`plan` 的 `detected: true` remote 匹配标记或同级目录自行发现的仓）必须先让用户确认路径与 remote，不得静默采用；
 - 不猜 remote：本机未检出且用户未给 remote URL 时直接问用户要本机目录或 remote URL；不得从 git 历史/旧配置/目录名/账号猜测或拼凑，也不得用 `git ls-remote` 反查（用户明确给出的 URL 可用它验证可达性）；用户不提供则该侧 N/A 跳过，不 clone；
 - 只有远程 URL 时由 `layout_setup.py` 展示 clone 目标，**用户确认后** `--confirm-clone` clone 并写入 local store；拒绝/未 clone/无路径则记“开发规范未建（缺本地路径/未 clone）”风险继续，不自动 push/commit；该侧本机未检出 = N/A，不报错不阻断（前端可只初始化 FE，后端可只初始化 BE）；
-- 旧格式 `be: { local_path: ... }` 仍兼容读取（支持 `~`、`${ENV_VAR}`、相对 docs 仓根），新接入不再写入；提交到共享配置的本机路径会被 `workflow_config.py validate` 记 warning（非阻断）。
+- 旧格式 `be: { local_path: ... }` 不再兼容读取；共享配置只写 remote，本机路径存 `.workflow/local-repos.json`；提交到共享配置的本机路径会被 `workflow_config.py validate` 记 warning（提示清理，不参与解析）。
 
 ## `.gitignore` 规范（文档仓 / 代码仓）
 

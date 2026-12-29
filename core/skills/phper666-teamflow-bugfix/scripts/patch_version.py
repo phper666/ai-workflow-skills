@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""staging bugfix patch.x 版本计算/本地 tag 脚本（stdlib only）。
+"""发布环境 bugfix patch.x 版本计算/本地 tag 脚本（stdlib only）。
 
 用法：
   python3 patch_version.py next --base v1.2.3 [--style dash|plus] [--repo .]
@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("next", help="计算下一个 version+patch.x（可选创建本地 tag）")
-    p.add_argument("--base", required=True, help="staging 基线版本，如 v1.2.3")
+    p.add_argument("--base", required=True, help="目标环境发布基线版本/tag，如 v1.2.3")
     p.add_argument("--style", choices=("dash", "plus"), default="dash")
     p.add_argument("--repo", default=".", help="git 仓库（扫描已有 tag / 创建 tag）")
     p.add_argument("--existing-tag", action="append", default=[], help="额外已有 tag（可重复）")
