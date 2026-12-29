@@ -18,6 +18,7 @@
 ```
 标准 URL: https://{site}.atlassian.net/browse/{PROJECT}-{number}
 Key 格式: {PROJECT}-{number}  例如 DH-12
+short_id: 原生 {PROJECT}-{number}（同为 safe 字符）
 
 提取: project_key=DH, issue_key=DH-12, itemType 需查 API 获取
 ```

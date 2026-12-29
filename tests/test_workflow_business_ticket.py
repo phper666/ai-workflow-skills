@@ -29,10 +29,38 @@ class BusinessFixture(unittest.TestCase):
                 {
                     "schema": 1,
                     "members": [
-                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {"jira": "zhangsan"}, "status": "active"},
-                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {"jira": "lisi"}, "status": "active"},
-                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {"jira": "wangwu"}, "status": "active"},
-                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {"jira": "zhaoliu"}, "status": "active"},
+                        {
+                            "id": "zhangsan",
+                            "name": "张三",
+                            "team": "产品",
+                            "capabilities": ["pm"],
+                            "accounts": {"jira": "zhangsan"},
+                            "status": "active",
+                        },
+                        {
+                            "id": "lisi",
+                            "name": "李四",
+                            "team": "后端",
+                            "capabilities": ["be"],
+                            "accounts": {"jira": "lisi"},
+                            "status": "active",
+                        },
+                        {
+                            "id": "wangwu",
+                            "name": "王五",
+                            "team": "前端",
+                            "capabilities": ["fe"],
+                            "accounts": {"jira": "wangwu"},
+                            "status": "active",
+                        },
+                        {
+                            "id": "zhaoliu",
+                            "name": "赵六",
+                            "team": "QA",
+                            "capabilities": ["qa"],
+                            "accounts": {"jira": "zhaoliu"},
+                            "status": "active",
+                        },
                     ],
                 },
                 ensure_ascii=False,
@@ -277,6 +305,35 @@ class WorkflowConfigTests(BusinessFixture):
         self.assertEqual(code, 1)
         self.assertIn("INVALID_TICKET_POLICY", {v["code"] for v in data["violations"]})
 
+    def test_validate_input_ticket_mapping(self) -> None:
+        path = self.tmp / "internal/docs/spec/inputs/coupon-m1.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["ticket"] = {
+            "platform": "local-file",
+            "canonical_ref": "T-001",
+            "short_id": "T-001",
+            "url": "docs/spec/tickets/T-001.md",
+        }
+        path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        code, out = self.run_cmd(CONFIG_SCRIPT, "validate", "--repo", str(self.tmp))
+        self.assertEqual(code, 0, out)
+        data["ticket"] = {
+            "platform": "jira",
+            "canonical_ref": "T-001",
+            "short_id": "T-001",
+            "url": "https://jira/T-001",
+        }
+        path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        code, out = self.run_cmd(CONFIG_SCRIPT, "validate", "--repo", str(self.tmp))
+        self.assertEqual(code, 1, out)
+        self.assertIn(
+            "TICKET_PLATFORM_MISMATCH", {v["code"] for v in out["violations"]}
+        )
+
 
 class TicketAiTests(BusinessFixture):
     def plan(self, *args: str) -> tuple[int, dict]:
@@ -344,6 +401,16 @@ class TicketAiTests(BusinessFixture):
         self.assertIn("- 父 ticket：T-internal-001", be)
         self.assertIn("- 负责人：李四", be)
         self.assertIn("docs/design/T-001-design.md", be)
+        mapping = json.loads(
+            (self.tmp / "internal/docs/spec/inputs/coupon-m1.json").read_text(
+                encoding="utf-8"
+            )
+        )["ticket"]
+        self.assertEqual(mapping["platform"], "local-file")
+        self.assertEqual(mapping["canonical_ref"], "T-internal-001")
+        self.assertEqual(mapping["short_id"], "T-internal-001")
+        self.assertEqual(mapping["url"], "docs/spec/tickets/T-internal-001.md")
+        self.assertEqual(applied["ticket_mapping"], mapping)
 
         code, again = self.apply(*common)
         self.assertEqual(code, 0, again)
@@ -529,6 +596,19 @@ class TicketAiTests(BusinessFixture):
             ["CXG-100", "CXG-101", "CXG-102", "CXG-103"],
         )
         self.assertTrue(all(r["ok"] for r in data["readback"]))
+        mapping = json.loads(
+            (self.tmp / "cxg/docs/spec/inputs/m1.json").read_text(encoding="utf-8")
+        )["ticket"]
+        self.assertEqual(
+            mapping,
+            {
+                "platform": "jira",
+                "canonical_ref": "CXG-100",
+                "short_id": "CXG-100",
+                "url": "https://jira/CXG-100",
+            },
+        )
+        self.assertEqual(data["ticket_mapping"], mapping)
 
         # 重复执行：listItems 读到已有产品/子任务 -> 全部复用，不重复建单
         code, again = self.apply(*base, "--adapter-command", cmd)

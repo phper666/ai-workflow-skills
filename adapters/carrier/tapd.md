@@ -50,6 +50,7 @@ Task:  https://www.tapd.cn/{workspace_id}/prong/tasks/view/{task_id}
 ```
 
 TAPD ID 是 19 位数字，无项目前缀。类型必须从 URL 路径判断。
+short_id 建议 `tapd-<itemId>`（多 workspace 冲突时加 workspace 前缀）；canonical_ref 建议 `tapd:<workspaceId>/<itemId>`。
 
 ### 2. readItem — 读工作项
 

@@ -39,6 +39,7 @@
 清单 URL: （清单无标准 URL，用 guid）
 
 提取: task_guid（32 位 uuid）——API 的唯一定位键
+short_id: `lark-<task_id>`（如 `lark-t100001`）；无短号用 `lark-<guid前8位>`；canonical_ref 用 `lark:<task_guid>`
 ⚠️ 不要用 task_id（t100001 展示编号）做 API 定位，必须用 guid
 ```
 

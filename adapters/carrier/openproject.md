@@ -28,6 +28,7 @@ Authorization: Basic base64("apikey:{OPENPROJECT_API_KEY}")
 标准 URL: {OPENPROJECT_URL}/work_packages/{id}
 或:       {OPENPROJECT_URL}/projects/{projectIdentifier}/work_packages/{id}
 Key 格式: wp-{id}（OpenProject 无 PROJECT-NUMBER 格式，用 id 合成）
+short_id: wp-{id}（同为 safe 字符）
 
 提取: itemId={id}, projectIdentifier（如可获取）, itemType 需查 API
 ```

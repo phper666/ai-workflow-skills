@@ -24,6 +24,12 @@ import re
 import sys
 from pathlib import Path
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from ticket_identity import TicketIdentityError, normalize_platform, validate_mapping  # noqa: E402
+
 ROLE_KEYS = ("pm", "be", "fe", "qa")
 CAPABILITY_KEYS = set(ROLE_KEYS)
 STATUS_VALUES = {"active", "left"}
@@ -82,7 +88,9 @@ def load_registry(root: Path) -> dict | None:
     except json.JSONDecodeError as exc:
         raise ConfigError("INVALID_WORKFLOW_CONFIG", f"{path}: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("businesses"), dict):
-        raise ConfigError("INVALID_WORKFLOW_CONFIG", "需要 businesses 对象: workflow.config.json")
+        raise ConfigError(
+            "INVALID_WORKFLOW_CONFIG", "需要 businesses 对象: workflow.config.json"
+        )
     if not data["businesses"]:
         raise ConfigError("INVALID_WORKFLOW_CONFIG", "businesses 不能为空")
     return data
@@ -98,7 +106,9 @@ def members_file_path(root: Path, registry: dict | None = None) -> Path:
     return path
 
 
-def load_members(root: Path, registry: dict | None = None) -> tuple[dict[str, dict], Path]:
+def load_members(
+    root: Path, registry: dict | None = None
+) -> tuple[dict[str, dict], Path]:
     """加载顶层团队成员目录.json，返回 (id->member, path)。"""
     path = members_file_path(root, registry)
     if not path.is_file():
@@ -131,8 +141,12 @@ def load_members(root: Path, registry: dict | None = None) -> tuple[dict[str, di
         if not isinstance(team, str) or not team.strip():
             raise ConfigError("INVALID_MEMBERS", f"{path}: {mid}.team 必须为非空字符串")
         caps = row.get("capabilities")
-        if not isinstance(caps, list) or not caps or any(
-            not isinstance(c, str) or c.lower() not in CAPABILITY_KEYS for c in caps
+        if (
+            not isinstance(caps, list)
+            or not caps
+            or any(
+                not isinstance(c, str) or c.lower() not in CAPABILITY_KEYS for c in caps
+            )
         ):
             raise ConfigError(
                 "INVALID_MEMBERS",
@@ -140,7 +154,10 @@ def load_members(root: Path, registry: dict | None = None) -> tuple[dict[str, di
             )
         accounts = row.get("accounts")
         if not isinstance(accounts, dict) or any(
-            not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip()
+            not isinstance(k, str)
+            or not k.strip()
+            or not isinstance(v, str)
+            or not v.strip()
             for k, v in accounts.items()
         ):
             raise ConfigError(
@@ -186,7 +203,9 @@ def parse_team_roles(text: str, path: Path) -> dict[str, list[str]]:
                 in_roles = False
                 continue
             match = re.match(
-                r"^\s+(pm|be|fe|qa)\s*[:：]\s*\[(.*?)\]\s*(?:#.*)?$", line, re.IGNORECASE
+                r"^\s+(pm|be|fe|qa)\s*[:：]\s*\[(.*?)\]\s*(?:#.*)?$",
+                line,
+                re.IGNORECASE,
             )
             if match:
                 raw = match.group(2)
@@ -252,7 +271,11 @@ def parse_team_config(path: Path) -> dict:
     if "q-item" not in carriers:
         raise ConfigError("INVALID_TEAM_CONFIG", f"{path}: 缺少 q-item 载体")
     roles = parse_team_roles(text, path)
-    policy = {"product_ticket": "confirm", "subtasks": "confirm", "close_ticket": "never"}
+    policy = {
+        "product_ticket": "confirm",
+        "subtasks": "confirm",
+        "close_ticket": "never",
+    }
     for key, value in POLICY_RE.findall(text):
         value = value.strip().lower()
         if key == "close_ticket" and value != "never":
@@ -287,7 +310,9 @@ def _business_entry(registry: dict, business: str) -> tuple[str, dict]:
         aliases = item.get("aliases", [])
         if isinstance(aliases, list):
             names.extend(str(a) for a in aliases)
-        if wanted in {str(name).strip().casefold() for name in names if str(name).strip()}:
+        if wanted in {
+            str(name).strip().casefold() for name in names if str(name).strip()
+        }:
             matches.append((key, item))
     if not matches:
         raise ConfigError("UNKNOWN_BUSINESS", f"未知业务: {business}")
@@ -324,7 +349,9 @@ def _business_from_ticket_key(registry: dict, ticket_key: str) -> tuple[str, dic
         if prefix in names:
             matches.append((key, item))
     if not matches:
-        raise ConfigError("UNKNOWN_BUSINESS", f"ticket 前缀 {prefix!r} 未匹配任何业务别名")
+        raise ConfigError(
+            "UNKNOWN_BUSINESS", f"ticket 前缀 {prefix!r} 未匹配任何业务别名"
+        )
     if len(matches) > 1:
         raise ConfigError(
             "AMBIGUOUS_BUSINESS",
@@ -392,7 +419,11 @@ def resolve_business(
 
     docs_root = root
     team = parse_team_config(docs_root / "docs/spec/团队配置.md")
-    if business and business.casefold() not in ("default", "current", root.name.casefold()):
+    if business and business.casefold() not in (
+        "default",
+        "current",
+        root.name.casefold(),
+    ):
         raise ConfigError(
             "UNKNOWN_BUSINESS",
             f"该仓库没有 workflow.config.json，无法解析业务 {business!r}（使用单项目根或补注册表）",
@@ -461,7 +492,9 @@ def _collect_path_warnings(business: str, cfg_repos: object, team: dict) -> list
         for role, entry in team_repos.items():
             if not isinstance(entry, dict):
                 continue
-            if not entry.get("remote") and not any(entry.get(k) for k in ("local_path", "local")):
+            if not entry.get("remote") and not any(
+                entry.get(k) for k in ("local_path", "local")
+            ):
                 warnings.append(
                     {
                         "code": "MISSING_REPO_REMOTE",
@@ -521,10 +554,14 @@ def validate_input_data(
     warnings: list[dict] = []
 
     def bad(code: str, message: str) -> None:
-        violations.append({"code": code, "message": f"{path}: {message}", "file": str(path)})
+        violations.append(
+            {"code": code, "message": f"{path}: {message}", "file": str(path)}
+        )
 
     def warn(code: str, message: str) -> None:
-        warnings.append({"code": code, "message": f"{path}: {message}", "file": str(path)})
+        warnings.append(
+            {"code": code, "message": f"{path}: {message}", "file": str(path)}
+        )
 
     def check_member(mid: str, role: str | None, field: str) -> bool:
         member = members.get(mid)
@@ -532,7 +569,10 @@ def validate_input_data(
             bad("UNKNOWN_MEMBER", f"{field} 引用未知成员 id: {mid}")
             return False
         if member.get("status") != "active":
-            bad("MEMBER_LEFT", f"{field} 引用非在职成员: {mid}（status={member.get('status')}）")
+            bad(
+                "MEMBER_LEFT",
+                f"{field} 引用非在职成员: {mid}（status={member.get('status')}）",
+            )
         if role and role in ROLE_KEYS and role not in member.get("capabilities", []):
             warn("CAPABILITY_MISMATCH", f"{field} 成员 {mid} 能力不含角色 {role}")
         return True
@@ -576,7 +616,10 @@ def validate_input_data(
     owners_obj = data.get("owners")
     if not isinstance(owners_obj, dict):
         if needs_baseline:
-            bad("MISSING_OWNERS", "缺少 owners 对象（pm/be/fe/qa -> 成员 id 或 id 数组）")
+            bad(
+                "MISSING_OWNERS",
+                "缺少 owners 对象（pm/be/fe/qa -> 成员 id 或 id 数组）",
+            )
         owners_obj = {}
     for role in owners_obj:
         if role not in ROLE_KEYS:
@@ -594,7 +637,11 @@ def validate_input_data(
         for role in ROLE_KEYS:
             for mid in owners.get(role, []):
                 member = members.get(mid)
-                if member and member.get("status") == "active" and not account_for_platform(member, platform):
+                if (
+                    member
+                    and member.get("status") == "active"
+                    and not account_for_platform(member, platform)
+                ):
                     warn(
                         "MISSING_PLATFORM_ACCOUNT",
                         f"owners.{role} 成员 {mid} 缺少平台 {platform} 账号（团队成员目录.json accounts）",
@@ -641,25 +688,39 @@ def validate_input_data(
                     continue
                 wid = ws.get("id")
                 if not isinstance(wid, str) or not wid.strip():
-                    bad("INVALID_WORKSTREAMS", f"workstreams[{idx}].id 必须为非空字符串")
+                    bad(
+                        "INVALID_WORKSTREAMS", f"workstreams[{idx}].id 必须为非空字符串"
+                    )
                 elif wid in seen_ws:
                     bad("INVALID_WORKSTREAMS", f"workstreams id 重复: {wid}")
                 else:
                     seen_ws.add(wid)
                 for field in ("name", "scope"):
                     if not isinstance(ws.get(field), str) or not ws[field].strip():
-                        bad("INVALID_WORKSTREAMS", f"workstreams[{idx}].{field} 必须为非空字符串")
+                        bad(
+                            "INVALID_WORKSTREAMS",
+                            f"workstreams[{idx}].{field} 必须为非空字符串",
+                        )
                 ws_owners = ws.get("owners")
                 if not isinstance(ws_owners, dict) or not ws_owners:
-                    bad("INVALID_WORKSTREAMS", f"workstreams[{idx}].owners 必须为非空对象")
+                    bad(
+                        "INVALID_WORKSTREAMS",
+                        f"workstreams[{idx}].owners 必须为非空对象",
+                    )
                     continue
                 for role, val in ws_owners.items():
                     if role not in ROLE_KEYS:
-                        bad("INVALID_WORKSTREAMS", f"workstreams[{idx}].owners 含非法角色 {role!r}")
+                        bad(
+                            "INVALID_WORKSTREAMS",
+                            f"workstreams[{idx}].owners 含非法角色 {role!r}",
+                        )
                         continue
                     ids = _roles_owner_list(val)
                     if not ids:
-                        bad("INVALID_WORKSTREAMS", f"workstreams[{idx}].owners.{role} 不能为空")
+                        bad(
+                            "INVALID_WORKSTREAMS",
+                            f"workstreams[{idx}].owners.{role} 不能为空",
+                        )
                     for mid in ids:
                         if mid not in owners.get(role, []):
                             bad(
@@ -682,7 +743,9 @@ def validate_input_data(
             bad("INVALID_CROSS_TEAM", "cross_team 必须为数组")
         else:
             known_businesses = (
-                set(registry.get("businesses", {}).keys()) if isinstance(registry, dict) else {business_id}
+                set(registry.get("businesses", {}).keys())
+                if isinstance(registry, dict)
+                else {business_id}
             )
             seen_sub: set[str] = set()
             for idx, item in enumerate(cross):
@@ -691,29 +754,49 @@ def validate_input_data(
                     continue
                 for field in ("sub_slug", "role", "contact", "our_contact", "scope"):
                     if not isinstance(item.get(field), str) or not item[field].strip():
-                        bad("INVALID_CROSS_TEAM", f"cross_team[{idx}].{field} 必须为非空字符串")
+                        bad(
+                            "INVALID_CROSS_TEAM",
+                            f"cross_team[{idx}].{field} 必须为非空字符串",
+                        )
                 role = str(item.get("role", "")).lower()
                 if role not in ROLE_KEYS:
-                    bad("INVALID_CROSS_TEAM", f"cross_team[{idx}].role 必须为 pm/be/fe/qa")
+                    bad(
+                        "INVALID_CROSS_TEAM",
+                        f"cross_team[{idx}].role 必须为 pm/be/fe/qa",
+                    )
                 sub_slug = item.get("sub_slug")
                 if isinstance(sub_slug, str) and sub_slug.strip():
                     if sub_slug in seen_sub and not item.get("business"):
-                        bad("INVALID_CROSS_TEAM", f"cross_team sub_slug 重复: {sub_slug}")
+                        bad(
+                            "INVALID_CROSS_TEAM",
+                            f"cross_team sub_slug 重复: {sub_slug}",
+                        )
                     seen_sub.add(sub_slug)
                 biz = item.get("business")
                 if biz is not None:
                     if not isinstance(biz, str) or not biz.strip():
-                        bad("INVALID_CROSS_TEAM", f"cross_team[{idx}].business 必须为非空字符串或省略")
+                        bad(
+                            "INVALID_CROSS_TEAM",
+                            f"cross_team[{idx}].business 必须为非空字符串或省略",
+                        )
                     elif biz not in known_businesses:
-                        bad("UNKNOWN_BUSINESS", f"cross_team[{idx}].business 未在 workflow.config.json 登记: {biz}")
+                        bad(
+                            "UNKNOWN_BUSINESS",
+                            f"cross_team[{idx}].business 未在 workflow.config.json 登记: {biz}",
+                        )
                 for field, role_hint in (("contact", role), ("our_contact", None)):
                     mid = item.get(field)
                     if isinstance(mid, str) and mid.strip():
                         check_member(
-                            mid.strip(), role_hint if field == "contact" else None, f"cross_team[{idx}].{field}"
+                            mid.strip(),
+                            role_hint if field == "contact" else None,
+                            f"cross_team[{idx}].{field}",
                         )
                 if "backup_contact" in item:
-                    bad("LEGACY_FIELD", f"cross_team[{idx}].backup_contact 已移除（无 backup）")
+                    bad(
+                        "LEGACY_FIELD",
+                        f"cross_team[{idx}].backup_contact 已移除（无 backup）",
+                    )
 
     parent = data.get("parent")
     if parent is not None:
@@ -725,9 +808,13 @@ def validate_input_data(
                 bad("INVALID_PARENT", "parent.slug 必须为非空字符串")
             pbiz = parent.get("business")
             known_businesses = (
-                set(registry.get("businesses", {}).keys()) if isinstance(registry, dict) else {business_id}
+                set(registry.get("businesses", {}).keys())
+                if isinstance(registry, dict)
+                else {business_id}
             )
-            if pbiz is not None and (not isinstance(pbiz, str) or pbiz not in known_businesses):
+            if pbiz is not None and (
+                not isinstance(pbiz, str) or pbiz not in known_businesses
+            ):
                 bad("INVALID_PARENT", f"parent.business 未登记: {pbiz}")
             if pbiz in (None, business_id) and isinstance(pslug, str) and pslug == slug:
                 bad("INVALID_PARENT", "parent 不能指向自身")
@@ -737,31 +824,63 @@ def validate_input_data(
         not isinstance(baseline, dict) or not isinstance(baseline.get("prd"), dict)
     ):
         bad("INTAKE_BASELINE", "缺少 baseline.prd 对象")
-    if not needs_baseline or not isinstance(baseline, dict) or not isinstance(baseline.get("prd"), dict):
+    if (
+        not needs_baseline
+        or not isinstance(baseline, dict)
+        or not isinstance(baseline.get("prd"), dict)
+    ):
         pass
     else:
         prd = baseline["prd"]
         kind = prd.get("kind")
         if kind not in PRD_KINDS:
-            bad("INTAKE_PRD_KIND", "baseline.prd.kind 必须为 external / internal / shared")
+            bad(
+                "INTAKE_PRD_KIND",
+                "baseline.prd.kind 必须为 external / internal / shared",
+            )
         if not isinstance(prd.get("path"), str) or not prd["path"].strip():
             bad("INTAKE_PRD_PATH", "baseline.prd.path 必须为非空字符串")
-        if not isinstance(prd.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", prd.get("sha256", "")):
+        if not isinstance(prd.get("sha256"), str) or not re.fullmatch(
+            r"[0-9a-f]{64}", prd.get("sha256", "")
+        ):
             bad("INTAKE_PRD_SHA", "baseline.prd.sha256 必须为 64 位小写 hex")
         pbiz = prd.get("business")
         known_businesses = (
-            set(registry.get("businesses", {}).keys()) if isinstance(registry, dict) else {business_id}
+            set(registry.get("businesses", {}).keys())
+            if isinstance(registry, dict)
+            else {business_id}
         )
-        if pbiz is not None and (not isinstance(pbiz, str) or pbiz not in known_businesses):
+        if pbiz is not None and (
+            not isinstance(pbiz, str) or pbiz not in known_businesses
+        ):
             bad("INVALID_PRD_BUSINESS", f"baseline.prd.business 未登记: {pbiz}")
         if kind == "shared":
             sections = prd.get("sections")
-            if not isinstance(sections, list) or not sections or any(
-                not isinstance(s, str) or not s.strip() for s in sections
+            if (
+                not isinstance(sections, list)
+                or not sections
+                or any(not isinstance(s, str) or not s.strip() for s in sections)
             ):
-                bad("INTAKE_PRD_SECTIONS", "shared PRD 必须提供非空 sections（章节标题/编号/锚点数组）")
+                bad(
+                    "INTAKE_PRD_SECTIONS",
+                    "shared PRD 必须提供非空 sections（章节标题/编号/锚点数组）",
+                )
         elif "business" in prd and pbiz not in (None, business_id):
             bad("INVALID_PRD_BUSINESS", "非 shared PRD 不应引用其他业务 PRD")
+    ticket = data.get("ticket")
+    if ticket is not None:
+        for err in validate_mapping(ticket, expected_platform=platform or None):
+            bad(err["code"], f"ticket: {err['message']}")
+        if isinstance(ticket, dict) and platform:
+            try:
+                normalized = normalize_platform(platform)
+            except TicketIdentityError:
+                normalized = platform
+            if normalized != "local-file" and not ticket.get("url"):
+                warn(
+                    "TICKET_URL_MISSING",
+                    "ticket.url 为空（建议填写可点击 URL 供 commit/PR Refs 使用）",
+                )
     return violations, warnings
 
 
@@ -869,11 +988,20 @@ def validate_registry(repo: Path) -> dict:
         try:
             info = resolve_business(root)
             team = info["team_config"]
-            v, w = _validate_team_refs(info["business_id"], team, members, team["platform"])
+            v, w = _validate_team_refs(
+                info["business_id"], team, members, team["platform"]
+            )
             violations.extend(v)
             warnings.extend(w)
             warnings.extend(_collect_path_warnings(info["business_id"], {}, team))
-            iv, iw = _validate_business_inputs(root, info["business_id"], Path(info["docs_root"]), members, None, team["platform"])
+            iv, iw = _validate_business_inputs(
+                root,
+                info["business_id"],
+                Path(info["docs_root"]),
+                members,
+                None,
+                team["platform"],
+            )
             violations.extend(iv)
             warnings.extend(iw)
         except ConfigError as exc:
@@ -894,7 +1022,9 @@ def validate_registry(repo: Path) -> dict:
     for key, item in sorted(registry["businesses"].items()):
         business_ids.append(key)
         if not isinstance(item, dict):
-            violations.append({"code": "INVALID_BUSINESS", "message": f"{key} 不是对象"})
+            violations.append(
+                {"code": "INVALID_BUSINESS", "message": f"{key} 不是对象"}
+            )
             continue
         docs_root_raw = item.get("docs_root", key)
         names = [key, item.get("display_name", "")] + list(item.get("aliases", []))
@@ -914,7 +1044,10 @@ def validate_registry(repo: Path) -> dict:
         docs_root = (root / docs_root_raw).resolve()
         if not docs_root.is_relative_to(root):
             violations.append(
-                {"code": "INVALID_DOCS_ROOT", "message": f"business {key} docs_root 逃逸: {docs_root_raw}"}
+                {
+                    "code": "INVALID_DOCS_ROOT",
+                    "message": f"business {key} docs_root 逃逸: {docs_root_raw}",
+                }
             )
             continue
         root_text = docs_root.relative_to(root).as_posix()
@@ -929,16 +1062,24 @@ def validate_registry(repo: Path) -> dict:
         try:
             team = parse_team_config(docs_root / "docs/spec/团队配置.md")
             if not team["ticket"]["id"]:
-                violations.append({"code": "MISSING_TARGET", "message": f"{key} 缺少 ticket 目标"})
+                violations.append(
+                    {"code": "MISSING_TARGET", "message": f"{key} 缺少 ticket 目标"}
+                )
             v, w = _validate_team_refs(key, team, members, team["platform"])
             violations.extend(v)
             warnings.extend(w)
-            warnings.extend(_collect_path_warnings(key, item.get("code_repos", {}), team))
-            iv, iw = _validate_business_inputs(root, key, docs_root, members, registry, team["platform"])
+            warnings.extend(
+                _collect_path_warnings(key, item.get("code_repos", {}), team)
+            )
+            iv, iw = _validate_business_inputs(
+                root, key, docs_root, members, registry, team["platform"]
+            )
             violations.extend(iv)
             warnings.extend(iw)
         except ConfigError as exc:
-            violations.append({"code": exc.code, "business": key, "message": exc.message})
+            violations.append(
+                {"code": exc.code, "business": key, "message": exc.message}
+            )
     return {
         "ok": not violations,
         "repo": str(root),
@@ -958,7 +1099,9 @@ def member_impact(repo: Path, member_id: str) -> dict:
     business_ids = list(registry["businesses"].keys()) if registry else ["default"]
     for business in business_ids:
         try:
-            info = resolve_business(root, business=None if registry is None else business)
+            info = resolve_business(
+                root, business=None if registry is None else business
+            )
         except ConfigError:
             continue
         docs_root = Path(info["docs_root"])
@@ -1060,13 +1203,18 @@ def main(argv: list[str] | None = None) -> int:
     resolve.add_argument("--ticket-key")
     validate = sub.add_parser("validate", help="校验成员目录、团队配置与 inputs")
     validate.add_argument("--repo", default=".")
-    impact = sub.add_parser("impact", help="列出某成员在团队配置/inputs/ticket 中的引用")
+    impact = sub.add_parser(
+        "impact", help="列出某成员在团队配置/inputs/ticket 中的引用"
+    )
     impact.add_argument("--repo", default=".")
     impact.add_argument("--member", required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "resolve":
-            result = {"ok": True, **resolve_business(Path(args.repo), args.business, args.ticket_key)}
+            result = {
+                "ok": True,
+                **resolve_business(Path(args.repo), args.business, args.ticket_key),
+            }
         elif args.command == "impact":
             result = member_impact(Path(args.repo), args.member)
         else:

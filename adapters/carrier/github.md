@@ -21,6 +21,7 @@ GITHUB_TOKEN    # 可选（REST 备选路径用；MCP 路径无需）
 ```
 标准 URL: https://github.com/{owner}/{repo}/issues/{number}
 Key 格式: {owner}/{repo}#{number}   例如 phper666/ai-workflow-skills#12
+short_id 格式: issue-{number}（多仓冲突时 gh-{repo}-{number}）
 
 提取: owner, repo, issueNumber, itemType 需查 API（GitHub 用 label 区分类型）
 ```

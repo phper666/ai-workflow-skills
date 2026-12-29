@@ -71,12 +71,31 @@
 ## 类型定义
 
 ```
-ItemRef:     { workspaceId?, projectKey?, itemId, itemKey?, key, url, itemType }
+ItemRef:     { workspaceId?, projectKey?, itemId, itemKey?, key, url, itemType, canonical_ref, short_id }
 ItemDetail:  ItemRef + { title, description, status, assignee, parent, children, comments, labels }
 CreateFields:{ title, description, type, assigneeId?, labels? }
 ItemFilter:  { type?, status?, labels?, assigneeId?, keyword? }
 User:        { id, name, email? }
 ```
+
+### ticket 身份字段（全平台统一）
+
+- `canonical_ref`：平台真实引用，用于 commit/PR/评论与 API 回读；通常与 `key` 相同（GitHub `owner/repo#42`，Jira `PROJ-123`，Linear `TEAM-42`，OpenProject `wp-123`，TAPD `tapd:<workspace>/<id>`，飞书 `lark:<task_guid>`，local-file `T-001`）。
+- `short_id`：满足 `[A-Za-z0-9][A-Za-z0-9._-]*` 的稳定短 ID，用于分支名/文件名/产物 ID（不能含 `/`、`#`、`:`）。冲突时由写入方追加平台/仓库/业务前缀；一旦分配不再变。
+- `url`：可点击链接（HTTP 载体为 https/http URL；local-file 为 docs 相对路径或空）。
+- **commit/PR 强关联**：需求 ticket 的产品映射写入 `docs/spec/inputs/<slug>.json` 的 `ticket` 字段后，每个 commit/PR 必须写 `Refs: <url>`（local-file 用 `canonical_ref`）；产品 ticket 禁止 `Closes/Fixes/Resolves`（合并后验收才 Done）。由 `scripts/commit_ticket_check.py` 与 commit-msg/pre-commit hooks/CI 校验。
+
+平台短 ID 规则：
+
+| 平台 | canonical_ref / key | short_id |
+|:--|:--|:--|
+| GitHub Issues | `owner/repo#N` | `issue-N`（多仓冲突时 `gh-<repo>-N`） |
+| Jira | `PROJ-N` | `PROJ-N` |
+| Linear | `TEAM-N` | `TEAM-N` |
+| OpenProject | `wp-<id>` | `wp-<id>` |
+| TAPD | `tapd:<workspaceId>/<itemId>` | `tapd-<itemId>` |
+| 飞书任务 | `lark:<task_guid>` | `lark-<task_id>`（无 task_id 用 `lark-<guid前8位>`） |
+| local-file | `T-NNN` | `T-NNN` |
 
 ---
 

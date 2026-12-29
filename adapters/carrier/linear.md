@@ -29,6 +29,7 @@ POST https://api.linear.app/graphql  {"query": "..."}
 ```
 标准 URL: https://linear.app/{workspace}/issue/{KEY}   例如 linear.app/yuzhao-test/issue/YUZ-12
 Key 格式: {TEAM}-{number}   例如 YUZ-12
+short_id: 原生 {TEAM}-{number}（同为 safe 字符）
 
 提取: teamKey=YUZ, issueNumber=12, itemType 需查 API（Linear 无原生类型，用 label 区分）
 ```

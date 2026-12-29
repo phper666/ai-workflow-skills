@@ -7,6 +7,7 @@
 > - 负责人来源：`inputs/<slug>.json`（schema 2）的 `owners`（成员 id）+ `workstreams`；平台账号由 `团队成员目录.json` 的 `accounts[platform]` 解析（`local-file` 用姓名）；非 local-file 缺平台账号报 `MISSING_PLATFORM_ACCOUNT`，离职成员报 `MEMBER_LEFT`（`status=left` 拦截新分配）；不再从团队配置 `roles` 取姓名/账号；
 > - `local-file` 载体已实现产品 ticket + BE/FE/QA 子任务的 `plan` / `apply`（预览、confirm/auto 策略、`createItem` 落盘、回读、防重复；重复 apply 全量复用）；
 > - 其他载体（Jira/TAPD/飞书任务/GitHub/Linear/OpenProject）：带 `--adapter-command` 时 `plan` 先 `listItems`（按 business/module/slug 过滤并校验 key 属于目标项目）复用已有产品/子任务（重复执行不重复建单），`apply` 执行 `createItem` 并逐项 `readItem` 回读 key/parent（不匹配报 `READBACK_MISMATCH`）；无 adapter 时 apply 明确拒绝（禁止无 adapter 直接建单）；
+> - ticket 映射：产品 ticket 创建/复用成功后，`apply` 将 `ticket:{platform,canonical_ref,short_id,url}` 写入 `docs/spec/inputs/<slug>.json`（方案 A 可选字段，不新建文件）；`short_id` 由 `scripts/ticket_identity.py` 按平台规范化（GitHub `issue-N`、Jira/Linear 原生键、OpenProject `wp-N`、TAPD `tapd-<id>`、飞书 `lark-<task_id>`、local-file `T-NNN`）；commit/PR 必须以 `Refs: <url>`（local-file 用 canonical_ref）强关联，禁止产品 ticket 用 `Closes/Fixes`；
 > - `团队配置.md`（`ticket_automation` 策略）可解析 `product_ticket / subtasks / close_ticket`（缺省 confirm/confirm/never；close 固定 never）；`story-to-contract` 内置仅 BE 子任务预览/确认仍保留，统一入口用 `ticket_ai.py`；
 > - q-item 目标：local-file 用 `qitem_local.py --repo docs-repo --business <business>` 从业务团队配置 `q-item 载体` 解析目录并默认 `Q-<business>-001` 前缀；非 local-file 载体拒绝（由对应平台 adapter 写入）；
 > - 拆票规则：产品 ticket（PM）+ 按 `workstream × 角色 × owner` 各建 1 张子任务（无 workstream 则 `角色 × owner`；无 owner 的角色不建票）；同角色多人由 `workstreams` 分工覆盖每位 owner；仅 `owners` 中存在该角色才建对应子任务；

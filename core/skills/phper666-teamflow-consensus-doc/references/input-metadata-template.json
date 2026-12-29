@@ -26,6 +26,7 @@
   "workstreams": [],
   "cross_team": [],
   "parent": null,
+  "ticket": null,
   "baseline": {
     "prd": {
       "kind": "external",
