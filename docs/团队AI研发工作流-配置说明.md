@@ -147,7 +147,7 @@ Refs: https://github.com/phper666/project-docs/issues/42
 - **产品 ticket 禁止 `Closes`/`Fixes`/`Resolves`**：顺序 B 要求合并后 QA/上线验收通过才人工 Done；只用 `Refs:` 保留追踪链。
 - 校验/防呆：
   - `scripts/commit_ticket_check.py`：`--commit-msg-file`（单条）、`--base <base>` + `--pr-body-file`（CI/PR）、`--check-mapping`（分支映射）；
-  - 安装 hooks：`python3 scripts/install_ticket_hooks.py --repo <code-repo> [--docs-repo <docs-repo>]`（生成 `commit-msg` + `pre-commit`）；
+  - 安装 hooks：`python3 scripts/install_ticket_hooks.py --repo <code-repo> [--docs-repo <docs-repo>]`（生成 `commit-msg` + `pre-commit`）；或在 `workflow-setup` 的 `layout_setup.py apply/join` 加 `--install-ticket-hooks`（用户选择；文档仓+本地代码仓一起装，不覆盖已有第三方 hooks，冲突只警告）；
   - CI（GitHub Actions 示例见 [`docs/ci-ticket-check.example.yml`](ci-ticket-check.example.yml)）：
     ```bash
     python3 <ai-workflow-skills>/scripts/commit_ticket_check.py \

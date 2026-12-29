@@ -122,7 +122,9 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertFalse(again["changed"], again)
         self.assertEqual(again["operations"], [])
 
-    def test_mode_a_local_without_remote_warns_and_never_writes_empty_remote(self) -> None:
+    def test_mode_a_local_without_remote_warns_and_never_writes_empty_remote(
+        self,
+    ) -> None:
         docs = self.make_repo("docs-local-only")
         be = self.make_repo("be-local-only")
         code, plan = self.run_layout(
@@ -134,7 +136,14 @@ class LayoutSetupTests(unittest.TestCase):
             any("REMOTE_URL_MISSING" in w for w in plan["plan"]["warnings"]), plan
         )
         code, applied = self.run_layout(
-            "apply", "--mode", "A", "--repo", str(docs), "--be-local", str(be), "--confirm"
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be),
+            "--confirm",
         )
         self.assertEqual(code, 0, applied)
         team = (docs / "docs/spec/团队配置.md").read_text(encoding="utf-8")
@@ -161,7 +170,14 @@ class LayoutSetupTests(unittest.TestCase):
         docs = self.make_repo("docs-join-no-remote")
         be = self.make_repo("be-join-no-origin")
         code, applied = self.run_layout(
-            "apply", "--mode", "A", "--repo", str(docs), "--be-local", str(be), "--confirm"
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be),
+            "--confirm",
         )
         self.assertEqual(code, 0, applied)
         (docs / "docs/spec/团队配置.md").write_text(
@@ -178,10 +194,38 @@ class LayoutSetupTests(unittest.TestCase):
                 {
                     "schema": 1,
                     "members": [
-                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
-                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
-                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
-                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+                        {
+                            "id": "zhangsan",
+                            "name": "张三",
+                            "team": "产品",
+                            "capabilities": ["pm"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "lisi",
+                            "name": "李四",
+                            "team": "后端",
+                            "capabilities": ["be"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "wangwu",
+                            "name": "王五",
+                            "team": "前端",
+                            "capabilities": ["fe"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "zhaoliu",
+                            "name": "赵六",
+                            "team": "QA",
+                            "capabilities": ["qa"],
+                            "accounts": {},
+                            "status": "active",
+                        },
                     ],
                 },
                 ensure_ascii=False,
@@ -319,10 +363,38 @@ class LayoutSetupTests(unittest.TestCase):
                 {
                     "schema": 1,
                     "members": [
-                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
-                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
-                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
-                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+                        {
+                            "id": "zhangsan",
+                            "name": "张三",
+                            "team": "产品",
+                            "capabilities": ["pm"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "lisi",
+                            "name": "李四",
+                            "team": "后端",
+                            "capabilities": ["be"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "wangwu",
+                            "name": "王五",
+                            "team": "前端",
+                            "capabilities": ["fe"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "zhaoliu",
+                            "name": "赵六",
+                            "team": "QA",
+                            "capabilities": ["qa"],
+                            "accounts": {},
+                            "status": "active",
+                        },
                     ],
                 },
                 ensure_ascii=False,
@@ -415,18 +487,37 @@ class LayoutSetupTests(unittest.TestCase):
         docs_b = self.make_repo("docs-b")
         be_a = self.make_repo("be-a", root="machine-a")
         be_b = self.make_repo("be-b", root="machine-b")
-        base = ["apply", "--mode", "A", "--project", "demo", "--docs-root", "demo", "--be-remote", remote, "--confirm"]
-        code, data = self.run_layout(*base, "--repo", str(docs_a), "--be-local", str(be_a))
+        base = [
+            "apply",
+            "--mode",
+            "A",
+            "--project",
+            "demo",
+            "--docs-root",
+            "demo",
+            "--be-remote",
+            remote,
+            "--confirm",
+        ]
+        code, data = self.run_layout(
+            *base, "--repo", str(docs_a), "--be-local", str(be_a)
+        )
         self.assertEqual(code, 0, data)
-        code, data = self.run_layout(*base, "--repo", str(docs_b), "--be-local", str(be_b))
+        code, data = self.run_layout(
+            *base, "--repo", str(docs_b), "--be-local", str(be_b)
+        )
         self.assertEqual(code, 0, data)
         team_a = (docs_a / "demo/docs/spec/团队配置.md").read_text(encoding="utf-8")
         team_b = (docs_b / "demo/docs/spec/团队配置.md").read_text(encoding="utf-8")
         self.assertEqual(team_a, team_b)
         self.assertNotIn(str(be_a), team_a)
         self.assertNotIn(str(be_b), team_b)
-        cfg_a = json.loads((docs_a / "workflow.config.json").read_text(encoding="utf-8"))
-        cfg_b = json.loads((docs_b / "workflow.config.json").read_text(encoding="utf-8"))
+        cfg_a = json.loads(
+            (docs_a / "workflow.config.json").read_text(encoding="utf-8")
+        )
+        cfg_b = json.loads(
+            (docs_b / "workflow.config.json").read_text(encoding="utf-8")
+        )
         self.assertEqual(cfg_a, cfg_b)
         self.assertEqual(cfg_a["businesses"]["demo"]["code_repos"]["be"], remote)
         # 各自本机 where 解析到各自路径
@@ -438,7 +529,15 @@ class LayoutSetupTests(unittest.TestCase):
         env = dict(**__import__("os").environ)
         env["AIWF_DEMO_BE_REPO"] = str(be_b)
         proc = subprocess.run(
-            [sys.executable, str(SCRIPT), "where", "--repo", str(docs_a), "--role", "be"],
+            [
+                sys.executable,
+                str(SCRIPT),
+                "where",
+                "--repo",
+                str(docs_a),
+                "--role",
+                "be",
+            ],
             capture_output=True,
             text=True,
             env=env,
@@ -482,9 +581,9 @@ class LayoutSetupTests(unittest.TestCase):
         team = docs / "docs/spec/团队配置.md"
         team.parent.mkdir(parents=True)
         team.write_text(
-            "# 团队配置\n\n## 代码仓本地路径\n- be: { local_path: \""
+            '# 团队配置\n\n## 代码仓本地路径\n- be: { local_path: "'
             + str(be)
-            + "\" }\n",
+            + '" }\n',
             encoding="utf-8",
         )
         code, data = self.run_layout("where", "--repo", str(docs), "--role", "be")
@@ -539,7 +638,9 @@ class LayoutSetupTests(unittest.TestCase):
             self.assertIn(".clinerules/", gi)
             self.assertIn(".openclaw/", gi)
             self.assertIn(".DS_Store", gi)
-        self.assertIn("node_modules/", (docs / ".gitignore").read_text(encoding="utf-8"))
+        self.assertIn(
+            "node_modules/", (docs / ".gitignore").read_text(encoding="utf-8")
+        )
         self.assertIn("dist/", (be / ".gitignore").read_text(encoding="utf-8"))
         # 幂等：重复 apply 不重复写受管段
         code, data = self.run_layout(
@@ -573,7 +674,9 @@ class LayoutSetupTests(unittest.TestCase):
             "dist/\n\n# team-workflow:gitignore:begin v1\n.workflow/\n# team-workflow:gitignore:end v1\n",
             encoding="utf-8",
         )
-        code, data = self.run_layout("apply", "--mode", "C", "--repo", str(old), "--confirm")
+        code, data = self.run_layout(
+            "apply", "--mode", "C", "--repo", str(old), "--confirm"
+        )
         self.assertEqual(code, 0, data)
         gi = (old / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("dist/", gi)
@@ -617,10 +720,38 @@ class LayoutSetupTests(unittest.TestCase):
                 {
                     "schema": 1,
                     "members": [
-                        {"id": "zhangsan", "name": "张三", "team": "产品", "capabilities": ["pm"], "accounts": {}, "status": "active"},
-                        {"id": "lisi", "name": "李四", "team": "后端", "capabilities": ["be"], "accounts": {}, "status": "active"},
-                        {"id": "wangwu", "name": "王五", "team": "前端", "capabilities": ["fe"], "accounts": {}, "status": "active"},
-                        {"id": "zhaoliu", "name": "赵六", "team": "QA", "capabilities": ["qa"], "accounts": {}, "status": "active"},
+                        {
+                            "id": "zhangsan",
+                            "name": "张三",
+                            "team": "产品",
+                            "capabilities": ["pm"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "lisi",
+                            "name": "李四",
+                            "team": "后端",
+                            "capabilities": ["be"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "wangwu",
+                            "name": "王五",
+                            "team": "前端",
+                            "capabilities": ["fe"],
+                            "accounts": {},
+                            "status": "active",
+                        },
+                        {
+                            "id": "zhaoliu",
+                            "name": "赵六",
+                            "team": "QA",
+                            "capabilities": ["qa"],
+                            "accounts": {},
+                            "status": "active",
+                        },
                     ],
                 },
                 ensure_ascii=False,
@@ -644,7 +775,6 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertIn("LOCAL_PATH_IN_CODE_REPOS", codes)
         self.assertIn("LOCAL_PATH_IN_TEAM_CONFIG", codes)
 
-
     def _onboarded_docs(self, docs: Path, remote: str, be_local: Path) -> None:
         code, data = self.run_layout(
             "apply",
@@ -659,6 +789,111 @@ class LayoutSetupTests(unittest.TestCase):
             "--confirm",
         )
         self.assertEqual(code, 0, data)
+
+    def test_apply_install_ticket_hooks_opt_in(self) -> None:
+        docs = self.make_repo("docs-hooks")
+        be = self.make_repo("be-hooks")
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be),
+            "--be-remote",
+            "https://example.test/be.git",
+            "--confirm",
+            "--install-ticket-hooks",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(len(data["ticket_hooks"]), 2, data["ticket_hooks"])
+        self.assertTrue(
+            all(h["ok"] for h in data["ticket_hooks"]), data["ticket_hooks"]
+        )
+        for root in (docs, be):
+            for hook in ("commit-msg", "pre-commit"):
+                path = root / ".git/hooks" / hook
+                self.assertTrue(path.is_file(), path)
+                self.assertTrue(path.stat().st_mode & 0o111, path)
+                self.assertIn(
+                    "team-workflow:ticket-hooks", path.read_text(encoding="utf-8")
+                )
+
+        docs2 = self.make_repo("docs-no-hooks")
+        be2 = self.make_repo("be-no-hooks")
+        code, default = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs2),
+            "--be-local",
+            str(be2),
+            "--confirm",
+        )
+        self.assertEqual(code, 0, default)
+        self.assertEqual(default.get("ticket_hooks"), [])
+        for root in (docs2, be2):
+            self.assertFalse((root / ".git/hooks/commit-msg").exists())
+            self.assertFalse((root / ".git/hooks/pre-commit").exists())
+
+    def test_apply_install_ticket_hooks_preserves_third_party_hook(self) -> None:
+        docs = self.make_repo("docs-hooks-existing")
+        be = self.make_repo("be-hooks-existing")
+        existing = docs / ".git/hooks/pre-commit"
+        existing.parent.mkdir(parents=True, exist_ok=True)
+        existing.write_text("#!/bin/sh\necho custom\n", encoding="utf-8")
+        existing.chmod(0o755)
+        code, data = self.run_layout(
+            "apply",
+            "--mode",
+            "A",
+            "--repo",
+            str(docs),
+            "--be-local",
+            str(be),
+            "--confirm",
+            "--install-ticket-hooks",
+        )
+        self.assertEqual(code, 0, data)
+        by_repo = {h["repo"]: h for h in data["ticket_hooks"]}
+        self.assertFalse(by_repo[str(docs.resolve())]["ok"])
+        self.assertTrue(by_repo[str(be.resolve())]["ok"])
+        self.assertEqual(
+            existing.read_text(encoding="utf-8"), "#!/bin/sh\necho custom\n"
+        )
+        self.assertTrue(
+            any("TICKET_HOOKS_INSTALL_FAILED" in w for w in data["warnings"])
+        )
+
+    def test_join_install_ticket_hooks_opt_in(self) -> None:
+        remote = "https://example.test/join-hooks.git"
+        docs = self.make_repo("docs-join-hooks")
+        be_a = self.make_repo("be-join-hooks-a")
+        self._onboarded_docs(docs, remote, be_a)
+        be_b = self.make_repo("be-join-hooks-b", root="machine-hooks")
+        self.git(be_b, "remote", "add", "origin", remote)
+        code, data = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--local",
+            str(be_b),
+            "--install-ticket-hooks",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(len(data["ticket_hooks"]), 2, data["ticket_hooks"])
+        self.assertTrue(
+            all(h["ok"] for h in data["ticket_hooks"]), data["ticket_hooks"]
+        )
+        for root in (docs, be_b):
+            for hook in ("commit-msg", "pre-commit"):
+                path = root / ".git/hooks" / hook
+                self.assertTrue(path.is_file(), path)
+                self.assertTrue(path.stat().st_mode & 0o111, path)
 
     def test_join_new_machine_writes_local_pointer_and_where_resolves(self) -> None:
         remote = "https://github.com/example/app.git"
@@ -691,7 +926,10 @@ class LayoutSetupTests(unittest.TestCase):
             (be_b / ".workflow/local-docs.json").read_text(encoding="utf-8")
         )
         self.assertEqual(pointer["docs_repo"], str(docs.resolve()))
-        self.assertIn(".workflow/local-docs.json", (be_b / ".git/info/exclude").read_text(encoding="utf-8"))
+        self.assertIn(
+            ".workflow/local-docs.json",
+            (be_b / ".git/info/exclude").read_text(encoding="utf-8"),
+        )
         code_repo_gitignore = (be_b / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("# team-workflow:gitignore:begin v6", code_repo_gitignore)
         self.assertIn(".workflow/", code_repo_gitignore)
@@ -744,7 +982,9 @@ class LayoutSetupTests(unittest.TestCase):
         cfg_path = docs / "workflow.config.json"
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         cfg["businesses"]["demo"]["code_repos"] = {}
-        cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        cfg_path.write_text(
+            json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
 
         be_b = self.make_repo("be-join-na-b", root="machine-b")
         self.git(be_b, "remote", "add", "origin", remote)
@@ -815,7 +1055,14 @@ class LayoutSetupTests(unittest.TestCase):
         )
         self.assertEqual(store["businesses"]["default"]["be"], str(be_a.resolve()))
         code, forced = self.run_layout(
-            "join", "--repo", str(docs), "--role", "be", "--local", str(wrong), "--force"
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--local",
+            str(wrong),
+            "--force",
         )
         self.assertEqual(code, 0, forced)
         self.assertIn("REMOTE_MISMATCH_FORCED", forced["warnings"])
@@ -878,10 +1125,16 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(joined["local"], str(target.resolve()))
         self.assertTrue((target / ".git").is_dir())
         self.assertIn(
-            ".workflow/local-docs.json", (target / ".git/info/exclude").read_text(encoding="utf-8")
+            ".workflow/local-docs.json",
+            (target / ".git/info/exclude").read_text(encoding="utf-8"),
         )
         self.assertIn(
-            {"op": "clone", "role": "be", "remote": remote, "path": str(target.resolve())},
+            {
+                "op": "clone",
+                "role": "be",
+                "remote": remote,
+                "path": str(target.resolve()),
+            },
             joined["changed"],
         )
         code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
@@ -992,12 +1245,16 @@ class LayoutSetupTests(unittest.TestCase):
         # 1) 已 join 但产物未提交：只有本机工作区可见
         before = subprocess.run(
             ["git", "-C", str(be_a), "status", "--porcelain"],
-            check=True, capture_output=True, text=True,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout
         code, st1 = self.run_layout("status", "--repo", str(be_a))
         after = subprocess.run(
             ["git", "-C", str(be_a), "status", "--porcelain"],
-            check=True, capture_output=True, text=True,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout
         self.assertEqual(code, 0, st1)
         self.assertEqual(before, after, "status 必须只读，不改工作区")
@@ -1021,7 +1278,8 @@ class LayoutSetupTests(unittest.TestCase):
         be_b.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(
             ["git", "clone", "-q", str(be_a), str(be_b)],
-            check=True, capture_output=True,
+            check=True,
+            capture_output=True,
         )
         self.git(be_b, "remote", "set-url", "origin", remote)
         code, st3 = self.run_layout("status", "--repo", str(be_b))

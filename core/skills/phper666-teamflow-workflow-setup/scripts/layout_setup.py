@@ -122,18 +122,30 @@ def ensure_gitignore_block(repo: Path, operations: list[dict]) -> None:
     path = repo / ".gitignore"
     text = read(path)
     begin_idx = next(
-        (i for i, line in enumerate(text.splitlines()) if line.startswith("# team-workflow:gitignore:begin")),
+        (
+            i
+            for i, line in enumerate(text.splitlines())
+            if line.startswith("# team-workflow:gitignore:begin")
+        ),
         None,
     )
     if begin_idx is not None:
         lines = text.splitlines()
         end_idx = next(
-            (i for i in range(begin_idx + 1, len(lines)) if lines[i].startswith("# team-workflow:gitignore:end")),
+            (
+                i
+                for i in range(begin_idx + 1, len(lines))
+                if lines[i].startswith("# team-workflow:gitignore:end")
+            ),
             None,
         )
         if end_idx is not None:
-            new_lines = lines[:begin_idx] + GITIGNORE_BLOCK.splitlines() + lines[end_idx + 1 :]
-            write_if_changed(path, "\n".join(new_lines) + "\n", operations, f"{repo.name}:.gitignore")
+            new_lines = (
+                lines[:begin_idx] + GITIGNORE_BLOCK.splitlines() + lines[end_idx + 1 :]
+            )
+            write_if_changed(
+                path, "\n".join(new_lines) + "\n", operations, f"{repo.name}:.gitignore"
+            )
             return
     lines = [line.strip() for line in text.splitlines()]
     if any(line in {".workflow", ".workflow/"} for line in lines):
@@ -176,7 +188,9 @@ def write_local_docs_pointer(
         "docs_root": str(docs_root_path),
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    write_if_changed(local / LOCAL_DOCS_REL, text, operations, f"{local.name}:{LOCAL_DOCS_REL}")
+    write_if_changed(
+        local / LOCAL_DOCS_REL, text, operations, f"{local.name}:{LOCAL_DOCS_REL}"
+    )
     ensure_exclude_entry(local, LOCAL_DOCS_REL, operations)
 
 
@@ -227,6 +241,53 @@ def run_json(cmd: list[str], cwd: Path | None = None) -> tuple[int, dict]:
     return proc.returncode, data
 
 
+def _install_ticket_hooks(
+    target_repo: Path,
+    docs_root: Path,
+    operations: list[dict],
+    warnings: list[str],
+    label: str,
+) -> dict:
+    """可选：在本地仓安装 commit-msg + pre-commit（不覆盖已有第三方 hooks）。"""
+    installer = (
+        Path(__file__).resolve().parents[4] / "scripts" / "install_ticket_hooks.py"
+    )
+    if not installer.is_file():
+        warnings.append(
+            f"TICKET_HOOKS_INSTALLER_MISSING({label}): 未找到 scripts/install_ticket_hooks.py，跳过 hooks 安装"
+        )
+        return {
+            "ok": False,
+            "repo": str(target_repo),
+            "skipped": True,
+            "error": "INSTALLER_MISSING",
+        }
+    rc, data = run_json(
+        [
+            sys.executable,
+            str(installer),
+            "--repo",
+            str(target_repo),
+            "--docs-repo",
+            str(docs_root),
+            "--json",
+        ]
+    )
+    if rc != 0 or not data.get("ok"):
+        detail = (
+            "; ".join(data.get("errors") or []) or data.get("message") or f"exit={rc}"
+        )
+        warnings.append(f"TICKET_HOOKS_INSTALL_FAILED({label}): {detail}")
+        return {
+            "ok": False,
+            "repo": str(target_repo),
+            "errors": data.get("errors", [detail]),
+        }
+    hooks = data.get("hooks", [])
+    operations.append({"op": "install-ticket-hooks", "target": label, "hooks": hooks})
+    return {"ok": True, "repo": str(target_repo), "hooks": hooks}
+
+
 def _normalize_remote(url: str) -> str:
     value = url.strip().rstrip("/")
     if value.endswith(".git"):
@@ -274,9 +335,7 @@ def repo_plan(
     if local_arg:
         local = expand_path(local_arg, primary_repo)
     elif local is None and remote_arg:
-        detected = find_local_by_remote(
-            remote_arg, [primary_repo.parent, Path.cwd()]
-        )
+        detected = find_local_by_remote(remote_arg, [primary_repo.parent, Path.cwd()])
         if detected is not None:
             entry["local"] = str(detected)
             entry["needs_clone"] = False
@@ -464,11 +523,15 @@ def build_plan(args: argparse.Namespace) -> dict:
             )
     if missing_remotes:
         warnings.append(
-            "REMOTE_URL_MISSING: " + ",".join(missing_remotes) + "（共享团队配置不会写空 remote）"
+            "REMOTE_URL_MISSING: "
+            + ",".join(missing_remotes)
+            + "（共享团队配置不会写空 remote）"
         )
     docs_remote_arg = (args.docs_remote or "").strip()
     docs_remote = docs_remote_arg or _git_origin(primary)
-    docs_remote_source = "arg" if docs_remote_arg else ("origin" if docs_remote else "missing")
+    docs_remote_source = (
+        "arg" if docs_remote_arg else ("origin" if docs_remote else "missing")
+    )
     if not docs_remote:
         warnings.append(
             "DOCS_REMOTE_MISSING: 文档仓未提供 git 地址（--docs-remote）且本机仓无 origin；"
@@ -624,7 +687,9 @@ def cmd_apply(args: argparse.Namespace) -> int:
             biz_local[role] = str(Path(repo["local"]).resolve())
     if biz_local:
         store["businesses"][project_key] = biz_local
-        store_text = json.dumps(store, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        store_text = (
+            json.dumps(store, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        )
         if write_if_changed(
             docs_repo_root / LOCAL_STORE_REL,
             store_text,
@@ -643,11 +708,15 @@ def cmd_apply(args: argparse.Namespace) -> int:
             entry["display_name"] = args.display_name or plan["project"]
             entry["docs_root"] = plan["docs_root_rel"]
             existing_repos = entry.get("code_repos", {})
-            code_repos = {
-                k: v
-                for k, v in existing_repos.items()
-                if isinstance(v, str) and looks_like_remote(v)
-            } if isinstance(existing_repos, dict) else {}
+            code_repos = (
+                {
+                    k: v
+                    for k, v in existing_repos.items()
+                    if isinstance(v, str) and looks_like_remote(v)
+                }
+                if isinstance(existing_repos, dict)
+                else {}
+            )
             for role, repo in plan["repos"].items():
                 if repo.get("remote"):
                     code_repos[role] = repo["remote"]
@@ -708,6 +777,26 @@ def cmd_apply(args: argparse.Namespace) -> int:
                 operations,
             )
 
+    ticket_hooks: list[dict] = []
+    if getattr(args, "install_ticket_hooks", False):
+        hook_targets: list[tuple[str, Path]] = [("docs", Path(plan["repo"]).resolve())]
+        seen_targets = {hook_targets[0][1]}
+        for role, repo in plan["repos"].items():
+            local_raw = repo.get("local")
+            if not local_raw:
+                continue
+            local_path = Path(local_raw).resolve()
+            if local_path in seen_targets:
+                continue
+            seen_targets.add(local_path)
+            hook_targets.append((role, local_path))
+        for label, target in hook_targets:
+            ticket_hooks.append(
+                _install_ticket_hooks(
+                    target, docs_root_path, operations, warnings, label
+                )
+            )
+
     payload = {
         "ok": not errors,
         "applied": True,
@@ -718,6 +807,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
         "operations": operations,
         "warnings": warnings,
         "errors": errors,
+        "ticket_hooks": ticket_hooks,
         "pending_clones": plan["pending_clones"] if args.skip_clone else [],
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -866,13 +956,28 @@ def cmd_where(args: argparse.Namespace) -> int:
                 data = {}
             path = data.get("docs_repo")
             if path and Path(path).is_dir():
-                return emit("docs", data.get("business", "default"), str(Path(path).resolve()), LOCAL_DOCS_REL)
-        if (root / "docs/spec/团队配置.md").is_file() or (root / "workflow.config.json").is_file():
+                return emit(
+                    "docs",
+                    data.get("business", "default"),
+                    str(Path(path).resolve()),
+                    LOCAL_DOCS_REL,
+                )
+        if (root / "docs/spec/团队配置.md").is_file() or (
+            root / "workflow.config.json"
+        ).is_file():
             return emit("docs", "default", str(root), "repo")
         env_path = os.environ.get("AIWF_DOCS_REPO", "")
         if env_path and Path(expand_path(env_path, root)).is_dir():
-            return emit("docs", "default", str(expand_path(env_path, root)), "env:AIWF_DOCS_REPO")
-        return fail("DOCS_REPO_NOT_FOUND", "未找到文档仓本机路径：在文档仓根执行或用 .workflow/local-docs.json / AIWF_DOCS_REPO")
+            return emit(
+                "docs",
+                "default",
+                str(expand_path(env_path, root)),
+                "env:AIWF_DOCS_REPO",
+            )
+        return fail(
+            "DOCS_REPO_NOT_FOUND",
+            "未找到文档仓本机路径：在文档仓根执行或用 .workflow/local-docs.json / AIWF_DOCS_REPO",
+        )
 
     try:
         business, docs_root = resolve_business_root(root, args.business)
@@ -930,11 +1035,15 @@ def _configured_remote(root: Path, docs_root: Path, business: str, role: str) ->
                 cfg = load_workflow_config(cfg_path)
             except ValueError:
                 cfg = {}
-            raw = cfg.get("businesses", {}).get(business, {}).get("code_repos", {}).get(role)
+            raw = (
+                cfg.get("businesses", {})
+                .get(business, {})
+                .get("code_repos", {})
+                .get(role)
+            )
             if isinstance(raw, str):
                 remote = raw
     return remote or ""
-
 
 
 def docs_ptr_roles_for_mode(mode: str) -> set[str]:
@@ -1021,9 +1130,7 @@ def seed_role_dev_convention_and_pointer(
         )
 
 
-def ensure_team_config_role_remote(
-    team_path: Path, role: str, remote: str
-) -> bool:
+def ensure_team_config_role_remote(team_path: Path, role: str, remote: str) -> bool:
     """当 `## 代码仓本地路径` 中该角色未登记 remote（如 N/A）时补写 remote，不写本机路径。"""
     if not remote:
         return False
@@ -1031,9 +1138,7 @@ def ensure_team_config_role_remote(
     entry = read_team_repo_entry(team_path, role)
     if entry.get("remote"):
         return False
-    pattern = re.compile(
-        r"(?ms)^##\s+代码仓本地路径[ \t]*\r?\n.*?(?=^##\s|\Z)"
-    )
+    pattern = re.compile(r"(?ms)^##\s+代码仓本地路径[ \t]*\r?\n.*?(?=^##\s|\Z)")
     m = pattern.search(text)
     if not m:
         return False
@@ -1074,9 +1179,10 @@ def cmd_join(args: argparse.Namespace) -> int:
         )
         return 1
 
-    if not (root / "workflow.config.json").is_file() and not (
-        root / "docs/spec/团队配置.md"
-    ).is_file():
+    if (
+        not (root / "workflow.config.json").is_file()
+        and not (root / "docs/spec/团队配置.md").is_file()
+    ):
         return fail(
             "NOT_ONBOARDED",
             "当前目录不是已接入的文档仓（缺 workflow.config.json / docs/spec/团队配置.md）；首次接入请用 apply",
@@ -1098,7 +1204,9 @@ def cmd_join(args: argparse.Namespace) -> int:
         local = local.resolve()
     elif local is not None or given_remote:
         if not given_remote:
-            return fail("LOCAL_NOT_FOUND", f"代码仓本机目录不存在：{local}，请检查 --local")
+            return fail(
+                "LOCAL_NOT_FOUND", f"代码仓本机目录不存在：{local}，请检查 --local"
+            )
         if local is None:
             local = _default_clone_target(root, role, given_remote)
         clone_target = local
@@ -1109,7 +1217,11 @@ def cmd_join(args: argparse.Namespace) -> int:
             "需要 --local <本机代码仓目录>，或 --remote <远程 URL>（确认后 clone）",
         )
 
-    if expected_remote and given_remote and _normalize_remote(expected_remote) != _normalize_remote(given_remote):
+    if (
+        expected_remote
+        and given_remote
+        and _normalize_remote(expected_remote) != _normalize_remote(given_remote)
+    ):
         if not getattr(args, "force", False):
             return fail(
                 "REMOTE_MISMATCH",
@@ -1270,8 +1382,21 @@ def cmd_join(args: argparse.Namespace) -> int:
             warnings.append(f"workflow.config.json 更新跳过: {exc}")
     if shared_updates:
         warnings.append(
-            "已补全共享配置中的代码仓 remote（" + ", ".join(shared_updates) + "），未自动 commit/push，请确认后提交"
+            "已补全共享配置中的代码仓 remote（"
+            + ", ".join(shared_updates)
+            + "），未自动 commit/push，请确认后提交"
         )
+    ticket_hooks: list[dict] = []
+    if getattr(args, "install_ticket_hooks", False):
+        hook_targets: list[tuple[str, Path]] = [("docs", root.resolve())]
+        seen_targets = {hook_targets[0][1]}
+        if local.resolve() not in seen_targets:
+            seen_targets.add(local.resolve())
+            hook_targets.append((role, local.resolve()))
+        for label, target in hook_targets:
+            ticket_hooks.append(
+                _install_ticket_hooks(target, docs_root, operations, warnings, label)
+            )
     payload: dict[str, object] = {
         "ok": True,
         "business": business,
@@ -1280,12 +1405,15 @@ def cmd_join(args: argparse.Namespace) -> int:
         "docs_repo": str(root),
         "docs_root": str(docs_root),
         "dev_convention": str(
-            local / "docs/development" / f"{'backend' if role == 'be' else 'frontend'}-development-conventions.md"
+            local
+            / "docs/development"
+            / f"{'backend' if role == 'be' else 'frontend'}-development-conventions.md"
         ),
         "shared_config_updated": shared_updates,
         "remote_missing": remote_missing,
         "changed": operations,
         "warnings": warnings,
+        "ticket_hooks": ticket_hooks,
     }
     remote = expected_remote or given_remote
     if remote:
@@ -1313,9 +1441,7 @@ def _code_onboarding_status(local: Path, role: str | None = None) -> dict:
         return f"docs/development/{name}-development-conventions.md"
 
     wanted = [role] if role in ("be", "fe") else ["be", "fe"]
-    conv_rels = [
-        convention_rel("backend" if r == "be" else "frontend") for r in wanted
-    ]
+    conv_rels = [convention_rel("backend" if r == "be" else "frontend") for r in wanted]
     effective_role = role
     if effective_role not in ("be", "fe"):
         has_be = (local / convention_rel("backend")).is_file()
@@ -1338,11 +1464,7 @@ def _code_onboarding_status(local: Path, role: str | None = None) -> dict:
             )
             for rel in conv_rels
         )
-        gi = (
-            _git_show_head(local, ".gitignore")
-            if head
-            else read(local / ".gitignore")
-        )
+        gi = _git_show_head(local, ".gitignore") if head else read(local / ".gitignore")
         return {
             "agents_pointer": pointer,
             "dev_convention": conv,
@@ -1355,7 +1477,15 @@ def _code_onboarding_status(local: Path, role: str | None = None) -> dict:
     committed_onboarded = committed["agents_pointer"] and committed["dev_convention"]
 
     where_rc, where_data = run_json(
-        [sys.executable, str(Path(__file__).resolve()), "where", "--repo", str(local), "--role", "docs"]
+        [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "where",
+            "--repo",
+            str(local),
+            "--role",
+            "docs",
+        ]
     )
     where_ok = where_rc == 0 and bool(where_data.get("ok"))
     local_docs_file = (local / LOCAL_DOCS_REL).is_file()
@@ -1403,13 +1533,19 @@ def _code_onboarding_status(local: Path, role: str | None = None) -> dict:
         actions.append("跑 /workflow-join 绑定并生成规范，或按模式跑接入流程")
     elif not committed_onboarded:
         summary = "仅本机工作区有接入产物，尚未 commit：其他开发 pull 后仍看不到"
-        actions.append("提交并推送 AGENTS.md、.gitignore、docs/development/ 开发规范后，别人 pull 才可见")
+        actions.append(
+            "提交并推送 AGENTS.md、.gitignore、docs/development/ 开发规范后，别人 pull 才可见"
+        )
     elif not local_bound:
         summary = "仓库已接入（已提交入库），但本机尚未绑定文档仓（未 join）"
-        actions.append("本机跑 /workflow-join 写 .workflow/local-docs.json（不重跑项目接入）")
+        actions.append(
+            "本机跑 /workflow-join 写 .workflow/local-docs.json（不重跑项目接入）"
+        )
     elif remote_match is False:
         summary = "仓库已接入且本机已绑定，但本仓 origin 与文档仓登记 remote 不一致"
-        actions.append("核对 origin 与团队配置 remote；确认无误后用 join --force 更新登记")
+        actions.append(
+            "核对 origin 与团队配置 remote；确认无误后用 join --force 更新登记"
+        )
     else:
         summary = "仓库已接入（已提交入库）且本机已绑定，可直接开发"
 
@@ -1463,10 +1599,17 @@ def cmd_status(args: argparse.Namespace) -> int:
         return 0
 
     try:
-        business, docs_root = resolve_business_root(repo, getattr(args, "business", None))
+        business, docs_root = resolve_business_root(
+            repo, getattr(args, "business", None)
+        )
     except ValueError as exc:
         code, _, message = str(exc).partition(":")
-        print(json.dumps({"ok": False, "error": code.strip(), "message": message.strip()}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"ok": False, "error": code.strip(), "message": message.strip()},
+                ensure_ascii=False,
+            )
+        )
         return 1
     team_path = docs_root / "docs/spec/团队配置.md"
     mode_m = re.search(r"^\s*[-*]?\s*mode\s*[:：]\s*([ABC])\b", read(team_path), re.M)
@@ -1475,7 +1618,15 @@ def cmd_status(args: argparse.Namespace) -> int:
     for r in ("be", "fe"):
         entry = read_team_repo_entry(team_path, r)
         registered = _configured_remote(repo, docs_root, business, r)
-        where_args = [sys.executable, str(Path(__file__).resolve()), "where", "--repo", str(repo), "--role", r]
+        where_args = [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "where",
+            "--repo",
+            str(repo),
+            "--role",
+            r,
+        ]
         if business != "default":
             where_args += ["--business", business]
         wrc, wdata = run_json(where_args)
@@ -1484,7 +1635,9 @@ def cmd_status(args: argparse.Namespace) -> int:
         if local_path:
             code_status = _code_onboarding_status(Path(local_path), role=r)
         if not registered and not local_path:
-            summary = "该角色 remote 未登记且本机未检出（如项目无此角色为 N/A；否则尚未接入）"
+            summary = (
+                "该角色 remote 未登记且本机未检出（如项目无此角色为 N/A；否则尚未接入）"
+            )
         elif not registered:
             summary = "remote 未在团队配置登记，但本机已解析到代码仓目录"
         elif code_status is None:
@@ -1542,27 +1695,47 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--confirm", action="store_true")
         p.add_argument("--confirm-clone", action="store_true")
         p.add_argument("--skip-clone", action="store_true")
+        if name == "apply":
+            p.add_argument(
+                "--install-ticket-hooks",
+                action="store_true",
+                help="可选：在文档仓与各本机代码仓安装 ticket 强关联 commit-msg/pre-commit hooks",
+            )
         p.set_defaults(func=fn)
     where = sub.add_parser("where", help="解析本机代码仓/文档仓路径")
     where.add_argument("--repo", default=".", help="文档仓根（或代码仓根查 docs）")
     where.add_argument("--role", required=True, choices=("be", "fe", "docs"))
     where.add_argument("--business", "--project", dest="business", default=None)
     where.set_defaults(func=cmd_where)
-    status = sub.add_parser("status", help="只读查询代码仓/文档仓接入状态（区分已提交、工作区与本机绑定）")
+    status = sub.add_parser(
+        "status", help="只读查询代码仓/文档仓接入状态（区分已提交、工作区与本机绑定）"
+    )
     status.add_argument("--repo", default=".", help="代码仓目录或文档仓目录")
     status.add_argument("--role", default=None, choices=("be", "fe", "docs"))
     status.add_argument("--business", "--project", dest="business", default=None)
     status.set_defaults(func=cmd_status)
     join = sub.add_parser(
-        "join", help="新电脑/新开发：写本机指针并补开发规范（必要时补 remote，不重跑接入）"
+        "join",
+        help="新电脑/新开发：写本机指针并补开发规范（必要时补 remote，不重跑接入）",
     )
     join.add_argument("--repo", default=".", help="文档仓根")
     join.add_argument("--role", required=True, choices=("be", "fe"))
-    join.add_argument("--local", default=None, help="本机代码仓目录；不存在时配合 --remote 作 clone 目标")
-    join.add_argument("--remote", default=None, help="远程 URL；本机没有代码仓时确认后 clone")
+    join.add_argument(
+        "--local",
+        default=None,
+        help="本机代码仓目录；不存在时配合 --remote 作 clone 目标",
+    )
+    join.add_argument(
+        "--remote", default=None, help="远程 URL；本机没有代码仓时确认后 clone"
+    )
     join.add_argument("--confirm-clone", action="store_true", help="确认执行 git clone")
     join.add_argument("--business", "--project", dest="business", default=None)
     join.add_argument("--force", action="store_true", help="remote 不匹配也继续")
+    join.add_argument(
+        "--install-ticket-hooks",
+        action="store_true",
+        help="可选：在文档仓与本机代码仓安装 ticket 强关联 commit-msg/pre-commit hooks",
+    )
     join.set_defaults(func=cmd_join)
     return parser
 
