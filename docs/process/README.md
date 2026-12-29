@@ -8,6 +8,7 @@
 ## 文件索引
 
 - [工作流可视化总览（HTML，适合演讲展示）](../ai-team-workflow.html)
+- [全部支持场景流程图（六面板）](../ai-workflow-scenarios.svg) · [PNG 预览](../ai-workflow-scenarios.png) · [离线 HTML 缩放查看](../ai-workflow-scenarios.html)
 - [团队原有：需求开发流程](original/需求开发流程.md)
 - [团队原有：BUG 修复流程](original/BUG修复流程.md)
 - [AI 嵌入：需求开发流程](ai-embedded/需求开发流程.md)
@@ -21,6 +22,12 @@
 - [需求输入接入 SOP](../../core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md)
 - [契约复核 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/contract-review-sop.md)
 - [AI 工单拆解 SOP](../../core/skills/phper666-teamflow-story-to-contract/references/ticket-ai-sop.md)
+
+## 全部支持场景流程总览
+
+![团队 AI 研发工作流全部支持场景流程总览](../ai-workflow-scenarios.png)
+
+> 可缩放查看：[离线 HTML](../ai-workflow-scenarios.html) · [SVG 源图](../ai-workflow-scenarios.svg) · [PNG 预览](../ai-workflow-scenarios.png)
 
 ## 运行时前置（统一一种）
 

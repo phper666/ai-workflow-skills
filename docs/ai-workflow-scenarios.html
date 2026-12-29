@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+  <title>团队 AI 研发工作流 · 全部支持场景流程</title>
+  <style>
+    :root { color-scheme: dark; --page:#0f0f1a; --panel:#0f172a; --border:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#a855f7; }
+    html[data-theme="light"] { color-scheme:light; --page:#f8fafc; --panel:#fff; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --accent:#7c3aed; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:linear-gradient(135deg,var(--page),#1a1a2e); color:var(--text); font-family:'SF Mono','Fira Code',ui-monospace,monospace; }
+    body { display:grid; grid-template-rows:auto 1fr; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px; background:color-mix(in srgb,var(--panel) 92%,transparent); border-bottom:1px solid var(--border); z-index:2; }
+    .title { margin-right:auto; font-size:13px; font-weight:700; }
+    button,select { min-height:34px; padding:6px 10px; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:8px; font:inherit; cursor:pointer; }
+    button:hover,button:focus-visible,select:focus-visible { border-color:var(--accent); outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent); outline-offset:1px; }
+    #stage { position:relative; overflow:hidden; touch-action:none; cursor:grab; }
+    #stage.dragging { cursor:grabbing; }
+    #canvas { width:100%; height:100%; display:grid; place-items:center; transform-origin:0 0; will-change:transform; }
+    #canvas svg { max-width:calc(100vw - 40px); max-height:calc(100vh - 92px); width:auto; height:auto; filter:drop-shadow(0 22px 60px rgba(0,0,0,.28)); user-select:none; }
+    #status { min-width:76px; color:var(--muted); font-size:12px; text-align:center; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <header class="toolbar" aria-label="Diagram controls">
+    <span class="title">团队 AI 研发工作流 · 全部支持场景流程</span>
+    <button type="button" data-action="zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" data-action="reset" aria-label="Reset view">Reset</button>
+    <button type="button" data-action="zoom-in" aria-label="Zoom in">+</button>
+    <span id="status" aria-live="polite">100%</span>
+    <button type="button" data-action="theme" aria-label="Toggle theme">Theme</button>
+    <button type="button" data-action="copy" aria-label="Copy SVG source">Copy SVG</button>
+    <select id="scale" aria-label="Raster export scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select>
+    <select id="format" aria-label="Export format"><option>SVG</option><option>PNG</option><option>JPEG</option><option>WebP</option></select>
+    <button type="button" data-action="download">Export</button>
+  </header>
+  <main id="stage" tabindex="0" aria-label="Interactive diagram. Drag to pan; use plus and minus to zoom.">
+    <div id="canvas"><svg xmlns="http://www.w3.org/2000/svg" width="2480" height="2540" viewBox="0 0 2480 2540" role="img" aria-labelledby="title desc" focusable="false">
+<title id="title">团队 AI 研发工作流：全部支持场景流程总览</title>
+<desc id="desc">项目接入/加入、需求输入 A-E、需求开发主流程、BUG 修复支线、变更传播、轻量散任务、支持流程与 Git 五件套的全景流程图</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B" /></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563EB" /></marker>
+<marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D" /></marker>
+<marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#D97706" /></marker>
+<marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C2410C" /></marker>
+<marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6D28D9" /></marker>
+<marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155" /></marker>
+</defs>
+<rect x="0" y="0" width="2480" height="2540" fill="#F4F7FB" />
+<text x="50" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="32" font-weight="800" fill="#132238" text-anchor="start">团队 AI 研发工作流 · 全部支持场景流程总览</text>
+<text x="50" y="92" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#33475F" text-anchor="start">仓库 15 个 skills（10 个 teamflow + 5 个 git）· 以当前 main 的 SKILL/文档为准 · 各场景分支与硬门禁示意</text>
+<rect x="1780" y="45" width="16" height="16" rx="4" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.4" />
+<text x="1802" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="500" fill="#33475F" text-anchor="start">主流程/产出</text>
+<rect x="1889.5" y="45" width="16" height="16" rx="4" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4" />
+<text x="1911.5" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="500" fill="#33475F" text-anchor="start">人工/确认</text>
+<rect x="1986.5" y="45" width="16" height="16" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4" />
+<text x="2008.5" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="500" fill="#33475F" text-anchor="start">门禁/冻结</text>
+<rect x="2083.5" y="45" width="16" height="16" rx="4" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.4" />
+<text x="2105.5" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="500" fill="#33475F" text-anchor="start">BUG支线</text>
+<rect x="2169.5" y="45" width="16" height="16" rx="4" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.4" />
+<text x="2191.5" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="500" fill="#33475F" text-anchor="start">变更/支持</text>
+<rect x="2266.5" y="45" width="16" height="16" rx="4" fill="#F8FAFC" stroke="#334155" stroke-width="1.4" />
+<text x="2288.5" y="58" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="500" fill="#33475F" text-anchor="start">Git工具</text>
+<g id="panel-①">
+<rect data-graph-role="container" x="50" y="130" width="2380" height="880" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
+<rect x="50" y="130" width="7" height="880" rx="3.5" fill="#2563EB" />
+<text x="76" y="164" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">① 新产品需求主流程（Design-first 默认 · 四件套 + 双 frozen · 顺序 B）</text>
+<text x="76" y="190" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">固定主线：需求输入接入 → 共识 → 发布基线 → 扫描/Q-item → Gate A → 拆解/ticket → 接口模式与 Design/契约 → Gate C → 实现 → 交付就绪 → PR 合并 → QA/上线验收 → Done → 变更/沉淀</text>
+</g>
+<rect x="80" y="210" width="330" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="80" y="210" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="96" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">1. 需求输入接入（Phase 0）</text>
+<text x="96" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">consensus-doc；模式 A–E（见 panel②）</text>
+<text x="96" y="276" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">产出 accepted 当前基线 + owners</text>
+<text x="96" y="294" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">UI 类：原型 + UI规范；非UI=not_applicable</text>
+<text x="96" y="312" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">不改写外部原件；可适配 source refresh</text>
+<text x="96" y="330" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">所有需求须有 inputs 元数据（不兼容旧路径）</text>
+<rect x="450" y="210" width="300" height="190" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.6" />
+<rect x="450" y="210" width="5" height="190" rx="2.5" fill="#2563EB" />
+<text x="466" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#2563EB" text-anchor="start">2. 建共识（Phase 1）</text>
+<text x="466" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">从 accepted 基线提取 15 节骨架</text>
+<text x="466" y="276" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">规则编号 CON-R-&lt;slug&gt;-* + ACC-*</text>
+<text x="466" y="294" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">§11 未决 U-xxx / 术语 / 负面清单</text>
+<text x="466" y="312" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">写变更摘要；矛盾先问、不编造</text>
+<text x="466" y="330" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">共识是业务事实源</text>
+<rect x="790" y="210" width="220" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="790" y="210" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="806" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">3. 发布基线（Phase 2）</text>
+<text x="806" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">PM 确认共识内容</text>
+<text x="806" y="276" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">发布共识基线 vX.Y</text>
+<text x="806" y="294" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">自动生成扫描通知</text>
+<text x="806" y="312" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">固定顺序：基线 → 扫描</text>
+<rect x="1040" y="210" width="300" height="190" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.6" />
+<rect x="1040" y="210" width="5" height="190" rx="2.5" fill="#2563EB" />
+<text x="1056" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#2563EB" text-anchor="start">4. 扫描 + Q-item 闭环</text>
+<text x="1056" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">consensus-scan：BE/FE/QA 三角色</text>
+<text x="1056" y="276" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">默认一人跑三角色 / --role 单视角</text>
+<text x="1056" y="294" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">查重聚类 → 正式 Q-items 绑基线版本</text>
+<text x="1056" y="312" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">R-xxx / U-xxx 不建正式 Q-item</text>
+<text x="1056" y="330" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">P0 必须闭环；载体 adapter 或 local-file</text>
+<rect x="1380" y="210" width="180" height="190" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2.4" />
+<rect x="1380" y="210" width="5" height="190" rx="2.5" fill="#D97706" />
+<text x="1396" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#D97706" text-anchor="start">Gate A</text>
+<text x="1396" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="400" fill="#33475F" text-anchor="start">评审就绪</text>
+<text x="1396" y="278" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="400" fill="#33475F" text-anchor="start">P0 Q-item = 0</text>
+<text x="1396" y="298" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="400" fill="#33475F" text-anchor="start">共识基线已发布</text>
+<text x="1396" y="318" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="400" fill="#33475F" text-anchor="start">未通过 ↺ 继续回答</text>
+<rect x="1600" y="210" width="360" height="190" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.6" />
+<rect x="1600" y="210" width="5" height="190" rx="2.5" fill="#2563EB" />
+<text x="1616" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#2563EB" text-anchor="start">6. 拆解 + 工单策略</text>
+<text x="1616" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">Phase 4：模块子需求清单</text>
+<text x="1616" y="276" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">产品 ticket + BE/FE/QA 子任务</text>
+<text x="1616" y="294" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">ticket_ai policy：product/subtasks</text>
+<text x="1616" y="312" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  默认 confirm；可选 auto</text>
+<text x="1616" y="330" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">close_ticket 永不自动（close=never）</text>
+<text x="1616" y="348" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">AI 草拟/创建需确认或授权</text>
+<rect x="2000" y="210" width="400" height="190" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="2000" y="210" width="5" height="190" rx="2.5" fill="#334155" />
+<text x="2016" y="236" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#334155" text-anchor="start">回溯链 / 四件套 / 唯一基线</text>
+<text x="2016" y="258" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">回溯：accepted 基线 → 共识 → 契约 →</text>
+<text x="2016" y="276" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  Design → 实现 → 交付核验 → 上线验收</text>
+<text x="2016" y="294" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">四件套：共识 / 契约 / QA 用例矩阵 / Design</text>
+<text x="2016" y="312" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">唯一基线：同 slug 更新覆盖当前路径</text>
+<text x="2016" y="330" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">禁止 docs/spec/inputs/snapshots/ 历史快照</text>
+<text x="2016" y="348" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">输入变更不能静默覆盖（走变更传播）</text>
+<rect x="1880" y="460" width="520" height="230" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.6" />
+<rect x="1880" y="460" width="5" height="230" rx="2.5" fill="#2563EB" />
+<text x="1896" y="486" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#2563EB" text-anchor="start">7. 接口顺序与双 frozen（tech-design + story-to-contract）</text>
+<text x="1896" y="508" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">Design-first（默认）：DR draft → 团队评审（开会/走查）</text>
+<text x="1896" y="526" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  → DR frozen → 契约+OpenAPI+QA 矩阵定稿 → FE/QA 复核</text>
+<text x="1896" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  → 契约 frozen（接口可先草案供 mock）</text>
+<text x="1896" y="562" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">Contract-first（可选，外部接口/跨团队已锁定）：</text>
+<text x="1896" y="580" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  外部契约先冻结 → 实现 Design Review 文档 → frozen</text>
+<text x="1896" y="598" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">评审问题表闭环；是否开会由团队决定并记录</text>
+<rect x="1620" y="480" width="230" height="190" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2.4" />
+<rect x="1620" y="480" width="5" height="190" rx="2.5" fill="#D97706" />
+<text x="1636" y="506" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#D97706" text-anchor="start">Gate C</text>
+<text x="1636" y="528" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.3" font-weight="400" fill="#33475F" text-anchor="start">实现前置</text>
+<text x="1636" y="547" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.3" font-weight="400" fill="#33475F" text-anchor="start">Design Review = frozen</text>
+<text x="1636" y="566" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.3" font-weight="400" fill="#33475F" text-anchor="start">契约/OpenAPI = 已冻结</text>
+<text x="1636" y="585" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.3" font-weight="400" fill="#33475F" text-anchor="start">四件套齐全</text>
+<text x="1636" y="604" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.3" font-weight="400" fill="#33475F" text-anchor="start">缺一不得开发/拆实现子任务</text>
+<rect x="1300" y="460" width="290" height="230" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.6" />
+<rect x="1300" y="460" width="5" height="230" rx="2.5" fill="#2563EB" />
+<text x="1316" y="486" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#2563EB" text-anchor="start">8. 拆实现子任务 + 分支</text>
+<text x="1316" y="508" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">BE/FE/QA 拆子任务并认领</text>
+<text x="1316" y="526" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">（按 workstream × 角色 × owner）</text>
+<text x="1316" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">worktree：一需求一目录/分支</text>
+<text x="1316" y="562" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">feature/&lt;需求标识&gt;</text>
+<text x="1316" y="580" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">工程基线三问：git/脚手架/测试</text>
+<text x="1316" y="598" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">代码仓开发规范 docs/development/</text>
+<text x="1316" y="616" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">开发前读规范 + 按模块查 lessons</text>
+<rect x="980" y="460" width="290" height="230" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.6" />
+<rect x="980" y="460" width="5" height="230" rx="2.5" fill="#2563EB" />
+<text x="996" y="486" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#2563EB" text-anchor="start">9. 实现（implement-discipline）</text>
+<text x="996" y="508" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">判级：复杂 / 常规 / 安全敏感</text>
+<text x="996" y="526" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">TDD 核心路径 + 单测/集成测试</text>
+<text x="996" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">工具检查可选（docs/spec/tools.json）：</text>
+<text x="996" y="562" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  lint/typecheck/code_review/</text>
+<text x="996" y="580" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  security_scan</text>
+<text x="996" y="598" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">未配置/无 runtime → 记未验证风险</text>
+<text x="996" y="616" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">安全敏感：配置了 security_scan 必须跑</text>
+<text x="996" y="634" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">写 record + 可选质量审查/审查记录</text>
+<rect x="660" y="460" width="290" height="230" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+<rect x="660" y="460" width="5" height="230" rx="2.5" fill="#D97706" />
+<text x="676" y="486" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#D97706" text-anchor="start">10A. 交付就绪核验（合并前）</text>
+<text x="676" y="508" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">story-to-contract 四层核对：</text>
+<text x="676" y="526" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">① Design 已 frozen</text>
+<text x="676" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">② 契约已冻结 + 代码/migration 零偏差</text>
+<text x="676" y="562" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">③ PRD/原型/UI 规范与判级/记录</text>
+<text x="676" y="580" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">④ QA 用例矩阵定稿（不执行 QA）</text>
+<text x="676" y="598" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">写 record「交付就绪核验」</text>
+<text x="676" y="616" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">ticket 保持 Verify，不得 Done</text>
+<text x="676" y="634" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">不通过 ↺ 回 9 修复后重核</text>
+<rect x="390" y="480" width="240" height="190" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+<rect x="390" y="480" width="5" height="190" rx="2.5" fill="#D97706" />
+<text x="406" y="506" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#D97706" text-anchor="start">11. merge-readiness</text>
+<text x="406" y="528" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">+ slug 唯一性 gate</text>
+<text x="406" y="547" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">文档/契约/测试/记录就绪核验</text>
+<text x="406" y="566" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">slug 冲突自动改名并同步引用</text>
+<text x="406" y="585" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">（m1 → m1b）</text>
+<text x="406" y="604" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">未通过 ↺ 修复后再提 PR</text>
+<rect x="80" y="460" width="280" height="230" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="80" y="460" width="5" height="230" rx="2.5" fill="#334155" />
+<text x="96" y="486" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#334155" text-anchor="start">12. PR / CI / 合并（git-pr）</text>
+<text x="96" y="508" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">feature → PR → 主分支</text>
+<text x="96" y="526" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">CI 脚本 review + 测试</text>
+<text x="96" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">人工 code review / 合并</text>
+<text x="96" y="562" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">合并模式：full / semi / manual</text>
+<text x="96" y="580" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">（需求级覆盖 &gt; 项目级默认）</text>
+<text x="96" y="598" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">合并后检测 merged、清理分支</text>
+<text x="96" y="616" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">（规则见 panel⑥）</text>
+<rect x="80" y="740" width="510" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="80" y="740" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="96" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">13. 测试/发布环境 QA 与 BUG 回路</text>
+<text x="96" y="788" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">目标环境：QA 按 docs/qa 用例矩阵执行</text>
+<text x="96" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  记录 PASS / FAIL / BLOCKED + 证据</text>
+<text x="96" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">通过 → 部署后续验证环境 → 产品/QA 再验证</text>
+<text x="96" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">失败 → 提 bug ticket → BUG 支线（panel④）</text>
+<text x="96" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">目标环境失败 → fix/&lt;ticket&gt; + patch.x（独立支线）</text>
+<text x="96" y="878" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">不通过不得伪装为发布/验收通过</text>
+<rect x="640" y="740" width="300" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="640" y="740" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="656" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">14. 生产发布（人工）</text>
+<text x="656" y="788" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">固定发版窗口，人工发布到生产</text>
+<text x="656" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">生产故障：revert 止血 / hotfix 支线</text>
+<text x="656" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">回滚走 git-rollback</text>
+<text x="656" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">AI 不自动发版/不强推</text>
+<text x="656" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">发布结果保留环境/构建证据</text>
+<rect x="990" y="740" width="420" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="990" y="740" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="1006" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">15. 上线验收（合并后，10B）</text>
+<text x="1006" y="788" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">部署/发布证据 + QA 准出</text>
+<text x="1006" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">核对 PRD / 原型 / UI 规范落实</text>
+<text x="1006" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">回写 QA 矩阵结果 + 契约「完成记录」</text>
+<text x="1006" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">+ record「上线验收（合并后）」</text>
+<text x="1006" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">不通过留 Verify + 缺口</text>
+<text x="1006" y="878" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">不得虚填发布结果/提前 Done</text>
+<rect x="1460" y="740" width="330" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="1460" y="740" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="1476" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">16. 关单 + 清理</text>
+<text x="1476" y="788" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">仅用户/产品明确确认上线验收后</text>
+<text x="1476" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">ticket Verify → Done</text>
+<text x="1476" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">（ticket_ai --confirm 记录证据）</text>
+<text x="1476" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">清理 feature 分支 / worktree</text>
+<text x="1476" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">Phase 0.5 扫描未收尾 ticket</text>
+<rect x="1840" y="740" width="560" height="190" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
+<rect x="1840" y="740" width="5" height="190" rx="2.5" fill="#6D28D9" />
+<text x="1856" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#6D28D9" text-anchor="start">17. 变更传播 + 经验沉淀（伴随）</text>
+<text x="1856" y="788" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">规则/输入/契约变化 → change-propagation：</text>
+<text x="1856" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  影响清单 → 分级更新 → 复核闭环（panel⑤）</text>
+<text x="1856" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">上线验收后 → lesson-deposit（三硬标准）</text>
+<text x="1856" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">新规则若暴露问题 → 回写共识/契约/QA/Design</text>
+<text x="1856" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">高价值经验 → 升级为 CQ/CR/工具规则/测试</text>
+<path d="M 410 305 L 450 305" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 750 305 L 790 305" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1010 305 L 1040 305" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1340 305 L 1380 305" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1560 305 L 1600 305" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1780 400 L 1780 428 L 1950 428 L 1950 460" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1880 575 L 1850 575" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1620 575 L 1590 575" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1300 575 L 1270 575" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 980 575 L 950 575" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 660 575 L 630 575" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 390 575 L 360 575" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 220 690 L 220 715 L 335 715 L 335 740" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 590 835 L 640 835" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 940 835 L 990 835" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1410 835 L 1460 835" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1790 835 L 1840 835" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<g id="panel-②">
+<rect data-graph-role="container" x="50" y="1040" width="1180" height="500" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
+<rect x="50" y="1040" width="7" height="500" rx="3.5" fill="#15803D" />
+<text x="76" y="1074" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">② 需求输入模式 A–E &amp; 多负责人 / 跨团队（schema v2）</text>
+<text x="76" y="1100" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">模式不清只问一句（直接建共识 vs 先审查）；输入/共识/契约/QA/Design 是后续全链路的追溯源头</text>
+</g>
+<rect x="75" y="1105" width="535" height="57" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="75" y="1105" width="5" height="57" rx="2.5" fill="#15803D" />
+<text x="91" y="1131" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#15803D" text-anchor="start">A 外部 PRD + 原型 → 直接接入/建共识</text>
+<text x="91" y="1153" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">读取规范化落盘，不重写业务语义；产出 accepted 当前基线</text>
+<rect x="75" y="1169" width="535" height="75" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="75" y="1169" width="5" height="75" rx="2.5" fill="#15803D" />
+<text x="91" y="1195" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#15803D" text-anchor="start">B 外部 PRD + 原型 → 先审查（R-xxx）</text>
+<text x="91" y="1217" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">只写 docs/spec/inputs/&lt;slug&gt;-review.md 问题清单；</text>
+<text x="91" y="1234" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">未确认/阻断不落基线；实质变更回原平台改后重提；不存历史快照</text>
+<rect x="75" y="1251" width="535" height="75" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="75" y="1251" width="5" height="75" rx="2.5" fill="#15803D" />
+<text x="91" y="1277" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#15803D" text-anchor="start">C 只有 PRD 或只有原型 → 补缺</text>
+<text x="91" y="1299" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">缺原型：UI 类须补内部基线原型/要求补原型（UI规范提取）；</text>
+<text x="91" y="1316" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">缺 PRD：以原型为输入补内部 PRD；非 UI 原型 = not_applicable</text>
+<rect x="75" y="1333" width="535" height="57" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="75" y="1333" width="5" height="57" rx="2.5" fill="#15803D" />
+<text x="91" y="1359" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#15803D" text-anchor="start">D 只有模糊想法 → 内部需求澄清</text>
+<text x="91" y="1381" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">先查仓库/文档/代码 → 只问目标/边界/约束/验收 → 内部 PRD + UI 原型基线</text>
+<rect x="75" y="1397" width="535" height="57" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="75" y="1397" width="5" height="57" rx="2.5" fill="#15803D" />
+<text x="91" y="1423" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#15803D" text-anchor="start">E 多个编号需求 → 批量拆分</text>
+<text x="91" y="1445" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">按 slug 拆开；复杂=PRD slug，常规=需求 slug；同 slug 更新覆盖当前路径</text>
+<text x="78" y="1477" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="500" fill="#64748B" text-anchor="start">输入变化/刷新：accepted 后发现来源变化 → change-propagation（不静默覆盖）；所有需求须有 inputs 元数据（不兼容旧路径）</text>
+<rect x="655" y="1085" width="550" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="655" y="1085" width="5" height="190" rx="2.5" fill="#15803D" />
+<text x="671" y="1111" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">负责人 / 成员 schema v2（必填 owners）</text>
+<text x="671" y="1133" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">成员目录：文档仓根 团队成员目录.json；</text>
+<text x="671" y="1151" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">团队配置.md 的 roles 只写成员 id（旧 {name,account} 报 LEGACY_TEAM_CONFIG）</text>
+<text x="671" y="1169" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">inputs/&lt;slug&gt;.json schema 2 必填 owners（pm/be/fe/qa → id 或数组）</text>
+<text x="671" y="1187" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">PM = PRD 作者 / accepted_by；BE/FE/QA：AI 读需求+角色候选名册</text>
+<text x="671" y="1205" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  → 提议 → 用户确认后落盘（AI 不自动拍板）</text>
+<text x="671" y="1223" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">Bug 指派：QA 提单 → AI 预判归属+候选 → QA/负责人确认</text>
+<text x="671" y="1241" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  → 按 accounts[platform] assign；status=left 拦截新分配</text>
+<rect x="655" y="1290" width="550" height="220" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
+<rect x="655" y="1290" width="5" height="220" rx="2.5" fill="#6D28D9" />
+<text x="671" y="1316" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#6D28D9" text-anchor="start">同角色多人 / 跨团队 / 共享 PRD</text>
+<text x="671" y="1338" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">同角色多人：默认先拆 2 个 slug；确需同 slug 多人 →</text>
+<text x="671" y="1356" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">  owners 全列 + lead（主笔/评审/协调）+ workstreams 覆盖</text>
+<text x="671" y="1374" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">  一份 Design / 契约 / QA / feature 分支；拆票 =</text>
+<text x="671" y="1392" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">  workstream × 角色 × owner；sync-assignees 只改未完成 ticket</text>
+<text x="671" y="1410" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">跨团队：同项目跨组 → 多 owner/workstreams；跨项目/跨服务 →</text>
+<text x="671" y="1428" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">  主需求 A + 对方业务子需求 B（B.parent→A；A.cross_team→B）</text>
+<text x="671" y="1446" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">  边界契约归提供方一份；A 的 Done 含 B 验收</text>
+<text x="671" y="1464" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">共享 PRD：kind=shared + business + sections 切片，不复制 PRD</text>
+<g id="panel-③">
+<rect data-graph-role="container" x="1250" y="1040" width="1180" height="500" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
+<rect x="1250" y="1040" width="7" height="500" rx="3.5" fill="#0F766E" />
+<text x="1276" y="1074" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">③ 项目接入 / 加入团队（workflow-setup）</text>
+<text x="1276" y="1100" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">前置：bash install.sh → 15 skills + 全局 AGENTS 模板 + /workflow-join 命令（平台 symlink 镜像）</text>
+</g>
+<rect x="1275" y="1100" width="735" height="385" rx="12" fill="#EFFDF9" stroke="#0F766E" stroke-width="1.6" />
+<rect x="1275" y="1100" width="5" height="385" rx="2.5" fill="#0F766E" />
+<text x="1291" y="1126" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="start">首次接入（Phase 0.5–7）· 重跑幂等更新配置（不破坏已有文档）</text>
+<text x="1291" y="1148" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">模式判定：/workflow-join 或已接入项目只走 join；未接入才走完整首次接入</text>
+<text x="1291" y="1168" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">① 逐项问清（不得用模板默认/示例/「沿用上次选择」自动填完）：</text>
+<text x="1291" y="1188" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">   布局 / Q-items 载体 / 团队角色 / 评审机制 / 合并模式 / worktree / 工具检查</text>
+<text x="1291" y="1208" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">   选项中文命名 + 说明写进 label（含「——」）；候选写全；题干只写已验证事实</text>
+<text x="1291" y="1228" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">② 布局 A/B/C：A 独立文档仓（可多项目 shared docs + workflow.config.json + --scope）</text>
+<text x="1291" y="1248" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">   B 文档放 BE 代码仓（FE 独立仓）；C 单项目仓（代码+docs 同仓）</text>
+<text x="1291" y="1268" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">③ remote 规则：不猜/不拼未提供的 remote（历史/旧配置/目录/账号都禁止）；</text>
+<text x="1291" y="1288" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">   用户给的 URL 可用 git ls-remote 验证；AI 搜到的候选仓必须确认；</text>
+<text x="1291" y="1308" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">   clone 前 plan 展示目标并等确认（--confirm-clone）；拒绝则 --skip-clone 记风险</text>
+<text x="1291" y="1328" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">④ Phase 0.9：BE/FE 仓 seed docs/development/ 规范 + AGENTS 文档仓指针；</text>
+<text x="1291" y="1348" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">   拆分代码仓写 team-workflow-docs-pointer；不复制进共享 docs 仓</text>
+<text x="1291" y="1368" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">⑤ Phase 1.5 可选 tools.json；Phase 5 roles schema 2；Phase 5.5–5.7 合并/评审/worktree 模式</text>
+<text x="1291" y="1388" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.4" font-weight="400" fill="#33475F" text-anchor="start">⑥ 生成变更清单后停止：不自动 commit/push；不猜测/不静默覆盖</text>
+<rect x="2030" y="1100" width="375" height="225" rx="12" fill="#EFFDF9" stroke="#0F766E" stroke-width="1.6" />
+<rect x="2030" y="1100" width="5" height="225" rx="2.5" fill="#0F766E" />
+<text x="2046" y="1126" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="start">新电脑 / 新成员 join（不重跑接入）</text>
+<text x="2046" y="1148" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">clone 文档仓 + 本机代码仓/remote</text>
+<text x="2046" y="1165" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">layout_setup.py join --repo . --role be|fe</text>
+<text x="2046" y="1182" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">  --local &lt;dir&gt; 或 --remote &lt;url&gt; --confirm-clone</text>
+<text x="2046" y="1199" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">写本机 .workflow/local-repos.json（docs 仓）</text>
+<text x="2046" y="1216" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">  与 .workflow/local-docs.json（代码仓）</text>
+<text x="2046" y="1233" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">seed 开发规范 + AGENTS 文档仓指针</text>
+<text x="2046" y="1250" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">缺 remote 只补 remote（确认后 commit）；</text>
+<text x="2046" y="1267" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">REMOTE_MISMATCH 默认拒绝（--force 确认）</text>
+<rect x="2030" y="1340" width="375" height="145" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="2030" y="1340" width="5" height="145" rx="2.5" fill="#334155" />
+<text x="2046" y="1366" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#334155" text-anchor="start">status 三层判定（只读不猜）</text>
+<text x="2046" y="1388" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">layout_setup.py status --repo &lt;代码仓或文档仓&gt;</text>
+<text x="2046" y="1405" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">remote_registered：共享配置是否登记 remote</text>
+<text x="2046" y="1422" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">committed_onboarded vs worktree_onboarded：</text>
+<text x="2046" y="1439" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">  AGENTS 指针/规范是否已进 HEAD</text>
+<text x="2046" y="1456" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">local_bound：本机 .workflow/local-docs.json 可解析</text>
+<text x="2046" y="1473" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">不把别人本机状态当全团队状态</text>
+<text x="1278" y="1502" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#64748B" text-anchor="start">错误码：NOT_ONBOARDED → 走正常接入 | LOCAL_OR_REMOTE_REQUIRED / LOCAL_NOT_FOUND → 问用户目录或 remote</text>
+<text x="1278" y="1522" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#64748B" text-anchor="start">CLONE_CONFIRMATION_REQUIRED / CLONE_FAILED | BUSINESS_REQUIRED / UNKNOWN_BUSINESS | REMOTE_MISMATCH</text>
+<g id="panel-④">
+<rect data-graph-role="container" x="50" y="1570" width="1180" height="470" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
+<rect x="50" y="1570" width="7" height="470" rx="3.5" fill="#C2410C" />
+<text x="76" y="1604" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">④ BUG 修复支线（phper666-teamflow-bugfix）</text>
+<text x="76" y="1630" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">独立于需求主流程，不强制四件套；bug 仍指派给人（开发负责人），AI 辅助；目标环境按团队实际（不限数量，不绑固定两环境）；规则/契约问题反向走变更传播</text>
+</g>
+<rect x="75" y="1640" width="535" height="78" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="75" y="1640" width="5" height="78" rx="2.5" fill="#C2410C" />
+<text x="91" y="1666" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">归属与指派</text>
+<text x="91" y="1688" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">QA/产品建 bug ticket → AI 预判归属+候选 → QA/负责人确认</text>
+<text x="91" y="1706" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">→ 按 accounts[platform] assign；离职 status=left 拦截新分配</text>
+<rect x="630" y="1640" width="575" height="78" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
+<rect x="630" y="1640" width="5" height="78" rx="2.5" fill="#6D28D9" />
+<text x="646" y="1666" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#6D28D9" text-anchor="start">规则 / 契约问题反向</text>
+<text x="646" y="1688" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">规则/契约歧义或错误 → 建/更新 Q-item → 回写共识升版 → ref_scan 影响</text>
+<text x="646" y="1706" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="400" fill="#33475F" text-anchor="start">→ 更新契约/QA/Design → 复核后再修复（走变更传播）</text>
+<rect x="75" y="1745" width="170" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="75" y="1745" width="5" height="115" rx="2.5" fill="#C2410C" />
+<text x="91" y="1771" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">1 目标环境基线</text>
+<text x="91" y="1793" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">团队自定环境</text>
+<text x="91" y="1810" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">取该环境发布基线 tag</text>
+<rect x="265" y="1745" width="200" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="265" y="1745" width="5" height="115" rx="2.5" fill="#C2410C" />
+<text x="281" y="1771" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">2 fix/&lt;ticket&gt;</text>
+<text x="281" y="1793" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">从该环境发布基线拉</text>
+<text x="281" y="1810" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">（可配合 worktree）</text>
+<rect x="485" y="1745" width="230" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="485" y="1745" width="5" height="115" rx="2.5" fill="#C2410C" />
+<text x="501" y="1771" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">3 复现 + 证据</text>
+<text x="501" y="1793" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">tag / 环境 / 日志 / 复现步骤</text>
+<text x="501" y="1810" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">开发确认根因与范围</text>
+<rect x="735" y="1745" width="190" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="735" y="1745" width="5" height="115" rx="2.5" fill="#C2410C" />
+<text x="751" y="1771" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">4 修复 + 回归</text>
+<text x="751" y="1793" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">非平凡修复跑 TDD</text>
+<text x="751" y="1810" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">补失败测试/回归测试</text>
+<rect x="945" y="1745" width="260" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="945" y="1745" width="5" height="115" rx="2.5" fill="#C2410C" />
+<text x="961" y="1771" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">5 PR + CI/review</text>
+<text x="961" y="1793" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">CI 自动 review + 测试</text>
+<text x="961" y="1810" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">修复 blocker/major 后人工 review</text>
+<rect x="75" y="1885" width="390" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
+<rect x="75" y="1885" width="5" height="115" rx="2.5" fill="#C2410C" />
+<text x="91" y="1911" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">6 patch_version.py + 人工发布</text>
+<text x="91" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">next --base &lt;目标环境基线&gt; 计算 patch.x</text>
+<text x="91" y="1950" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">--create-tag --confirm 才打本地 tag</text>
+<text x="91" y="1967" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">不 push/不部署；人工发布目标环境</text>
+<rect x="490" y="1885" width="320" height="115" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
+<rect x="490" y="1885" width="5" height="115" rx="2.5" fill="#15803D" />
+<text x="506" y="1911" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#15803D" text-anchor="start">7 产品/QA 验证 + 关单</text>
+<text x="506" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">通过 → 关闭 bug ticket</text>
+<text x="506" y="1950" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">失败 → patch.x+1 ↺ 回修复</text>
+<text x="506" y="1967" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">整理验证证据/更新记录</text>
+<rect x="835" y="1885" width="370" height="115" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+<rect x="835" y="1885" width="5" height="115" rx="2.5" fill="#D97706" />
+<text x="851" y="1911" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#D97706" text-anchor="start">契约/文档边界</text>
+<text x="851" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">纯实现 bug：不改契约；QA 漏测：补 QA 用例</text>
+<text x="851" y="1950" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">主动改接口/行为：必须走变更流程</text>
+<text x="851" y="1967" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">合并按 merge 模式；目标 main（或 release 分支）</text>
+<rect x="75" y="2007" width="1130" height="45" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
+<rect x="75" y="2007" width="5" height="45" rx="2.5" fill="#6D28D9" />
+<text x="91" y="2033" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">生产 hotfix（团队启用）：优先 revert 止血 → 否则 production tag 拉 hotfix/&lt;ticket&gt; → 最小修复/回归 → PR 合并回 main(+release 分支) → 人工发布/验证/tag → 复盘 + lessons</text>
+<path d="M 245 1802 L 265 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<path d="M 465 1802 L 485 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<path d="M 715 1802 L 735 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<path d="M 925 1802 L 945 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<path d="M 1075 1860 L 1075 1872 L 270 1872 L 270 1885" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<path d="M 465 1942 L 490 1942" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<path d="M 810 1942 L 835 1942" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)" />
+<g id="panel-⑤">
+<rect data-graph-role="container" x="1250" y="1570" width="1180" height="470" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
+<rect x="1250" y="1570" width="7" height="470" rx="3.5" fill="#6D28D9" />
+<text x="1276" y="1604" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">⑤ 变更传播 · 明确小任务轻量通道 · 支持流程</text>
+<text x="1276" y="1630" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">变更传播适用于共识/输入/契约变化；轻量通道仅限低风险散任务；硬条件命中必须走完整主流程</text>
+</g>
+<rect x="1275" y="1640" width="1130" height="115" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
+<rect x="1275" y="1640" width="5" height="115" rx="2.5" fill="#6D28D9" />
+<text x="1291" y="1666" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#6D28D9" text-anchor="start">变更传播（phper666-teamflow-change-propagation）</text>
+<text x="1291" y="1688" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">触发：共识规则变更 / 需求输入 source refresh 变化 / bug 暴露契约问题 / 外部契约变更</text>
+<text x="1291" y="1706" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">流程：变更摘要 → 按规则编号定位影响（子需求/契约/测试/Design）→ 分级处理（纯语义跟随直接更新；</text>
+<text x="1291" y="1724" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  破坏兼容/权限/资金/数据等责任人确认）→ 重跑编排 → 影响清单 + 待复核闭环</text>
+<rect x="1275" y="1770" width="555" height="170" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
+<rect x="1275" y="1770" width="5" height="170" rx="2.5" fill="#6D28D9" />
+<text x="1291" y="1796" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#6D28D9" text-anchor="start">明确小任务 / 散任务（轻量通道）</text>
+<text x="1291" y="1818" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">适用：低风险 Bug/优化/调研/测试/文档/重构（无共识无契约）</text>
+<text x="1291" y="1836" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">判级 → 轻量实现（复杂先技术方案；security_scan 配置则跑）</text>
+<text x="1291" y="1854" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">最小留痕：变更影响说明 + 测试证据 + 回滚说明</text>
+<text x="1291" y="1872" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">硬排除（命中任一必须全流程，至少复杂/安全敏感）：</text>
+<text x="1291" y="1890" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/</text>
+<text x="1291" y="1908" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">migration、对外/跨模块契约、关键状态机/幂等/事务、外部集成</text>
+<rect x="1850" y="1770" width="555" height="170" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="1850" y="1770" width="5" height="170" rx="2.5" fill="#334155" />
+<text x="1866" y="1796" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#334155" text-anchor="start">支持 / 伴随流程</text>
+<text x="1866" y="1818" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">project-overview：先概览后详情（状态/最近改动/待办）</text>
+<text x="1866" y="1837" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">UI 规范：UI 影响 → accepted 原型 + docs/ui/UI规范.md → 实现/验收核对</text>
+<text x="1866" y="1856" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">ticket_ai：product/subtasks/close 策略（close 永不自动）</text>
+<text x="1866" y="1875" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">lessons：三硬标准 → docs/lessons；P0 检索 0–3 条并记录</text>
+<text x="1866" y="1894" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">工程基线三问 + docs/spec/tools.json 可选质量检查</text>
+<rect x="1275" y="1955" width="1130" height="65" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="1275" y="1955" width="5" height="65" rx="2.5" fill="#334155" />
+<text x="1291" y="1981" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">全局边界：不自动 commit / push / tag / 发版 / 关单（显式 --confirm 或用户确认除外）；人工负责需求取舍、业务规则拍板、评审、环境发布、QA 验证、生产发版与关单。</text>
+<text x="1291" y="2000" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">任务顺序：收到任务先答并行三问；非平凡实现记录「品味/设计决策」（决策｜备选｜理由，最多 3 条）。</text>
+<g id="panel-⑥">
+<rect data-graph-role="container" x="50" y="2070" width="2380" height="290" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
+<rect x="50" y="2070" width="7" height="290" rx="3.5" fill="#334155" />
+<text x="76" y="2104" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">⑥ Git 五件套（全员基础工具，贯穿所有场景）</text>
+<text x="76" y="2130" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">默认使用本仓库五件套；用户显式指定其他同类 skill 时尊重选择；push/PR 前做受影响测试与最小检查</text>
+</g>
+<rect x="80" y="2145" width="451" height="190" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="80" y="2145" width="5" height="190" rx="2.5" fill="#334155" />
+<text x="96" y="2171" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.8" font-weight="700" fill="#334155" text-anchor="start">commit · phper666-git-commit</text>
+<text x="96" y="2193" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">Conventional Commits：</text>
+<text x="96" y="2211" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">  &lt;type&gt;(&lt;scope&gt;): &lt;summary&gt;</text>
+<text x="96" y="2229" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">多逻辑 diff 建议拆成多个提交</text>
+<text x="96" y="2247" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">lint/test 前置（有则跑；失败先修）</text>
+<text x="96" y="2265" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">未配置/缺工具提示但不阻断</text>
+<rect x="549" y="2145" width="451" height="190" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="549" y="2145" width="5" height="190" rx="2.5" fill="#334155" />
+<text x="565" y="2171" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.8" font-weight="700" fill="#334155" text-anchor="start">worktree · phper666-git-worktree</text>
+<text x="565" y="2193" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">默认 auto：一需求一 worktree/目录</text>
+<text x="565" y="2211" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">feature/&lt;需求标识&gt;；多需求并行隔离</text>
+<text x="565" y="2229" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">收尾回 main；ticket 验收后按三重门清理</text>
+<text x="565" y="2247" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">单文件/单 commit 小修可主目录直切</text>
+<text x="565" y="2265" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">跨需求不共用工作区</text>
+<rect x="1018" y="2145" width="451" height="190" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="1018" y="2145" width="5" height="190" rx="2.5" fill="#334155" />
+<text x="1034" y="2171" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.8" font-weight="700" fill="#334155" text-anchor="start">pr · phper666-git-pr</text>
+<text x="1034" y="2193" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">feature/&lt;标识&gt; 或 fix/&lt;ticket&gt; → PR → main</text>
+<text x="1034" y="2211" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">  （启用 release 维护分支则按配置并同步 main）</text>
+<text x="1034" y="2229" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">合并模式 full / semi / manual</text>
+<text x="1034" y="2247" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">第零步：merge-readiness + slug 唯一性 gate</text>
+<text x="1034" y="2265" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">合并后检测 merged、清理分支/worktree</text>
+<rect x="1487" y="2145" width="451" height="190" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="1487" y="2145" width="5" height="190" rx="2.5" fill="#334155" />
+<text x="1503" y="2171" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.8" font-weight="700" fill="#334155" text-anchor="start">rollback · phper666-git-rollback</text>
+<text x="1503" y="2193" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">先列历史看清 → 双重确认 → 自动备份</text>
+<text x="1503" y="2211" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">已合并到主分支：必须 git revert（保留历史）</text>
+<text x="1503" y="2229" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">git reset --hard 仅限本地未推送分支</text>
+<text x="1503" y="2247" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">误操作/撤需求/回滚场景适用</text>
+<text x="1503" y="2265" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">禁止 raw force push（用 --force-with-lease）</text>
+<rect x="1956" y="2145" width="451" height="190" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />
+<rect x="1956" y="2145" width="5" height="190" rx="2.5" fill="#334155" />
+<text x="1972" y="2171" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.8" font-weight="700" fill="#334155" text-anchor="start">resolve-conflicts · phper666-git-resolve-conflicts</text>
+<text x="1972" y="2193" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">merge / rebase / cherry-pick / revert 冲突</text>
+<text x="1972" y="2211" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">读 base/ours/theirs + commit/PR 意图</text>
+<text x="1972" y="2229" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">机械冲突自动处理；语义冲突保留双方或记录取舍</text>
+<text x="1972" y="2247" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">清冲突标记 → 跑检查 → 按操作类型继续</text>
+<text x="1972" y="2265" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.7" font-weight="400" fill="#33475F" text-anchor="start">不盲目 --ours/--theirs；不默认 --abort</text>
+<rect x="50" y="2390" width="2380" height="120" rx="14" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.2" />
+<text x="75" y="2420" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="700" fill="#132238" text-anchor="start">15 个 Skills（本仓库源码 / 平台侧 symlink）：</text>
+<rect x="75" y="2432" width="185.20000000000007" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="85" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / workflow-setup</text>
+<rect x="268.20000000000005" y="2432" width="178.59200000000007" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="278.20000000000005" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / consensus-doc</text>
+<rect x="454.79200000000014" y="2432" width="185.20000000000007" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="464.79200000000014" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / consensus-scan</text>
+<rect x="647.9920000000002" y="2432" width="165.37600000000006" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="657.9920000000002" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / tech-design</text>
+<rect x="821.3680000000003" y="2432" width="205.0240000000001" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="831.3680000000003" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / story-to-contract</text>
+<rect x="1034.3920000000003" y="2432" width="224.8480000000001" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="1044.3920000000003" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / implement-discipline</text>
+<rect x="1267.2400000000005" y="2432" width="211.6320000000001" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="1277.2400000000005" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / change-propagation</text>
+<rect x="1486.8720000000005" y="2432" width="185.20000000000007" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="1496.8720000000005" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / lesson-deposit</text>
+<rect x="1680.0720000000006" y="2432" width="198.41600000000008" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="1690.0720000000006" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / project-overview</text>
+<rect x="1886.4880000000007" y="2432" width="132.33600000000007" height="24" rx="12" fill="#F3F7FF" stroke="#2563EB" stroke-width="1.1" />
+<text x="1896.4880000000007" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#2563EB" text-anchor="start">teamflow / bugfix</text>
+<rect x="2026.8240000000008" y="2432" width="86.08000000000003" height="24" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.1" />
+<text x="2036.8240000000008" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#334155" text-anchor="start">git-commit</text>
+<rect x="2120.904000000001" y="2432" width="99.29600000000003" height="24" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.1" />
+<text x="2130.904000000001" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#334155" text-anchor="start">git-worktree</text>
+<rect x="2228.2000000000007" y="2432" width="59.64800000000001" height="24" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.1" />
+<text x="2238.2000000000007" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#334155" text-anchor="start">git-pr</text>
+<rect x="2295.848000000001" y="2432" width="99.29600000000003" height="24" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.1" />
+<text x="2305.848000000001" y="2448.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#334155" text-anchor="start">git-rollback</text>
+<rect x="75" y="2461" width="158.76800000000006" height="24" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.1" />
+<text x="85" y="2477.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="600" fill="#334155" text-anchor="start">git-resolve-conflicts</text>
+<text x="75" y="2502" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="500" fill="#64748B" text-anchor="start">图例：蓝=主流程步骤/产出  ·  绿=人工确认/成员流程  ·  琥珀=门禁/冻结  ·  橙=BUG 支线  ·  紫=变更/轻量/支持  ·  灰=Git 工具  ·  所有人工确认/发版/关单/commit/push 不由 AI 自动执行（显式确认除外）</text>
+</svg></div>
+    <p class="sr-only">Keyboard shortcuts: plus and minus zoom, zero resets, T toggles theme, S exports.</p>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const metadata = {"slug": "ai-workflow-scenarios"};
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const svg = canvas.querySelector('svg');
+    const status = document.getElementById('status');
+    const scaleSelect = document.getElementById('scale');
+    const formatSelect = document.getElementById('format');
+    let view = { x:0, y:0, scale:1 };
+    let drag = null;
+    const clamp = value => Math.max(.2, Math.min(8, value));
+    const render = () => {
+      canvas.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.scale})`;
+      status.textContent = `${Math.round(view.scale * 100)}%`;
+    };
+    const zoom = (factor, originX=stage.clientWidth/2, originY=stage.clientHeight/2) => {
+      const next = clamp(view.scale * factor);
+      const ratio = next / view.scale;
+      view.x = originX - (originX - view.x) * ratio;
+      view.y = originY - (originY - view.y) * ratio;
+      view.scale = next; render();
+    };
+    const reset = () => { view = {x:0,y:0,scale:1}; render(); };
+    stage.addEventListener('wheel', event => { event.preventDefault(); const rect=stage.getBoundingClientRect(); zoom(event.deltaY < 0 ? 1.12 : .89, event.clientX-rect.left, event.clientY-rect.top); }, {passive:false});
+    stage.addEventListener('pointerdown', event => { drag={id:event.pointerId,x:event.clientX,y:event.clientY,vx:view.x,vy:view.y}; stage.setPointerCapture(event.pointerId); stage.classList.add('dragging'); });
+    stage.addEventListener('pointermove', event => { if(!drag||drag.id!==event.pointerId)return; view.x=drag.vx+event.clientX-drag.x; view.y=drag.vy+event.clientY-drag.y; render(); });
+    const endDrag = () => { drag=null; stage.classList.remove('dragging'); };
+    stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+    const source = () => new XMLSerializer().serializeToString(svg);
+    const saveBlob = (blob, extension) => { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${(metadata.slug||'fireworks-tech-graph')}.${extension}`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+    const copySource = async () => {
+      const value=source();
+      try { await navigator.clipboard.writeText(value); status.textContent='Copied'; return; } catch {}
+      const area=document.createElement('textarea'); area.value=value; area.setAttribute('readonly',''); area.style.position='fixed'; area.style.opacity='0'; document.body.appendChild(area); area.select();
+      status.textContent=document.execCommand('copy')?'Copied':'Copy failed'; area.remove();
+    };
+    const exportDiagram = async () => {
+      const format = formatSelect.value.toLowerCase();
+      if(format==='svg') { saveBlob(new Blob([source()],{type:'image/svg+xml;charset=utf-8'}),'svg'); return; }
+      const scale = Math.max(1,Math.min(4,Number(scaleSelect.value)||2));
+      const box = svg.viewBox.baseVal; const width=box.width||svg.clientWidth; const height=box.height||svg.clientHeight;
+      const image = new Image(); const url=URL.createObjectURL(new Blob([source()],{type:'image/svg+xml'}));
+      await new Promise((resolve,reject)=>{ image.onload=resolve; image.onerror=reject; image.src=url; });
+      const raster=document.createElement('canvas'); raster.width=Math.round(width*scale); raster.height=Math.round(height*scale);
+      const ctx=raster.getContext('2d'); if(format==='jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,raster.width,raster.height);} ctx.drawImage(image,0,0,raster.width,raster.height); URL.revokeObjectURL(url);
+      const mime=format==='jpeg'?'image/jpeg':format==='webp'?'image/webp':'image/png';
+      const blob=await new Promise(resolve=>raster.toBlob(resolve,mime,.94)); if(blob) saveBlob(blob,format==='jpeg'?'jpg':format);
+    };
+    document.querySelector('.toolbar').addEventListener('click', async event => {
+      const action=event.target.closest('[data-action]')?.dataset.action; if(!action)return;
+      if(action==='zoom-in')zoom(1.2); else if(action==='zoom-out')zoom(.83); else if(action==='reset')reset();
+      else if(action==='theme')document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      else if(action==='download')await exportDiagram();
+      else if(action==='copy') await copySource();
+    });
+    document.addEventListener('keydown', event => {
+      if(event.target.matches('select'))return;
+      if(event.key==='+'||event.key==='=')zoom(1.2); else if(event.key==='-')zoom(.83); else if(event.key==='0'||event.key.toLowerCase()==='r')reset();
+      else if(event.key.toLowerCase()==='t')document.querySelector('[data-action=theme]').click(); else if(event.key.toLowerCase()==='s'){event.preventDefault();exportDiagram();}
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>
