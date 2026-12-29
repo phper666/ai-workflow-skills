@@ -113,6 +113,48 @@ roles:
 
 未配置时按 bug ticket/用户确认的目标环境与基线执行，不猜、不默认只有 staging。
 
+## ticket 映射与 commit/PR 强关联
+
+**GitHub 单仓方案（推荐，当前阶段）**：Q-item、产品 ticket、开发子任务都挂文档仓，label 区分类型：
+```yaml
+platform: github
+ticket 载体: { idType: repo, id: "phper666/project-docs" }
+q-item 载体: { idType: repo, id: "phper666/project-docs" }
+```
+GitHub Issues 无原生父子层级，子任务当前渲染为父 issue 内 task list；跨仓独立 dev issue 不在本阶段支持范围。
+
+**ticket 映射（方案 A：`inputs/<slug>.json` 可选 `ticket` 字段）**：`ticket_ai.py apply` 创建/复用产品 ticket 成功后自动写入（不新建文件，约 200 字节/需求；同 slug 覆盖）：
+```json
+"ticket": {
+  "platform": "github",
+  "canonical_ref": "phper666/project-docs#42",
+  "short_id": "issue-42",
+  "url": "https://github.com/phper666/project-docs/issues/42"
+}
+```
+- `canonical_ref`：平台真实引用（GitHub `owner/repo#N`、Jira `PROJ-N`、Linear `TEAM-N`、OpenProject `wp-N`、TAPD `tapd:<ws>/<id>`、飞书 `lark:<guid>`、local-file `T-001`）；
+- `short_id`：分支/文件名/产物 ID，安全字符 `[A-Za-z0-9][A-Za-z0-9._-]*`，同文档仓冲突自动加平台/repo 前缀；
+  - GitHub `issue-<N>`（多仓冲突 `gh-<repo>-<N>`）；Jira/Linear 原生键；OpenProject `wp-<id>`；TAPD `tapd-<id>`；飞书 `lark-<task_id>`（无 task_id 用 `lark-<guid前8位>`）；local-file `T-NNN`。
+- `short_id` 只用于 branch/文件名，**不用于 commit 的 ticket 引用**（GitHub 不识别 `issue-42` 自动跳转）；commit/PR 用 `url`（或 local-file canonical_ref）。
+
+**commit / PR 强制 `Refs`**：
+```text
+feat(m1): add order cancel handler
+
+Refs: https://github.com/phper666/project-docs/issues/42
+```
+- 接入 workflow 的需求分支（feature/fix/hotfix）**所有 commit**（含 docs/chore）必须带当前 ticket 的 `Refs: <url>`；local-file 用 `Refs: <canonical_ref>`；merge/release 自动提交继承源 PR 的 Refs。
+- **产品 ticket 禁止 `Closes`/`Fixes`/`Resolves`**：顺序 B 要求合并后 QA/上线验收通过才人工 Done；只用 `Refs:` 保留追踪链。
+- 校验/防呆：
+  - `scripts/commit_ticket_check.py`：`--commit-msg-file`（单条）、`--base <base>` + `--pr-body-file`（CI/PR）、`--check-mapping`（分支映射）；
+  - 安装 hooks：`python3 scripts/install_ticket_hooks.py --repo <code-repo> [--docs-repo <docs-repo>]`（生成 `commit-msg` + `pre-commit`）；
+  - CI（GitHub Actions 示例见 [`docs/ci-ticket-check.example.yml`](ci-ticket-check.example.yml)）：
+    ```bash
+    python3 <ai-workflow-skills>/scripts/commit_ticket_check.py \
+      --repo . --docs-repo docs-repo --base origin/main --head HEAD --pr-body-file pr-body.md --json
+    ```
+- 映射读取：`feature/<slug>` 按 slug 查找；`fix/<short_id>` / `hotfix/<short_id>` 按 short_id 匹配 inputs；跨仓代码仓可用 `.workflow/local-docs.json` 或 `--docs-repo`/`AIWF_DOCS_REPO` 定位文档仓。
+
 ## 接入提问约定（workflow-setup）
 
 - 首次接入必须逐项提问布局/载体/评审机制/合并模式/worktree/工具检查，不得用模板默认、示例或“沿用上次选择”自动填完直接跑；只有重跑已接入项目且用户说沿用才可跳过；

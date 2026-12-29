@@ -1,0 +1,37 @@
+name: ticket-check
+
+# 示例：PR 合并前校验 commit 范围与 PR 描述都带当前 ticket 的 Refs: <url>
+on:
+  pull_request:
+
+jobs:
+  ticket-ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+          fetch-depth: 0
+      # 文档仓（含 docs/spec/inputs/<slug>.json 的 ticket 映射）；按实际仓库替换
+      - uses: actions/checkout@v4
+        with:
+          repository: phper666/project-docs
+          path: docs-repo
+          token: ${{ secrets.DOCS_REPO_TOKEN }}
+      # 校验脚本来自 ai-workflow-skills；可按团队安装位置调整
+      - uses: actions/checkout@v4
+        with:
+          repository: phper666/ai-workflow-skills
+          path: ai-workflow-skills
+      - name: Write PR body
+        run: |
+          printf '%s\n' "${{ github.event.pull_request.body }}" > pr-body.md
+      - name: Check commit/PR ticket reference
+        run: |
+          python3 ai-workflow-skills/scripts/commit_ticket_check.py \
+            --repo code \
+            --docs-repo docs-repo \
+            --base "origin/${{ github.base_ref }}" \
+            --head HEAD \
+            --pr-body-file pr-body.md \
+            --json

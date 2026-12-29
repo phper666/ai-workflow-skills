@@ -11,6 +11,7 @@ feature 分支合到主分支：先读合并模式，按模式走流程。**三�
 ## 合并前置门：交付就绪核验通过（强制，顺序 B）
 **开发完 → 交付就绪核验通过（ticket 保持 Verify）→ merge-readiness + PR 合并 → test/staging QA + 上线验收 → ticket Done**。
 - 绑 ticket 需求：ticket 在 Verify（核验中）→ 先跑 `phper666-teamflow-story-to-contract` 的「交付就绪核验（合并前）」；通过后运行 `merge-readiness.py`，缺一不合并。**核验通过不把 ticket 置 Done**；Done 仅在合并后 QA/staging 上线验收通过且用户/产品负责人明确确认后设置。
+- **PR/commit ticket 强关联**（存在 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射时强制）：PR 描述必须包含当前 ticket 映射的 `Refs: <ticket.url>`（local-file 用 canonical_ref），同一提交范围每个 commit 也必须带；用 `scripts/commit_ticket_check.py --repo <code-repo> --base <base> --head HEAD --pr-body-file <file>` 校验，失败禁止合并；**产品 ticket 禁止 `Closes/Fixes/Resolves`**（合并后验收才 Done），只用 `Refs:`。
 - 无 ticket 的散任务/小修：仅限不触碰高风险条件（鉴权/权限、支付/资金、PII/合规、DB migration、对外/跨模块契约、关键状态机/幂等/事务）的极小改动；无文档门禁，正常 PR（仍走 push 检查/CI/review）。
 - 核验与合并前检查在 feature worktree 做（不通过直接修），保证主分支只进满足就绪门禁的代码；PR review 后若代码/契约变动，重跑受影响检查。
 ## 工具降级链（PR 适配器）
@@ -46,6 +47,11 @@ push/提 PR 前最小检查，不 push 后等 CI 兜底：
    ```bash
    python3 <ai-workflow-skills>/scripts/pr-slug-gate.py --repo . --base origin/main --head feature/<需求标识>
    # 冲突时返回 exit 1 + suggestion；按 suggestion 改名并同步引用后重跑
+   ```
+3. **ticket 引用 gate**（绑 ticket 需求；存在 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射）：每个 commit 与 PR 描述必须按映射写 `Refs: <url>`（local-file 用 canonical_ref）；禁止产品 ticket 用 `Closes/Fixes/Resolves`（合并后验收才 Done）。缺映射先补 ticket/映射。
+   ```bash
+   python3 <ai-workflow-skills>/scripts/commit_ticket_check.py --repo <code-repo> --docs-repo <docs-repo> --base <base> --head HEAD --pr-body-file <pr-body.md>
+   # 退出 1：补 Refs/移除 Closes 后重跑
    ```
 > 检测在**合并时**而非生成前：生成前有竞态窗口，合并时主分支无竞态。
 ## 规范

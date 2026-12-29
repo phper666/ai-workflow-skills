@@ -52,7 +52,7 @@ description: 发布/预发环境 BUG 修复独立流程（不绑定环境数量�
    - 最小修复，补回归/边界测试；禁止改/放宽既有断言迁就实现（需求/契约变更除外并注明依据）；
    - 运行受影响测试/本地校验；检查是否回归影响同模块其他行为；flaky 尽量确定性并记录信号。
 5. **PR + CI review**：
-   - 提交到修复分支并提 PR（目标按上条 PR 目标分支约定）；
+   - 提交到修复分支并提 PR（目标按上条 PR 目标分支约定）；commit/PR 必须按 `phper666-git-commit`/`git-pr` 写 `Refs: <ticket.url>`（或 local-file canonical_ref；先确保 bug ticket 映射可用，禁止用 `Closes/Fixes` 自动关单）；
    - 触发仓库 PR CI/自动代码 review 脚本，修复所有 blocker/major；
    - 人工代码 review/approve；记录 PR、CI 结果、测试证据；
    - 分支同步/PR 合并遇 merge/rebase 冲突 → 按 `phper666-git-resolve-conflicts` 解决后继续，不绕过证据门禁。

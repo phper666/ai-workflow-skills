@@ -123,6 +123,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 ### git 工具优先级（默认强制）
 
 - **commit** → `phper666-git-commit`（Conventional Commits+拆分建议+lint/test 前置）；**worktree** → `phper666-git-worktree`（多需求并行，一需求一 worktree，绑定 `feature/<需求标识>`）；**rollback** → `phper666-git-rollback`（已合并主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份+双重确认）；**PR 合并** → `phper666-git-pr`（按团队配置 full/semi/manual + 合并前 merge-readiness 与 slug gate）；**冲突解决** → `phper666-git-resolve-conflicts`（merge/rebase/cherry-pick/revert：读意图、保留双方或记录取舍、跑检查、完成操作）。
+- **commit ↔ ticket 强关联**：接入 workflow 的需求分支（feature/fix/hotfix）每个 commit/PR 必须含 `Refs: <ticket.url>`（local-file 用 canonical_ref；映射来自 `docs/spec/inputs/<slug>.json` 的 `ticket`）；`short_id` 仅用于分支/文件名；产品 ticket 禁止 `Closes/Fixes/Resolves`（合并后验收才 Done）；`scripts/commit_ticket_check.py` + commit-msg/pre-commit hooks/CI 校验。
 - 其他第三方 git skill（commitizen/其他 commit 风格/worktree/rollback/PR 类）保留但不默认触发，仅用户显式指定；用户显式指定某 skill（如 `/caveman-commit`）→ 尊重选择，不覆盖。
 - **冲突双保险**：本优先级（AGENTS 层）+各 skill description 声明；同类冲突见 install.sh 提示。
 

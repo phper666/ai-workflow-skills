@@ -19,6 +19,7 @@
 ```
 
 - `platform` 用统一枚举值（见 `adapters/carrier/README.md`）；`idType` 为飞书 `tasklist_guid`/Jira `projectKey`/GitHub `repo` 等。
+- **GitHub Issues 仓库选择（推荐）**：独立文档仓布局（A）下，`ticket 载体` / `q-item 载体` 同指向文档仓（如 `{ idType: repo, id: "<owner>/project-docs" }`），用 label 区分 `q-item`/ticket；不要挂到单独 BE 代码仓（耦合 BE 仓且 FE/多仓割裂）。GitHub 无原生父子层级，当前适配器把子任务表示为父 issue 内 task list；独立跨仓 dev issue 不在当前支持范围。
 - 仅支持新格式 `{ idType, id }`；无 idType 的旧格式不兼容。
 
 ## Phase 4：Q-items 载体配置

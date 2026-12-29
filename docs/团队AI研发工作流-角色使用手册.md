@@ -256,7 +256,7 @@ agent：定点读变更摘要（grep/ctx_search 按规则号定位 `变更摘要
 
 > "commit 一下" / "写 commit message"
 
-agent：先 `git status` + `git diff` 看清 → **lint/test 前置**（提示跑，不通过不提交）→ **拆分建议**（diff 含多独立逻辑 → 必须拆成多个 commit，按逻辑分批 stage）→ Conventional Commits 消息：`<type>(<scope>): <summary>`（type 必选，scope 用需求标识如 `m1`，summary 祈使句 ≤50 字符）。
+agent：先 `git status` + `git diff` 看清 → **lint/test 前置**（提示跑，不通过不提交）→ **ticket 强关联**：从 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射取 URL，每个 commit 必须带 `Refs: <ticket.url>`（local-file 用 canonical_ref；`short_id` 仅用于分支/文件名；禁止产品 ticket `Closes/Fixes`）→ **拆分建议**（diff 含多独立逻辑 → 必须拆成多个 commit，按逻辑分批 stage）→ Conventional Commits 消息：`<type>(<scope>): <summary>`（type 必选，scope 用需求标识如 `m1`，summary 祈使句 ≤50 字符）。hooks/CI 用 `scripts/commit_ticket_check.py` / `scripts/install_ticket_hooks.py` 校验。
 
 ### 7.2 worktree（`phper666-git-worktree`）
 
