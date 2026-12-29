@@ -19,7 +19,6 @@ from unittest import mock
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SCRIPT = REPO_ROOT / "scripts/intake-source.py"
 UI_SCRIPT = REPO_ROOT / "scripts/ui-spec-extract.py"
-BACKFILL_SCRIPT = REPO_ROOT / "scripts/intake-backfill.py"
 INTAKE_VALIDATOR = REPO_ROOT / "scripts/validate/validate-intake.sh"
 
 
@@ -681,65 +680,6 @@ class Phase2AdapterTests(unittest.TestCase):
             "未从 CSS/HTML/design tokens 提取到颜色", payload["proposal_markdown"]
         )
         self.assertIn("纯图片或截图", payload["proposal_markdown"])
-
-    def test_backfill_generates_pending_draft_only(self) -> None:
-        repo = self.tmp / "legacy-repo"
-        repo.mkdir(parents=True, exist_ok=True)
-        (repo / "团队成员目录.json").write_text(
-            json.dumps(
-                {
-                    "schema": 1,
-                    "members": [
-                        {
-                            "id": "zhangsan",
-                            "name": "张三",
-                            "team": "产品",
-                            "capabilities": ["pm"],
-                            "accounts": {},
-                            "status": "active",
-                        }
-                    ],
-                },
-                ensure_ascii=False,
-            ),
-            encoding="utf-8",
-        )
-        prd = repo / "docs/prd/2026-12-25-m1-prd.md"
-        prd.parent.mkdir(parents=True)
-        prd.write_text("# 旧 PRD\n", encoding="utf-8")
-        proto = repo / "docs/prototype/2026-12-25-m1-prototype"
-        proto.mkdir(parents=True)
-        (proto / "README.md").write_text("# 旧原型\n", encoding="utf-8")
-        rc, plan = self.run_script(BACKFILL_SCRIPT, "plan", "--repo", str(repo))
-        self.assertEqual(rc, 0, plan)
-        self.assertEqual(len(plan["drafts"]), 1)
-        rc, dry = self.run_script(BACKFILL_SCRIPT, "apply", "--repo", str(repo))
-        self.assertEqual(rc, 0, dry)
-        self.assertFalse((repo / "docs/spec/inputs/m1.json").exists())
-        rc, applied = self.run_script(
-            BACKFILL_SCRIPT, "apply", "--repo", str(repo), "--confirm"
-        )
-        self.assertEqual(rc, 0, applied)
-        self.assertTrue(applied["changed"])
-        input_path = repo / "docs/spec/inputs/m1.json"
-        data = json.loads(input_path.read_text(encoding="utf-8"))
-        self.assertEqual(data["review"]["status"], "pending_changes")
-        self.assertIsNone(data["acceptance"])
-        self.assertIsNone(data["baseline"])
-        self.assertTrue((repo / "docs/spec/inputs/m1-review.md").is_file())
-        proc = subprocess.run(
-            ["bash", str(INTAKE_VALIDATOR), str(input_path), str(repo)],
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        # rerun must not overwrite existing input
-        rc, again = self.run_script(
-            BACKFILL_SCRIPT, "apply", "--repo", str(repo), "--confirm"
-        )
-        self.assertEqual(rc, 0, again)
-        self.assertFalse(again["changed"])
 
     def test_phase2_docs_exist(self) -> None:
         for rel in (

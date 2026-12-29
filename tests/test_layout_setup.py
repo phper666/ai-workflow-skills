@@ -349,7 +349,7 @@ class LayoutSetupTests(unittest.TestCase):
         self.assertEqual(code, 0, where)
         self.assertEqual(where["path"], str(clone.resolve()))
 
-    def test_where_legacy_local_path_and_docs_role(self) -> None:
+    def test_where_legacy_local_path_not_resolved_and_docs_role(self) -> None:
         docs = self.make_repo("docs-legacy")
         be = self.make_repo("legacy-be")
         team = docs / "docs/spec/团队配置.md"
@@ -361,9 +361,8 @@ class LayoutSetupTests(unittest.TestCase):
             encoding="utf-8",
         )
         code, data = self.run_layout("where", "--repo", str(docs), "--role", "be")
-        self.assertEqual(code, 0, data)
-        self.assertEqual(data["path"], str(be.resolve()))
-        self.assertEqual(data["source"], "legacy:local_path")
+        self.assertEqual(code, 1, data)
+        self.assertEqual(data["error"], "LOCAL_REPO_NOT_FOUND")
         code, data = self.run_layout("where", "--repo", str(docs), "--role", "docs")
         self.assertEqual(code, 0, data)
         self.assertEqual(data["path"], str(docs.resolve()))

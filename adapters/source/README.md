@@ -84,5 +84,4 @@ python3 scripts/ui-spec-extract.py propose --prototype-dir docs/prototype/2026-1
 - 内置文档转换器（PDF/Word/PPT）：[documents.md](documents.md)
 - UI 截图 OCR/精确取色/组件识别：[ui-vision.md](ui-vision.md)
 - 通用 command adapter 可运行示例：`command-example.py`
-- 旧项目输入元数据回填草稿：`scripts/intake-backfill.py plan/apply --confirm`
 - Intake SOP：`core/skills/phper666-teamflow-consensus-doc/references/需求输入接入.md`

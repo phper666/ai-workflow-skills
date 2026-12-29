@@ -33,7 +33,7 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 
 1. **输入基线归 `phper666-teamflow-consensus-doc`**：需求输入接入/内部需求澄清、PRD/原型 accepted 基线（`docs/spec/inputs/<slug>.json`、`docs/prd/<首次日期>-<slug>-prd.md`、UI 类 `docs/prototype/<首次日期>-<slug>-prototype`）与 `docs/ui/UI规范.md` 更新由 `consensus-doc` Phase 0 负责；本 skill 默认消费已接受基线，不再独立生成第二份 PRD/原型。
 2. **无 PRD/原型**：先转 `phper666-teamflow-consensus-doc` 走需求输入接入/内部需求澄清并确认 accepted 基线（只有模糊想法走内部澄清；已有外部 PRD/原型默认只做接入，不强制重做）；再回到本 skill 做 Design Review。
-3. **回溯链**：accepted PRD/原型基线 → `consensus-doc` 共识 → 契约 → 本 Design Review 文档 → 实现 → 交付就绪核验 → 上线验收；旧项目已有 `docs/prd`/`docs/prototype` 无 inputs 元数据时兼容原路径。
+3. **回溯链**：accepted PRD/原型基线 → `consensus-doc` 共识 → 契约 → 本 Design Review 文档 → 实现 → 交付就绪核验 → 上线验收；必须以 `docs/spec/inputs/<slug>.json` 为 accepted 基线入口（不兼容无 inputs 元数据的旧路径）。
 4. 常规可轻量 PRD；所有产品需求的共识/契约/QA/Design 四件套必须存在（本 skill 负责 Design）。
 
 ## 工程基线三问与实现前约束

@@ -24,7 +24,7 @@
 产品需求产物 = **PRD + 原型**（UI 类），构成需求回溯链起点（复杂任务应在需求探索阶段产出，见 `phper666-teamflow-tech-design` 前置）：复杂任务 PRD/原型缺失 = **阻断**（补产后再核验，不静默放行）；常规/存量需求缺失标记“无 PRD/原型”，不阻塞但记录。
 
 核对清单：
-1. 产物存在性：accepted 输入基线存在（`docs/spec/inputs/<slug>.json`，旧项目兼容原 PRD 路径）？PRD 存在？UI 类原型存在（accepted 原型基线）？非 UI 需求原型标记 `not_applicable`。
+1. 产物存在性：accepted 输入基线存在（`docs/spec/inputs/<slug>.json`，不兼容无 inputs 元数据的旧路径）？PRD 存在？UI 类原型存在（accepted 原型基线）？非 UI 需求原型标记 `not_applicable`。
 2. **判级匹配**：实际实现复杂度 vs tech-design 判级声明——防“该走复杂的走了常规”（是否跳过本应执行的实现纪律）。
 3. **实现纪律/质量证据核对（执行钩子）**：检查 `docs/records/<id>-record.md`——测试覆盖核心路径（单测+该有的集成测试）；判级匹配；已配置工具（`docs/spec/tools.json`）结果/证据/问题处置已记录；未配置/未运行/无 runtime 是否如实记录“未验证风险”（**不因未配置/缺工具拒绝通过**）；配置了 `security_scan` 时是否已运行且 findings 不静默忽略（未配置只记风险）；若执行代码质量审查，findings 是否引用 `CQ-Sxxx/CR-xxx/lesson/工具规则` 且 blocker/major 已处置（fixed 或 accepted with owner/reason）。
 4. **需求落实核对**：PRD 需求逐项落实 + 原型交互/流程落实（有 PRD/原型时）。

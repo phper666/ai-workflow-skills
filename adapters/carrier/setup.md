@@ -19,7 +19,7 @@
 ```
 
 - `platform` 用统一枚举值（见 `adapters/carrier/README.md`）；`idType` 为飞书 `tasklist_guid`/Jira `projectKey`/GitHub `repo` 等。
-- 存量旧格式（直接写平台+清单 guid）无需强迁，新接入按新格式写。
+- 仅支持新格式 `{ idType, id }`；无 idType 的旧格式不兼容。
 
 ## Phase 4：Q-items 载体配置
 

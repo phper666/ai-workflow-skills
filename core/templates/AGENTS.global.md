@@ -88,7 +88,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 | 类型 | 路由 |
 |:--|:--|
 | **模糊新需求** | 复杂：`phper666-teamflow-consensus-doc` 需求输入接入/内部需求澄清 → accepted PRD+原型基线（UI 类）→ 建共识（绑输入基线+术语表）；常规：直接建共识 → 拆子需求 →（Design-first）`phper666-teamflow-tech-design` 出 Design Review（契约可先草案）→ frozen → `phper666-teamflow-story-to-contract` 冻结契约/OpenAPI → 实现 → 变更传播 → 沉淀 |
-| **接入需求 / 外部 PRD+原型** | `phper666-teamflow-consensus-doc` intake SOP：外部 PRD+原型默认直接落 accepted 当前基线（不重做 PRD/原型），可选先审查输出 `R-xxx`；部分输入补缺、多需求按 slug 拆分；正式 Q-item 仅在共识基线发布后由 `consensus-scan` 创建；旧项目兼容原 PRD/原型路径 |
+| **接入需求 / 外部 PRD+原型** | `phper666-teamflow-consensus-doc` intake SOP：外部 PRD+原型默认直接落 accepted 当前基线（不重做 PRD/原型），可选先审查输出 `R-xxx`；部分输入补缺、多需求按 slug 拆分；正式 Q-item 仅在共识基线发布后由 `consensus-scan` 创建；所有需求须有 `docs/spec/inputs/<slug>.json`（不兼容无元数据旧路径） |
 | **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§15 附录：子需求清单）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
 | **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付就绪核验 → PR 合并 → 上线验收 |
 | **契约/规则变更** | `phper666-teamflow-change-propagation` 检测 + 契约/QA/Design 同步更新 → 重新判级 → 实现管道 |

@@ -6,12 +6,12 @@
 
 布局模式（Phase 0.8）：A 独立文档仓 + BE/FE 代码仓；B 文档放 BE 代码仓 + FE 独立仓；C 单项目仓（同仓）；用 `layout_setup.py` 统一执行（含 clone/路径写入/seed/AGENTS 指针）。
 
-解析顺序（`layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`）：命令行参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> docs 仓 `.workflow/local-repos.json`（git-ignored）> 旧 `be/fe.local_path`（兼容，支持 `~`、`${ENV_VAR}` 与相对 docs 仓根路径）。变量只是可选覆盖，**用户无需理解**：AI 自动识别本地路径写入本地文件，检测不到才问「代码仓在哪个目录？」。**AI 搜到的候选仓（`plan` 的 `detected: true` 或 AI 在同级目录自行发现的仓）必须先让用户确认路径与 remote**，确认后才 `apply`；否认则问正确目录并 `--be-local/--fe-local` 指定，不得静默用搜到的仓。
+解析顺序（`layout_setup.py where --repo <docs-repo> --role be|fe|docs [--business <id>]`）：命令行参数 > 环境变量 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）> docs 仓 `.workflow/local-repos.json`（git-ignored）；不读取共享配置旧 `local_path`。变量只是可选覆盖，**用户无需理解**：AI 自动识别本地路径写入本地文件，检测不到才问「代码仓在哪个目录？」。**AI 搜到的候选仓（`plan` 的 `detected: true` 或 AI 在同级目录自行发现的仓）必须先让用户确认路径与 remote**，确认后才 `apply`；否认则问正确目录并 `--be-local/--fe-local` 指定，不得静默用搜到的仓。
 
 ```yaml
 ## 代码仓本地路径
 
-> 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。
+> 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json`）。
 - be: { remote: "<remote URL>" }
 - fe: { remote: "<remote URL>" }
 ```

@@ -34,7 +34,7 @@ description: 团队 AI 研发工作流中 PM 侧的共识文档生命周期管�
 6. **接受确认与唯一基线**：产品/PM 确认后（`accepted_by`/`confirmed_at`/`confirmation_ref`）保存当前 accepted 基线：`docs/spec/inputs/<slug>.json`（schema 2）、`docs/prd/<首次日期>-<slug>-prd.md`、UI 类 `docs/prototype/<首次日期>-<slug>-prototype/`（README+屏幕映射）。同一 slug 更新覆盖同一路径（不因日期改名），禁止 `snapshots/<时间戳>/` 历史快照目录。PRD 管业务规则/范围/字段/AC，原型管页面/交互/视觉；冲突记 `R-xxx`，阻断项未解不得接受。
 7. **UI 类需求**：`ui_impact=true` 时 accepted 原型不能 `not_applicable`；缺原型则生成内部基线原型或要求补原型。提取/更新 `docs/ui/UI规范.md`（配色/字体/组件/布局，模板 `core/templates/UI规范模板.md`），写版本/来源（哪期/哪个需求）并绑定共识版本，供变更传播和前端验收。非 UI 需求原型写 `not_applicable`。只有原型无 PRD 时，以原型为输入补内部 PRD。
 8. **输入元数据与索引**：`scripts/validate/validate-intake.sh` 校验基线/哈希/状态/审查记录；`scripts/intake-index.py` 生成/校验 `docs/spec/输入索引.md`，禁止手工维护第二事实源。外部输入格式/安全边界/原型平台适配见 SOP：Figma/墨刀/其他平台按导出物、截图或可访问链接处理；不写回 Figma。可选适配器/转换/视觉辅助（均只写 staging 或不覆盖基线，不阻断主线）：`adapters/source/` + `scripts/intake-source.py`（只读拉取与 refresh 差异检测）、`scripts/intake-convert.py`（PDF/Word/PPT/图片转 staging Markdown/原型资产）、`scripts/ui-spec-extract.py propose`（含 `scripts/ui-vision-extract.py` 截图 OCR/精确取色/组件候选，仅建议，需人工确认后更新 UI 规范）。
-9. **接受后**：从 accepted 基线提取共识进入 Phase 1；旧项目已有 `docs/prd`/`docs/prototype` 无 inputs 元数据时兼容原路径提取。共识发布后外部输入再变化走 `phper666-teamflow-change-propagation`，不静默覆盖。
+9. **接受后**：从 accepted 基线提取共识进入 Phase 1；所有需求必须有 `docs/spec/inputs/<slug>.json`，不兼容无 inputs 元数据的旧路径。共识发布后外部输入再变化走 `phper666-teamflow-change-propagation`，不静默覆盖。
 
 **回溯链**：accepted 基线（PRD + UI 类原型）→ Phase 1 建共识（绑定 `inputs/<slug>.json` 与基线路径/版本）→ 契约 → 技术方案 → 实现 → 交付就绪核验 → 上线验收（含 PRD+原型落实核对）。复杂任务仍须可回溯到 accepted PRD；UI 类不得缺失原型或显式风险记录。
 
@@ -42,12 +42,12 @@ description: 团队 AI 研发工作流中 PM 侧的共识文档生命周期管�
 
 ## Phase 1：建立共识文档
 
-**输入**：accepted 输入基线（`docs/spec/inputs/<slug>.json` + PRD/原型路径；兼容旧项目无 inputs 元数据的 PRD/原型）、已有共识（更新场景）、或仅口头业务描述（按 Phase 0 模式 D 补齐）。
+**输入**：accepted 输入基线（`docs/spec/inputs/<slug>.json` + PRD/原型路径；必须有 inputs 元数据）、已有共识（更新场景）、或仅口头业务描述（按 Phase 0 模式 D 补齐）。
 
 **业务类 lessons 参考（P1，模块已有 lessons 时）**：运行 `lessons_tool.py find --repo . --module <模块> --text "<需求/PRD 摘要>" --tags state-machine,validation,auth,api-contract --limit 5 --json`；只采用 `type: domain-rule/decision` 且 `applies_to` 适用、非 `not_applicable` 的条目（工程实现坑不进共识）；记录 `参考 lessons: L-xxxx` 或 `lessons_checked: 0`；不全量加载。
 
 1. **命名与需求标识**：`共识-{模块}-{需求标识}.md`（如 `共识-桌面壳-m1.md`、`共识-桌面壳-login.md`）。需求标识：复杂需求=PRD 文件名 slug（如 `2026-08-14-m1-prd.md` → `m1`），常规需求=需求 slug（如 `login`，查 `docs/` 已用避免重复，有则 `login2`）；同模块各需求独立隔离。
-2. 有 accepted PRD/原型（或兼容的旧 PRD/原型）→ 读取并按 15 节骨架**提取整理**，不重写、不翻译成新叙事；外部原件不改写，共识是业务事实源。§1 文档元信息记录 `输入基线：docs/spec/inputs/<slug>.json` 与当前基线路径/版本（旧项目无元数据时记录兼容路径）。
+2. 有 accepted PRD/原型（对应 `docs/spec/inputs/<slug>.json`）→ 读取并按 15 节骨架**提取整理**，不重写、不翻译成新叙事；外部原件不改写，共识是业务事实源。§1 文档元信息记录 `输入基线：docs/spec/inputs/<slug>.json` 与当前基线路径/版本。
 3. 纯口头/无输入 → 先按 Phase 0 模式 D 完成内部需求澄清与 accepted 基线，再按 15 节逐节采集确认。
 4. 规则编号：为关键业务规则建立稳定编号（`CON-R-{需求标识}-{序号}` 起，如 `CON-R-m1-001`、`CON-R-login-001`——**各需求独立编号域，不撞号**；查 `docs/spec/规则索引.md` 现有编号避免冲突），每条规则记录：描述 / 来源 / 当前结论 / 变更状态。**存量 `CON-R001` 历史编号不重排**（新规则用新格式）。关键验收标准同时编号（`ACC-{需求标识}-{序号}`，如 `ACC-m1-01`）并写入 §8「验收标准（AC）」子表、关联规则。
 5. 领域术语表：从 PRD/原型/讨论提取候选词，挑「重要+有歧义风险」的写定义+出处到「领域术语表」；评审发现歧义补条目。**跨模块共享术语**在任一模块共识（主模块）定义，其他模块引用「术语：见 共识-<主模块> §3」，不重复定义；主模块术语变更走 `phper666-teamflow-change-propagation` 跨模块协调通知。
@@ -76,7 +76,7 @@ description: 团队 AI 研发工作流中 PM 侧的共识文档生命周期管�
 - [ ] 结构完整，无明显自相矛盾
 - [ ] 关键规则可被唯一引用（编号存在且索引登记）
 - [ ] 未决项有登记（§11 `U-xxx`；不要求清零，但必须显式）
-- [ ] 输入基线可追溯（`inputs/<slug>.json` 与 accepted PRD/原型路径；旧项目兼容路径）；R/U/Q 阶段映射无不一致（基线前不出现正式 Q-item）
+- [ ] 输入基线可追溯（`inputs/<slug>.json` 与 accepted PRD/原型路径）；R/U/Q 阶段映射无不一致（基线前不出现正式 Q-item）
 - [ ] P0 待确认项已清零（查 Q-items 载体，见 phper666-teamflow-consensus-scan）
 - [ ] 文档版本可追踪
 - [ ] 适用范围 / 不做事项已写

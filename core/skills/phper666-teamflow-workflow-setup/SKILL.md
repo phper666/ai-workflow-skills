@@ -70,20 +70,20 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 - **多人接入状态判定（三层分开，先跑只读 `status` 不猜）**：`layout_setup.py status --repo <代码仓或文档仓>`（只读、不写文件/不 clone/不 commit）区分：① `remote_registered`（文档仓 `团队配置.md` 是否已登记该角色 remote，共享事实）；② `committed_onboarded` vs `worktree_onboarded`（代码仓 `AGENTS.md` 指针 + `docs/development/` 规范是已提交到 HEAD、全团队 pull 可见，还是仅某人工作区未提交）；③ `local_bound`（本机 `.workflow/local-docs.json` 已写且可解析，即本机已 join）。A 开发本机 join 了 ≠ 仓库已提交接入 ≠ B 电脑已绑定；代码仓/文档仓各自用 `status` 看结论与 `next_actions`，不把别人本机状态当成全团队状态。
 - 多业务共享文档仓（方案 A）：根 `workflow.config.json` 只做路由元信息（不复制载体；`businesses`/`docs_root`/`code_repos`/`aliases`）；每业务 `<docs_root>/docs/spec/团队配置.md` 独立配 `platform/ticket 载体/q-item 载体/roles/status_map`（唯一载体事实源）。
 - 工单策略可选 `product_ticket/subtasks/close_ticket`（缺省 confirm/confirm/never，close 固定 never）；业务解析/白名单 `scripts/workflow_config.py`，工单拆解 `scripts/ticket_ai.py`；校验加 `--scope <business>`。
-- 根 `workflow-index.py build` 生成 `_index/`；BE/FE 规范按 **Phase 0.9**；staging BUG 走 `phper666-teamflow-bugfix`（不强制四件套）。
+- 根 `workflow-index.py build` 生成 `_index/`；BE/FE 规范按 **Phase 0.9**；发布环境 BUG（如 staging/预发）走 `phper666-teamflow-bugfix`（不强制四件套）。
 
 ### Phase 0.9：代码仓开发规范落地（项目接入时一次；BE/FE 代码仓通用）
 
 - **触发**：`phper666-teamflow-workflow-setup` 接入/初始化时对每个 BE/FE 代码仓执行一次，**不是每个需求重复**；完整流程见 `references/code-conventions-sop.md`。
-- **本地路径（搜索到必须确认，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配、旧 `local_path`）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）。**AI 自己搜到的候选仓（`plan` 输出 `detected: true` 的 remote 匹配仓，或 AI 在同级目录自行发现的仓）必须先向用户确认**：展示路径与 remote（如「找到 BE 仓：`/path/to/repo`（remote: `<url>`），是否就是它？」），用户确认后才 `apply`；否认则问正确目录并用 `--be-local/--fe-local` 指定，**不得静默用搜到的仓初始化**。用户明确给出的本机路径直接用；检测不到才问「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件 > 旧 `local_path`。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
+- **本地路径（搜索到必须确认，不入库）**：AI 自动识别（`--be-local/--fe-local`、同级目录、git remote 匹配）并写入 docs 仓 `.workflow/local-repos.json`（git-ignored）。**AI 自己搜到的候选仓（`plan` 输出 `detected: true` 的 remote 匹配仓，或 AI 在同级目录自行发现的仓）必须先向用户确认**：展示路径与 remote（如「找到 BE 仓：`/path/to/repo`（remote: `<url>`），是否就是它？」），用户确认后才 `apply`；否认则问正确目录并用 `--be-local/--fe-local` 指定，**不得静默用搜到的仓初始化**。用户明确给出的本机路径直接用；检测不到才问「代码仓在哪个目录？」，**不要求用户理解变量名**。解析用 `python3 <skill>/scripts/layout_setup.py where --repo . --role be|fe|docs [--business <id>]`；可选覆盖统一模板 `AIWF_<BUSINESS>_<ROLE>_REPO`（单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`），优先级：参数 > 环境变量 > 本地文件。只有远程 URL 时按 Phase 0.8 `--confirm-clone` clone；拒绝/未 clone/无路径记“开发规范未建（缺本地路径/未 clone）”风险继续。共享团队配置只写 remote：
   ```yaml
   ## 代码仓本地路径
 
-  > 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。
+  > 本机路径不入库：`layout_setup.py where` 自动解析（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json`）。
   - be: { remote: "<remote URL>" }
   - fe: { remote: "<remote URL>" }
   ```
-  旧 `local_path` 字段仍兼容读取（`${ENV_VAR}`/相对 docs 根路径可展开），新接入不再写入。
+  旧 `local_path` 字段不兼容读取，新接入不再写入。
 - **落点（必须按以下执行）**：
   - 只存在一侧仓 → 另一侧标 N/A 跳过，不报错不阻断。
   - **同仓**（BE+FE 或代码+docs）：同一目录落 `backend-development-conventions.md` / `frontend-development-conventions.md`，仓根 `AGENTS.md` **同时链接**；**分仓**各仓只落对应规范并只建对应链接。
@@ -108,7 +108,7 @@ description: 把任意项目（新项目或已有项目）接入"团队 AI 研�
 
 - `platform` 用统一枚举值（见 `adapters/carrier/README.md`）；`idType` 表示载体标识类型。
 - **无外部 PM 平台时必须使用本地文件载体**（与 `scripts/ticket_ai.py`、`qitem_local.py` 一致）：`platform: local-file`，`ticket 载体: { idType: local-file, id: "docs/spec/tickets" }`，`q-item 载体: { idType: local-file, id: "docs/spec/q-items" }`；禁止自造 `local-git` / `local-markdown` 等枚举，否则 `ticket_ai.py apply/status` 会拒绝执行。
-- 存量旧格式（平台+清单 guid）无需强迁，新接入按新格式写。
+- 仅支持新格式 `ticket/q-item 载体: { idType, id }`，不兼容无 idType 的旧格式。
 
 ### Phase 1.5：可选自动检查配置（可跳过，不影响接入/流程）
 

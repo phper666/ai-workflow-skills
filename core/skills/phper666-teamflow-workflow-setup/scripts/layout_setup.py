@@ -80,7 +80,7 @@ LOCAL_STORE_REL = ".workflow/local-repos.json"
 LOCAL_DOCS_REL = ".workflow/local-docs.json"
 LOCAL_HINT = (
     "> 本机路径不入库：`layout_setup.py where` 自动解析"
-    "（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json` > 旧 local_path）。"
+    "（顺序：环境变量 AIWF_<BUSINESS>_<ROLE>_REPO > `.workflow/local-repos.json`）。"
 )
 
 
@@ -863,25 +863,6 @@ def cmd_where(args: argparse.Namespace) -> int:
         if path.is_dir():
             return emit(role, business, str(path), LOCAL_STORE_REL)
 
-    # 3) 旧 local_path / 旧 code_repos 本地路径（兼容）
-    team_path = docs_root / "docs/spec/团队配置.md"
-    entry = read_team_repo_entry(team_path, role)
-    if entry.get("local_path"):
-        path = expand_path(entry["local_path"], docs_root)
-        if path.is_dir():
-            return emit(role, business, str(path), "legacy:local_path")
-    cfg_path = root / "workflow.config.json"
-    if cfg_path.is_file():
-        try:
-            cfg = load_workflow_config(cfg_path)
-            legacy = cfg.get("businesses", {}).get(business, {}).get("code_repos", {}).get(role)
-        except ValueError:
-            legacy = None
-        if isinstance(legacy, str) and legacy and not looks_like_remote(legacy):
-            path = expand_path(legacy, docs_root)
-            if path.is_dir():
-                return emit(role, business, str(path), "legacy:code_repos")
-
     return fail(
         "LOCAL_REPO_NOT_FOUND",
         f"未解析到 {role} 本机路径：设置环境变量 {env_names[0]}，或运行 layout_setup.py apply 写入 .workflow/local-repos.json",
@@ -1436,10 +1417,6 @@ def cmd_status(args: argparse.Namespace) -> int:
             where_args += ["--business", business]
         wrc, wdata = run_json(where_args)
         local_path = wdata.get("path") if wrc == 0 and wdata.get("ok") else None
-        if not local_path and entry.get("local_path"):
-            cand = expand_path(entry["local_path"], docs_root)
-            if cand.is_dir():
-                local_path = str(cand.resolve())
         code_status = None
         if local_path:
             code_status = _code_onboarding_status(Path(local_path), role=r)
