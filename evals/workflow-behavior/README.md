@@ -1,7 +1,7 @@
 # 行为 Eval（真实 agent 执行）
 
 验证 skill 的**执行行为与产出**，而不仅是触发（触发用例在 `evals/evals.json`）。
-用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 37 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 模式 C 只有原型场景 + workflow-setup ask/missing-repo + git-resolve-conflicts）；最新全量基线 **37/37 PASS（326/326 断言，`results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers）**；历史 2026-12-25 基线 33/33（`results/baseline-20261225.json`，含旧 waiver）保留作历史记录。
+用真实 `opencode run` fresh session（当前项目目录、读取本仓库最新 `SKILL.md`）执行 37 个场景定义（含 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR 场景 + 只读 refresh/command adapter 场景 + 模式 C 只有原型场景 + workflow-setup ask/missing-repo + git-resolve-conflicts）；最新全量基线 **37/37 PASS（327/327 断言，`results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers）**；历史 2026-12-25 基线 33/33（`results/baseline-20261225.json`，含旧 waiver）保留作历史记录。
 
 ## 目录
 

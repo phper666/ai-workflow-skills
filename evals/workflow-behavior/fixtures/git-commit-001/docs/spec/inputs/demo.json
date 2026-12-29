@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "slug": "demo",
+  "module": "math",
+  "title": "demo",
+  "ticket": {
+    "platform": "github",
+    "canonical_ref": "phper666/project-docs#42",
+    "short_id": "issue-42",
+    "url": "https://github.com/phper666/project-docs/issues/42"
+  }
+}

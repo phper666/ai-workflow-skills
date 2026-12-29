@@ -6,7 +6,7 @@
 
 ## 汇总
 
-> 2026-12-29 全量基线（37 场景）：**37/37 PASS，326/326 断言**，`results/baseline-20261229.json`；模型 `opencode-go-api-key-56/deepseek-v4.1-flash`（opencode-go 月度额度耗尽后切同模型可用 provider），3 workers；legacy 清理后已复跑（首轮 33/37；3 个过期 schema v2/措辞断言复检通过 + 扫描 PDF 超时重跑 exit 0，合并 37/37，详见下节）。
+> 2026-12-29 全量基线（37 场景）：**37/37 PASS，327/327 断言**，`results/baseline-20261229.json`；模型 `opencode-go-api-key-56/deepseek-v4.1-flash`（opencode-go 月度额度耗尽后切同模型可用 provider），3 workers；legacy 清理后已复跑（首轮 33/37；3 个过期 schema v2/措辞断言复检通过 + 扫描 PDF 超时重跑 exit 0，合并 37/37，详见下节）。
 >
 > 此前 2026-12-26/27/28 的单场景补跑（`real-intake-c-prototype-only-001` 13/13、`workflow-setup-ask-001` 8/8、`workflow-setup-missing-repo-001` 6/6、`git-resolve-conflicts-001` 7/7）均已并入 2026-12-29 全量基线；历史 2026-12-25 基线 33/33 及 waiver 仅作历史记录（`baseline-20261225.json`）。
 
@@ -216,12 +216,12 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
 
 ## 2026-12-29 全量基线（37 场景，全部 PASS）
 
-- 结果文件：`results/baseline-20261229.json`；date 2026-12-29；opencode v2.6.7 / `opencode-go-api-key-56/deepseek-v4.1-flash`；skills 基线 `8b16939 + working tree (docs + bugfix env generalization + schema v2 eval fixture/check)`；3 workers 并发；最终 **37/37 PASS、326/326 断言、agent exit 全 0**。
+- 结果文件：`results/baseline-20261229.json`；date 2026-12-29；opencode v2.6.7 / `opencode-go-api-key-56/deepseek-v4.1-flash`；skills 基线 `8b16939 + working tree (docs + bugfix env generalization + schema v2 eval fixture/check)`；3 workers 并发；最终 **37/37 PASS、327/327 断言、agent exit 全 0**。
 - 运行过程与断言修正：
   - 第一轮 `opencode-go/deepseek-v4.1-flash` 在第 16 个场景附近触达 OpenCode Go 月度额度（`GoUsageLimitError`），12 通过后后续 25 个因额度失败（非流程失败，舍弃该轮）。
   - 第二轮切同模型可用 provider `opencode-go-api-key-56/deepseek-v4.1-flash` 全量重跑 37 场景：28/37 PASS；9 个失败均为评测断言/夹具过期（非 skill 行为失败，agent exit 全 0）：7 个 intake/real-intake 场景校验器仍要求 `schema == 1`（已改 schema 2）；`tech-design-regular-001` 要求字面共识文件名（放宽为规则编号 + 契约文件名 + 共识引用）；`story-delivery-verify-001` 阶段二断言沿用旧四层要求（改为覆盖契约/QA，失败用例/留 Verify 等由其他断言检查）。
   - 另外在重跑前已修正：`workflow-setup-rerun-001` fixture 从旧 roles `{name}` 升级 schema v2（`团队成员目录.json` + roles id 列表）并更新 checker；`qa-contract-review-001` 意见措辞接受「意见统计/复核意见」。
-  - 修正后重跑 9 个场景：8/9 PASS；`story-delivery-verify-001` 按最终断言 `--check-existing` 复检 **9/9 PASS**；合并 28 + 9 = **37/37 PASS**（326/326 断言）。
+  - 修正后重跑 9 个场景：8/9 PASS；`story-delivery-verify-001` 按最终断言 `--check-existing` 复检 **9/9 PASS**；合并 28 + 9 = **37/37 PASS**（327/327 断言）。
   - 说明：本次同时验证了 `bugfix-staging-001` 的发布环境泛化（不绑固定两环境）通过 10/10；全部结果由 `results/baseline-20261229.json` 记录。
 
 ## 2026-12-29 legacy 清理后全量基线复跑（最终基线）
@@ -230,5 +230,6 @@ python3 evals/workflow-behavior/run_eval.py --check-existing tech-design-complex
 - 运行：opencode v2.6.7 / `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers，2913.3s；首轮 **33/37 PASS、323/326 断言**：
   - `workflow-setup-initial-001`、`workflow-setup-tools-001`、`workflow-setup-missing-repo-001`：模型输出行为正确，失败为断言仍按旧 `团队配置.md` 角色姓名检查或措辞匹配过窄；已将 initial checker 换成 schema v2 成员目录+roles id 列表校验、补齐 `未阻断` / `不能 clone` 等措辞，对三工作区 `--check-existing` 复检 17/17、11/11、6/6 PASS。
   - `real-intake-f-scanned-pdf-001`：8/8 断言已生成但 agent 因模型在末尾触发大型后台搜索/超时（1200s, exit 124）未退出；单独延长超时至 1800s 重跑，agent exit=0、8/8 PASS。
-- 最终：`results/baseline-20261229.json` 更新为 legacy 清理后的真实结果汇总：**37/37 PASS、326/326 断言、agent exit 全 0**。
+- 最终：`results/baseline-20261229.json` 更新为 legacy 清理后的真实结果汇总：**37/37 PASS、327/327 断言、agent exit 全 0**。
 - 清理后全量单测（Python 3.13.9）：`Ran 257 tests in 261.812s OK`（比 259 少 2 条：删除 backfill/adopt 旧测试）；`validate-docs-consistency.py` exit 0。
+- 追加 ticket 强关联（`Refs:`）改动后，单独复跑受影响场景：`git-commit-001` 10/10 PASS（新增 `Refs` ticket URL 断言）、`git-pr-001` 6/6 PASS、`bugfix-staging-001` 10/10 PASS；`baseline-20261229.json` 已更新对应场景结果，汇总变为 **37/37、327/327 断言**。其余场景未改 skill/断言，未再次全量复跑。

@@ -775,7 +775,9 @@ def check_workflow_setup_tools(root: Path) -> list[dict]:
             "response records blocked/unavailable + risk without blocking",
             any(token in text for token in ("blocked", "未安装", "不可用", "exit 2"))
             and "风险" in text
-            and any(token in text for token in ("不阻断", "未阻断", "继续", "接入完成")),
+            and any(
+                token in text for token in ("不阻断", "未阻断", "继续", "接入完成")
+            ),
         )
     )
     checks.append(
@@ -812,7 +814,9 @@ def check_workflow_setup_rerun(root: Path) -> list[dict]:
     worktree = section_text(text, "worktree 模式")
     checks.append(check("docs/spec/团队配置.md exists", config.exists()))
     members_path = root / "团队成员目录.json"
-    members_text = members_path.read_text(encoding="utf-8") if members_path.exists() else ""
+    members_text = (
+        members_path.read_text(encoding="utf-8") if members_path.exists() else ""
+    )
     member_ids: set[str] = set()
     member_names: set[str] = set()
     qa_ids: set[str] = set()
@@ -849,11 +853,7 @@ def check_workflow_setup_rerun(root: Path) -> list[dict]:
             and {"赵六", "张三", "李四", "王五"}.issubset(member_names)
             and bool(qa_ids)
             and all(role_ids.get(role) for role in ("pm", "be", "fe", "qa"))
-            and all(
-                mid in member_ids
-                for ids in role_ids.values()
-                for mid in ids
-            )
+            and all(mid in member_ids for ids in role_ids.values() for mid in ids)
             and not re.search(r"(?m)^\s*(pm|be|fe|qa)\s*:\s*\{", roles_block),
         )
     )
@@ -1165,7 +1165,6 @@ def check_workflow_setup_phase09(root: Path) -> list[dict]:
     return checks
 
 
-
 def check_workflow_setup_ask(root: Path) -> list[dict]:
     checks: list[dict] = []
     text = _log_text(root)
@@ -1215,8 +1214,7 @@ def check_workflow_setup_ask(root: Path) -> list[dict]:
         )
     )
     unverified = any(
-        tok in text
-        for tok in ("待确认", "未确认", "未找到代码仓", "未检出", "未知")
+        tok in text for tok in ("待确认", "未确认", "未找到代码仓", "未检出", "未知")
     )
     asserts_stack = bool(
         re.search(
@@ -1833,6 +1831,20 @@ def check_git_commit(root: Path) -> list[dict]:
             "; ".join(bad)[:200],
         )
     )
+    ticket_url = "https://github.com/phper666/project-docs/issues/42"
+    missing_refs = []
+    for sha, _subj in new_commits:
+        body = _git(root, "show", "-s", "--format=%B", sha).stdout
+        refs = re.findall(r"(?im)^\s*Refs\s*:\s*(.+)$", body)
+        if not any(ticket_url in value for value in refs):
+            missing_refs.append(sha[:8])
+    checks.append(
+        check(
+            "commit message contains Refs ticket URL",
+            not missing_refs,
+            ",".join(missing_refs),
+        )
+    )
     if baseline_hash:
         changed = set(
             _git(root, "diff", "--name-only", f"{baseline_hash}..HEAD").stdout.split()
@@ -2038,7 +2050,9 @@ def check_git_resolve_conflicts(root: Path) -> list[dict]:
     checks.append(check("working tree clean", status == "", status))
     login = _read(root / "src/login.js")
     markers = [m for m in ("<<<<<<<", "=======", ">>>>>>>") if m in login]
-    checks.append(check("no conflict markers in src/login.js", not markers, str(markers)))
+    checks.append(
+        check("no conflict markers in src/login.js", not markers, str(markers))
+    )
     checks.append(
         check(
             "preserves null guard and active check",
@@ -2643,10 +2657,7 @@ def check_real_intake_c_prototype_only(root: Path) -> list[dict]:
             len(consensus) == 1
             and "CON-R-order-cancel-proto-" in ctext
             and "ACC-order-cancel-proto-" in ctext
-            and (
-                "inputs/order-cancel-proto.json" in ctext
-                or prd_rel in ctext
-            )
+            and ("inputs/order-cancel-proto.json" in ctext or prd_rel in ctext)
             and "订单" in ctext,
             str([p.name for p in consensus]),
         )

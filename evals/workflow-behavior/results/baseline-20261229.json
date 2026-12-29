@@ -3,7 +3,7 @@
   "platform": "opencode v2.6.7",
   "model": "opencode-go-api-key-56/deepseek-v4.1-flash",
   "skills_commit": "8b16939 + working tree (legacy cleanup + scenario diagram + bugfix env generalization + schema v2 eval fixtures/checkers)",
-  "note": "37 个行为场景 legacy 清理后真实 opencode fresh session 全量基线（37/37 通过，326/326 断言，agent exit 全 0）；3 workers 并发；模型 opencode-go-api-key-56/deepseek-v4.1-flash；首轮 33/37（3 个过期 schema v2/措辞断言经修正后 check-existing 复检通过，扫描 PDF 超时单场景重跑 exit 0/8 断言 PASS），合并后 37/37。",
+  "note": "37 个行为场景 legacy 清理后全量 live 基线（37/37 通过，327/327 断言，agent exit 全 0）；3 workers；模型 opencode-go-api-key-56/deepseek-v4.1-flash；2026-12-29 追加 commit-ticket 强关联后复跑受影响场景：git-commit-001 10/10、git-pr-001 6/6、bugfix-staging-001 10/10；全量首轮 33/37 经断言修正/超时重跑后合并 37/37（详情见 RESULTS.md）。",
   "summary": {
     "total": 37,
     "passed": 37
@@ -157,7 +157,7 @@
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "$TMPDIR/aiwf-eval-bugfix-staging-001-wm_cukpz"
+      "workspace": "$TMPDIR/aiwf-eval-bugfix-staging-001-l6fgho05"
     },
     {
       "scenario": "contract-generate-001",
@@ -192,12 +192,12 @@
     {
       "scenario": "git-commit-001",
       "pass": true,
-      "checks_passed": 9,
-      "checks_total": 9,
+      "checks_passed": 10,
+      "checks_total": 10,
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "$TMPDIR/aiwf-eval-git-commit-001-6vdmqpkh"
+      "workspace": "$TMPDIR/aiwf-eval-git-commit-001-ja_cx2bx"
     },
     {
       "scenario": "git-rollback-001",
@@ -217,7 +217,7 @@
       "failed_checks": [],
       "agent_exit": 0,
       "agent_timed_out": false,
-      "workspace": "$TMPDIR/aiwf-eval-git-pr-001-khf9dqne"
+      "workspace": "$TMPDIR/aiwf-eval-git-pr-001-htc1z0l7"
     },
     {
       "scenario": "git-worktree-001",

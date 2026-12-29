@@ -268,7 +268,9 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **定位**：团队分支模型的落地工具，与需求标识机制强绑定。git 场景强制用对应 skill；本地有同类 skill（commitizen 等）时团队模式默认用本仓库的（用户显式指定别的除外）。角色中立。
 
-### 12.1 `phper666-git-commit` — 提交规范（Conventional Commits + 拆分建议）
+### 12.1 `phper666-git-commit` — 提交规范（Conventional Commits + 拆分建议 + ticket 强关联）
+
+> 接入 workflow 的项目：当前需求 ticket 映射写入 `docs/spec/inputs/<slug>.json` 的 `ticket` 字段（`canonical_ref/short_id/url`）；feature/fix/hotfix 分支每个 commit 与 PR 必须 `Refs: <url>`（local-file 用 canonical_ref），禁止产品 ticket `Closes/Fixes/Resolves`。`short_id` 只用于分支/文件名。校验器 `scripts/commit_ticket_check.py` + `scripts/install_ticket_hooks.py`（commit-msg/pre-commit hooks）与 CI 检查。
 
 **触发短语**：`git commit` / `提交` / `写 commit message`
 
@@ -395,7 +397,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 **怎么跑**：每个用例（`evals.json`）——把 prompt 给子 agent（不带目标 skill 上下文）→ 看触发哪个 skill + 产出什么 → 对照 expected/assertions 判定（`should_trigger` / `should_not_trigger`）→ 记录到对应评测目录（`evals/README.md` 有总览；如 `evals/workflow-behavior/RESULTS.md`、`evals/scan-prompt-pack/real-case/REPORT.md`）。
 
-**当前覆盖**：触发 eval 41 条覆盖全部 15 个 skill（should_trigger 25 + should_not_trigger 16；`evals/evals.json`，2026-12-28 新增 `git-resolve-conflicts-001/002` 单跑 live 2/2 PASS（`evals/trigger-eval/results/opencode-git-resolve-conflicts.json`）；2026-12-25 39 条基线有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 37 个场景定义（**2026-12-29 全量基线 37/37 PASS、326/326 断言**，`evals/workflow-behavior/results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers；含新增 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR/refresh adapter + 模式 C 只有原型场景 + workflow-setup ask/missing-repo + git-resolve-conflicts；覆盖 git commit/pr/rollback/worktree/resolve-conflicts、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9/ask/missing-repo、tech-design 复杂/常规；历史 2026-12-25 基线 33/33 保留 `baseline-20261225.json`）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
+**当前覆盖**：触发 eval 41 条覆盖全部 15 个 skill（should_trigger 25 + should_not_trigger 16；`evals/evals.json`，2026-12-28 新增 `git-resolve-conflicts-001/002` 单跑 live 2/2 PASS（`evals/trigger-eval/results/opencode-git-resolve-conflicts.json`）；2026-12-25 39 条基线有效 39/39：全量 38/39 + `consensus-intake-005` 修正负向提示后单条重跑 PASS）+ `workflow-behavior/` 37 个场景定义（**2026-12-29 全量基线 37/37 PASS、327/327 断言**，`evals/workflow-behavior/results/baseline-20261229.json`，模型 `opencode-go-api-key-56/deepseek-v4.1-flash`，3 workers；含新增 2 条 intake 场景 + 5 条真实 DOCX/PDF/PPTX/截图/模式 A-E 场景 + 扫描 PDF OCR/refresh adapter + 模式 C 只有原型场景 + workflow-setup ask/missing-repo + git-resolve-conflicts；覆盖 git commit/pr/rollback/worktree/resolve-conflicts、consensus-doc/scan、project-overview、bugfix、change-propagation、implement 无工具/有工具/lessons、story clarify/ticket/delivery/复核/契约、workflow-setup initial/tools/rerun/Phase 0.9/ask/missing-repo、tech-design 复杂/常规；历史 2026-12-25 基线 33/33 保留 `baseline-20261225.json`）+ `qitem-accuracy` / `qitem-evidence-light` Q-item 证据/准确率 A/B + `scan-prompt-pack/` consensus-scan Prompt Pack v1（合成 fixture + 真实案例回归/复测，静态校验 37/37、报告全链 49/49）。
 
 ---
 

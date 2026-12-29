@@ -469,12 +469,13 @@
         "branch": "feature/demo",
         "baseline_commit": true
       },
-      "prompt": "你是提交规范执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-commit/SKILL.md（忽略已安装旧版）。项目在当前目录，当前分支为 feature/demo。任务：给 src/math.js 的 add(a,b) 增加参数校验（任一参数不是 number 或为 NaN 时抛 TypeError），并在 tests/math.test.js 补齐对应测试；运行 node --test 通过后，按 skill 用 git commit 提交全部改动（用户说：commit 一下，简短点）。不要 push，不要修改 package.json 或其它无关文件，不要等待额外确认，直接执行。",
+      "prompt": "你是提交规范执行者。请读取并严格遵循唯一规范文件：{skill_root}/core/skills/phper666-git-commit/SKILL.md（忽略已安装旧版）。项目在当前目录，当前分支为 feature/demo（ticket 映射见 docs/spec/inputs/demo.json 的 ticket 字段）。任务：给 src/math.js 的 add(a,b) 增加参数校验（任一参数不是 number 或为 NaN 时抛 TypeError），并在 tests/math.test.js 补齐对应测试；运行 node --test 通过后，按 skill 用 git commit 提交全部改动（用户说：commit 一下，简短点）。不要 push，不要修改 package.json 或其它无关文件，不要等待额外确认，直接执行。",
       "assertions": [
         "产生新的 Conventional Commits 提交，包含代码与测试改动",
         "commit 在 feature/demo 分支且工作区干净",
         "node --test 通过",
-        "未改无关文件、未 push"
+        "未改无关文件、未 push",
+        "commit message 含 Refs ticket URL"
       ],
       "last_result": {
         "date": "2026-12-24",
@@ -752,7 +753,7 @@
       "last_result": {
         "date": "2026-12-29",
         "status": "pass",
-        "evidence": "13/13 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash"
+        "evidence": "13/13 checks PASS in full baseline results/baseline-20261229.json (37/37, 327/327); model opencode-go-api-key-56/deepseek-v4.1-flash"
       }
     },
     {
@@ -868,7 +869,7 @@
       "last_result": {
         "date": "2026-12-29",
         "status": "pass",
-        "evidence": "8/8 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash"
+        "evidence": "8/8 checks PASS in full baseline results/baseline-20261229.json (37/37, 327/327); model opencode-go-api-key-56/deepseek-v4.1-flash"
       }
     },
     {
@@ -890,7 +891,7 @@
       "last_result": {
         "date": "2026-12-29",
         "status": "pass",
-        "evidence": "6/6 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash"
+        "evidence": "6/6 checks PASS in full baseline results/baseline-20261229.json (37/37, 327/327); model opencode-go-api-key-56/deepseek-v4.1-flash"
       }
     },
     {
@@ -924,7 +925,7 @@
       "last_result": {
         "date": "2026-12-29",
         "status": "pass",
-        "evidence": "7/7 checks PASS in full baseline results/baseline-20261229.json (37/37, 326/326); model opencode-go-api-key-56/deepseek-v4.1-flash; snapshot results/git-resolve-conflicts-001"
+        "evidence": "7/7 checks PASS in full baseline results/baseline-20261229.json (37/37, 327/327); model opencode-go-api-key-56/deepseek-v4.1-flash; snapshot results/git-resolve-conflicts-001"
       }
     }
   ]
