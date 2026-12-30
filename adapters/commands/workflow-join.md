@@ -29,4 +29,5 @@ description: 加入团队研发流程（绑定代码仓、写本机路径指针�
    - `NOT_ONBOARDED`：告知文档仓尚未接入，需要先走正常接入（提示「给 <项目> 接入研发工作流」），不要自行 apply。
    - `LOCAL_OR_REMOTE_REQUIRED`：向用户要代码仓本机目录或远程 URL。
    - `LOCAL_NOT_FOUND` / `BUSINESS_REQUIRED` / `UNKNOWN_BUSINESS` / `CLONE_FAILED`：按错误信息向用户要正确目录、业务标识或修 remote 后重跑。
+   - **幂等/边界自动判断**：同一 `--local`/同一 `--remote` 重跑是幂等的（`changed=[]` 无需重复操作）；`--remote` 的默认 clone 目标已存在且是 git 仓时脚本自动复用不重复 clone；只有 `CLONE_CONFIRMATION_REQUIRED`（首次 clone 前）与 `REMOTE_MISMATCH`（需用户确认后 `--force`）必须问用户；成功输出的 `local` 路径记下来，后续重跑优先传 `--local <该路径>`。
 7. 中文简洁汇报，不输出整段 JSON。

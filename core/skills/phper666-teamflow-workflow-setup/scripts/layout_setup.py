@@ -1209,8 +1209,15 @@ def cmd_join(args: argparse.Namespace) -> int:
             )
         if local is None:
             local = _default_clone_target(root, role, given_remote)
-        clone_target = local
-        needs_clone = True
+            if local.is_dir() and (local / ".git").exists():
+                # 已按默认目标 clone 过：直接复用本机目录，保证 remote-only 重跑幂等
+                local = local.resolve()
+            else:
+                clone_target = local
+                needs_clone = True
+        else:
+            clone_target = local
+            needs_clone = True
     else:
         return fail(
             "LOCAL_OR_REMOTE_REQUIRED",

@@ -1138,6 +1138,20 @@ class LayoutSetupTests(unittest.TestCase):
             },
             joined["changed"],
         )
+        # remote-only 重跑：默认目标已存在则复用本机目录，不重复 clone（幂等）
+        code, again = self.run_layout(
+            "join",
+            "--repo",
+            str(docs),
+            "--role",
+            "be",
+            "--remote",
+            remote,
+            "--confirm-clone",
+        )
+        self.assertEqual(code, 0, again)
+        self.assertEqual(again["changed"], [])
+        self.assertEqual(again["local"], str(target.resolve()))
         code, where = self.run_layout("where", "--repo", str(docs), "--role", "be")
         self.assertEqual(code, 0, where)
         self.assertEqual(where["path"], str(target.resolve()))
