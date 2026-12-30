@@ -46,6 +46,8 @@ QUALITY_SEEDS = (
     ("code-quality-standard", "docs/quality/代码质量标准.md"),
     ("code-quality-checklist", "docs/quality/代码审查清单.md"),
 )
+OPTIONAL_SEEDS = (("bugfix-flow", "docs/spec/flows/bugfix.md"),)
+ALL_SEEDS = QUALITY_SEEDS + OPTIONAL_SEEDS
 AGENTS_SECTION = """<!-- team-workflow:begin -->
 ## AI 研发工作流（已接入）
 
@@ -83,7 +85,7 @@ def build_plan(repo: Path, templates_dir: Path) -> dict:
     status = agents_status(agents_text) if agents_path.is_file() else "create"
     dirs_missing = [rel for rel in REQUIRED_DIRS if not (repo / rel).is_dir()]
     seed_actions: list[dict] = []
-    for template_id, rel in QUALITY_SEEDS:
+    for template_id, rel in ALL_SEEDS:
         target = repo / rel
         source = templates.get(template_id)
         if target.exists():

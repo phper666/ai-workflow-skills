@@ -53,6 +53,11 @@ TEMPLATE_REGISTRY = {
         "dest_name": "frontend-development-conventions.md",
         "dest_hint": "docs/development/frontend-development-conventions.md",
     },
+    "bugfix-flow.md": {
+        "id": "bugfix-flow",
+        "dest_name": "bugfix-flow.md",
+        "dest_hint": "docs/spec/flows/bugfix.md",
+    },
 }
 
 TEMPLATE_META_RE = re.compile(
@@ -130,7 +135,10 @@ def provenance_line(
 ) -> str:
     try:
         rel_source = (
-            info["source"].resolve().relative_to(templates_dir.resolve().parent.parent).as_posix()
+            info["source"]
+            .resolve()
+            .relative_to(templates_dir.resolve().parent.parent)
+            .as_posix()
         )
     except ValueError:
         rel_source = info["source"].name

@@ -46,6 +46,7 @@ class WorkflowSetupScriptsTests(unittest.TestCase):
         seed_ops = {s["path"]: s["op"] for s in plan["actions"]["seeds"]}
         self.assertEqual(seed_ops["docs/quality/代码质量标准.md"], "create_template")
         self.assertEqual(seed_ops["docs/quality/代码审查清单.md"], "create_template")
+        self.assertEqual(seed_ops["docs/spec/flows/bugfix.md"], "create_template")
         self.assertFalse((self.project / "docs").exists())
         self.assertFalse((self.project / "AGENTS.md").exists())
 
@@ -72,6 +73,11 @@ class WorkflowSetupScriptsTests(unittest.TestCase):
         self.assertIn(
             "ai-workflow-template-provenance:", checklist.read_text(encoding="utf-8")
         )
+        bugfix_flow = self.project / "docs/spec/flows/bugfix.md"
+        self.assertTrue(bugfix_flow.is_file())
+        bugfix_text = bugfix_flow.read_text(encoding="utf-8")
+        self.assertIn("ai-workflow-template-provenance:", bugfix_text)
+        self.assertIn("# Bug 修复 / Hotfix 流程（项目定制）", bugfix_text)
         agents_text = agents.read_text(encoding="utf-8")
         self.assertIn("保留内容", agents_text)
         self.assertEqual(agents_text.count("<!-- team-workflow:begin"), 1)

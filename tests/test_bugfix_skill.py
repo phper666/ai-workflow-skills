@@ -42,7 +42,9 @@ class BugfixPatchTests(unittest.TestCase):
         )
         (self.tmp / "a.txt").write_text("x\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(self.tmp), "add", "."], check=True)
-        subprocess.run(["git", "-C", str(self.tmp), "commit", "-qm", "init"], check=True)
+        subprocess.run(
+            ["git", "-C", str(self.tmp), "commit", "-qm", "init"], check=True
+        )
 
     def test_skill_documents_independent_bugfix_flow(self) -> None:
         text = SKILL.read_text(encoding="utf-8")
@@ -56,22 +58,34 @@ class BugfixPatchTests(unittest.TestCase):
             "Q-item",
         ):
             self.assertIn(token, text)
-        self.assertIn("phper666-teamflow-bugfix", (REPO_ROOT / "install.sh").read_text())
+        self.assertIn(
+            "phper666-teamflow-bugfix", (REPO_ROOT / "install.sh").read_text()
+        )
         self.assertIn("phper666-teamflow-bugfix", (REPO_ROOT / "README.md").read_text())
 
     def test_patch_version_calculation_and_plus_style(self) -> None:
         code, data = self.run_cmd(
-            "next", "--base", "v1.2.3",
-            "--existing-tag", "v1.2.3-patch.1",
-            "--existing-tag", "v1.2.3-patch.2",
-            "--existing-tag", "v1.2.3",
+            "next",
+            "--base",
+            "v1.2.3",
+            "--existing-tag",
+            "v1.2.3-patch.1",
+            "--existing-tag",
+            "v1.2.3-patch.2",
+            "--existing-tag",
+            "v1.2.3",
         )
         self.assertEqual(code, 0, data)
         self.assertEqual(data["previous_patch"], 2)
         self.assertEqual(data["next"], "v1.2.3-patch.3")
         code, data = self.run_cmd(
-            "next", "--base", "1.2.3", "--style", "plus",
-            "--existing-tag", "1.2.3+patch.2",
+            "next",
+            "--base",
+            "1.2.3",
+            "--style",
+            "plus",
+            "--existing-tag",
+            "1.2.3+patch.2",
         )
         self.assertEqual(code, 0)
         self.assertEqual(data["next"], "1.2.3+patch.3")
@@ -82,7 +96,9 @@ class BugfixPatchTests(unittest.TestCase):
     def test_patch_version_scans_git_tags_and_creates_tag_with_confirm(self) -> None:
         self.init_git()
         subprocess.run(["git", "-C", str(self.tmp), "tag", "v1.2.3"], check=True)
-        subprocess.run(["git", "-C", str(self.tmp), "tag", "v1.2.3-patch.1"], check=True)
+        subprocess.run(
+            ["git", "-C", str(self.tmp), "tag", "v1.2.3-patch.1"], check=True
+        )
         code, data = self.run_cmd("next", "--base", "v1.2.3", "--repo", str(self.tmp))
         self.assertEqual(code, 0, data)
         self.assertEqual(data["next"], "v1.2.3-patch.2")
@@ -93,8 +109,13 @@ class BugfixPatchTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(blocked["error"], "CONFIRM_REQUIRED")
         code, created = self.run_cmd(
-            "next", "--base", "v1.2.3", "--repo", str(self.tmp),
-            "--create-tag", "--confirm",
+            "next",
+            "--base",
+            "v1.2.3",
+            "--repo",
+            str(self.tmp),
+            "--create-tag",
+            "--confirm",
         )
         self.assertEqual(code, 0, created)
         self.assertTrue(created["tag_created"])
@@ -108,6 +129,82 @@ class BugfixPatchTests(unittest.TestCase):
         # 再次计算应得 patch.3
         code, data = self.run_cmd("next", "--base", "v1.2.3", "--repo", str(self.tmp))
         self.assertEqual(data["next"], "v1.2.3-patch.3")
+
+    def test_hotfix_style_version_calculation(self) -> None:
+        code, data = self.run_cmd(
+            "next",
+            "--base",
+            "0.0.83",
+            "--style",
+            "hotfix",
+            "--existing-tag",
+            "0.0.83",
+            "--existing-tag",
+            "0.0.83-hotfix.1",
+            "--existing-tag",
+            "0.0.83-hotfix.2",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["next"], "0.0.83-hotfix.3")
+        # 目标环境当前 tag 已经是 hotfix.N 时继续递增
+        code, data = self.run_cmd(
+            "next",
+            "--base",
+            "0.0.83-hotfix.1",
+            "--style",
+            "hotfix",
+            "--existing-tag",
+            "0.0.83-hotfix.1",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["next"], "0.0.83-hotfix.2")
+
+    def test_skill_documents_team_hotfix_flow_reference(self) -> None:
+        ref = (
+            REPO_ROOT / "core/skills/phper666-teamflow-bugfix/references/hotfix-flow.md"
+        )
+        self.assertTrue(ref.is_file(), ref)
+        text = SKILL.read_text(encoding="utf-8")
+        self.assertIn("references/hotfix-flow.md", text)
+        ref_text = ref.read_text(encoding="utf-8")
+        for token in (
+            "hotfix/<base_tag>-hotfix.<X>",
+            "hotfix/",
+            "<base_tag>-hotfix.<X>",
+            "开发主干",
+            "人工",
+            "AI",
+            "不自动",
+            "flowchart",
+        ):
+            self.assertIn(token, ref_text)
+
+    def test_signed_tag_command_builder(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("patch_version", SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        repo = Path("/tmp/repo")
+        self.assertEqual(
+            mod.tag_command(repo, "0.0.83-hotfix.1"),
+            ["git", "-C", str(repo), "tag", "0.0.83-hotfix.1"],
+        )
+        self.assertEqual(
+            mod.tag_command(
+                repo, "0.0.83-hotfix.1", signed=True, message="release msg"
+            ),
+            [
+                "git",
+                "-C",
+                str(repo),
+                "tag",
+                "-s",
+                "0.0.83-hotfix.1",
+                "-m",
+                "release msg",
+            ],
+        )
 
     def test_invalid_base_version_rejected(self) -> None:
         code, data = self.run_cmd("next", "--base", "v1.2")

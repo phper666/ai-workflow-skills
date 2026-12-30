@@ -451,6 +451,7 @@ class LayoutSetupTests(unittest.TestCase):
         )
         self.assertEqual(code, 0, data)
         self.assertTrue((repo / "docs/quality/代码质量标准.md").is_file())
+        self.assertTrue((repo / "docs/spec/flows/bugfix.md").is_file())
         self.assertTrue(
             (repo / "docs/development/backend-development-conventions.md").is_file()
         )
