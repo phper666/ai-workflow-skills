@@ -37,7 +37,7 @@
 
 ## 自定义命令
 
-当前命令源：`/workflow-join`（加入团队流程/绑定代码仓）、`/workflow-create-ticket-story`（需求 Story + 子任务拆单）、`/workflow-create-ticket-task`（单个 Task/Subtask）、`/workflow-create-ticket-bug`（创建 Bug ticket）、`/workflow-create-qitem`（手动创建 Q-item）。每个命令的描述与用法见 [自定义命令](自定义命令.md)。
+当前命令源：`/workflow-join`（加入团队流程/绑定代码仓）、`/workflow-create-ticket-story`（需求 Story + 子任务拆单）、`/workflow-create-ticket-task`（单个 Task/Subtask）、`/workflow-create-ticket-bug`（创建 Bug ticket）、`/workflow-create-qitem`（手动创建 Q-item）、`/workflow-status`（查看全部需求阶段/阻塞/下一步）。每个命令的描述与用法见 [自定义命令](自定义命令.md)。
 
 - 16 个平台有原生全局命令安装（目录/格式见 `adapters/platform/README.md`）：opencode / claude-code / codebuddy / workbuddy / codex / qwen-code / pi / droid / roo-code / crush / amp / cursor / windsurf / cline / continue / gemini-cli（`install.sh` 自动安装，`--uninstall` 清理，不覆盖用户同名文件；Codex 调用为 `/prompts:workflow-join` 等对应命令名）。
 - 其余 12 个平台无独立全局命令机制（或未验证）：靠全局 AGENTS 路由 + 对应 skill 描述，自然语言触发（如「加入团队研发流程」「创建需求 ticket」「创建 bug ticket」）或输入 `/workflow-...` 文本同样触发。
