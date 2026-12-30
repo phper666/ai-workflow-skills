@@ -22,7 +22,7 @@
 
 3. 在业务项目里对 AI 说：**「给这个项目接入研发工作流」**（`phper666-teamflow-workflow-setup`，接入一次）。
 
-4. 跟 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**。
+4. 跟 [快速上手](docs/快速上手.md) 跑通第一个需求，或对 AI 说 **「带我跑一遍快速上手」**；想看完整过程可读 [完整流程示例](docs/流程示例-订单取消.md)。
 
 > **运行前置**：确定性脚本统一 **Python 3.10+（仅标准库，无第三方依赖）**；Node.js / Bun 不是 workflow 前置。先跑 `bash scripts/ensure-python.sh --check`；缺失时按提示安装，禁止未询问自动安装。
 
@@ -33,7 +33,7 @@
 | 分类 | 文档 |
 |:--|:--|
 | 流程 | [流程总览](docs/process/README.md) · [支持场景流程图](docs/ai-workflow-scenarios.svg) · [离线 HTML](docs/ai-workflow-scenarios.html) |
-| 上手 | [快速上手](docs/快速上手.md) · [自定义命令](docs/自定义命令.md) · [角色使用手册](docs/团队AI研发工作流-角色使用手册.md) |
+| 上手 | [快速上手](docs/快速上手.md) · [完整流程示例](docs/流程示例-订单取消.md) · [自定义命令](docs/自定义命令.md) · [角色使用手册](docs/团队AI研发工作流-角色使用手册.md) |
 | 规格 | [Skill 规格](docs/团队AI研发工作流-Skill规格文档.md) · [配置说明](docs/团队AI研发工作流-配置说明.md) · [落地启动](docs/团队AI研发工作流-落地启动文档.md) |
 | 其他 | [平台支持](docs/platform-support.md) · [AI agent 配置建议](docs/团队AI研发工作流-AI%20agent%20配置建议.md) · [CHANGELOG](CHANGELOG.md) |
 
