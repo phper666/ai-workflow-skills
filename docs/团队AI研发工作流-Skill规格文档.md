@@ -23,7 +23,7 @@
 | 11 | `phper666-git-rollback` | 全员 | 回滚/撤销时 | — | "回滚" / "撤销" / "撤掉这个需求" |
 | 12 | `phper666-git-pr` | 全员 | 合并需求到主分支 | — | "提 PR" / "合并需求" / "合并代码到主分支" |
 | 13 | `phper666-teamflow-project-overview` | 全体 | 项目现状/进度定位 | — | "分析项目" / "项目做到哪" |
-| 14 | `phper666-teamflow-bugfix` | BE·FE·QA | 发布环境（staging/预发等，按团队）BUG 修复（独立支线） | fix 分支/PR + patch tag | "修 staging bug" / "预发 bug" / "patch 发版" |
+| 14 | `phper666-teamflow-bugfix` | BE·FE·QA | 发布环境（staging/预发等，按团队）BUG 修复（独立支线；含通用 hotfix 流程与项目定制） | fix/hotfix 分支/PR + 版本 tag | "修 staging bug" / "预发 bug" / "patch 发版" / "hotfix 发版" |
 | 15 | `phper666-git-resolve-conflicts` | 全员 | merge/rebase/cherry-pick/revert 冲突解决 | — | "解决冲突" / "rebase 冲突" / "merge 冲突" |
 
 **配套资产**：`docs/ui/UI规范.md`（项目级视觉规范）+ `evals/`（验证基线）——见 §12、§13。
@@ -361,16 +361,17 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 ### 12.7 `phper666-teamflow-bugfix` — 发布环境 BUG 修复（独立支线）
 
-**触发短语**：`修 staging bug` / `预发 bug` / `staging 验证失败` / `bugfix` / `patch.x` / `patch 发版`
+**触发短语**：`修 staging bug` / `预发 bug` / `staging 验证失败` / `bugfix` / `patch.x` / `patch 发版` / `hotfix 发版`
 
 **定位**：产品/QA 在任一发布验证环境（test/uat/preprod/staging 等，团队自定义、不限环境数量；不绑固定两环境）发现实现 bug 时的独立轻量流程，不强制共识/契约/Design 四件套；若发现规则/契约错误则回 Q-item/变更传播更新四件套后再修。
 
 **流程**：
 1. 从目标环境对应发布基线（优先 tag，无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>` 分支；复现并记录证据；
 2. 失败测试/TDD 修复 + 回归；提交 PR 走 CI 自动 review + 人工 review；
-3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布版本号/tag> [--style dash|plus]` 计算下一个 `patch.x`（`--base` 只接受版本格式如 `v1.2.3`；`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
+3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布版本号/tag> [--style dash|plus|hotfix]` 计算下一个 `patch.x` / `hotfix.X`（`--base` 只接受版本格式如 `v1.2.3`；`--create-tag --confirm [--signed]` 才创建本地/签名 tag；**不 push、不部署**）；
 4. 人工发版到目标环境 → 产品/QA 验证通过后人工关单；按团队发布流程晋级后续环境/生产；不自动关单/改父状态/猜负责人。
-5. 产物：修复记录可写 `docs/records/<ticket>-bugfix-record.md`；可复用经验按 lesson-deposit 沉淀。
+5. **通用 hotfix / 项目定制**：按 `references/hotfix-flow.md`：一 ticket 一 hotfix，从环境基线/上一 hotfix 分支/tag 拉 `hotfix/<base_tag>-hotfix.<X>` → 改版本文件/修复/回归 → AI 可在显式确认后创建/推送签名 tag → 人工构建/发布/验证 → 合回开发主干；项目差异可用 `docs/spec/flows/bugfix.md`（`workflow-setup` 自动 seed）覆盖通用默认。
+6. 产物：修复记录可写 `docs/records/<ticket>-bugfix-record.md`；可复用经验按 lesson-deposit 沉淀。
 
 ## 13. UI 规范（`docs/ui/UI规范.md`）
 
@@ -401,7 +402,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 ---
 
-*规格版本：v1.14 · 日期：2026-12-29 · 新增 `phper666-git-resolve-conflicts`（15 skill / git 五件套）、模板 v35、同场景 live eval（触发 2/2、行为 7/7）、文档与统计同步*
+*规格版本：v1.14 · 日期：2026-12-29 · 新增 `phper666-git-resolve-conflicts`（15 skill / git 五件套）、模板 v36、同场景 live eval（触发 2/2、行为 7/7）、文档与统计同步*
 *历史：v1.13（2026-12-25）：同步扫描 PDF OCR 兜底、`.doc` 真实 fixture/CI 可选 provider job、command adapter 示例/fingerprint 记录/旧项目回填/低保真 HTML 草稿与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.12（2026-12-25）：同步 Phase 3 内置转换（含 `.doc` 跨平台 LibreOffice/antiword/catdoc/textutil、PDF markitdown fallback）、截图 OCR/取色/组件边界（不承诺截图转 HTML）与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.11（2026-12-25）：同步 Phase 3 内置 PDF/Word/PPT/图片转换（`scripts/intake-convert.py`）、截图 OCR/精确取色/组件识别（`scripts/ui-vision-extract.py`）、真实文档/截图/模式 A-E 端到端 eval（31/31、280 断言）（14 skill 计数不变）*

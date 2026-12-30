@@ -161,7 +161,7 @@
 <text x="96" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">  记录 PASS / FAIL / BLOCKED + 证据</text>
 <text x="96" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">通过 → 部署后续验证环境 → 产品/QA 再验证</text>
 <text x="96" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">失败 → 提 bug ticket → BUG 支线（panel④）</text>
-<text x="96" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">目标环境失败 → fix/&lt;ticket&gt; + patch.x（独立支线）</text>
+<text x="96" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">目标环境失败 → fix/&lt;ticket&gt; / hotfix 流程（独立支线）</text>
 <text x="96" y="878" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">不通过不得伪装为发布/验收通过</text>
 <rect x="640" y="740" width="300" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
 <rect x="640" y="740" width="5" height="190" rx="2.5" fill="#15803D"/>
@@ -267,7 +267,7 @@
 <rect data-graph-role="container" x="1250" y="1040" width="1180" height="500" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4"/>
 <rect x="1250" y="1040" width="7" height="500" rx="3.5" fill="#0F766E"/>
 <text x="1276" y="1074" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">③ 项目接入 / 加入团队（workflow-setup）</text>
-<text x="1276" y="1100" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">前置：bash install.sh → 15 skills + 全局 AGENTS 模板 + /workflow-join 命令（平台 symlink 镜像）</text>
+<text x="1276" y="1100" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">前置：bash install.sh → 15 skills + 全局 AGENTS 模板 + 自定义命令（workflow-join / create-ticket-* / create-qitem，平台 symlink 镜像）</text>
 </g>
 <rect x="1275" y="1100" width="735" height="385" rx="12" fill="#EFFDF9" stroke="#0F766E" stroke-width="1.6"/>
 <rect x="1275" y="1100" width="5" height="385" rx="2.5" fill="#0F766E"/>
@@ -311,7 +311,7 @@
 <rect data-graph-role="container" x="50" y="1570" width="1180" height="470" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4"/>
 <rect x="50" y="1570" width="7" height="470" rx="3.5" fill="#C2410C"/>
 <text x="76" y="1604" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">④ BUG 修复支线（phper666-teamflow-bugfix）</text>
-<text x="76" y="1630" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">独立于需求主流程，不强制四件套；bug 仍指派给人（开发负责人），AI 辅助；目标环境按团队实际（不限数量，不绑固定两环境）；规则/契约问题反向走变更传播</text>
+<text x="76" y="1630" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">独立于需求主流程，不强制四件套；bug 指派给人（开发负责人），AI 辅助；目标环境按团队实际；通用 hotfix 可项目定制（docs/spec/flows/bugfix.md）；规则/契约问题反向走变更传播</text>
 </g>
 <rect x="75" y="1640" width="535" height="78" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
 <rect x="75" y="1640" width="5" height="78" rx="2.5" fill="#C2410C"/>
@@ -351,8 +351,8 @@
 <rect x="75" y="1885" width="390" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
 <rect x="75" y="1885" width="5" height="115" rx="2.5" fill="#C2410C"/>
 <text x="91" y="1911" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">6 patch_version.py + 人工发布</text>
-<text x="91" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">next --base &lt;版本号/tag&gt; 计算 patch.x</text>
-<text x="91" y="1950" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">--create-tag --confirm 才打本地 tag</text>
+<text x="91" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">next --base &lt;版本号/tag&gt; 计算 patch.x / hotfix.X</text>
+<text x="91" y="1950" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">--create-tag --confirm [--signed] 才打本地 tag</text>
 <text x="91" y="1967" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">不 push/不部署；人工发布目标环境</text>
 <rect x="490" y="1885" width="320" height="115" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
 <rect x="490" y="1885" width="5" height="115" rx="2.5" fill="#15803D"/>
@@ -368,7 +368,7 @@
 <text x="851" y="1967" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">合并按 merge 模式；目标 main（或 release 分支）</text>
 <rect x="75" y="2007" width="1130" height="45" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6"/>
 <rect x="75" y="2007" width="5" height="45" rx="2.5" fill="#6D28D9"/>
-<text x="91" y="2033" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">生产 hotfix（团队启用）：优先 revert 止血 → 否则 production tag 拉 hotfix/&lt;ticket&gt; → 最小修复/回归 → PR 合并回 main(+release 分支) → 人工发布/验证/tag → 复盘 + lessons</text>
+<text x="91" y="2033" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="400" fill="#33475F" text-anchor="start">Hotfix 通用/可定制：一 ticket 一 hotfix（hotfix/&lt;base&gt;-hotfix.&lt;X&gt;，后续从上一分支/tag 递增）→ 改版本/修复/回归 → AI 确认后打签名 tag → 人工构建/发布/验证 → 合回主干；可先 revert</text>
 <path d="M 245 1802 L 265 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
 <path d="M 465 1802 L 485 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
 <path d="M 715 1802 L 735 1802" fill="none" stroke="#C2410C" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
@@ -402,7 +402,7 @@
 <text x="1866" y="1796" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#334155" text-anchor="start">支持 / 伴随流程</text>
 <text x="1866" y="1818" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">project-overview：先概览后详情（状态/最近改动/待办）</text>
 <text x="1866" y="1837" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">UI 规范：UI 影响 → accepted 原型 + docs/ui/UI规范.md → 实现/验收核对</text>
-<text x="1866" y="1856" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">ticket_ai：product/subtasks/close 策略（close 永不自动）</text>
+<text x="1866" y="1856" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">ticket_ai / ticket_create / qitem_local（close 永不自动）</text>
 <text x="1866" y="1875" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">lessons：三硬标准 → docs/lessons；P0 检索 0–3 条并记录</text>
 <text x="1866" y="1894" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">工程基线三问 + docs/spec/tools.json 可选质量检查</text>
 <rect x="1275" y="1955" width="1130" height="65" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>

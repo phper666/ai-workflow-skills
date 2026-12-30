@@ -16,7 +16,7 @@
 | QA | `phper666-teamflow-consensus-scan`（QA 视角）+ `phper666-teamflow-story-to-contract`（复核/核验） | 每基线 + 每契约 + 交付前 |
 | AI/责任人 | `phper666-teamflow-change-propagation` | 共识规则变更时 |
 | 全员（git） | `phper666-git-commit` / `phper666-git-worktree` / `phper666-git-rollback` / `phper666-git-pr` / `phper666-git-resolve-conflicts` | 提交 / 多需求并行 / 回滚 / 提 PR 合并 / merge-rebase 冲突时 |
-| 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | 发布环境（staging/预发等）bug 修复、patch.x 版本 |
+| 全员（BUG 修复） | `phper666-teamflow-bugfix`（+ `patch_version.py`） | 发布环境（staging/预发等）bug 修复、patch.x / hotfix 版本与项目定制流程 |
 
 **流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付就绪核验 → PR 合并/QA 上线验收 → 变更传播 → 沉淀
 
@@ -284,9 +284,11 @@ agent：先识别当前操作（merge/rebase/cherry-pick/revert）与 unmerged �
 
 ### 7.6 发布环境 BUG 修复（`phper666-teamflow-bugfix`，独立支线）
 
-> "修 staging bug" / "预发 bug" / "staging 验证失败" / "patch 发版"
+> "修 staging bug" / "预发 bug" / "staging 验证失败" / "patch 发版" / "hotfix 发版"
 
 agent：按 bug ticket 的目标环境（staging/预发/test/uat/preprod 等，团队可多环境，不固定两个）从对应发布基线（优先 tag，无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>` → 复现证据 → TDD 修复 + 回归 → PR CI/自动 review → `patch_version.py` 计算 `patch.x`（`--confirm` 才打本地 tag，不 push/不发版）→ 人工发目标环境 → 产品/QA 验证通过后人工关单；后续环境晋级按团队发布流程。规则/契约错误回 Q-item/变更传播，不用 patch 绕过契约；不强制四件套。
+
+通用 hotfix / 项目定制：一 ticket 一 hotfix，`hotfix/<base_tag>-hotfix.<X>`（后续从上一 hotfix 分支/tag 递增 X），改项目版本文件 → 修复/回归 → AI 可在显式确认后创建/推送签名 tag（`patch_version.py --style hotfix --signed` 或 `git tag -s`）→ 人工构建/发布/验证 → 合回开发主干；线上止血可优先 `phper666-git-rollback` revert。团队差异由 `docs/spec/flows/bugfix.md`（`workflow-setup` 自动 seed 模板）> `## 发布环境` / `## Hotfix 流程` > 通用默认。
 
 ---
 
@@ -387,7 +389,7 @@ Day 12 BE:   "更新 DH-12 完成记录"                → 决策与踩坑沉�
 
 ---
 
-*手册版本：v2.5 · 日期：2026-12-29 · 同步 15 skill 计数、git 五件套新增 `phper666-git-resolve-conflicts`、模板 v35、workflow-setup `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、最新规则编号格式*
+*手册版本：v2.5 · 日期：2026-12-29 · 同步 15 skill 计数、git 五件套新增 `phper666-git-resolve-conflicts`、模板 v36、workflow-setup `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、最新规则编号格式*
 *历史：v2.4（2026-12-24）：同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、六类 PM 载体 + local-file、14 skill 计数与最新规则编号格式*
 *历史：v2.3（2026-12-22）：补 phper666-teamflow-bugfix + git 工具四件套（含 git-pr）+ workflow-setup Phase 0.9 代码仓开发规范 + 方案 A 多业务文档仓*
 *历史：v2.2（2026-12-17）：扫描统一产出同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate）*

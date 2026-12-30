@@ -83,7 +83,7 @@
 | `phper666-teamflow-implement-discipline` | 实现角色 | 实现纪律：TDD/测试；按需读质量基线与 lessons；可选工具检查（缺工具记风险不阻断） |
 | `phper666-teamflow-lesson-deposit` | 实现角色 | 经验沉淀：三硬标准 + frontmatter/索引 + 引用计数（90 天无引用归档） |
 | `phper666-teamflow-project-overview` | 全体 | 项目概览：先概览后详情，读索引/摘要定位进度，防上下文爆炸 |
-| `phper666-teamflow-bugfix` | BE/FE/QA | 发布环境 BUG 修复独立支线：fix 分支 → 复现/TDD/回归 → PR → patch.x 计算（人工发版） |
+| `phper666-teamflow-bugfix` | BE/FE/QA | 发布环境 BUG 修复独立支线：fix / 通用 hotfix（`hotfix/<base_tag>-hotfix.<X>`）→ 复现/TDD/回归 → PR → 版本 tag（人工发版；支持 `docs/spec/flows/bugfix.md` 项目定制） |
 | `phper666-git-commit` | 全体 | Conventional Commits + 拆分建议 + lint/test 前置 |
 | `phper666-git-worktree` | 全体 | 一个需求一个 worktree，绑定 `feature/<需求标识>` |
 | `phper666-git-rollback` | 全体 | 合并后撤销必须 revert；reset --hard 仅限本地未推送；双重确认 |
@@ -116,7 +116,7 @@
 
 ## git 工具与 PR 合并
 
-五个 git skill 固化团队分支模型（`feature/<需求标识>`、`fix/<ticket-key>`、`hotfix/<ticket-key>`）；用户明确指定其它同类 skill 时尊重选择，否则默认本仓库五件套。
+五个 git skill 固化团队分支模型（`feature/<需求标识>`、`fix/<ticket-key>`、`hotfix/<base_tag>-hotfix.<X>`（多 ticket 可切 `hotfix/<ticket-key>`））；用户明确指定其它同类 skill 时尊重选择，否则默认本仓库五件套。
 
 - **commit**：Conventional Commits + 多逻辑 diff 拆分建议 + lint/test 前置。
 - **worktree**：一需求一工作区；收尾回 main，ticket 验收后按三重门清理。

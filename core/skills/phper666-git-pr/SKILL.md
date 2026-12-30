@@ -7,7 +7,7 @@ description: "git PR 合并流程：feature/<需求标识> 分支开发完要合
 feature 分支合到主分支：先读合并模式，按模式走流程。**三模式只区别「谁按 merge」**；semi/manual merge 非 AI 自做，必须检测合并；full 不需要（AI 自己合，结果自知）。
 ## 触发时机
 - `feature/<需求标识>` → 主分支；用户说“提 PR / 合并需求 / 合并代码到主分支 / merge”；或检测上一步 PR 是否已合并。
-- `fix/<ticket-key>` / `hotfix/<ticket-key>` 的合并按 `phper666-teamflow-bugfix` 的证据门禁与团队合并模式执行；不套用 feature 的交付就绪文档门禁，但仍遵守 push 前检查、CI、review、合并后清理。
+- `fix/<ticket-key>` / `hotfix/...`（含通用 `hotfix/<base_tag>-hotfix.<X>` 或多 ticket 子分支 `hotfix/<ticket-key>`）的合并按 `phper666-teamflow-bugfix` 的证据门禁与团队合并模式执行；不套用 feature 的交付就绪文档门禁，但仍遵守 push 前检查、CI、review、合并后清理。
 ## 合并前置门：交付就绪核验通过（强制，顺序 B）
 **开发完 → 交付就绪核验通过（ticket 保持 Verify）→ merge-readiness + PR 合并 → test/staging QA + 上线验收 → ticket Done**。
 - 绑 ticket 需求：ticket 在 Verify（核验中）→ 先跑 `phper666-teamflow-story-to-contract` 的「交付就绪核验（合并前）」；通过后运行 `merge-readiness.py`，缺一不合并。**核验通过不把 ticket 置 Done**；Done 仅在合并后 QA/staging 上线验收通过且用户/产品负责人明确确认后设置。

@@ -203,7 +203,7 @@ docs/
 
 ---
 
-*文档版本：v2.5 · 日期：2026-12-29 · 同步最新 15 skill（10 teamflow + 5 git）、git 五件套（新增 `phper666-git-resolve-conflicts`）、模板 v35、规则编号 `CON-R-{需求标识}-{序号}`、模板按需读不复制 + `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、workflow-setup Phase 0.9 · 配套：ai-team-workflow.html + phper666-teamflow-story-to-contract skill*
+*文档版本：v2.5 · 日期：2026-12-29 · 同步最新 15 skill（10 teamflow + 5 git）、git 五件套（新增 `phper666-git-resolve-conflicts`）、模板 v36、规则编号 `CON-R-{需求标识}-{序号}`、模板按需读不复制 + `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、workflow-setup Phase 0.9 · 配套：ai-team-workflow.html + phper666-teamflow-story-to-contract skill*
 *历史：v2.4（2026-12-24）：同步最新 14 skill（10 teamflow + 4 git）、规则编号格式、模板按需读不复制、六类 PM 载体 + local-file、workflow-setup Phase 0.9*
 *历史：v2.3（2026-12-22）：补 phper666-teamflow-bugfix、git 工具四件套、workflow-setup Phase 0.9 代码仓开发规范、方案 A 多业务文档仓 + 14 skill 计数*
 *历史：v2.2（2026-12-17）：同步 consensus-scan Prompt Pack v1（扫描 prompt 已提供）+ 13 skill 计数*

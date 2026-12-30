@@ -448,7 +448,7 @@
   <header>
     <div class="eyebrow">Team AI Workflow</div>
     <h1>团队 AI 研发工作流</h1>
-    <div class="sub"><strong>15 环节 · 15 skills</strong> · 更新于 2026-12-28（接入布局 A/B/C + 远程 clone 确认 · 接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · 发布环境 BUG 修复独立支线 · git 五件套 · setup.py/template_sync.py/layout_setup.py · 模板按需读不复制）</div>
+    <div class="sub"><strong>15 环节 · 15 skills</strong> · 更新于 2026-12-30（接入布局 A/B/C · Design-first Gate · 发布环境 BUG 修复 + 通用 hotfix/项目定制 · 多平台自定义命令（ticket/qitem）· git 五件套 · 模板 v36 · AI 工单拆解）</div>
   </header>
 
   <h2>流程总览</h2>
@@ -706,6 +706,7 @@
       <li><div class="chk">③</div><div class="item"><b>local-file：</b>直接落盘 <code>docs/spec/tickets/T-&lt;business&gt;-NNN.md</code>；重复 apply 按 module/slug 复用，不重复建单；<code>T-001</code> 旧格式兼容。</div></li>
       <li><div class="chk">④</div><div class="item"><b>外部载体（Jira 等）：</b><code>apply</code> 必须 <code>--adapter-command</code>；协议 <code>listItems</code>（按 business/module/slug 去重复用并校验目标项目）→ <code>createItem</code> → <code>readItem</code> 回读校验 key/parent；无 adapter 拒绝写平台；业务 target 白名单 + 父 ticket 前缀一致性校验，跨业务/未知业务拒绝。</div></li>
       <li><div class="chk">⑤</div><div class="item"><b>边界：</b>创建工单 ≠ 可开发；仍须过 Gate C（Design Review + 契约均 frozen、判级、工程基线三问 + Phase 0.9 开发规范）；规则/接口问题走 Q-item/变更传播。</div></li>
+      <li><div class="chk">⑥</div><div class="item"><b>自定义命令（16 平台原生）：</b><code>/workflow-create-ticket-story</code>（需求 Story+子任务拆单）、<code>/workflow-create-ticket-task</code>（单个 Task/Subtask）、<code>/workflow-create-ticket-bug</code>（Bug ticket）、<code>/workflow-create-qitem</code>（手动 Q-item）；描述与用法见 <code>docs/自定义命令.md</code>。</div></li>
     </ul>
   </div>
 
@@ -714,11 +715,11 @@
     <div class="panel">
       <h3><span class="icon">◈</span>流程（不强制四件套）</h3>
       <ul>
-        <li>产品/QA 在任一发布验证环境（test/uat/preprod/staging 等，按团队）发现 bug → 建 bug ticket 并指派给对应 BE/FE 开发负责人（人；非直接指派 AI）</li>
-        <li>从目标环境发布基线（优先该环境版本 tag，无 tag 用部署 commit/构建号）拉 <code>fix/&lt;ticket-key&gt;</code> → 复现并记录证据（基线/环境/日志/复现步骤）</li>
-        <li>TDD/失败测试 + 最小修复 + 回归测试 → PR + CI 自动 review + 人工 review</li>
-        <li><code>patch_version.py next --base &lt;目标环境发布版本号/tag&gt;</code>（如 <code>v1.2.3</code>）计算下一个 <code>patch.x</code>（<code>--style dash|plus</code>；<code>--create-tag --confirm</code> 才创建本地 tag）</li>
-        <li>人工发版到目标环境（脚本不 push/不部署）→ 产品/QA 验证 PASS → 人工关闭 bug ticket；失败 → patch.x+1，不覆盖旧 tag</li>
+        <li>产品/QA 在任一发布验证环境（test/uat/preprod/staging 等，按团队）发现 bug → 建 bug ticket（可用 <code>/workflow-create-ticket-bug</code>）并指派给对应 BE/FE 开发负责人（人；非直接指派 AI）</li>
+        <li>标准 bugfix：从目标环境发布基线（优先该环境版本 tag，无 tag 用部署 commit/构建号）拉 <code>fix/&lt;ticket-key&gt;</code> → 复现并记录证据（基线/环境/日志/复现步骤）→ TDD/失败测试 + 最小修复 + 回归 → PR + CI 自动 review + 人工 review</li>
+        <li>通用 hotfix：一 ticket 一 hotfix，从目标环境基线拉 <code>hotfix/&lt;base_tag&gt;-hotfix.&lt;X&gt;</code>（后续从上一 hotfix 分支/tag 递增 X）→ 改项目版本文件 + 修复/回归 → 签名 tag <code>&lt;base_tag&gt;-hotfix.&lt;X&gt;</code>（AI 可在确认后执行）→ 人工构建/发布/验证 → 合回开发主干</li>
+        <li><code>patch_version.py next --base &lt;目标环境发布版本号/tag&gt;</code>（如 <code>v1.2.3</code>）计算下一个 <code>patch.x / hotfix.X</code>（<code>--style dash|plus|hotfix</code>；<code>--create-tag --confirm [--signed]</code> 才创建本地/签名 tag；不 push/不部署）</li>
+        <li>人工发版到目标环境 → 产品/QA 验证 PASS → 人工关闭 bug ticket；失败 → 继续修复/版本号递增，不覆盖旧 tag</li>
       </ul>
     </div>
     <div class="panel">
@@ -726,9 +727,9 @@
       <ul>
         <li>纯实现 bug：不改契约/共识；补回归测试；QA 漏场景补 <code>docs/qa/</code> 矩阵</li>
         <li>规则/契约歧义或错误：先建/更新 Q-item → 共识升版本 → 变更传播 → 同步契约/OpenAPI/QA/Design → 复核后再修复，禁止 patch 绕过契约</li>
-        <li>跨模块/数据/权限/资金/安全或主动改行为：走对应设计评审/需求/变更流程，不走纯 bugfix</li>
-        <li>不自动关单、不改父状态、不自动发生产；记录留痕按需写 <code>docs/records/&lt;ticket&gt;-bugfix-record.md</code></li>
-        <li>详细流程：<code>docs/process/ai-embedded/BUG修复流程.md</code>；skill 规格：<code>core/skills/phper666-teamflow-bugfix/SKILL.md</code></li>
+        <li>命中硬条件（跨模块/数据/权限/资金/安全/状态机/幂等/事务等）：仍走 bugfix 入口，但需责任人/架构师确认 + 回滚/验证方案；非纯 bug / 主动改行为 / DB migration 走变更传播/设计评审（frozen）</li>
+        <li>项目定制：<code>docs/spec/flows/bugfix.md</code>（setup 自动 seed）> <code>## 发布环境</code>/<code>## Hotfix 流程</code> > 通用默认；不自动关单/不改父状态/不自动发生产，记录留痕按需写 <code>docs/records/&lt;ticket&gt;-bugfix-record.md</code></li>
+        <li>详细流程：<code>docs/process/ai-embedded/BUG修复流程.md</code>；<code>bugfix/references/hotfix-flow.md</code>；skill：<code>core/skills/phper666-teamflow-bugfix/SKILL.md</code></li>
       </ul>
     </div>
   </div>

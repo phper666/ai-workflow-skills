@@ -475,7 +475,7 @@ class IntakeTests(unittest.TestCase):
         agents = (REPO_ROOT / "core/templates/AGENTS.global.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("team-workflow:begin v35", agents)
+        self.assertIn("team-workflow:begin v36", agents)
         self.assertIn("接入需求 / 外部 PRD+原型", agents)
         self.assertIn("docs/spec/inputs", agents)
         review_template = (

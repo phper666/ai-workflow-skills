@@ -5,7 +5,7 @@
 > 本支线独立于需求主流程，不强制四件套；若 bug 暴露业务规则/接口契约问题，反向走共识/契约变更。
 > **谁做修复**：bug ticket 仍按现有流程**指派给对应前端/后端开发负责人（人）**，不是直接指派给 AI。AI 是开发负责人内的辅助工具（分析日志、搜代码、补失败测试、给修复草案、跑测试）；代码修改与提交由开发 review 确认，patch 发版/验证/关单仍人工。
 >
-> **已落地 skill**：`phper666-teamflow-bugfix`（`core/skills/phper666-teamflow-bugfix/SKILL.md`）封装本流程；`core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布版本号/tag> [--style dash|plus] [--create-tag --confirm]` 只计算下一个 `patch.x`（显式确认后创建本地 tag），**不 push、不部署、不关单**。
+> **已落地 skill**：`phper666-teamflow-bugfix`（`core/skills/phper666-teamflow-bugfix/SKILL.md`）封装本流程；`core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布版本号/tag> [--style dash|plus|hotfix] [--create-tag --confirm] [--signed]` 只计算下一个版本 `patch.x` / `hotfix.x`（显式确认后创建本地 tag），**不 push、不部署、不关单**。
 
 ## 环境与基线（不绑固定环境数量）
 
@@ -36,7 +36,7 @@ flowchart TD
 | 取发布基线分支 | 开发人工确认并创建 fix 分支 | 辅助切分支、检查发布基线 tag/commit、生成回归测试 |
 | 复现/排查 | 开发确认复现与根因 | 分析日志、搜索代码、补失败测试、给出修复草案 |
 | 修复/测试 | 开发 review 代码、确认修复范围 | 修改代码+测试、跑本地测试/校验、补记录 |
-| patch 发版目标环境 | 人工确认后打 `version+patch.x` 标签/发版（人工发布） | `patch_version.py` 计算下一个 `patch.x` 并校验无重复；`--create-tag --confirm` 创建本地 tag；生成发布说明/检查清单（不 push/不部署） |
+| patch/hotfix 发版目标环境 | 人工确认后打 `version+patch.x` / `<base_tag>-hotfix.<X>` 标签/发版（人工发布；AI 可在确认后执行 tag/push） | `patch_version.py` 计算下一个 `patch.x`/`hotfix.X` 并校验无重复；`--create-tag --confirm [--signed]` 创建本地/签名 tag；生成发布说明/检查清单（不自动部署） |
 | 验证/关单 | 产品/QA 在目标环境验证并关闭 ticket | 整理证据、更新验证记录 |
 
 ## 与契约文档的关系
@@ -46,7 +46,7 @@ flowchart TD
 - **规则/契约有歧义或错误**：必须建/更新 Q-item → 回写共识升版本 → `ref_scan.py` 影响清单 → 更新契约/OpenAPI/QA/Design → 复核后再修复发版。
 - **主动改接口/行为**：同样走变更流程，禁止只改代码不更新契约/QA/Design。
 
-## 分支与生产 hotfix
+## 分支与 hotfix
 
 - `fix/<ticket-key>` 从目标环境对应的发布基线 tag/commit 拉出，PR 目标默认 `main`（若团队启用 release 维护分支则按 `团队配置.md` 合到该分支并同步回 main）；合并按团队 merge 模式，合并后清理分支/worktree；不套用 feature 的交付就绪文档门禁，但必须保留复现/回归/PR CI/review 证据。
 - **Hotfix（通用流程）**：按 `phper666-teamflow-bugfix/references/hotfix-flow.md`：目标环境找当前 tag/commit + 读取 bug ticket → 拉 `hotfix/<base_tag>-hotfix.<X>`（带 `hotfix/` 前缀；默认一 ticket 一 hotfix，后续从上一 hotfix 分支/tag 拉出递增 X）→ 改项目版本文件 + 修复/回归 → 打签名 tag `<base_tag>-hotfix.<X>`（配置好 GPG/remote 凭证时 AI 可在显式确认后创建本地 tag 并 push；失败先查配置/权限）→ 构建平台触发构建 → 发布目标环境 → 验证通过 → 恢复开发态版本并合回开发主干（如 SNAPSHOT 项目建 `hotfix-to-dev` 改回 `x.x.(x+1)-SNAPSHOT`）。人工步骤（找 tag、构建、发布、验证、合回确认、关单）由人执行，AI 不自动发版/关单；线上止血仍可优先 `phper666-git-rollback` revert。环境/语言/平台按团队配置替换。

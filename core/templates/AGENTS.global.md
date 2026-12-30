@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v35 -->
+<!-- team-workflow:begin v36 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
@@ -10,7 +10,7 @@
 - 生成/更新/复核契约 → phper666-teamflow-story-to-contract
 - 技术方案（判级/工程基线）→ phper666-teamflow-tech-design
 - 实现纪律（TDD；可选工具检查/质量审查，缺工具不阻断）→ phper666-teamflow-implement-discipline
-- 发布/预发环境 BUG 修复 / patch.x 版本 → phper666-teamflow-bugfix
+- 发布/预发环境 BUG 修复（含通用 hotfix）/ patch.x·hotfix 版本 → phper666-teamflow-bugfix
 - 经验沉淀 → phper666-teamflow-lesson-deposit
 - 共识规则变更传播 → phper666-teamflow-change-propagation
 - 项目接入/更新 → phper666-teamflow-workflow-setup
@@ -92,7 +92,7 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 | **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§15 附录：子需求清单）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
 | **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付就绪核验 → PR 合并 → 上线验收 |
 | **契约/规则变更** | `phper666-teamflow-change-propagation` 检测 + 契约/QA/Design 同步更新 → 重新判级 → 实现管道 |
-| **发布环境 BUG 修复**（已部署验证环境 + bug ticket，且为实现 bug） | 一律走 `phper666-teamflow-bugfix`（**不走轻量通道**）：从目标环境发布基线拉 `fix/<ticket-key>` → 复现/TDD/回归 → PR → `patch.x` 人工发版/验证/关单；不强制四件套；规则/契约错误 → Q-item/变更传播，DB schema/migration 或契约/Design 变更先 frozen；命中下方硬条件 → 责任人/架构师确认 + 回滚/验证方案（`security_scan` 已配置必跑），不得静默轻量 |
+| **发布环境 BUG 修复**（已部署验证环境 + bug ticket，且为实现 bug） | 一律走 `phper666-teamflow-bugfix`（**不走轻量通道**）：从目标环境发布基线拉 `fix/<ticket-key>` → 复现/TDD/回归 → PR → `patch.x`/`hotfix.X` 人工发版/验证/关单（hotfix 通用流程见 `phper666-teamflow-bugfix/references/hotfix-flow.md`：`hotfix/<base_tag>-hotfix.<X>`，可项目定制）；不强制四件套；规则/契约错误 → Q-item/变更传播，DB schema/migration 或契约/Design 变更先 frozen；命中下方硬条件 → 责任人/架构师确认 + 回滚/验证方案（`security_scan` 已配置必跑），不得静默轻量 |
 | **非发布环境小任务/散任务**（开发中/本地 Bug/优化/调研/测试/文档/重构；无共识无契约，且非已部署环境 bug） | **仅限低风险改动，不走全流程**：判级 → 轻量实现（常规直接实现；复杂先技术方案；安全敏感有 `security_scan` 则运行记录，未配置记风险）；最小留痕 = 变更影响说明 + 测试证据 + 回滚说明（提交信息/记录）；规则歧义→升级 Q-item，触 API→变更传播 |
 | **不可走轻量通道的硬条件**（非发布环境命中任一 → 必须全流程；发布环境 bug 命中 → 仍走 bugfix 入口并按上条高风险升级；禁止归散任务/小优化） | 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务、外部系统集成；非发布环境按 `tech-design` 判级（至少复杂/安全敏感），契约+Design frozen 后开发 |
 | **术语打磨/方案审查** | 共识术语表 + 对照规则编号逐项拷问（内部需求澄清 SOP 兜底） |
@@ -142,4 +142,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **落点**：有既有实现记录（`docs/records/*-record.md`，沿用其 id/slug 命名，不另建文件）时写入其中（对应 Design Review 已有的不重复）；**最终回复必须在收尾三分区之前**单列 `**品味/设计决策**` 小节。
 - **输出上限**：该小节最多列最重要的 ≤3 条，每条一行：`- 决策：<选了什么>｜备选：<其他选项>｜理由：<一句话>`；没有则整节省略，不写「无」。
 
-<!-- team-workflow:end v35 -->
+<!-- team-workflow:end v36 -->
