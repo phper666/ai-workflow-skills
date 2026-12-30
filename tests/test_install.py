@@ -121,10 +121,14 @@ class InstallTests(unittest.TestCase):
         proc2 = self.run_install("--platform", "opencode")
         self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
         self.assertFalse(link.is_symlink())
-        self.assertEqual(link.read_text(encoding="utf-8"), "---\ndescription: custom\n---\nmine\n")
+        self.assertEqual(
+            link.read_text(encoding="utf-8"), "---\ndescription: custom\n---\nmine\n"
+        )
         proc3 = self.run_install("--platform", "opencode", "--uninstall")
         self.assertEqual(proc3.returncode, 0, proc3.stderr + proc3.stdout)
-        self.assertTrue(link.exists(), "uninstall must not delete user-owned command file")
+        self.assertTrue(
+            link.exists(), "uninstall must not delete user-owned command file"
+        )
 
     def test_opencode_command_uninstall_removes_repo_symlink(self) -> None:
         proc = self.run_install("--platform", "opencode")
@@ -134,6 +138,47 @@ class InstallTests(unittest.TestCase):
         proc2 = self.run_install("--platform", "opencode", "--uninstall")
         self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
         self.assertFalse(link.exists() or link.is_symlink())
+
+    def test_ticket_create_commands_installed_on_all_formats(self) -> None:
+        commands = (
+            "workflow-create-ticket-story",
+            "workflow-create-ticket-task",
+            "workflow-create-ticket-bug",
+            "workflow-create-qitem",
+        )
+        for stem in commands:
+            src = REPO_ROOT / "adapters" / "commands" / f"{stem}.md"
+            self.assertTrue(src.is_file(), src)
+            self.assertIn("description:", src.read_text(encoding="utf-8")[:300])
+        proc = self.run_install("--platform", "opencode")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        for stem in commands:
+            link = self.home / ".config/opencode/commands" / f"{stem}.md"
+            self.assertTrue(link.is_symlink(), link)
+            self.assertIn(f"已链接命令 /{stem}", proc.stdout)
+        proc2 = self.run_install("--platform", "opencode", "--uninstall")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
+        for stem in commands:
+            link = self.home / ".config/opencode/commands" / f"{stem}.md"
+            self.assertFalse(link.exists() or link.is_symlink())
+        # 纯 Markdown 平台标题必须按命令 description 渲染，不能硬编码 workflow-join 标题
+        proc3 = self.run_install("--platform", "cursor")
+        self.assertEqual(proc3.returncode, 0, proc3.stderr + proc3.stdout)
+        bug = self.home / ".cursor/commands/workflow-create-ticket-bug.md"
+        self.assertTrue(bug.is_file())
+        text = bug.read_text(encoding="utf-8")
+        self.assertIn("# /workflow-create-ticket-bug —", text)
+        self.assertNotIn("加入团队研发流程", text)
+        self.run_install("--platform", "cursor", "--uninstall")
+        self.assertFalse(bug.exists())
+        # Gemini TOML 格式
+        proc4 = self.run_install("--platform", "gemini-cli")
+        self.assertEqual(proc4.returncode, 0, proc4.stderr + proc4.stdout)
+        toml_path = self.home / ".gemini/commands/workflow-create-ticket-task.toml"
+        self.assertTrue(toml_path.is_file())
+        self.assertIn("{{args}}", toml_path.read_text(encoding="utf-8"))
+        self.run_install("--platform", "gemini-cli", "--uninstall")
+        self.assertFalse(toml_path.exists())
 
     def test_all_command_platforms_install_and_uninstall(self) -> None:
         symlink_platforms = {

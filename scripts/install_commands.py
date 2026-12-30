@@ -25,7 +25,10 @@ SOURCE_REL = Path("adapters/commands")
 
 # 未登记 manifest 的平台（不读取全局指令文件，仅安装自定义命令）
 BUILTIN_COMMAND_PLATFORMS = {
-    "workbuddy": {"commands_dir": "~/.workbuddy/commands", "commands_format": "markdown"},
+    "workbuddy": {
+        "commands_dir": "~/.workbuddy/commands",
+        "commands_format": "markdown",
+    },
 }
 
 
@@ -60,16 +63,14 @@ def load_sources(repo_root: Path) -> list[tuple[str, str, str, Path]]:
     return items
 
 
-def render(
-    stem: str, format_name: str, description: str, body: str
-) -> tuple[str, str]:
+def render(stem: str, format_name: str, description: str, body: str) -> tuple[str, str]:
     if format_name == "markdown-plain":
         plain = body.replace(
             "$ARGUMENTS", "（用户在本命令后附带的文本；若为空则逐项询问）"
         )
         return (
             f"{stem}.md",
-            f"{MARKER_MD}\n# /{stem} — 加入团队研发流程\n\n{plain}",
+            f"{MARKER_MD}\n# /{stem} — {description}\n\n{plain}",
         )
     if format_name == "continue":
         return (
@@ -125,7 +126,10 @@ def install(repo_root: Path, platform: str) -> int:
                 print(f"   ⚠️ 已有同名命令文件（未覆盖）：{target}", file=sys.stderr)
                 continue
             if target.is_symlink() and not is_repo_owned_symlink(target, repo_root):
-                print(f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}", file=sys.stderr)
+                print(
+                    f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}",
+                    file=sys.stderr,
+                )
                 continue
             target.unlink(missing_ok=True)
             target.symlink_to(src)
@@ -137,7 +141,10 @@ def install(repo_root: Path, platform: str) -> int:
         marker = MARKER_TOML if format_name == "toml" else MARKER_MD
         if target.is_symlink():
             if not is_repo_owned_symlink(target, repo_root):
-                print(f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}", file=sys.stderr)
+                print(
+                    f"   ⚠️ 已有同名命令链接指向别处（未覆盖）：{target}",
+                    file=sys.stderr,
+                )
                 continue
             target.unlink()
         elif target.exists():
