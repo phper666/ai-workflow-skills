@@ -30,32 +30,32 @@ Amp、GitHub Copilot、Windsurf、Roo Code、OpenHands、Goose、Crush、Zed、D
 3. 在 `docs/platform-support.md` 登记等级与验证证据；
 4. 跑 `scripts/validate-docs-consistency.py` 与 `tests/run-tests.sh`。
 
-## 自定义命令 `/workflow-join`（全平台）
+## 自定义命令 `workflow-*`（全平台）
 
-> 命名约定：所有团队流自定义命令统一 `workflow-` 前缀（如 `workflow-join`），源文件单源放 `adapters/commands/<name>.md`；新增命令无需改安装脚本，按 manifest `commands_dir`/`commands_format` 自动渲染。
+> 命名约定：所有团队流自定义命令统一 `workflow-` 前缀，源文件单源放 `adapters/commands/<name>.md`；当前命令：`workflow-join`、`workflow-create-ticket-story`、`workflow-create-ticket-task`、`workflow-create-ticket-bug`、`workflow-create-qitem`、`workflow-status`、`workflow-resume`（描述与用法见 `docs/自定义命令.md`）；新增命令无需改安装脚本，按 manifest `commands_dir`/`commands_format` 自动渲染。
 
-`/workflow-join`（新电脑/新成员加入已有团队流程）统一由 `adapters/commands/workflow-join.md` 单源维护，`scripts/install_commands.py` 按平台 manifest 的 `commands_dir` + `commands_format` 安装（`install.sh` 自动调用，`--uninstall` 清理；用户同名文件不覆盖）：
+所有 `workflow-*` 命令由 `adapters/commands/<name>.md` 单源维护，`scripts/install_commands.py` 按平台 manifest 的 `commands_dir` + `commands_format` 安装（`install.sh` 自动调用，`--uninstall` 清理；用户同名文件不覆盖）：
 
 | 平台 | 全局命令目录 | 格式 | 调用 |
 |:--|:--|:--|:--|
-| opencode | `~/.config/opencode/commands/` | markdown 软链 | `/workflow-join` |
-| claude-code | `~/.claude/commands/` | markdown 软链 | `/workflow-join` |
-| codebuddy | `~/.codebuddy/commands/` | markdown 软链 | `/workflow-join` |
-| workbuddy | `~/.workbuddy/commands/`（或项目 `.codebuddy/commands/`） | markdown 软链 | `/workflow-join` |
-| codex | `~/.codex/prompts/` | markdown 软链 | `/prompts:workflow-join` |
-| qwen-code | `~/.qwen/commands/` | markdown 软链 | `/workflow-join` |
-| pi | `~/.pi/agent/prompts/` | markdown 软链 | `/workflow-join` |
-| droid | `~/.factory/commands/` | markdown 软链 | `/workflow-join` |
-| roo-code | `~/.roo/commands/` | markdown 软链 | `/workflow-join` |
-| crush | `~/.config/crush/commands/` | markdown 软链 | `/workflow-join` |
-| amp | `~/.config/amp/commands/` | markdown 软链 | `/workflow-join` |
-| cursor | `~/.cursor/commands/` | 纯 Markdown | `/workflow-join` |
-| windsurf | `~/.codeium/windsurf/global_workflows/` | 纯 Markdown | `/workflow-join` |
-| cline | `~/Documents/Cline/Workflows/` | 纯 Markdown | `/workflow-join` |
-| continue | `~/.continue/prompts/` | Continue prompt（`invokable: true`） | `/workflow-join` |
-| gemini-cli | `~/.gemini/commands/` | TOML（`{{args}}`） | `/workflow-join` |
+| opencode | `~/.config/opencode/commands/` | markdown 软链 | `/workflow-*` |
+| claude-code | `~/.claude/commands/` | markdown 软链 | `/workflow-*` |
+| codebuddy | `~/.codebuddy/commands/` | markdown 软链 | `/workflow-*` |
+| workbuddy | `~/.workbuddy/commands/`（或项目 `.codebuddy/commands/`） | markdown 软链 | `/workflow-*` |
+| codex | `~/.codex/prompts/` | markdown 软链 | `/prompts:workflow-*` |
+| qwen-code | `~/.qwen/commands/` | markdown 软链 | `/workflow-*` |
+| pi | `~/.pi/agent/prompts/` | markdown 软链 | `/workflow-*` |
+| droid | `~/.factory/commands/` | markdown 软链 | `/workflow-*` |
+| roo-code | `~/.roo/commands/` | markdown 软链 | `/workflow-*` |
+| crush | `~/.config/crush/commands/` | markdown 软链 | `/workflow-*` |
+| amp | `~/.config/amp/commands/` | markdown 软链 | `/workflow-*` |
+| cursor | `~/.cursor/commands/` | 纯 Markdown | `/workflow-*` |
+| windsurf | `~/.codeium/windsurf/global_workflows/` | 纯 Markdown | `/workflow-*` |
+| cline | `~/Documents/Cline/Workflows/` | 纯 Markdown | `/workflow-*` |
+| continue | `~/.continue/prompts/` | Continue prompt（`invokable: true`） | `/workflow-*` |
+| gemini-cli | `~/.gemini/commands/` | TOML（`{{args}}`） | `/workflow-*` |
 
-其余 12 个平台（aider-desk / antigravity / command-code / dsh-harness / github-copilot / goose / kimi-code-cli / kiro-cli / openclaw / openhands / pochi / zed）无独立全局自定义命令目录或命令机制未验证：通过全局 `AGENTS.md` 路由 + `phper666-teamflow-workflow-setup` skill 描述，用户直接说「加入团队研发流程」「加入 xxx 项目」或输入 `/workflow-join ...`（平台当作普通文本）同样触发 join 子流程。
+其余 12 个平台（aider-desk / antigravity / command-code / dsh-harness / github-copilot / goose / kimi-code-cli / kiro-cli / openclaw / openhands / pochi / zed）无独立全局自定义命令目录或命令机制未验证：通过全局 `AGENTS.md` 路由 + 对应 skill 描述，自然语言（如「加入团队研发流程」「查看流程阶段」「创建 bug ticket」）或输入 `/workflow-*` 命令文本同样触发。
 
 ## 能力降级矩阵（T4）
 

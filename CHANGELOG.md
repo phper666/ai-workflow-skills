@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.14.1 — 2026-12-30（命令文档审计：统一「需求标识（slug）」表述 + 平台文档同步）
+
+- 命令源/`docs/自定义命令.md` 用户面统一用「需求标识（slug）」替代裸 `slug`（对应实现仍用 `--slug` CLI 参数），明确 slug 即需求标识及来源
+- `adapters/platform/README.md`/`opencode.md` 更新为当前全部 7 个 `workflow-*` 命令（而非只提 `/workflow-join`）；新增回归测试断言所有命令源均有 frontmatter `description`、命名符合 `workflow-[a-z0-9-]+`、文档有清单/用法章节
+
 ## v1.14.0 — 2026-12-30（`/workflow-resume` 一键接手命令 + slug 来源说明）
 
 - 新增 `/workflow-resume <slug>` 命令：定位文档仓/需求列表 → 按 slug（未给则列全部 slug 供选择）读取 inputs/ticket/record/Design/契约/QA/Q-item/git 现场 → 输出接手摘要并可在明确要求“直接继续”时进入下一阶段；只读接手不改文件/不自动 commit/push；未绑定给出 `/workflow-join` 提示

@@ -16,7 +16,7 @@ Q-item 通常由 `phper666-teamflow-consensus-scan` 扫描自动创建；本命�
    - 共识版本（`consensus-version`，必须；未给可从当前共识/输入查或问用户）
    - 契约影响（BLOCKER/MAJOR/MINOR，可选）
    - 章节/规则编号（`section`/`rule`，可空）、回写位置（`writeback`，强制：共识文档章节/规则号）
-   - 关联 Story（`--parent-story <STORY-KEY 或 URL>`；Jira q-item 子任务挂在父需求下，建议要求提供；其他载体可选记录；有 slug 时可先读 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射向用户展示建议并确认，不猜）
+   - 关联 Story（`--parent-story <STORY-KEY 或 URL>`；Jira q-item 子任务挂在父需求下，建议要求提供；其他载体可选记录；有需求标识（slug）时可先读 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射向用户展示建议并确认，不猜）
    - 创建人（`created-by`，默认当前用户/操作者）、复核人（可选）
 3. 查重与编号：local-file 用 `qitem_local.py --repo <docs-repo> [--business id] list` 查已有 Q 编号/相似问题；外部载体用 adapter `listItems`/搜索。编号沿用团队规则（`Q-001` 或业务前缀 `Q-<prefix>-001`，不能复用已有编号）；发现高度相似先向用户确认是否仍要新建。
 4. 生成 Q-item 草稿与目标载体（标题/字段/编号），展示将执行操作；要求用户明确确认（如回复 `y`）后才创建。

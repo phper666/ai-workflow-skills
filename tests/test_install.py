@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -138,6 +139,30 @@ class InstallTests(unittest.TestCase):
         proc2 = self.run_install("--platform", "opencode", "--uninstall")
         self.assertEqual(proc2.returncode, 0, proc2.stderr + proc2.stdout)
         self.assertFalse(link.exists() or link.is_symlink())
+
+    def test_command_sources_have_descriptions_and_docs_usage(self) -> None:
+        sources = sorted((REPO_ROOT / "adapters" / "commands").glob("*.md"))
+        self.assertGreaterEqual(len(sources), 7)
+        docs = (REPO_ROOT / "docs" / "自定义命令.md").read_text(encoding="utf-8")
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        platform = (REPO_ROOT / "docs" / "platform-support.md").read_text(
+            encoding="utf-8"
+        )
+        for src in sources:
+            stem = src.stem
+            text = src.read_text(encoding="utf-8")
+            self.assertRegex(stem, r"^workflow-[a-z0-9-]+$")
+            match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+            self.assertIsNotNone(match, src)
+            front = match.group(1)
+            desc_line = next(
+                (l for l in front.splitlines() if l.startswith("description:")), ""
+            )
+            self.assertGreater(len(desc_line.split(":", 1)[-1].strip()), 5, src)
+            self.assertIn(f"| `/{stem}` |", docs)
+            self.assertIn(f"### `/{stem}`", docs)
+            self.assertIn(f"/{stem}", readme)
+            self.assertIn(f"/{stem}", platform)
 
     def test_ticket_create_commands_installed_on_all_formats(self) -> None:
         commands = (

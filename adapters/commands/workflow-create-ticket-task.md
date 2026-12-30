@@ -11,13 +11,13 @@ description: 创建单个任务/子任务 ticket（Task/Subtask；按团队载�
    - 读 `docs/spec/团队配置.md` 的 `platform`、`ticket 载体`；按成员目录/roles 仅提供负责人候选，不拍板。
 3. 从 `$ARGUMENTS` 解析字段；缺失关键项逐项用提问工具问（一次只问缺的，不猜）：
    - 标题（一句话，≤50 字）
-   - 模块、需求标识 slug（关联需求时填）
-   - 父 Story / 父 ticket（`--parent-story <STORY-KEY 或 URL>`；**Subtask 必填**，Task 可选）；若给了 slug 且未显式给父 Story，先读 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射（`short_id`/`canonical_ref`/`url`）向用户展示建议并确认，不猜
+   - 模块、需求标识（slug；关联需求时填）
+   - 父 Story / 父 ticket（`--parent-story <STORY-KEY 或 URL>`；**Subtask 必填**，Task 可选）；若给了需求标识且未显式给父 Story，先读 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射（`short_id`/`canonical_ref`/`url`）向用户展示建议并确认，不猜
    - 类型：`Task` 或 `Subtask`（按载体类型映射，默认 Task）
    - 描述/验收要点（DoD）
    - 优先级（可选，未给写「待确认」）
    - 负责人（可选；未指定保持未指派/待确认，不自动指派）
-4. 生成完整 ticket 草稿（含类型/标题/描述/验收/父 Story/模块/slug/优先级/负责人），展示目标载体与将执行操作，要求用户明确确认（如回复 `y`）后才创建。
+4. 生成完整 ticket 草稿（含类型/标题/描述/验收/父 Story/模块/需求标识（slug）/优先级/负责人），展示目标载体与将执行操作，要求用户明确确认（如回复 `y`）后才创建。
 5. 创建：
    - **local-file**：使用确定性脚本（先不带 `--confirm` 预览，用户确认后加 `--confirm`；Subtask 缺 `--parent-story` 会被脚本拒绝）：
      ```bash
