@@ -131,8 +131,9 @@ class WorkflowStatusTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        for token in ("req-a", "req-b", "req-c", "交付就绪核验", "共识 / 扫描阶段"):
+        for token in ("req-a", "req-b", "req-c", "交付就绪核验", "共识 / 扫描阶段", "| 业务 |"):
             self.assertIn(token, proc.stdout)
+        self.assertIn("default / docs-repo", proc.stdout)
 
 
 if __name__ == "__main__":

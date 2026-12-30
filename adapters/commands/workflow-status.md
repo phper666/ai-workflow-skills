@@ -22,7 +22,7 @@ description: 查看工作流当前阶段与需求标识（slug）：不传参数
    - **未绑定/新机器**：不要重跑 `workflow-setup`；给出可直接执行的 `/workflow-join <文档仓目录> <后端|前端> <代码仓目录或 remote URL>`（或 `layout_setup.py join ...`）以及 B 平台未装时 `bash install.sh --platform <平台>` 的提示。
 4. 汇报（中文简洁）：
    - **本机接入状态**：文档仓/业务、代码仓绑定是否存在、当前分支/worktree/未提交改动；未绑定给出下一步 join 命令；
-   - **全部在制需求表**（不传需求标识时全部列出，不改写/不漏需求）：业务 | 模块 | 需求标识（slug） | 标题 | 当前阶段 | 阻塞 | 下一步；
+   - **全部在制需求表**（不传需求标识时全部列出，不改写/不漏需求）：业务 | 模块 | 需求标识（slug） | 标题 | 当前阶段 | 阻塞 | 下一步；业务列写 `business_id`（单项目为 `default`，并标注仓库名 `display_name`；多业务按 `workflow.config.json` 各业务分节）；无在制需求时直说「无在制需求」并列出文档仓/业务，不要用占位行把业务写成 `—`；
    - **怎么直接继续**：对每个需求（或用户指定的需求标识）给出可复制的下一步触发语（如「继续 <需求标识> 的实现：先读 docs/records/...、Design、契约、QA」）；若用户明确说现在执行某需求的下一阶段，再按对应 skill（consensus-doc/consensus-scan/story-to-contract/tech-design/implement-discipline）继续，不要在本命令里自动改文件；
    - 若某需求只有 inputs/无共识，标明「需求输入/待建共识」；不要因为无法确定而编造阶段或文档。
 5. 脚本报错（如 `BUSINESS_REQUIRED`/配置缺失）按错误提示向用户要文档仓/业务标识，不猜。

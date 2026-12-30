@@ -325,6 +325,7 @@ def collect(base: Path, business: str | None, slug: str | None) -> dict:
         businesses.append(
             {
                 "business_id": info["business_id"],
+                "display_name": info.get("display_name") or info["business_id"],
                 "docs_root": str(info["docs_root"]),
                 "requirements": sorted(reqs, key=lambda r: (r["slug"], r["module"])),
             }
@@ -349,17 +350,20 @@ def markdown_report(payload: dict) -> str:
             "",
         ]
     for biz in payload["businesses"]:
-        lines.append(f"## 业务：{biz['business_id']}（{biz['docs_root']}）")
+        name = biz.get("display_name") or biz["business_id"]
+        label = biz["business_id"] if name == biz["business_id"] else f"{biz['business_id']} / {name}"
+        lines.append(f"## 业务：{label}（{biz['docs_root']}）")
         lines.append("")
         if not biz["requirements"]:
             lines.append("（未发现需求：无 docs/spec/inputs/*.json 或 共识-*.md）")
             lines.append("")
             continue
-        lines.append("| 模块 | 需求标识 | 标题 | 阶段 | 阻塞 | 下一步 |")
-        lines.append("|:--|:--|:--|:--|:--|:--|")
+        lines.append("| 业务 | 模块 | 需求标识 | 标题 | 阶段 | 阻塞 | 下一步 |")
+        lines.append("|:--|:--|:--|:--|:--|:--|:--|")
         for req in biz["requirements"]:
             lines.append(
-                "| {module} | {slug} | {title} | {stage} | {blockers} | {next} |".format(
+                "| {business} | {module} | {slug} | {title} | {stage} | {blockers} | {next} |".format(
+                    business=req.get("business") or biz["business_id"],
                     module=req["module"] or "—",
                     slug=req["slug"],
                     title=req["title"] or "—",
