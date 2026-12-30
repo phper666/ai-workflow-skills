@@ -19,6 +19,8 @@
 | `ticket_automation`（可选） | 产品 ticket/子任务自动创建确认策略：`product_ticket` / `subtasks` = `confirm`（默认）或 `auto`（显式授权）；`close_ticket` 固定 `never`（不自动关单/改父状态） | 2 值（close 固定） | ticket_ai / story-to-contract |
 | 多业务文档仓（方案 A，可选） | 文档仓根 `workflow.config.json`（`businesses` → docs_root/aliases/code_repos 等路由元信息，**code_repos 只写 remote URL**）+ 各业务 `<docs_root>/docs/spec/团队配置.md` 唯一载体源；本机路径由 `layout_setup.py where` 解析（自动写 `.workflow/local-repos.json`，git-ignored；可选覆盖 `AIWF_<BUSINESS>_<ROLE>_REPO`，单项目 `AIWF_BE_REPO`/`AIWF_FE_REPO`）；校验脚本用 `--scope <business>` | — | workflow_config / 各校验脚本 |
 | 发布环境（可选） | `## 发布环境`：团队自定环境标识/用途/发布引用/验证方（可只有 test/prod，也可 test/uat/preprod/staging/prod 等多环境；**不假设固定两环境**）；bugfix 按 bug ticket 的目标环境 + 发布基线执行 | 任意团队环境模型 | bugfix / 发布验收 |
+| Hotfix 流程（可选） | `## Hotfix 流程`：覆盖通用 hotfix 默认（目标环境/分支命名/版本文件/构建平台/发布平台/开发主干/tag 方式/人工角色）；缺失用 `references/hotfix-flow.md` 默认；纯 AI 读取指引，无强制 schema | — | bugfix |
+| 项目定制 Bug 修复流程（可选） | `<docs_root>/docs/spec/flows/bugfix.md`：`workflow-setup` / `layout_setup.py apply` 自动 seed（`core/templates/bugfix-flow.md`，已存在不覆盖；`template_sync.py` 追踪漂移且不覆盖定制）；来源模板同 `core/skills/phper666-teamflow-bugfix/references/bugfix-flow-custom-template.md`；优先级高于 `## 发布环境`/`## Hotfix 流程`/通用 skill 默认 | — | bugfix |
 
 ## 工具检查配置（docs/spec/tools.json，可选、不阻断流程）
 
@@ -99,7 +101,7 @@ roles:
 
 ## 发布环境（可选，不绑定环境数量）
 
-不同团队环境拓扑不同：可以只有 test + 生产，也可以有 dev/test/uat/preprod/staging/prod 或多套并行环境。工作流**不假设固定两/三环境**；`bugfix` 以 bug ticket 记录的**目标环境 + 该环境发布基线**（优先 git tag；无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>`，`patch_version.py --base` 传该基线；验证后按团队发布流程晋级后续环境/生产，生产 hotfix 仅团队启用时使用。
+不同团队环境拓扑不同：可以只有 test + 生产，也可以有 dev/test/uat/preprod/staging/prod 或多套并行环境。工作流**不假设固定两/三环境**；`bugfix` 以 bug ticket 记录的**目标环境 + 该环境发布基线**（优先 git tag；无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>`，`patch_version.py --base` 传该环境的发布版本号/tag（脚本只接受版本格式如 `v1.2.3`；commit/构建号仅用于拉分支）；验证后按团队发布流程晋级后续环境/生产。Hotfix（通用流程）按 `core/skills/phper666-teamflow-bugfix/references/hotfix-flow.md`：默认分支 `hotfix/<base_tag>-hotfix.<X>`（带 `hotfix/` 前缀）+ 版本/tag `<base_tag>-hotfix.<X>`，默认一 ticket 一 hotfix（后续从上一 hotfix 分支/tag 拉出递增 X）；配置好 GPG/remote 凭证时 AI 可在显式确认后打本地签名 tag 并 push（失败先排查配置/权限），构建/发布/验证由人执行，验证后按团队约定合回开发主干；不绑定语言/构建平台/云平台，团队差异可在 `docs/spec/团队配置.md` 增加可选 `## Hotfix 流程` 段覆盖通用默认（目标环境/分支命名/版本文件/构建平台/发布平台/开发主干/tag 方式/人工角色）。
 
 可选在 `docs/spec/团队配置.md` 写：
 
@@ -143,7 +145,7 @@ feat(m1): add order cancel handler
 
 Refs: https://github.com/phper666/project-docs/issues/42
 ```
-- 接入 workflow 的需求分支（feature/fix/hotfix）**所有 commit**（含 docs/chore）必须带当前 ticket 的 `Refs: <url>`；local-file 用 `Refs: <canonical_ref>`；merge/release 自动提交继承源 PR 的 Refs。
+- 接入 workflow 的需求分支（feature/fix/hotfix；存在 inputs 的 `ticket` 映射时）**所有 commit**（含 docs/chore）必须带当前 ticket 的 `Refs: <url>`；local-file 用 `Refs: <canonical_ref>`；merge/release 自动提交继承源 PR 的 Refs。非需求分支（如 main 共享文档）与无 inputs 映射的独立 bugfix 分支由校验器跳过。
 - **产品 ticket 禁止 `Closes`/`Fixes`/`Resolves`**：顺序 B 要求合并后 QA/上线验收通过才人工 Done；只用 `Refs:` 保留追踪链。
 - 校验/防呆：
   - `scripts/commit_ticket_check.py`：`--commit-msg-file`（单条）、`--base <base>` + `--pr-body-file`（CI/PR）、`--check-mapping`（分支映射）；
@@ -151,8 +153,10 @@ Refs: https://github.com/phper666/project-docs/issues/42
   - CI（GitHub Actions 示例见 [`docs/ci-ticket-check.example.yml`](ci-ticket-check.example.yml)）：
     ```bash
     python3 <ai-workflow-skills>/scripts/commit_ticket_check.py \
-      --repo . --docs-repo docs-repo --base origin/main --head HEAD --pr-body-file pr-body.md --json
+      --repo . --docs-repo docs-repo --branch "$GITHUB_HEAD_REF" \
+      --base origin/main --head HEAD --pr-body-file pr-body.md --json
     ```
+    CI checkout 为 detached HEAD 时必须传 `--branch <PR 源分支名>`（如 `$GITHUB_HEAD_REF`），否则无法推导需求标识。
 - 映射读取：`feature/<slug>` 按 slug 查找；`fix/<short_id>` / `hotfix/<short_id>` 按 short_id 匹配 inputs；跨仓代码仓可用 `.workflow/local-docs.json` 或 `--docs-repo`/`AIWF_DOCS_REPO` 定位文档仓。
 
 ## 接入提问约定（workflow-setup）

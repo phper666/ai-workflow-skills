@@ -1,4 +1,4 @@
-<!-- team-workflow:begin v34 -->
+<!-- team-workflow:begin v35 -->
 ## 团队 AI 研发工作流（已接入）
 
 > 本段由 ai-workflow-skills 模板生成（core/templates/AGENTS.global.md），单一事实源，勿手改正文；更新：`git pull` 后重新加载本段（版本随模板 bump）。
@@ -10,7 +10,7 @@
 - 生成/更新/复核契约 → phper666-teamflow-story-to-contract
 - 技术方案（判级/工程基线）→ phper666-teamflow-tech-design
 - 实现纪律（TDD；可选工具检查/质量审查，缺工具不阻断）→ phper666-teamflow-implement-discipline
-- staging BUG 修复 / patch.x 版本 → phper666-teamflow-bugfix
+- 发布/预发环境 BUG 修复 / patch.x 版本 → phper666-teamflow-bugfix
 - 经验沉淀 → phper666-teamflow-lesson-deposit
 - 共识规则变更传播 → phper666-teamflow-change-propagation
 - 项目接入/更新 → phper666-teamflow-workflow-setup
@@ -37,7 +37,7 @@
 
 - **主分支 main = 共享文档 + 发布稳定线**（PRD/原型/共识/规则索引/团队配置，单一事实源；发布打 tag）
 - **feature 分支 = 需求专属**（`feature/<需求标识>`：代码 + 契约/设计/记录/QA；需求标识隔离，合并不冲突）；需求不做→分支留着，下次继续
-- **fix/hotfix 分支**：`fix/<ticket-key>` 从 staging tag 拉出；`hotfix/<ticket-key>`（启用生产热修时）从生产 tag 拉出；均由 `phper666-teamflow-bugfix` 管理，PR 合回 main（如启用 release 维护分支则按团队配置并同步回 main）
+- **fix/hotfix 分支**：`fix/<ticket-key>` 从目标环境发布基线拉出（优先该环境版本 tag，无 tag 用部署 commit/构建号）；`hotfix` 按通用 hotfix 流程（`phper666-teamflow-bugfix/references/hotfix-flow.md`）：默认一 ticket 一 hotfix，从环境当前 tag/commit（后续从上一 hotfix 分支/tag）拉 `hotfix/<base_tag>-hotfix.<X>`（带 `hotfix/` 前缀），打 tag/push 需显式确认（凭证就绪时 AI 可直接执行，失败先查 GPG/remote 配置）、构建/发布验证人工执行后合回开发主干；均由 `phper666-teamflow-bugfix` 管理，通用 PR 合回 main（如启用 release 维护分支则按团队配置并同步回 main）
 - **改共享文档前**先 merge 主分支最新；**固定时序**：共识定稿（主分支直推）→ 开 `feature/<需求标识>` → 契约/设计/记录在 feature 分支生成 → 代码实现 → 完成合并/不做留分支；契约/设计/记录不直接写主分支
 
 ### 团队成员与需求负责人（schema v2）
@@ -92,8 +92,9 @@ feature 分支合并到主分支时，**主分支是唯一事实源**：
 | **大需求** | `phper666-teamflow-consensus-doc` 拆子需求（§15 附录：子需求清单）+ `phper666-teamflow-tech-design` 模块划分依赖；子需求全过再集成验证 |
 | **卡片拆解** | 契约已存在且已冻结 → 按契约产出实现设计（frozen）→ 实现；否则 Design-first 先出 Design Review 评审/frozen → 冻结契约 → 实现管道 → 交付就绪核验 → PR 合并 → 上线验收 |
 | **契约/规则变更** | `phper666-teamflow-change-propagation` 检测 + 契约/QA/Design 同步更新 → 重新判级 → 实现管道 |
-| **明确小任务/散任务**（Bug/优化/调研/测试/文档/重构，无共识无契约） | **仅限低风险改动，不走全流程**：判级 → 轻量实现（常规直接实现；复杂先技术方案；安全敏感有 `security_scan` 则运行记录，未配置记风险）；最小留痕 = 变更影响说明 + 测试证据 + 回滚说明（提交信息/记录）；规则歧义→升级 Q-item，触 API→变更传播 |
-| **不可走轻量通道的硬条件**（命中任一 → 必须全流程，禁止归散任务/小优化） | 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务、外部系统集成；按 `tech-design` 判级（至少复杂/安全敏感），契约+Design frozen 后开发 |
+| **发布环境 BUG 修复**（已部署验证环境 + bug ticket，且为实现 bug） | 一律走 `phper666-teamflow-bugfix`（**不走轻量通道**）：从目标环境发布基线拉 `fix/<ticket-key>` → 复现/TDD/回归 → PR → `patch.x` 人工发版/验证/关单；不强制四件套；规则/契约错误 → Q-item/变更传播，DB schema/migration 或契约/Design 变更先 frozen；命中下方硬条件 → 责任人/架构师确认 + 回滚/验证方案（`security_scan` 已配置必跑），不得静默轻量 |
+| **非发布环境小任务/散任务**（开发中/本地 Bug/优化/调研/测试/文档/重构；无共识无契约，且非已部署环境 bug） | **仅限低风险改动，不走全流程**：判级 → 轻量实现（常规直接实现；复杂先技术方案；安全敏感有 `security_scan` 则运行记录，未配置记风险）；最小留痕 = 变更影响说明 + 测试证据 + 回滚说明（提交信息/记录）；规则歧义→升级 Q-item，触 API→变更传播 |
+| **不可走轻量通道的硬条件**（非发布环境命中任一 → 必须全流程；发布环境 bug 命中 → 仍走 bugfix 入口并按上条高风险升级；禁止归散任务/小优化） | 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务、外部系统集成；非发布环境按 `tech-design` 判级（至少复杂/安全敏感），契约+Design frozen 后开发 |
 | **术语打磨/方案审查** | 共识术语表 + 对照规则编号逐项拷问（内部需求澄清 SOP 兜底） |
 
 ### 文档地图
@@ -123,7 +124,7 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 ### git 工具优先级（默认强制）
 
 - **commit** → `phper666-git-commit`（Conventional Commits+拆分建议+lint/test 前置）；**worktree** → `phper666-git-worktree`（多需求并行，一需求一 worktree，绑定 `feature/<需求标识>`）；**rollback** → `phper666-git-rollback`（已合并主分支改动 revert 不 reset；reset 仅限本地未推送；回滚前备份+双重确认）；**PR 合并** → `phper666-git-pr`（按团队配置 full/semi/manual + 合并前 merge-readiness 与 slug gate）；**冲突解决** → `phper666-git-resolve-conflicts`（merge/rebase/cherry-pick/revert：读意图、保留双方或记录取舍、跑检查、完成操作）。
-- **commit ↔ ticket 强关联**：接入 workflow 的需求分支（feature/fix/hotfix）每个 commit/PR 必须含 `Refs: <ticket.url>`（local-file 用 canonical_ref；映射来自 `docs/spec/inputs/<slug>.json` 的 `ticket`）；`short_id` 仅用于分支/文件名；产品 ticket 禁止 `Closes/Fixes/Resolves`（合并后验收才 Done）；`scripts/commit_ticket_check.py` + commit-msg/pre-commit hooks/CI 校验。
+- **commit ↔ ticket 强关联**：接入 workflow 的需求分支（feature/fix/hotfix，且存在 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射时）每个 commit/PR 必须含 `Refs: <ticket.url>`（local-file 用 canonical_ref）；`short_id` 仅用于分支/文件名；产品 ticket 禁止 `Closes/Fixes/Resolves`（合并后验收才 Done）；`scripts/commit_ticket_check.py` + commit-msg/pre-commit hooks/CI 校验；非需求分支（如 main 共享文档）与无 inputs 映射的独立 bugfix 分支跳过校验。
 - 其他第三方 git skill（commitizen/其他 commit 风格/worktree/rollback/PR 类）保留但不默认触发，仅用户显式指定；用户显式指定某 skill（如 `/caveman-commit`）→ 尊重选择，不覆盖。
 - **冲突双保险**：本优先级（AGENTS 层）+各 skill description 声明；同类冲突见 install.sh 提示。
 
@@ -141,4 +142,4 @@ docs/spec/（共识、规则索引、团队配置、可选工具配置 tools.jso
 - **落点**：有既有实现记录（`docs/records/*-record.md`，沿用其 id/slug 命名，不另建文件）时写入其中（对应 Design Review 已有的不重复）；**最终回复必须在收尾三分区之前**单列 `**品味/设计决策**` 小节。
 - **输出上限**：该小节最多列最重要的 ≤3 条，每条一行：`- 决策：<选了什么>｜备选：<其他选项>｜理由：<一句话>`；没有则整节省略，不写「无」。
 
-<!-- team-workflow:end v34 -->
+<!-- team-workflow:end v35 -->

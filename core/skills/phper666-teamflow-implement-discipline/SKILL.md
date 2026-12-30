@@ -49,7 +49,7 @@ description: 实现纪律（分级执行）：以契约/技术方案为实现依
 
 > 质量/安全是目标，但本地工具配置不是流程开关；没工具时说清风险，不卡死流程。
 >
-> **不可降级为轻量散任务**：改动命中 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务 任一条件 → 必须走全流程（至少判级为复杂/安全敏感，契约+Design frozen，不得以“优化/重构/小任务”跳过）；常规/轻量散任务若触碰则立即升级并按 `phper666-teamflow-change-propagation`/Q-item 回补。
+> **不可降级为轻量散任务**：改动命中 鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/migration、对外/跨模块契约、关键状态机/幂等/事务 任一条件 → 不得走轻量通道：非发布环境必须走全流程（至少判级为复杂/安全敏感，契约+Design frozen，不得以“优化/重构/小任务”跳过）；发布环境 bug 走 `phper666-teamflow-bugfix` 并按高风险升级（责任人/架构师确认 + 回滚/验证；改契约/Design/DB schema 先 frozen）；常规/轻量散任务若触碰则立即升级并按 `phper666-teamflow-change-propagation`/Q-item 回补。
 
 ## 开工现场检查（所有判级必过）
 

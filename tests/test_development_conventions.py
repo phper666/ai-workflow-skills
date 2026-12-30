@@ -50,6 +50,7 @@ class DevelopmentConventionsTests(unittest.TestCase):
             self.assertIn("attempt", text)
             self.assertIn("日志中心", text)
             self.assertIn("staging", text)
+            self.assertNotIn("从 staging tag 切 fix", text)
             self.assertIn("不记 token/cookie", text)
         self.assertIn("日志与链路排障基线", backend)
         self.assertIn("failed_count", backend)
@@ -75,7 +76,12 @@ class DevelopmentConventionsTests(unittest.TestCase):
             REPO_ROOT / "core/skills/phper666-teamflow-implement-discipline/SKILL.md"
         ).read_text(encoding="utf-8")
         self.assertIn("代码仓 `docs/development/*-conventions.md` 的代码质量链接", impl)
-        for kw in ("全文", ".workflow/local-docs.json", "`docs_root`", "禁止用 `head`/`grep`"):
+        for kw in (
+            "全文",
+            ".workflow/local-docs.json",
+            "`docs_root`",
+            "禁止用 `head`/`grep`",
+        ):
             self.assertIn(kw, impl)
         for kw in (
             "幂等键",

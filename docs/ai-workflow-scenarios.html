@@ -189,7 +189,7 @@
 <text x="96" y="486" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#334155" text-anchor="start">12. PR / CI / 合并（git-pr）</text>
 <text x="96" y="508" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">feature → PR → 主分支</text>
 <text x="96" y="526" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">CI 脚本 review + 测试</text>
-<text x="96" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">人工 code review / 合并</text>
+<text x="96" y="544" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">PR review / 合并按模式</text>
 <text x="96" y="562" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">合并模式：full / semi / manual</text>
 <text x="96" y="580" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">（需求级覆盖 &gt; 项目级默认）</text>
 <text x="96" y="598" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">合并后检测 merged、清理分支</text>
@@ -222,11 +222,11 @@
 <text x="1006" y="878" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">不得虚填发布结果/提前 Done</text>
 <rect x="1460" y="740" width="330" height="190" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
 <rect x="1460" y="740" width="5" height="190" rx="2.5" fill="#15803D" />
-<text x="1476" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">16. 关单 + 清理</text>
+<text x="1476" y="766" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#15803D" text-anchor="start">16. 关单（验收后）</text>
 <text x="1476" y="788" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">仅用户/产品明确确认上线验收后</text>
 <text x="1476" y="806" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">ticket Verify → Done</text>
 <text x="1476" y="824" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">（ticket_ai --confirm 记录证据）</text>
-<text x="1476" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">清理 feature 分支 / worktree</text>
+<text x="1476" y="842" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">分支 / worktree 合并后清理（panel⑥）</text>
 <text x="1476" y="860" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.8" font-weight="400" fill="#33475F" text-anchor="start">Phase 0.5 扫描未收尾 ticket</text>
 <rect x="1840" y="740" width="560" height="190" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
 <rect x="1840" y="740" width="5" height="190" rx="2.5" fill="#6D28D9" />
@@ -391,7 +391,7 @@
 <rect x="75" y="1885" width="390" height="115" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6" />
 <rect x="75" y="1885" width="5" height="115" rx="2.5" fill="#C2410C" />
 <text x="91" y="1911" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#C2410C" text-anchor="start">6 patch_version.py + 人工发布</text>
-<text x="91" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">next --base &lt;目标环境基线&gt; 计算 patch.x</text>
+<text x="91" y="1933" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">next --base &lt;版本号/tag&gt; 计算 patch.x</text>
 <text x="91" y="1950" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">--create-tag --confirm 才打本地 tag</text>
 <text x="91" y="1967" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">不 push/不部署；人工发布目标环境</text>
 <rect x="490" y="1885" width="320" height="115" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" />
@@ -420,7 +420,7 @@
 <rect data-graph-role="container" x="1250" y="1570" width="1180" height="470" rx="18" fill="#FFFFFF" stroke="#D8E0EC" stroke-width="1.4" />
 <rect x="1250" y="1570" width="7" height="470" rx="3.5" fill="#6D28D9" />
 <text x="1276" y="1604" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#132238" text-anchor="start">⑤ 变更传播 · 明确小任务轻量通道 · 支持流程</text>
-<text x="1276" y="1630" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">变更传播适用于共识/输入/契约变化；轻量通道仅限低风险散任务；硬条件命中必须走完整主流程</text>
+<text x="1276" y="1630" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">变更传播适用于共识/输入/契约变化；轻量通道仅限非发布环境低风险散任务；发布环境 BUG 一律走 bugfix；硬条件命中按路由升级（非发布环境→全流程）</text>
 </g>
 <rect x="1275" y="1640" width="1130" height="115" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
 <rect x="1275" y="1640" width="5" height="115" rx="2.5" fill="#6D28D9" />
@@ -430,11 +430,11 @@
 <text x="1291" y="1724" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.2" font-weight="400" fill="#33475F" text-anchor="start">  破坏兼容/权限/资金/数据等责任人确认）→ 重跑编排 → 影响清单 + 待复核闭环</text>
 <rect x="1275" y="1770" width="555" height="170" rx="12" fill="#F6F3FF" stroke="#6D28D9" stroke-width="1.6" />
 <rect x="1275" y="1770" width="5" height="170" rx="2.5" fill="#6D28D9" />
-<text x="1291" y="1796" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#6D28D9" text-anchor="start">明确小任务 / 散任务（轻量通道）</text>
-<text x="1291" y="1818" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">适用：低风险 Bug/优化/调研/测试/文档/重构（无共识无契约）</text>
+<text x="1291" y="1796" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#6D28D9" text-anchor="start">非发布环境明确小任务 / 散任务（轻量通道）</text>
+<text x="1291" y="1818" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">适用：非发布环境低风险 Bug/优化/调研/测试/文档/重构（无共识无契约）</text>
 <text x="1291" y="1836" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">判级 → 轻量实现（复杂先技术方案；security_scan 配置则跑）</text>
 <text x="1291" y="1854" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">最小留痕：变更影响说明 + 测试证据 + 回滚说明</text>
-<text x="1291" y="1872" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">硬排除（命中任一必须全流程，至少复杂/安全敏感）：</text>
+<text x="1291" y="1872" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">硬排除（命中任一不得走轻量；非发布环境→全流程至少复杂/安全敏感）：</text>
 <text x="1291" y="1890" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">鉴权/权限、支付/资金、租户隔离、PII/合规、DB schema/</text>
 <text x="1291" y="1908" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="400" fill="#33475F" text-anchor="start">migration、对外/跨模块契约、关键状态机/幂等/事务、外部集成</text>
 <rect x="1850" y="1770" width="555" height="170" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.6" />

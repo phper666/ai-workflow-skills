@@ -217,7 +217,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 **产出规则**：所有产品需求（含小需求/单模块/复用现有模式）都必须产出 `docs/design/<id>-<module>-{prd_slug}-design.md` 一份 Design Review 文档；不按需求大小跳过。
 - 复杂/高风险（状态机、安全/资金/数据、多模块、greenfield、外部系统集成）→ 完整版 + 建议召开 design review 会议（团队决定是否开会）
 - 常规/小需求 → 精简版（1 页左右，模板字段保留，不适用写“不适用”）+ 不强制开会（团队可决定文档走查/会议）
-- 纯 Bug 修复/不改业务语义的技术重构 → 走独立轻量流程，不强制四件套；若改变规则/契约则回补
+- 发布/预发环境 Bug 修复（规则/契约正确、代码偏差）→ 走 `phper666-teamflow-bugfix`，不强制四件套；非发布环境纯 Bug 修复/不改业务语义的技术重构 → 走独立轻量流程；若改变规则/契约/DB schema 则回补变更传播/契约+Design frozen
 
 **模板**：`references/design-review-template.md`（评审信息 / 背景与目标 / 现状与问题 / 方案设计（总体方案与流程图、数据库表字段设计、API 接口与数据结构、关键流程与边界、依赖服务与上下游、权限安全兼容、回滚方案、工程约束与基线） / 备选方案与取舍 / 测试与验收重点 / 风险与未决问题 / 评审问题与行动项 / 会议记录 / 变更记录）。只产出一份文档，不再另写第二份技术方案。开发先写文档 draft，团队基于文档开会，评审结论/问题写回同一文档后 frozen。
 
@@ -368,7 +368,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 **流程**：
 1. 从目标环境对应发布基线（优先 tag，无 tag 用部署 commit/构建号）拉 `fix/<ticket-key>` 分支；复现并记录证据；
 2. 失败测试/TDD 修复 + 回归；提交 PR 走 CI 自动 review + 人工 review；
-3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布基线> [--style dash|plus]` 计算下一个 `patch.x`（`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
+3. `core/skills/phper666-teamflow-bugfix/scripts/patch_version.py next --base <目标环境发布版本号/tag> [--style dash|plus]` 计算下一个 `patch.x`（`--base` 只接受版本格式如 `v1.2.3`；`--create-tag --confirm` 才创建本地 tag；**不 push、不部署**）；
 4. 人工发版到目标环境 → 产品/QA 验证通过后人工关单；按团队发布流程晋级后续环境/生产；不自动关单/改父状态/猜负责人。
 5. 产物：修复记录可写 `docs/records/<ticket>-bugfix-record.md`；可复用经验按 lesson-deposit 沉淀。
 
@@ -401,7 +401,7 @@ skill 主体只调抽象操作，平台差异锁在适配器内；载体 setup/�
 
 ---
 
-*规格版本：v1.14 · 日期：2026-12-29 · 新增 `phper666-git-resolve-conflicts`（15 skill / git 五件套）、模板 v34、同场景 live eval（触发 2/2、行为 7/7）、文档与统计同步*
+*规格版本：v1.14 · 日期：2026-12-29 · 新增 `phper666-git-resolve-conflicts`（15 skill / git 五件套）、模板 v35、同场景 live eval（触发 2/2、行为 7/7）、文档与统计同步*
 *历史：v1.13（2026-12-25）：同步扫描 PDF OCR 兜底、`.doc` 真实 fixture/CI 可选 provider job、command adapter 示例/fingerprint 记录/旧项目回填/低保真 HTML 草稿与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.12（2026-12-25）：同步 Phase 3 内置转换（含 `.doc` 跨平台 LibreOffice/antiword/catdoc/textutil、PDF markitdown fallback）、截图 OCR/取色/组件边界（不承诺截图转 HTML）与真实 A-E 复跑（31/31、280 断言）（14 skill 计数不变）*
 *历史：v1.11（2026-12-25）：同步 Phase 3 内置 PDF/Word/PPT/图片转换（`scripts/intake-convert.py`）、截图 OCR/精确取色/组件识别（`scripts/ui-vision-extract.py`）、真实文档/截图/模式 A-E 端到端 eval（31/31、280 断言）（14 skill 计数不变）*

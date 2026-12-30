@@ -20,7 +20,7 @@
 
 **流程链（9 步）**：共识 → 扫描 → 待确认闭环 → 契约 → 判级/技术方案 → 实现纪律 → 交付就绪核验 → PR 合并/QA 上线验收 → 变更传播 → 沉淀
 
-> **独立支线**：staging BUG 修复走 `phper666-teamflow-bugfix`（不强制四件套；规则/契约问题回变更传播）。
+> **独立支线**：发布环境 BUG 修复走 `phper666-teamflow-bugfix`（不强制四件套；规则/契约问题回变更传播）。
 
 > **扫描统一产出（Prompt Pack v1）**：默认 fast（单人三角色）或 deep（BE/FE/QA 独立 session + 独立裁决）。扫描前加载 `consensus-scan/references/prompts/wrapper.md` + 当前角色 `role-{be|fe|qa}.md` 与规则库；强制覆盖清单（covered / N/A / not_covered）+ 证据/测试场景/置信度；无证据不得标 BLOCKER，未标优先级按 P0 保守处理；merge 语义去重，adjudicate 独立复核并输出需人工分诊清单。
 
@@ -387,7 +387,7 @@ Day 12 BE:   "更新 DH-12 完成记录"                → 决策与踩坑沉�
 
 ---
 
-*手册版本：v2.5 · 日期：2026-12-29 · 同步 15 skill 计数、git 五件套新增 `phper666-git-resolve-conflicts`、模板 v34、workflow-setup `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、最新规则编号格式*
+*手册版本：v2.5 · 日期：2026-12-29 · 同步 15 skill 计数、git 五件套新增 `phper666-git-resolve-conflicts`、模板 v35、workflow-setup `setup.py`/`template_sync.py`、六类 PM 载体 + local-file、最新规则编号格式*
 *历史：v2.4（2026-12-24）：同步 workflow-setup `setup.py`/`template_sync.py`（模板按需读不复制）、六类 PM 载体 + local-file、14 skill 计数与最新规则编号格式*
 *历史：v2.3（2026-12-22）：补 phper666-teamflow-bugfix + git 工具四件套（含 git-pr）+ workflow-setup Phase 0.9 代码仓开发规范 + 方案 A 多业务文档仓*
 *历史：v2.2（2026-12-17）：扫描统一产出同步 consensus-scan Prompt Pack v1（覆盖清单/证据/merge/adjudicate）*

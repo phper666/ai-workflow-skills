@@ -10,7 +10,7 @@ PRD/共识后、实现前：把共识（业务事实）与接口/数据设计之
 
 ## 硬门禁
 
-- **产出**：所有产品需求必须产出 `docs/design/<id>-<模块>-{prd_slug}-design.md`，不得跳过；纯 Bug 修复/不改业务语义的技术重构走独立轻量流程（见 `phper666-teamflow-implement-discipline` 散任务路由），不强制四件套；若改变业务规则/接口契约，必须回补共识/契约/QA/Design。
+- **产出**：所有产品需求必须产出 `docs/design/<id>-<模块>-{prd_slug}-design.md`，不得跳过；发布/预发环境 Bug 修复走 `phper666-teamflow-bugfix`；非发布环境纯 Bug 修复/不改业务语义的技术重构走独立轻量流程（见 `phper666-teamflow-implement-discipline` 散任务路由），不强制四件套；若改变业务规则/接口契约，必须回补共识/契约/QA/Design。
 - **双 frozen（开发前）**：进入开发（含创建实现子任务）前，Design Review 文档必须 `frozen`（技术评审通过，或团队决定不开会 + 自检），且契约文档必须 `已冻结`；缺一不得开发。
 - **顺序模式**：
   - **Design-first（默认）**：PRD/共识 → ticket → Design Review 文档 draft → 技术评审/自检 → 文档 frozen → 契约/OpenAPI 定稿并冻结（FE/QA 复核）→ 开发。

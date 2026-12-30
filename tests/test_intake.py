@@ -54,10 +54,38 @@ class IntakeTests(unittest.TestCase):
                 {
                     "schema": 1,
                     "members": [
-                        {"id": "zhangsan", "name": "产品-张三", "team": "产品", "capabilities": ["pm"], "accounts": {"jira": "zhangsan"}, "status": "active"},
-                        {"id": "lisi", "name": "后端-李四", "team": "后端", "capabilities": ["be"], "accounts": {"jira": "lisi"}, "status": "active"},
-                        {"id": "wangwu", "name": "前端-王五", "team": "前端", "capabilities": ["fe"], "accounts": {"jira": "wangwu"}, "status": "active"},
-                        {"id": "zhaoliu", "name": "测试-赵六", "team": "QA", "capabilities": ["qa"], "accounts": {"jira": "zhaoliu"}, "status": "active"},
+                        {
+                            "id": "zhangsan",
+                            "name": "产品-张三",
+                            "team": "产品",
+                            "capabilities": ["pm"],
+                            "accounts": {"jira": "zhangsan"},
+                            "status": "active",
+                        },
+                        {
+                            "id": "lisi",
+                            "name": "后端-李四",
+                            "team": "后端",
+                            "capabilities": ["be"],
+                            "accounts": {"jira": "lisi"},
+                            "status": "active",
+                        },
+                        {
+                            "id": "wangwu",
+                            "name": "前端-王五",
+                            "team": "前端",
+                            "capabilities": ["fe"],
+                            "accounts": {"jira": "wangwu"},
+                            "status": "active",
+                        },
+                        {
+                            "id": "zhaoliu",
+                            "name": "测试-赵六",
+                            "team": "QA",
+                            "capabilities": ["qa"],
+                            "accounts": {"jira": "zhaoliu"},
+                            "status": "active",
+                        },
                     ],
                 },
                 ensure_ascii=False,
@@ -447,7 +475,7 @@ class IntakeTests(unittest.TestCase):
         agents = (REPO_ROOT / "core/templates/AGENTS.global.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("team-workflow:begin v34", agents)
+        self.assertIn("team-workflow:begin v35", agents)
         self.assertIn("接入需求 / 外部 PRD+原型", agents)
         self.assertIn("docs/spec/inputs", agents)
         review_template = (

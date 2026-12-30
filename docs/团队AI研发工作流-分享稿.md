@@ -65,7 +65,7 @@
 
 旁边还有两个独立能力：
 
-- **Bugfix 流程**：从 staging tag 拉 fix 分支 → 复现 → 回归 → patch 版本；
+- **Bugfix 流程**：从目标环境发布基线拉 fix 分支 → 复现 → 回归 → patch 版本；
 - **Git 五件套**：规范 commit / worktree 并行 / 安全 rollback / PR 合并 / merge-rebase 冲突解决。
 
 它有三条铁律：

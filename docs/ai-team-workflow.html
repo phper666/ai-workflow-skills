@@ -448,7 +448,7 @@
   <header>
     <div class="eyebrow">Team AI Workflow</div>
     <h1>团队 AI 研发工作流</h1>
-    <div class="sub"><strong>15 环节 · 15 skills</strong> · 更新于 2026-12-28（接入布局 A/B/C + 远程 clone 确认 · 接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · staging BUG 修复独立支线 · git 五件套 · setup.py/template_sync.py/layout_setup.py · 模板按需读不复制）</div>
+    <div class="sub"><strong>15 环节 · 15 skills</strong> · 更新于 2026-12-28（接入布局 A/B/C + 远程 clone 确认 · 接入初始化 Phase 0.9 · 方案 A 多业务文档仓 · Design-first Gate · AI 工单拆解 · 发布环境 BUG 修复独立支线 · git 五件套 · setup.py/template_sync.py/layout_setup.py · 模板按需读不复制）</div>
   </header>
 
   <h2>流程总览</h2>
@@ -709,16 +709,16 @@
     </ul>
   </div>
 
-  <h2>staging BUG 修复独立支线（phper666-teamflow-bugfix）</h2>
+  <h2>发布环境 BUG 修复独立支线（phper666-teamflow-bugfix）</h2>
   <div class="grid2">
     <div class="panel">
       <h3><span class="icon">◈</span>流程（不强制四件套）</h3>
       <ul>
-        <li>产品/QA 在 staging 发现 bug → 建 bug ticket 并指派给对应 BE/FE 开发负责人（人；非直接指派 AI）</li>
-        <li>从 staging 对应版本 tag 拉 <code>fix/&lt;ticket-key&gt;</code> → 复现并记录证据（tag/环境/日志/复现步骤）</li>
+        <li>产品/QA 在任一发布验证环境（test/uat/preprod/staging 等，按团队）发现 bug → 建 bug ticket 并指派给对应 BE/FE 开发负责人（人；非直接指派 AI）</li>
+        <li>从目标环境发布基线（优先该环境版本 tag，无 tag 用部署 commit/构建号）拉 <code>fix/&lt;ticket-key&gt;</code> → 复现并记录证据（基线/环境/日志/复现步骤）</li>
         <li>TDD/失败测试 + 最小修复 + 回归测试 → PR + CI 自动 review + 人工 review</li>
-        <li><code>patch_version.py next --base &lt;staging tag&gt;</code> 计算下一个 <code>patch.x</code>（<code>--style dash|plus</code>；<code>--create-tag --confirm</code> 才创建本地 tag）</li>
-        <li>人工发版到 staging（脚本不 push/不部署）→ 产品/QA 验证 PASS → 人工关闭 bug ticket；失败 → patch.x+1，不覆盖旧 tag</li>
+        <li><code>patch_version.py next --base &lt;目标环境发布版本号/tag&gt;</code>（如 <code>v1.2.3</code>）计算下一个 <code>patch.x</code>（<code>--style dash|plus</code>；<code>--create-tag --confirm</code> 才创建本地 tag）</li>
+        <li>人工发版到目标环境（脚本不 push/不部署）→ 产品/QA 验证 PASS → 人工关闭 bug ticket；失败 → patch.x+1，不覆盖旧 tag</li>
       </ul>
     </div>
     <div class="panel">
