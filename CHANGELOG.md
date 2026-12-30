@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.11.0 — 2026-12-30（文档/场景图一致性审查：模板 v36 + 通用 hotfix/命令口径同步）
+
+- **全局模板 v36**：路由与流程行补充通用 hotfix（`references/hotfix-flow.md`、`hotfix/<base_tag>-hotfix.<X>`）及 `patch.x/hotfix.X` 口径；同步测试与文档页脚
+- **场景图**：`docs/ai-workflow-scenarios.svg`/`.html` 更新安装命令、BUG 支线（项目定制/通用 hotfix/签名 tag/`ticket_create` 支持）与支持流程入口；重绘 PNG
+- **文档同步**：README、配置说明、Skill 规格、角色使用手册、`BUG修复流程.md`、`需求开发流程.md`、`多版本策略.md`、`git-pr/SKILL.md`、`ai-team-workflow.html` 同步通用 hotfix 链式分支、项目定制流程/模板 seed、4 个新命令与 `ticket_create.py`/`qitem_local.py` 口径
+
 ## v1.10.0 — 2026-12-30（流程路由修正 + 通用 hotfix 流程 + 多平台命令 + 项目定制）
 
 - **全局模板 v35**：发布环境 bug 一律走 bugfix，轻量通道仅非发布环境；硬条件命中非发布环境走全流程、发布环境走 bugfix 高风险升级；前后端开发规范模板与流程文档去掉 staging 硬编码（目标环境发布基线）
