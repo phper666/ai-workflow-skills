@@ -105,6 +105,8 @@ task  → tapd_call_api({                    # ⚠️ 透传
 
 **⚠️ Task 支持受限**：TAPD MCP 无 `tapd_create_task`，需走 `tapd_call_api` 透传，且需要 `TAPD_ALLOW_RAW_WRITE=true`。
 
+- `--parent-story`：Story/子需求通过 `parent_id: parent?.itemId` 挂父需求（Task 需 raw API 透传时按同一字段，当前 adapter 未封装 Task parent）；**Bug** `tapd_create_bug` 无 parent 参数，把 `关联 Story: <key/url>` 写入 description/自定义字段，不静默丢弃。
+
 ### 4. addComment — 添加评论
 
 ```yaml

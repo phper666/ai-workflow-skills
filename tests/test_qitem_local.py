@@ -67,6 +67,7 @@ class QItemLocalTests(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         self.assertIn("# [Q-001][coupon][m1][BE] 门槛口径未定", text)
         self.assertIn("- 状态：open", text)
+        self.assertIn("- 关联 Story：—", text)
 
         code, created2 = self.create_one()
         self.assertEqual(code, 0)
@@ -246,6 +247,35 @@ class QItemLocalTests(unittest.TestCase):
         code, data = self.run_cli("close", "--id", "Q-010", "--date", "2026-12-20")
         self.assertEqual(code, 1)
         self.assertIn("需先 pending_review", data["error"])
+
+    def test_create_with_parent_story(self) -> None:
+        code, with_story = self.run_cli(
+            "create",
+            "--module",
+            "coupon",
+            "--req",
+            "m1",
+            "--view",
+            "BE",
+            "--answer-role",
+            "PM",
+            "--title",
+            "关联 Story 的 Q-item",
+            "--question",
+            "x",
+            "--consensus-version",
+            "v1.0",
+            "--parent-story",
+            "PROJ-12",
+            "--id",
+            "Q-099",
+        )
+        self.assertEqual(code, 0, with_story)
+        self.assertEqual(with_story["parent_story"], "PROJ-12")
+        self.assertIn(
+            "- 关联 Story：PROJ-12",
+            Path(with_story["file"]).read_text(encoding="utf-8"),
+        )
 
     def test_batch_create_and_check_detects_missing_answer(self) -> None:
         batch = self.tmp / "items.json"

@@ -4,7 +4,7 @@
 用法：
   python3 scripts/ticket_create.py create --repo <docs-repo> [--business <id|alias>] \
     --type Task|Subtask|Bug --module <模块> --title <标题> [--slug <需求标识>] \
-    [--parent <父ticket-key>] [--description ...] [--acceptance ...] \
+    [--parent-story <父/关联 Story key 或 URL>] [--description ...] [--acceptance ...] \
     [--priority P0|P1|P2|...] [--assignee <成员id>] \
     [--environment <发现环境>] [--baseline <发布基线tag/commit>] \
     [--repro <复现步骤>] [--expected <期望结果>] [--actual <实际结果>] \
@@ -173,7 +173,13 @@ def cmd_create(args: argparse.Namespace) -> int:
                     "Bug ticket 缺少必填字段: " + ", ".join(missing),
                 )
         slug = (args.slug or "").strip() or "—"
-        parent = (args.parent or "").strip() or "—"
+        parent = (args.parent_story or "").strip()
+        if args.type == "Subtask" and not parent:
+            raise ConfigError(
+                "MISSING_PARENT_STORY",
+                "Subtask 必填 --parent-story <父 Story key 或 URL>",
+            )
+        parent = parent or "—"
         priority = (args.priority or "").strip() or "待确认"
         assignee, assignee_id = resolve_assignee(info, (args.assignee or "").strip())
         ticket_dir = local_ticket_dir(info)
@@ -216,6 +222,7 @@ def cmd_create(args: argparse.Namespace) -> int:
                 "slug": slug,
                 "title": args.title.strip(),
                 "parent": parent,
+                "parent_story": "" if parent == "—" else parent,
                 "priority": priority,
                 "assignee": assignee,
                 "assignee_id": assignee_id,
@@ -275,7 +282,13 @@ def build_args() -> argparse.ArgumentParser:
     p.add_argument("--module", required=True)
     p.add_argument("--slug", default="", help="需求标识（独立 bug 可空）")
     p.add_argument("--title", required=True)
-    p.add_argument("--parent", default="", help="父 ticket key（可选）")
+    p.add_argument(
+        "--parent-story",
+        "--parent",
+        dest="parent_story",
+        default="",
+        help="父/关联 Story key 或 URL（Subtask 必填；Task/Bug 可选）",
+    )
     p.add_argument("--description", default="")
     p.add_argument("--acceptance", default="", help="验收/DoD（Task/Subtask）")
     p.add_argument("--priority", default="")

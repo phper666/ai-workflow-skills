@@ -70,6 +70,9 @@ jira_create_ticket({
 
 **⚠️ Jira sub-task 是独立 issuetype，不是通过 parentId 关联。这是 Jira 独有的概念。**
 
+- `--parent-story`：Task/Subtask 传 parent → 创建 `issuetype: "Sub-task"` 挂到该父 Story/Task；q-item 子任务同样用 parent 挂父需求（缺父 Story 先问）。
+- **Bug 保持 Bug 类型**：不把 Bug 因 parent 改成 Sub-task；将 `关联 Story: <key/url>` 写入 description（如需原生 issue link，按团队扩展 adapter，当前接口未封装）。
+
 ### 4. addComment — 添加评论
 
 ```

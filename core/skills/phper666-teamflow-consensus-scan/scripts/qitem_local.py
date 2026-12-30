@@ -6,7 +6,8 @@
 用法：
   python3 qitem_local.py --repo . create --module coupon --req m1 --view BE \
     --answer-role PM --title "..." --question "..." --priority P0 \
-    --consensus-version v1.2 --section "§8" --rule "CON-R-m1-004"
+    --consensus-version v1.2 --section "§8" --rule "CON-R-m1-004" \
+    [--parent-story <关联 Story key 或 URL>]
   python3 qitem_local.py --repo . create-batch --json items.json
   python3 qitem_local.py --repo . answer --id Q-001 --conclusion "..." \
     --scope "..." --effective "..." [--by PM] [--date 2026-12-20]
@@ -194,6 +195,7 @@ def create_one(
     section = str(spec.get("section", "§8")).strip()
     rule = str(spec.get("rule", "")).strip() or "—"
     created_by = str(spec.get("created_by", "")).strip() or view
+    parent_story = str(spec.get("parent_story", "")).strip()
     writeback = str(spec.get("writeback", "")).strip() or (
         f"docs/spec/共识-{module}-{req}.md {section} / §11"
     )
@@ -227,6 +229,7 @@ def create_one(
         f"- 共识版本：{consensus_version}",
         f"- 章节：{section}",
         f"- 规则编号：{rule}",
+        f"- 关联 Story：{parent_story or '—'}",
         "- 状态：open",
         "- 回答：",
         f"- 回写位置：{writeback}",
@@ -239,6 +242,7 @@ def create_one(
         "id": qid,
         "file": str(target),
         "status": "open",
+        "parent_story": parent_story,
         "action": "create",
     }
 
@@ -268,6 +272,7 @@ def cmd_create(args: argparse.Namespace, repo: Path) -> dict[str, Any]:
         "rule": args.rule,
         "created_by": args.created_by,
         "writeback": args.writeback,
+        "parent_story": args.parent_story,
     }
     return create_one(
         repo,
@@ -523,6 +528,9 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--rule", default="")
     create.add_argument("--created-by", default="")
     create.add_argument("--writeback", default="")
+    create.add_argument(
+        "--parent-story", default="", help="关联父 Story key 或 URL（可选）"
+    )
     create.add_argument("--force", action="store_true")
 
     batch = sub.add_parser("create-batch", help="从 JSON 数组批量创建 Q-item")

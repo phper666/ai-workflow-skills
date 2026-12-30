@@ -99,6 +99,8 @@ lark-cli task tasks create --data '{
 
 **⚠️ 清单关联是关键**——不关联清单的任务不在任何项目里；custom_fields 也必须在目标清单配置后才能写入。
 
+- **父/关联 Story**：当前 `createItem` 按 `tasklist_guid` 建任务（`parent_task_guid` 在读取模型出现，但本 adapter 的创建示例未封装父任务/Story 层级）；`--parent-story` 请将 `关联 Story: <key/url>` 写入 description/extra/custom_fields，并在汇报说明没有原生父关系；不要静默丢弃。Q-item 走独立 `{项目名}-q-item` 清单，不挂 Story。
+
 ### 4. addComment — 添加评论
 
 **✅ 飞书任务支持原生评论**（实测 2026-08-27，POST/GET/DELETE /open-apis/task/v2/comments）：

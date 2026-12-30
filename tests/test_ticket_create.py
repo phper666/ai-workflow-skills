@@ -206,6 +206,68 @@ class TicketCreateTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(data["error"], "UNKNOWN_MEMBER")
 
+    def test_parent_story_required_for_subtask_and_recorded(self) -> None:
+        code, data = self.run_create(
+            "--type",
+            "Subtask",
+            "--module",
+            "coupon",
+            "--title",
+            "子任务缺父 Story",
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(data["error"], "MISSING_PARENT_STORY")
+
+        code, data = self.run_create(
+            "--type",
+            "Subtask",
+            "--module",
+            "coupon",
+            "--title",
+            "子任务挂父 Story",
+            "--parent-story",
+            "PROJ-12",
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["ticket"]["parent_story"], "PROJ-12")
+        text = (self.docs / "docs/spec/tickets/T-default-001.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("- 父 ticket：PROJ-12", text)
+
+        code, data = self.run_create(
+            "--type",
+            "Bug",
+            "--module",
+            "coupon",
+            "--title",
+            "Bug 关联父 Story",
+            "--environment",
+            "staging",
+            "--baseline",
+            "0.0.83",
+            "--repro",
+            "复现",
+            "--expected",
+            "期望",
+            "--actual",
+            "实际",
+            "--evidence",
+            "logs/x.log",
+            "--parent-story",
+            "PROJ-12",
+            "--confirm",
+        )
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["ticket"]["parent_story"], "PROJ-12")
+        self.assertIn(
+            "- 父 ticket：PROJ-12",
+            (self.docs / "docs/spec/tickets/T-default-002.md").read_text(
+                encoding="utf-8"
+            ),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

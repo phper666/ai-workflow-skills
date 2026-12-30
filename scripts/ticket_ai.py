@@ -1318,7 +1318,10 @@ def build_args() -> argparse.ArgumentParser:
         p.add_argument("--repo", default=".")
         p.add_argument("--business")
         p.add_argument(
-            "--parent", help="已有产品 ticket key（父 ticket）；省略则创建产品 ticket"
+            "--parent",
+            "--parent-story",
+            dest="parent",
+            help="已有产品 ticket key（父 Story）；省略则创建产品 ticket",
         )
         p.add_argument("--ticket-key", help="用于从 URL/key 反查 business")
         p.add_argument("--module", required=True)

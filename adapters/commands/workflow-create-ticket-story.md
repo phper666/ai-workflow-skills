@@ -16,8 +16,9 @@ description: 创建需求产品 ticket（Story）并拆 BE/FE/QA 子任务（按
    python3 <ai-workflow-skills>/scripts/ticket_ai.py plan --repo <docs-repo> \
      --business <id|alias> --module <module> --slug <slug> \
      [--title ...] [--prd ...] [--consensus ...] [--design ...] [--contract ...] [--qa ...] \
-     [--priority ...] [--parent <父ticket-key>] [--adapter-command <command>]
+     [--priority ...] [--parent-story <已有父 Story key>] [--adapter-command <command>]
    ```
+   `--parent-story`（等价 `--parent`）：省略 → 创建新的产品 Story；传入已有产品 Story key → 不新建 Story，只在该 Story 下拆 BE/FE/QA 子任务。
    展示：将创建/复用的产品 ticket（Story）、BE/FE/QA 子任务、负责人候选、`requires_confirmation`、`ticket_automation` 策略、外部载体是否已接 adapter。
 5. 等用户明确确认（如回复 `y`/确认）后再执行 `apply`：
    ```bash

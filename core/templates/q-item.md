@@ -1,4 +1,4 @@
-# Q-item 模板 v1.1
+# Q-item 模板 v1.2
 
 > 版本纪律：只增不改名；schema 变更走版本头 bump
 
@@ -17,6 +17,7 @@
   - pending_review = 待复核（部分载体需自定义态，不与 In progress 混用；见对应 carrier adapter）
 - severity: blocker | high | normal | low   ← 唯一落点，summary 不重复
 - assignee: 负责人（载体原生映射）
+- related_story: 关联/父 Story key 或 URL（可选；对应创建命令 `--parent-story`；载体不支持 parent 时写入 description/回写位置）
 - 降级（无 custom_fields 载体）→ description 头 meta 块：
   `<!-- q-item-meta: status=answered; severity=high; updated=2026-08-27 -->`
 
