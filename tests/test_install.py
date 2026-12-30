@@ -146,6 +146,7 @@ class InstallTests(unittest.TestCase):
             "workflow-create-ticket-bug",
             "workflow-create-qitem",
             "workflow-status",
+            "workflow-resume",
         )
         for stem in commands:
             src = REPO_ROOT / "adapters" / "commands" / f"{stem}.md"
