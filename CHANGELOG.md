@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.10.0 — 2026-12-30（流程路由修正 + 通用 hotfix 流程 + 多平台命令 + 项目定制）
+
+- **全局模板 v35**：发布环境 bug 一律走 bugfix，轻量通道仅非发布环境；硬条件命中非发布环境走全流程、发布环境走 bugfix 高风险升级；前后端开发规范模板与流程文档去掉 staging 硬编码（目标环境发布基线）
+- **ticket 校验**：`commit_ticket_check.py` 对非需求分支（main 等）与无 inputs 映射的 fix/hotfix 分支跳过强校验；`docs/ci-ticket-check.example.yml` 加 `--branch` 适配 detached HEAD
+- **通用 hotfix 流程**：新增 `bugfix/references/hotfix-flow.md`（团队可配置项、Ticket 输入、AI+人工流程图、通用性边界、项目内定制）；默认一 ticket 一 hotfix 链式递增 `<base_tag>-hotfix.<X>`；`patch_version.py` 新增 `--style hotfix` 与 `--signed`/`--tag-message`；AI 可在显式确认后打/推签名 tag
+- **项目定制**：`workflow-setup` / `layout_setup.py apply` 自动 seed `docs/spec/flows/bugfix.md`（`core/templates/bugfix-flow.md`，已存在不覆盖；`template_sync.py` 跟踪漂移不覆盖定制）；`docs/spec/团队配置.md` 可选 `## 发布环境` / `## Hotfix 流程` 覆盖通用默认
+- **多平台命令**：新增 `/workflow-create-ticket-story`、`/workflow-create-ticket-task`、`/workflow-create-ticket-bug`、`/workflow-create-qitem`（16 平台原生安装，其余自然语言触发）；新增 `scripts/ticket_create.py` 支持 local-file Task/Subtask/Bug 确定性创建（预览/确认/回读）；`install_commands.py` 纯 Markdown 标题按 description 渲染；新增 `docs/自定义命令.md`
+- **场景图与文档**：`docs/ai-workflow-scenarios.svg`/`.html` 措辞与路由口径同步，PNG 预览重绘；配置说明/Skill 规格/角色手册/分享稿/快速上手同步
+
 ## v1.9.0 — 2026-12-29（ticket 身份 + commit/PR Refs 强校验 + ticket hooks 可选安装）
 
 - **ticket 身份与 inputs 映射**：新增 `scripts/ticket_identity.py` 统一全平台 canonical ref / short_id / url；`ticket_ai apply` 将产品 ticket 映射写入 `docs/spec/inputs/<slug>.json` 的 `ticket` 字段；`workflow_config.py` 校验可选 `ticket` 字段；载体 adapter 接口同步字段契约
