@@ -187,6 +187,51 @@ class CommitTicketCheckTests(unittest.TestCase):
         self.assertEqual(code, 1, data)
         self.assertIn("TICKET_MAPPING_MISSING", {e["code"] for e in data["errors"]})
 
+    def test_non_requirement_and_unmapped_fix_branches_skip(self) -> None:
+        git(self.code, "switch", "-q", "main")
+        code, data = self.run_check("--docs-repo", str(self.docs), "--check-mapping")
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data.get("skipped"), data)
+        self.assertEqual(data.get("skip_reason"), "not-requirement-branch")
+        msg = self.msg_file("docs: update\n", "main-msg.txt")
+        code, data = self.run_check(
+            "--docs-repo", str(self.docs), "--commit-msg-file", str(msg)
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data.get("skipped"), data)
+
+        git(self.code, "switch", "-q", "-c", "fix/BUG-9")
+        code, data = self.run_check("--docs-repo", str(self.docs), "--check-mapping")
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data.get("skipped"), data)
+        self.assertEqual(data.get("skip_reason"), "ticket-mapping-not-found")
+        msg_bug = self.msg_file(
+            "fix(bug): repair\n\nRefs: BUG-9\n", "standalone-bug-msg.txt"
+        )
+        code, data = self.run_check(
+            "--docs-repo", str(self.docs), "--commit-msg-file", str(msg_bug)
+        )
+        self.assertEqual(code, 0, data)
+        self.assertTrue(data.get("skipped"), data)
+
+    def test_detached_head_uses_branch_override(self) -> None:
+        git(self.code, "checkout", "-q", "--detach")
+        msg = self.msg_file(f"feat(m1): x\n\nRefs: {URL}\n", "detached.txt")
+        code, data = self.run_check(
+            "--docs-repo", str(self.docs), "--commit-msg-file", str(msg)
+        )
+        self.assertEqual(code, 1, data)
+        self.assertIn("SLUG_REQUIRED", {e["code"] for e in data["errors"]})
+        code, data = self.run_check(
+            "--docs-repo",
+            str(self.docs),
+            "--branch",
+            "feature/m1",
+            "--commit-msg-file",
+            str(msg),
+        )
+        self.assertEqual(code, 0, data)
+
     def test_install_hooks_and_run_commit_msg_hook(self) -> None:
         proc = subprocess.run(
             [
@@ -227,6 +272,16 @@ class CommitTicketCheckTests(unittest.TestCase):
         proc = subprocess.run(
             [str(self.code / ".git/hooks/pre-commit")],
             cwd=self.code,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        # 非需求分支（main）提交不受 ticket hooks 阻断
+        git(self.code, "switch", "-q", "main")
+        (self.code / "doc.md").write_text("doc\n", encoding="utf-8")
+        git(self.code, "add", "doc.md")
+        proc = subprocess.run(
+            ["git", "-C", str(self.code), "commit", "-m", "docs: update"],
             capture_output=True,
             text=True,
         )

@@ -40,6 +40,18 @@ class CheckError(Exception):
         self.message = message
 
 
+class SkipCheck(Exception):
+    """非需求分支或独立 bug 分支不做 ticket 强校验。"""
+
+    def __init__(self, reason: str, message: str):
+        super().__init__(message)
+        self.reason = reason
+        self.message = message
+
+
+REQUIREMENT_PREFIXES = ("feature/", "fix/", "hotfix/")
+
+
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["git", "-C", str(repo), *args],
@@ -165,9 +177,9 @@ def resolve_ticket(
                 or ticket.get("canonical_ref") == wanted
             ):
                 return candidate_slug, data, ticket
-        raise CheckError(
-            "INPUT_NOT_FOUND",
-            f"分支 {branch} 未匹配到 short_id/canonical_ref={wanted} 的 inputs 映射",
+        raise SkipCheck(
+            "ticket-mapping-not-found",
+            f"分支 {branch} 未匹配到 short_id/canonical_ref={wanted} 的 inputs 映射；按独立 bug 跳过 ticket 强校验",
         )
     raise CheckError(
         "SLUG_REQUIRED",
@@ -287,8 +299,14 @@ def main(argv: list[str] | None = None) -> int:
     errors: list[dict] = []
     result: dict = {"ok": False, "repo": str(repo)}
     try:
-        docs_root = resolve_docs_root(repo, args.docs_repo, args.business)
         branch = args.branch or current_branch(repo)
+        result["branch"] = branch
+        if not args.slug and branch and not branch.startswith(REQUIREMENT_PREFIXES):
+            raise SkipCheck(
+                "not-requirement-branch",
+                f"分支 {branch} 非需求分支（feature/fix/hotfix），跳过 ticket 强校验",
+            )
+        docs_root = resolve_docs_root(repo, args.docs_repo, args.business)
         slug, _data, ticket = resolve_ticket(
             repo, docs_root, slug=args.slug, branch=branch
         )
@@ -336,6 +354,10 @@ def main(argv: list[str] | None = None) -> int:
                 for err in check_message(msg, ticket, f"commit {sha[:8]}"):
                     err["commit"] = sha
                     errors.append(err)
+    except SkipCheck as exc:
+        result["skipped"] = True
+        result["skip_reason"] = exc.reason
+        result["skip_message"] = exc.message
     except CheckError as exc:
         errors.append({"code": exc.code, "message": exc.message})
     except Exception as exc:  # noqa: BLE001
@@ -349,6 +371,8 @@ def main(argv: list[str] | None = None) -> int:
         if errors:
             for err in errors:
                 print(f"FAIL {err.get('code')}: {err.get('message')}", file=sys.stderr)
+        elif result.get("skipped"):
+            print(f"SKIP {result.get('skip_reason')}: {result.get('skip_message')}")
         else:
             ticket = result.get("ticket") or {}
             print(
