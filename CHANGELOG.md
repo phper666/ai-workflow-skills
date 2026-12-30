@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.13.0 — 2026-12-30（`/workflow-status` 多需求阶段查看 + join remote-only 幂等）
+
+- **`/workflow-status` 命令**：新增 `scripts/workflow_status.py`（只读）：扫描文档仓全部 `inputs/*.json` + 共识/契约/Design/QA/records/Q-item/ticket，多业务/多需求列出当前阶段、阻塞（P0 Q-item/共识未发布/契约或 Design 未冻结/缺 QA）与下一步建议；未绑定本机时提示 `/workflow-join` 不重跑 setup；配置说明/自定义命令/README/平台支持/快速上手同步
+- **join 幂等边界**：`layout_setup.py join` 的 `--remote` 默认 clone 目标已存在且是 git 仓时自动复用本机目录，不再重复 clone/报 `CLONE_FAILED`；`workflow-join` 命令补充幂等与 `CLONE_CONFIRMATION_REQUIRED`/`REMOTE_MISMATCH` 自动判断说明
+- **测试**：新增 `tests/test_workflow_status.py`、扩展 `test_layout_setup` join 幂等与 `test_install` 命令安装断言
+
 ## v1.12.0 — 2026-12-30（ticket/Q-item 父 Story 关联补全）
 
 - **命令父 Story 支持**：`/workflow-create-ticket-story` 支持 `--parent-story`（等价 `ticket_ai.py --parent`：传已有 Story 只拆子任务、不传新建 Story）；`/workflow-create-ticket-task`（Subtask 必填父 Story）、`/workflow-create-ticket-bug`、`/workflow-create-qitem` 均支持 `--parent-story <STORY-KEY|URL>`，可按 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射建议并由用户确认
