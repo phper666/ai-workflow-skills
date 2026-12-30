@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.14.0 — 2026-12-30（`/workflow-resume` 一键接手命令 + slug 来源说明）
+
+- 新增 `/workflow-resume <slug>` 命令：定位文档仓/需求列表 → 按 slug（未给则列全部 slug 供选择）读取 inputs/ticket/record/Design/契约/QA/Q-item/git 现场 → 输出接手摘要并可在明确要求“直接继续”时进入下一阶段；只读接手不改文件/不自动 commit/push；未绑定给出 `/workflow-join` 提示
+- 文档同步：`docs/自定义命令.md` 补 `/workflow-resume` 用法与 `/workflow-status` 参数来源（slug 来自 `inputs/<slug>.json` / `共识-<模块>-<slug>.md` / status 表格 `需求标识` 列；不传参数列出当前文档仓所有业务/需求）；README/platform-support/快速上手/配置说明更新命令列表
+
 ## v1.13.0 — 2026-12-30（`/workflow-status` 多需求阶段查看 + join remote-only 幂等）
 
 - **`/workflow-status` 命令**：新增 `scripts/workflow_status.py`（只读）：扫描文档仓全部 `inputs/*.json` + 共识/契约/Design/QA/records/Q-item/ticket，多业务/多需求列出当前阶段、阻塞（P0 Q-item/共识未发布/契约或 Design 未冻结/缺 QA）与下一步建议；未绑定本机时提示 `/workflow-join` 不重跑 setup；配置说明/自定义命令/README/平台支持/快速上手同步
