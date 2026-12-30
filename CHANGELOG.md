@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.12.0 — 2026-12-30（ticket/Q-item 父 Story 关联补全）
+
+- **命令父 Story 支持**：`/workflow-create-ticket-story` 支持 `--parent-story`（等价 `ticket_ai.py --parent`：传已有 Story 只拆子任务、不传新建 Story）；`/workflow-create-ticket-task`（Subtask 必填父 Story）、`/workflow-create-ticket-bug`、`/workflow-create-qitem` 均支持 `--parent-story <STORY-KEY|URL>`，可按 `docs/spec/inputs/<slug>.json` 的 `ticket` 映射建议并由用户确认
+- **local-file 脚本**：`scripts/ticket_create.py` 支持 `--parent-story`（向后兼容 `--parent`；Subtask 缺父 Story 拒绝）并写入 `父 ticket` 字段；`qitem_local.py create` 支持 `--parent-story` 并写入 `- 关联 Story`；`core/templates/q-item.md` 升 v1.2 增 `related_story`
+- **载体映射**：Jira Sub-task/q-item 子任务传 parent 挂父 Story；TAPD Story 子需求 `parent_id`；Bug 保持 Bug 类型、飞书任务清单/TAPD Bug 等不支持 parent 的载体将 `关联 Story: <key/url>` 写入描述/自定义字段/回写位置，不静默丢弃；同步 `adapters/carrier/*` 与 `docs/自定义命令.md`（含「Story 不在 workflow-setup 初始化流程创建」说明）
+
 ## v1.11.0 — 2026-12-30（文档/场景图一致性审查：模板 v36 + 通用 hotfix/命令口径同步）
 
 - **全局模板 v36**：路由与流程行补充通用 hotfix（`references/hotfix-flow.md`、`hotfix/<base_tag>-hotfix.<X>`）及 `patch.x/hotfix.X` 口径；同步测试与文档页脚
