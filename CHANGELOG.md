@@ -1,6 +1,14 @@
 # Changelog
 
-## v1.7.1 — 2026-12-29（workflow-setup：即便本机已有代码仓也必须逐仓确认 git 地址；共享配置禁写空 remote）
+## v1.9.0 — 2026-12-29（ticket 身份 + commit/PR Refs 强校验 + ticket hooks 可选安装）
+
+- **ticket 身份与 inputs 映射**：新增 `scripts/ticket_identity.py` 统一全平台 canonical ref / short_id / url；`ticket_ai apply` 将产品 ticket 映射写入 `docs/spec/inputs/<slug>.json` 的 `ticket` 字段；`workflow_config.py` 校验可选 `ticket` 字段；载体 adapter 接口同步字段契约
+- **commit/PR ticket 关联强校验**：新增 `scripts/commit_ticket_check.py`、`commit-ticket-check.sh`、`install_ticket_hooks.py` 与 `docs/ci-ticket-check.example.yml`；commit/PR 必须写可点击 `Refs:` URL（local-file 用 `canonical_ref`）；产品 ticket 禁止 `Closes/Fixes/Resolves`（合并后验收才 Done）；`git-commit` / `git-pr` / `bugfix` / 全局模板同步规则
+- **ticket hooks 安装可选**：`layout_setup.py apply/join` 新增 `--install-ticket-hooks`，用户明确同意才在文档仓与本地代码仓安装 commit-msg + pre-commit hooks；已有第三方 hooks 不覆盖只警告（`TICKET_HOOKS_INSTALL_FAILED`）；未装 hooks 时 CI/PR 门禁仍按示例 YAML 校验
+- **实现纪律**：CQ/CR 质量文件必须全文读取（禁止 `head`/`grep` 只读片段后声称已读），记录实际读到的编号范围；多仓先按 `.workflow/local-docs.json` 的 `docs_root` 或 `layout_setup.py where` 解析 docs 仓路径
+- **eval 基线**：git-commit 场景增加 Refs 断言，live 场景结果更新（37/37 场景、327/327 checks）；consistency 测试同步覆盖 CI YAML 文档资产
+
+## v1.8.1 — 2026-12-29（workflow-setup：即便本机已有代码仓也必须逐仓确认 git 地址；共享配置禁写空 remote）
 
 - **必须询问代码仓 git 地址**：布局 A/B 下无论本机是否已有 BE/FE 仓库目录，都必须逐仓向用户确认 git 地址（remote URL）；本机仓可只读 `git remote get-url origin` 展示后让用户确认，不得从历史/配置/目录名猜测；用户明确无远程才记 N/A 并提示多机限制
 - **`layout_setup.py` 修复**：`plan` 新增 `missing_remotes` 与 `REMOTE_URL_MISSING` 警告；已给出本机路径但缺 remote 时共享 `团队配置.md` 写 `N/A（未提供 git 地址…）`，不再写空 `remote: ""`；`workflow.config.json` 仍只回填真实 remote
