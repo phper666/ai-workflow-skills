@@ -15,7 +15,6 @@
 from __future__ import annotations
 
 import argparse
-import datetime as _dt
 import json
 import re
 import sys
@@ -132,8 +131,6 @@ def render(docs_repo: Path, base: Path, scope: str | None) -> dict:
         businesses.append(scan_business(effective, info["business_id"], effective, base))
     index = {
         "version": 1,
-        "generated_at": _dt.date.today().isoformat(),
-        "repo": str(base),
         "scope": scope,
         "businesses": businesses,
     }

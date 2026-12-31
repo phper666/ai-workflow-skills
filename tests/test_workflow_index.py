@@ -67,7 +67,9 @@ class WorkflowIndexTests(unittest.TestCase):
         self.assertEqual(code, 0, data)
         self.assertTrue(data["ok"])
         self.assertEqual(data["requirements"], 1)
-        index = json.loads((self.tmp / "_index/requirements.json").read_text(encoding="utf-8"))
+        index_text = (self.tmp / "_index/requirements.json").read_text(encoding="utf-8")
+        self.assertNotIn(str(self.tmp), index_text)
+        index = json.loads(index_text)
         biz = index["businesses"][0]
         self.assertEqual(biz["business_id"], "default")
         req = biz["requirements"][0]
